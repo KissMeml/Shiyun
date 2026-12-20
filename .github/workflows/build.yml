@@ -68,7 +68,7 @@ jobs:
       - name: Test and build Android
         run: |
           find "$MAVEN_LOCAL" -maxdepth 5 -type f | head -20
-          bash ./gradlew --no-daemon -Dmaven.repo.local="$MAVEN_LOCAL" :core:test :app:testReleaseUnitTest :app:verifyApkVersion \
+          bash ./gradlew --no-daemon -Dmaven.repo.local="$MAVEN_LOCAL" :core:test :app:testDebugUnitTest :app:verifyApkVersion \
             -PshiyunNativePreviewLibraries="$RUNNER_TEMP/turbodl-native/android-jniLibs"
       - name: Upload APKs
         uses: actions/upload-artifact@v4
