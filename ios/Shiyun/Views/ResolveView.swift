@@ -96,8 +96,8 @@ struct ResolveView: View {
             .navigationTitle("拾云 Shiyun")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                if model.parsed != nil || !model.items.isEmpty {
-                    ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if model.parsed != nil || !model.items.isEmpty {
                         Button(L10n.t("清空", "Clear"), action: model.clearResult)
                     }
                 }
