@@ -1,6 +1,10 @@
 package com.yunget.app.ui.screens
 
 import com.yunget.app.ui.i18n.tr
+import top.yukonga.miuix.kmp.basic.Button as MiuixButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 
 import android.content.ClipboardManager
 import android.content.Context
@@ -622,10 +626,9 @@ internal fun ResolveLandingContent(
             verticalArrangement = Arrangement.spacedBy(ui.space(12.dp))
         ) {
             item(key = "resolve_workspace", contentType = "workspace") {
-                Surface(
+                MiuixCard(
                     modifier = Modifier.fillMaxWidth().animateContentSize(spatialDefault()),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surface
+                    cornerRadius = 24.dp,
                 ) {
                     Column(
                         modifier = Modifier.padding(ui.space(14.dp)),
@@ -680,48 +683,47 @@ internal fun ResolveLandingContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            FilledTonalButton(
+                            MiuixButton(
                                 onClick = { onPasteLink() },
-                                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp),
+                                modifier = Modifier.weight(1f),
+                                cornerRadius = 12.dp,
+                                minHeight = 44.dp,
+                                insideMargin = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                colors = MiuixButtonDefaults.buttonColors(color = MaterialTheme.colorScheme.surfaceContainerHigh),
                             ) {
-                                Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(tr("粘贴", "Paste"), maxLines = 1, softWrap = false)
+                                Text(tr("粘贴", "Paste"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             }
-                            FilledTonalButton(
+                            MiuixButton(
                                 onClick = { onScanQr() },
-                                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp),
+                                modifier = Modifier.weight(1f),
+                                cornerRadius = 12.dp,
+                                minHeight = 44.dp,
+                                insideMargin = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                colors = MiuixButtonDefaults.buttonColors(color = MaterialTheme.colorScheme.surfaceContainerHigh),
                             ) {
-                                Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(tr("扫码", "Scan"), maxLines = 1, softWrap = false)
+                                Text(tr("扫码", "Scan"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             }
                             val hasPwd = pwd.isNotBlank()
-                            FilledTonalButton(
+                            val codeTint = if (hasPwd) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            MiuixButton(
                                 onClick = onTogglePassword,
-                                modifier = Modifier.heightIn(min = 44.dp).widthIn(max = 112.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp),
-                                colors = if (hasPwd) {
-                                    ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                } else {
-                                    ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                },
+                                modifier = Modifier.widthIn(max = 112.dp),
+                                cornerRadius = 12.dp,
+                                minHeight = 44.dp,
+                                insideMargin = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                colors = MiuixButtonDefaults.buttonColors(
+                                    color = if (hasPwd) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ),
                             ) {
-                                Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.Key, contentDescription = null, tint = codeTint, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = if (hasPwd) tr("码", "Code") + ":$pwd" else tr("提取码", "Code"),
+                                    color = codeTint,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
@@ -731,6 +733,7 @@ internal fun ResolveLandingContent(
                                 Icon(
                                     Icons.Outlined.KeyboardArrowDown,
                                     contentDescription = if (showPassword) tr("收起提取码", "Hide code") else tr("展开提取码", "Show code"),
+                                    tint = codeTint,
                                     modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = passwordRotation }
                                 )
                             }
@@ -741,22 +744,22 @@ internal fun ResolveLandingContent(
                             enter = fadeIn(effectsDefault()) + expandVertically(spatialDefault()),
                             exit = fadeOut(effectsFast()) + shrinkVertically(spatialFast())
                         ) {
-                            OutlinedTextField(
+                            MiuixTextField(
                                 value = pwd,
                                 onValueChange = onPwdChange,
                                 modifier = Modifier.fillMaxWidth(),
-                                label = { Text(tr("提取码", "Share code")) },
-                                placeholder = { Text(tr("自动识别，也可手动填写", "Auto-detected or enter manually")) },
+                                label = tr("提取码", "Share code"),
+                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 16.dp,
                                 trailingIcon = {
                                     if (pwd.isNotEmpty()) {
-                                        IconButton(onClick = onClearPwd, modifier = Modifier.size(48.dp)) {
+                                        IconButton(onClick = onClearPwd, modifier = Modifier.size(44.dp)) {
                                             Icon(Icons.Filled.Close, contentDescription = tr("清空提取码", "Clear code"))
                                         }
                                     }
                                 },
                                 textStyle = MaterialTheme.typography.bodyLarge,
                                 singleLine = true,
-                                shape = RoundedCornerShape(16.dp)
                             )
                         }
 
@@ -786,15 +789,17 @@ internal fun ResolveLandingContent(
                         }
 
                         // 输入工作区仅此一个主操作；分享/直链沿用原有 ViewModel 分流。
-                        Button(
+                        MiuixButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                 onResolve()
                             },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = maxOf(48f, ui.space(52.dp).value).dp),
+                            modifier = Modifier.fillMaxWidth(),
                             enabled = link.isNotBlank(),
-                            shape = RoundedCornerShape(16.dp),
-                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)
+                            cornerRadius = 16.dp,
+                            minHeight = maxOf(48f, ui.space(52.dp).value).dp,
+                            insideMargin = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
+                            colors = MiuixButtonDefaults.buttonColorsPrimary(),
                         ) {
                             AnimatedContent(
                                 targetState = isDirect,
@@ -807,11 +812,13 @@ internal fun ResolveLandingContent(
                                     Icon(
                                         imageVector = if (direct) Icons.Outlined.Download else Icons.Outlined.ArrowForward,
                                         contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         if (direct) tr("开始下载", "Start download") else tr("开始解析", "Start resolving"),
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                         style = MaterialTheme.typography.labelLarge,
                                     )
                                 }

@@ -160,6 +160,10 @@ import com.yunget.app.ui.login.UCLoginScreen
 import com.yunget.app.ui.login.XunleiLoginScreen
 import com.yunget.app.ui.login.XunleiVerifyWebViewScreen
 import com.yunget.app.ui.navigation.MainTab
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.yunget.app.ui.navigation.ShiyunLiquidBottomBar
 import com.yunget.app.ui.navigation.SharedBottomBar
 import com.yunget.app.ui.navigation.SharedNavigationRail
 import com.yunget.app.ui.navigation.usesNavigationRail
@@ -272,6 +276,7 @@ fun MainScreen(
     // 横屏时使用侧边导航栏（NavigationRail），竖屏保持底部导航栏（NavigationBar）
     val configuration = LocalConfiguration.current
     val useNavigationRail = usesNavigationRail(configuration.screenWidthDp, configuration.screenHeightDp)
+    val liquidBottomBackdrop = rememberLayerBackdrop()
     // 首次启动引导页（context 声明后检测）
     var showOnboarding by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -1470,22 +1475,30 @@ fun MainScreen(
                     onTabSelected = {
                         if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         currentTab = it
-                    }
+                    },
+                    backdrop = liquidBottomBackdrop,
                 )
             }
         ) { innerPadding ->
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .layerBackdrop(liquidBottomBackdrop)
+                    .background(MaterialTheme.colorScheme.background)
             ) {
-                policyBannerContent()
-                Box(
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
+                        .fillMaxSize()
+                        .padding(innerPadding)
                 ) {
-                    tabContent()
+                    policyBannerContent()
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        tabContent()
+                    }
                 }
             }
         }
@@ -2824,21 +2837,27 @@ internal fun MainAppBar(
             ),
         )
     } else {
-        TopAppBar(
-            title = animatedTitle,
+        // MiuiX HyperOS-style top app bar for the modern UI (classic keeps Material LargeTopAppBar).
+        top.yukonga.miuix.kmp.basic.SmallTopAppBar(
+            title = title,
             actions = actions,
-            scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-                scrolledContainerColor = MaterialTheme.colorScheme.background,
-            ),
+            color = MaterialTheme.colorScheme.background,
+            defaultWindowInsetsPadding = true,
         )
     }
 }
 
 @Composable
-internal fun MainBottomBar(currentTab: MainTab, onTabSelected: (MainTab) -> Unit) {
-    SharedBottomBar(currentTab, onTabSelected, LocalAppUiStyle.current == AppUiStyle.CLASSIC, spatialFast())
+internal fun MainBottomBar(
+    currentTab: MainTab,
+    onTabSelected: (MainTab) -> Unit,
+    backdrop: Backdrop? = null,
+) {
+    if (LocalAppUiStyle.current == AppUiStyle.CLASSIC) {
+        SharedBottomBar(currentTab, onTabSelected, true, spatialFast())
+    } else {
+        ShiyunLiquidBottomBar(currentTab, onTabSelected, backdrop)
+    }
 }
 
 @Composable

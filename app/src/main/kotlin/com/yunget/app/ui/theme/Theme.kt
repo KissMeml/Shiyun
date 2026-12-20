@@ -375,7 +375,9 @@ fun ComposeEmptyActivityTheme(
                 colorScheme = colorScheme,
                 shapes = ClassicShapes,
                 typography = appTypography,
-                content = content,
+                content = {
+                    ShiyunMiuixTheme(dark = isDark) { content() }
+                },
             )
         } else {
             MaterialExpressiveTheme(
@@ -383,7 +385,9 @@ fun ComposeEmptyActivityTheme(
                 motionScheme = AppMotionScheme,
                 shapes = ExpressiveShapes,
                 typography = appTypography,
-                content = content
+                content = {
+                    ShiyunMiuixTheme(dark = isDark) { content() }
+                }
             )
         }
     }

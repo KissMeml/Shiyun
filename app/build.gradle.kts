@@ -450,6 +450,10 @@ dependencies {
     // 来源：libgopeed-arm64-v8a.aar 内的 classes.jar（原样拷贝，未做任何修改）。
     implementation(files("libs/gopeed-classes.jar"))
 
+    // MiuiX (HyperOS style components) + Kyant0 Backdrop (liquid glass) for the modern UI layer.
+    implementation(libs.miuix)
+    implementation(libs.backdrop)
+
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)          // 提供协程扩展，如 Flow、suspend
     ksp(libs.room.compiler)

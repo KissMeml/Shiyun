@@ -1,6 +1,8 @@
 package com.yunget.app
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.database.ContentObserver
 import android.os.Handler
@@ -9,8 +11,12 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.yunget.app.ui.MainScreen
+import com.yunget.app.ui.splash.ShiyunSplashHost
 import com.yunget.app.ui.screens.SafetyNoticeDialog
 import com.yunget.app.ui.theme.ComposeEmptyActivityTheme
 import com.yunget.app.ui.theme.ThemeController
@@ -59,18 +65,26 @@ class MainActivity : ComponentActivity() {
         // 屏幕旋转 / 深色模式切换 / 进程重建都会重新走 onCreate，
         // 那时 savedInstanceState 非空，再解析一次会让用户莫名其妙被弹回解析页。
         if (savedInstanceState == null) handleDeepLink(intent)
+        // Deep-green window background prevents a white flash before the first Compose frame.
+        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#0A2B24")))
         val recomposer = window.decorView.createLifecycleAwareWindowRecomposer(
             coroutineContext = motionScale,
             lifecycle = lifecycle,
         )
         setContent(parent = recomposer) {
-            ComposeEmptyActivityTheme {
-                MainScreen(
-                    incomingLink = pendingLink.value,
-                    onIncomingLinkConsumed = { pendingLink.value = null },
-                )
-                // 首次启动的安全提示（确认过就写标记，之后不再弹，见 SafetyNoticeDialog）
-                SafetyNoticeDialog()
+            var splashVisible by rememberSaveable { mutableStateOf(savedInstanceState == null) }
+            ShiyunSplashHost(
+                visible = splashVisible,
+                onFinished = { splashVisible = false },
+            ) {
+                ComposeEmptyActivityTheme {
+                    MainScreen(
+                        incomingLink = pendingLink.value,
+                        onIncomingLinkConsumed = { pendingLink.value = null },
+                    )
+                    // 首次启动的安全提示（确认过就写标记，之后不再弹，见 SafetyNoticeDialog）
+                    SafetyNoticeDialog()
+                }
             }
         }
     }
