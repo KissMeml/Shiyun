@@ -160,9 +160,9 @@ import com.yunget.app.ui.login.UCLoginScreen
 import com.yunget.app.ui.login.XunleiLoginScreen
 import com.yunget.app.ui.login.XunleiVerifyWebViewScreen
 import com.yunget.app.ui.navigation.MainTab
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import com.yunget.app.ui.navigation.ShiyunLiquidBottomBar
 import com.yunget.app.ui.navigation.SharedBottomBar
 import com.yunget.app.ui.navigation.SharedNavigationRail
@@ -276,7 +276,7 @@ fun MainScreen(
     // 横屏时使用侧边导航栏（NavigationRail），竖屏保持底部导航栏（NavigationBar）
     val configuration = LocalConfiguration.current
     val useNavigationRail = usesNavigationRail(configuration.screenWidthDp, configuration.screenHeightDp)
-    val liquidBottomBackdrop = rememberLayerBackdrop()
+    val liquidBottomBackdrop = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.background)
     // 首次启动引导页（context 声明后检测）
     var showOnboarding by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -2855,7 +2855,8 @@ internal fun MainBottomBar(
     if (LocalAppUiStyle.current == AppUiStyle.CLASSIC) {
         SharedBottomBar(currentTab, onTabSelected, true, spatialFast())
     } else {
-        ShiyunLiquidBottomBar(currentTab, onTabSelected, backdrop)
+        val effectiveBackdrop = backdrop ?: rememberLayerBackdrop()
+        ShiyunLiquidBottomBar(currentTab, onTabSelected, effectiveBackdrop)
     }
 }
 

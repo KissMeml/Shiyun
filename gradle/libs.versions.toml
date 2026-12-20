@@ -5,18 +5,18 @@
 # （本项目 AGP 8.13）。2.4.4 依赖的 core-ktx 1.17.0 与 compose-bom 2025.12 都在本项目基线之内，
 # 不会引起任何版本升级。
 vico = "2.4.4"
-agp = "8.13.0"
-kotlin = "2.2.10"
+agp = "9.5.3"
+kotlin = "2.5.0"
 coreKtx = "1.17.0"
-lifecycleRuntimeKtx = "2.9.2"
-activityCompose = "1.11.0"
-composeBom = "2026.06.01"
+lifecycleRuntimeKtx = "2.11.1"
+activityCompose = "1.13.0"
+composeBom = "2026.12.00"
 material3Expressive = "1.5.0-alpha18"
 # 登录/解析用的 headless WebView：关闭 X-Requested-With，并在支持的设备上同步 client hints
 webkit = "1.17.1"
 
-room = "2.8.4"
-ksp = "2.2.10-2.0.2"
+room = "2.8.5"
+ksp = "2.3.16"
 material = "1.14.0"   # 官方 Material 主库，自带 com.google.android.material.color.utilities 包
 # Markdown 渲染（GitHub README 的 GFM：表格/代码高亮/图片）。
 # 0.35.0 用 Kotlin 2.1.x 编译，与本项目 Kotlin 2.1.0 兼容；0.39+ 需要 Kotlin 2.3。
@@ -37,7 +37,7 @@ cupertino = "3.3.1"
 # 元数据版本一致（2.2.0），因此**不需要再抬工具链**就能用。
 backdrop = "1.0.2"
 # MiuiX (HyperOS style Compose Multiplatform UI); 0.7.2 is built with Kotlin 2.2.x / Compose 1.9.x and works with this project toolchain.
-miuix = "0.7.2"
+miuix = "0.9.5-rc06"
 camera = "1.6.2"
 zxing = "3.5.4"
 
@@ -62,7 +62,7 @@ androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", versi
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3Expressive" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }   # Material 3 Expressive 需要此 alpha，与 compose-bom 的稳定版并存
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
@@ -76,6 +76,10 @@ cupertino = { group = "io.github.robinpcrd", name = "cupertino", version.ref = "
 
 # 液态玻璃：背景采样 + 模糊 + 折射（Kyant0/AndroidLiquidGlass 的 Maven 产物）
 backdrop = { group = "io.github.kyant0", name = "backdrop", version.ref = "backdrop" }
+miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol-android", version.ref = "miuix" }
+miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
 miuix = { module = "top.yukonga.miuix.kmp:miuix", version.ref = "miuix" }
 
 # 扫码解析：CameraX 本地取帧 + ZXing 本地解码，不上传相机画面。

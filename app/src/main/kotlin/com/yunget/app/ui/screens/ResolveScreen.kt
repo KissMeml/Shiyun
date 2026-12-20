@@ -749,7 +749,6 @@ internal fun ResolveLandingContent(
                                 onValueChange = onPwdChange,
                                 modifier = Modifier.fillMaxWidth(),
                                 label = tr("提取码", "Share code"),
-                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 cornerRadius = 16.dp,
                                 trailingIcon = {
                                     if (pwd.isNotEmpty()) {
