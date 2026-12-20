@@ -159,22 +159,39 @@ android {
         }
     }
     sourceSets {
-        getByName("main").java.srcDir(rootProject.file("shared-ui/src/main/kotlin"))
+        getByName("main").apply {
+            java.srcDir(rootProject.file("shared-ui/src/main/kotlin"))
+            kotlin.srcDir(rootProject.file("shared-ui/src/main/kotlin"))
+        }
         getByName("release").apply {
             if (nativePreviewLibraries == null) {
                 java.srcDir("src/compatEngine/kotlin")
+                kotlin.srcDir("src/compatEngine/kotlin")
             } else {
-                java.srcDirs("src/nativePreview/kotlin", turboDlPreviewSource.resolve("java"),
-                    turboDlPreviewSource.resolve("kotlin"), turboDlCorePreviewSource)
+                val extraKotlinDirs = listOf(
+                    file("src/nativePreview/kotlin"),
+                    turboDlPreviewSource.resolve("java"),
+                    turboDlPreviewSource.resolve("kotlin"),
+                    turboDlCorePreviewSource,
+                )
+                java.srcDirs(extraKotlinDirs)
+                kotlin.srcDirs(extraKotlinDirs)
                 jniLibs.srcDir(nativePreviewLibraries)
             }
         }
         getByName("debug").apply {
             if (nativePreviewLibraries == null) {
                 java.srcDir("src/compatEngine/kotlin")
+                kotlin.srcDir("src/compatEngine/kotlin")
             } else {
-                java.srcDirs("src/nativePreview/kotlin", turboDlPreviewSource.resolve("java"),
-                    turboDlPreviewSource.resolve("kotlin"), turboDlCorePreviewSource)
+                val extraKotlinDirs = listOf(
+                    file("src/nativePreview/kotlin"),
+                    turboDlPreviewSource.resolve("java"),
+                    turboDlPreviewSource.resolve("kotlin"),
+                    turboDlCorePreviewSource,
+                )
+                java.srcDirs(extraKotlinDirs)
+                kotlin.srcDirs(extraKotlinDirs)
                 jniLibs.srcDir(nativePreviewLibraries)
             }
         }
