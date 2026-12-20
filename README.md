@@ -11,7 +11,7 @@
 |---|---|---|
 | Android 7.0+ | Kotlin / Jetpack Compose / Room / TurboDL 0.6.3 | 通用 APK + arm64-v8a / armeabi-v7a / x86_64 APK（CI 测试签名） |
 | Windows 10/11 x64 | Go / MyGo / TurboDL 0.6.3 | `Shiyun-<版本>-x64-Setup.exe` 安装版 + `Shiyun-<版本>-windows-x64-portable.zip` 便携版 |
-| iOS 16+ | SwiftUI + Go 解析核心（gomobile） | `Shiyun-<版本>-unsigned.ipa`（**未签名**，用个人证书自签安装） |
+| iOS 15+ | SwiftUI + Go 解析核心（gomobile） | `Shiyun-<版本>-unsigned.ipa`（**未签名**，用个人证书自签安装） |
 
 三端构建统一在 `.github/workflows/build.yml` 完成，推送 `main`、Pull Request 或手动 `workflow_dispatch` 均可触发。本地没有 Android SDK / macOS 也不影响出包。
 

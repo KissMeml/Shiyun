@@ -8,11 +8,17 @@ struct DownloadsView: View {
     }
 }
 
+private struct ShareItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 private struct DownloadsContent: View {
     @ObservedObject var downloads: DownloadManager
+    @State private var shareItem: ShareItem?
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Group {
                 if downloads.records.isEmpty {
                     VStack(spacing: 12) {
@@ -45,6 +51,10 @@ private struct DownloadsContent: View {
                 }
             }
             .navigationTitle(L10n.t("下载", "Downloads"))
+        }
+        .navigationViewStyle(.stack)
+        .sheet(item: $shareItem) { item in
+            ShareSheet(activityItems: [item.url])
         }
     }
 
@@ -141,7 +151,9 @@ private struct DownloadsContent: View {
             .buttonStyle(.borderless)
         case .completed:
             if let url = downloads.localURL(for: record) {
-                ShareLink(item: url) {
+                Button {
+                    shareItem = ShareItem(url: url)
+                } label: {
                     Image(systemName: "square.and.arrow.up.circle.fill")
                         .font(.title2)
                 }

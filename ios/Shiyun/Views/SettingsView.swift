@@ -8,7 +8,7 @@ struct SettingsView: View {
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     Picker(L10n.t("界面语言", "Language"), selection: $model.language) {
@@ -42,10 +42,10 @@ struct SettingsView: View {
                 )
 
                 Section {
-                    LabeledContent(L10n.t("应用", "App"), value: "Shiyun 拾云")
-                    LabeledContent(L10n.t("版本", "Version"), value: "0.1.0")
+                    infoRow(L10n.t("应用", "App"), value: "Shiyun 拾云")
+                    infoRow(L10n.t("版本", "Version"), value: "0.1.0")
                     Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
-                        LabeledContent(L10n.t("项目仓库", "Repository"), value: "KissMeml/Shiyun")
+                        infoRow(L10n.t("项目仓库", "Repository"), value: "KissMeml/Shiyun")
                     }
                 } header: {
                     Text(L10n.t("关于", "About"))
@@ -66,15 +66,23 @@ struct SettingsView: View {
             }
             .navigationTitle(L10n.t("设置", "Settings"))
         }
+        .navigationViewStyle(.stack)
+    }
+
+    private func infoRow(_ title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .foregroundStyle(.secondary)
+        }
     }
 
     @ViewBuilder
     private func accountSection(title: String, footer: String, providers: [Provider]) -> some View {
         Section {
             ForEach(providers) { provider in
-                NavigationLink {
-                    AccountEditor(provider: provider)
-                } label: {
+                NavigationLink(destination: AccountEditor(provider: provider)) {
                     HStack {
                         Text(provider.displayName)
                         Spacer()
@@ -110,7 +118,7 @@ struct AccountEditor: View {
                     .font(.system(.footnote, design: .monospaced))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .scrollContentBackground(.hidden)
+                    .hideScrollContentBackground()
             } header: {
                 Text(provider.displayName)
             } footer: {
@@ -131,7 +139,7 @@ struct AccountEditor: View {
                     if checking {
                         ProgressView()
                     } else {
-                        Label(L10n.t("验证登录态", "Verify Login"), systemImage: "person.badge.shield.checkmark")
+                        Label(L10n.t("验证登录态", "Verify Login"), systemImage: "checkmark.shield")
                     }
                 }
                 .disabled(checking || value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

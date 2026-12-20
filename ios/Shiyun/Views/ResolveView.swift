@@ -5,13 +5,13 @@ struct ResolveView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 Section {
                     ZStack(alignment: .topLeading) {
                         TextEditor(text: $model.linkText)
                             .frame(minHeight: 92)
-                            .scrollContentBackground(.hidden)
+                            .hideScrollContentBackground()
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(.body)
@@ -95,9 +95,6 @@ struct ResolveView: View {
             .listStyle(.insetGrouped)
             .navigationTitle("拾云 Shiyun")
             .navigationBarTitleDisplayMode(.large)
-            .navigationDestination(for: ResolvedItem.self) { folder in
-                ShareFolderView(folder: folder)
-            }
             .toolbar {
                 if model.parsed != nil || !model.items.isEmpty {
                     ToolbarItem(placement: .navigationBarTrailing) {
@@ -106,12 +103,13 @@ struct ResolveView: View {
                 }
             }
         }
+        .navigationViewStyle(.stack)
     }
 
     @ViewBuilder
     private func row(for item: ResolvedItem) -> some View {
         if item.isFolder {
-            NavigationLink(value: item) {
+            NavigationLink(destination: ShareFolderView(folder: item)) {
                 ItemRow(item: item, isPreparing: false, onDownload: {})
             }
         } else {
@@ -155,7 +153,7 @@ struct ShareFolderView: View {
                 Section {
                     ForEach(items) { item in
                         if item.isFolder {
-                            NavigationLink(value: item) {
+                            NavigationLink(destination: ShareFolderView(folder: item)) {
                                 ItemRow(item: item, isPreparing: false, onDownload: {})
                             }
                         } else {

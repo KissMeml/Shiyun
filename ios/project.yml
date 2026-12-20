@@ -2,7 +2,7 @@ name: Shiyun
 options:
   bundleIdPrefix: com.shiyun
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "15.0"
   createIntermediateGroups: true
 settings:
   base:
