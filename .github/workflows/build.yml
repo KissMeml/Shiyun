@@ -12,6 +12,7 @@ permissions:
 env:
   APP_VERSION: "0.1.0"
   TURBODL_VERSION: "0.6.3"
+  MAVEN_LOCAL: ${{ github.workspace }}/.m2/repository
 
 jobs:
   android:
@@ -44,7 +45,7 @@ jobs:
       - name: Publish TurboDL SDK to Maven Local
         working-directory: TurboDL
         run: |
-          bash ./gradlew --no-daemon \
+          bash ./gradlew --no-daemon -Dmaven.repo.local="$MAVEN_LOCAL" \
             :turbodl-core:publishToMavenLocal \
             :turbo-plugin-runtime:publishToMavenLocal \
             :turbo-plugin-bootstrap:publishToMavenLocal \
@@ -66,7 +67,8 @@ jobs:
           EOF
       - name: Test and build Android
         run: |
-          bash ./gradlew --no-daemon :core:test :app:testReleaseUnitTest :app:verifyApkVersion \
+          find "$MAVEN_LOCAL" -maxdepth 5 -type f | head -20
+          bash ./gradlew --no-daemon -Dmaven.repo.local="$MAVEN_LOCAL" :core:test :app:testReleaseUnitTest :app:verifyApkVersion \
             -PshiyunNativePreviewLibraries="$RUNNER_TEMP/turbodl-native/android-jniLibs"
       - name: Upload APKs
         uses: actions/upload-artifact@v4
