@@ -130,7 +130,7 @@ private fun formatDriveSubtitle(
     mask: Boolean = false,
 ): String {
     val base = displayName(remark, nickname)?.let { if (mask) maskAccount(it) else it } ?: return fallback
-    return if (accountCount > 1) "$base · 共 $accountCount 个账号" else base
+    return if (accountCount > 1) tr("$base · 共 $accountCount 个账号", "$base · $accountCount accounts") else base
 }
 
 private data class DriveAccount(
@@ -308,9 +308,9 @@ fun DriveScreen(
     var hideUnlogged by remember { mutableStateOf(orderSettings.hideUnloggedDrives) }
     var showOrder by rememberSaveable { mutableStateOf(false) }
     val orderItems = listOf(
-        "quark" to "夸克网盘", "uc" to "UC 网盘", "xunlei" to "迅雷网盘",
-        "baidu" to "百度网盘", "c139" to "139 网盘", "pan123" to "123 云盘",
-        "pan115" to "115 网盘", "guangya" to "光鸭云盘", "ilanzou" to "蓝奏云优享版", "lanzou" to "蓝奏云"
+        "quark" to tr("夸克网盘", "Quark Drive"), "uc" to tr("UC 网盘", "UC Drive"), "xunlei" to tr("迅雷网盘", "Xunlei Drive"),
+        "baidu" to tr("百度网盘", "Baidu Netdisk"), "c139" to tr("139 网盘", "139 Cloud"), "pan123" to tr("123 云盘", "123 Cloud"),
+        "pan115" to tr("115 网盘", "115 Drive"), "guangya" to tr("光鸭云盘", "GuangYa Drive"), "ilanzou" to tr("蓝奏云优享版", "Lanzou Premium"), "lanzou" to tr("蓝奏云", "Lanzou Cloud")
     ) + externalDrives.map { (id, drive) -> id to drive.title }
     if (showOrder) DriveOrderDialog(
         items = orderItems, order = accountOrder,
@@ -351,72 +351,72 @@ fun DriveScreen(
     // 夸克：登录态由数据库驱动；已登录则副标题显示昵称
     val quark = DriveAccount(
         id = "quark",
-        name = "夸克网盘",
-        description = formatDriveSubtitle(quarkAccount?.remark, quarkAccount?.nickname, platformAccounts["quark"].orEmpty().size, "登录后浏览文件与下载"),
-        avatarText = "夸",
+        name = tr("夸克网盘", "Quark Drive"),
+        description = formatDriveSubtitle(quarkAccount?.remark, quarkAccount?.nickname, platformAccounts["quark"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
+        avatarText = tr("夸", "Q"),
         isLoggedIn = quarkAccount != null
     )
     val uc = DriveAccount(
         id = "uc",
-        name = "UC 网盘",
-        description = formatDriveSubtitle(ucAccount?.remark, ucAccount?.nickname, platformAccounts["uc"].orEmpty().size, "登录后浏览文件与下载"),
+        name = tr("UC 网盘", "UC Drive"),
+        description = formatDriveSubtitle(ucAccount?.remark, ucAccount?.nickname, platformAccounts["uc"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
         avatarText = "UC",
         isLoggedIn = ucAccount != null
     )
     val xunlei = DriveAccount(
         id = "xunlei",
-        name = "迅雷网盘",
-        description = formatDriveSubtitle(xunleiAccount?.remark, xunleiAccount?.nickname, platformAccounts["xunlei"].orEmpty().size, "登录后浏览文件与下载"),
-        avatarText = "迅",
+        name = tr("迅雷网盘", "Xunlei Drive"),
+        description = formatDriveSubtitle(xunleiAccount?.remark, xunleiAccount?.nickname, platformAccounts["xunlei"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
+        avatarText = tr("迅", "X"),
         isLoggedIn = xunleiAccount != null
     )
     val baidu = DriveAccount(
         id = "baidu",
-        name = "百度网盘",
-        description = formatDriveSubtitle(baiduAccount?.remark, baiduAccount?.nickname, platformAccounts["baidu"].orEmpty().size, "登录后浏览文件与下载"),
-        avatarText = "度",
+        name = tr("百度网盘", "Baidu Netdisk"),
+        description = formatDriveSubtitle(baiduAccount?.remark, baiduAccount?.nickname, platformAccounts["baidu"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
+        avatarText = tr("度", "D"),
         isLoggedIn = baiduAccount != null
     )
     val c139 = DriveAccount(
         id = "c139",
-        name = "139 网盘",
-        description = formatDriveSubtitle(c139Account?.remark, c139Account?.nickname, platformAccounts["c139"].orEmpty().size, "登录后浏览文件与下载"),
+        name = tr("139 网盘", "139 Cloud"),
+        description = formatDriveSubtitle(c139Account?.remark, c139Account?.nickname, platformAccounts["c139"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
         avatarText = "139",
         isLoggedIn = c139Account != null
     )
     val pan123 = DriveAccount(
         id = "pan123",
-        name = "123 云盘",
-        description = formatDriveSubtitle(pan123Account?.remark, pan123Account?.nickname, platformAccounts["pan123"].orEmpty().size, "登录后浏览文件与下载"),
+        name = tr("123 云盘", "123 Cloud"),
+        description = formatDriveSubtitle(pan123Account?.remark, pan123Account?.nickname, platformAccounts["pan123"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
         avatarText = "123",
         isLoggedIn = pan123Account != null
     )
     val pan115 = DriveAccount(
         id = "pan115",
-        name = "115 网盘",
-        description = formatDriveSubtitle(pan115Account?.remark, pan115Account?.nickname, platformAccounts["pan115"].orEmpty().size, "登录后浏览文件与下载"),
+        name = tr("115 网盘", "115 Drive"),
+        description = formatDriveSubtitle(pan115Account?.remark, pan115Account?.nickname, platformAccounts["pan115"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
         avatarText = "115",
         isLoggedIn = pan115Account != null
     )
     val guangya = DriveAccount(
         id = "guangya",
-        name = "光鸭云盘",
-        description = formatDriveSubtitle(guangyaAccount?.remark, guangyaAccount?.nickname, platformAccounts["guangya"].orEmpty().size, "登录后浏览文件与下载"),
-        avatarText = "光",
+        name = tr("光鸭云盘", "GuangYa Drive"),
+        description = formatDriveSubtitle(guangyaAccount?.remark, guangyaAccount?.nickname, platformAccounts["guangya"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download")),
+        avatarText = tr("光", "G"),
         isLoggedIn = guangyaAccount != null
     )
     val ilanzou = DriveAccount(
         id = "ilanzou",
-        name = "蓝奏云优享版",
-        description = formatDriveSubtitle(ilanzouAccount?.remark, ilanzouAccount?.nickname, platformAccounts["ilanzou"].orEmpty().size, "登录后浏览文件与下载", mask = true),
-        avatarText = "蓝优",
+        name = tr("蓝奏云优享版", "Lanzou Premium"),
+        description = formatDriveSubtitle(ilanzouAccount?.remark, ilanzouAccount?.nickname, platformAccounts["ilanzou"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download"), mask = true),
+        avatarText = tr("蓝优", "LY"),
         isLoggedIn = ilanzouAccount != null
     )
     val lanzou = DriveAccount(
         id = "lanzou",
-        name = "蓝奏云",
-        description = formatDriveSubtitle(lanzouAccount?.remark, lanzouAccount?.nickname, platformAccounts["lanzou"].orEmpty().size, "登录后浏览文件与下载", mask = true),
-        avatarText = "蓝",
+        name = tr("蓝奏云", "Lanzou Cloud"),
+        description = formatDriveSubtitle(lanzouAccount?.remark, lanzouAccount?.nickname, platformAccounts["lanzou"].orEmpty().size, tr("登录后浏览文件与下载", "Sign in to browse files and download"), mask = true),
+        avatarText = tr("蓝", "Blue"),
         isLoggedIn = lanzouAccount != null
     )
 
@@ -484,8 +484,8 @@ fun DriveScreen(
                 name = drive.title,
                 description = when {
                     saved && label.isNotBlank() && label != drive.title -> label
-                    saved -> "已登录 · 原生 API 接入"
-                    else -> "登录后原生浏览个人文件与高速下载"
+                    saved -> tr("已登录 · 原生 API 接入", "Signed in · Native API")
+                    else -> tr("登录后原生浏览个人文件与高速下载", "Sign in to browse personal files and fast downloads")
                 },
                 avatarText = drive.avatar,
                 isLoggedIn = saved,
@@ -888,11 +888,11 @@ private fun DriveListContent(
                 }
             }
             if (loggedIn.isNotEmpty()) {
-                item(key = "logged_in") { DriveAccountGroup("已登录", loggedIn) }
+                item(key = "logged_in") { DriveAccountGroup(tr("已登录", "Signed in"), loggedIn) }
             }
             if (!hideUnlogged && loggedOut.isNotEmpty()) {
                 item(key = "logged_out") {
-                    DriveAccountGroup(if (loggedIn.isEmpty()) "全部网盘" else "待登录", loggedOut)
+                    DriveAccountGroup(if (loggedIn.isEmpty()) tr("全部网盘", "All drives") else tr("待登录", "Not signed in"), loggedOut)
                 }
             }
             if (hideUnlogged && loggedIn.isEmpty()) {
@@ -940,13 +940,13 @@ private fun DriveOverview(loggedInCount: Int, platformCount: Int, onManageAccoun
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    "$loggedInCount / $platformCount 个平台已登录",
+                    tr("$loggedInCount / $platformCount 个平台已登录", "$loggedInCount / $platformCount providers signed in"),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
-                    if (loggedInCount == 0) "选择平台登录后浏览与下载" else "浏览文件或管理账号",
+                    if (loggedInCount == 0) tr("选择平台登录后浏览与下载", "Sign in to a provider to browse and download") else tr("浏览文件或管理账号", "Browse files or manage accounts"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
                 )
@@ -1016,12 +1016,12 @@ private fun DriveAccountCard(account: DriveAccount, quota: QuotaInfo?, onClick: 
                 Text(account.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 if (account.isLoggedIn && onMoreClick != null) {
                     IconButton(onClick = onMoreClick, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.MoreVert, contentDescription = "${account.name}账号选项", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Outlined.MoreVert, contentDescription = tr("${account.name}账号选项", "${account.name} account options"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     Icon(
                         if (account.isLoggedIn) Icons.Outlined.ChevronRight else Icons.AutoMirrored.Outlined.Login,
-                        contentDescription = if (account.isLoggedIn) "浏览文件" else "登录",
+                        contentDescription = if (account.isLoggedIn) tr("浏览文件", "Browse files") else tr("登录", "Sign in"),
                         tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)
                     )
                 }
@@ -1041,8 +1041,8 @@ private fun DriveAccountCard(account: DriveAccount, quota: QuotaInfo?, onClick: 
 private fun QuotaInlineBar(quota: QuotaInfo) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            if (quota.total > 0) "已用 ${formatBytes(quota.used)} / ${formatBytes(quota.total)}"
-            else "已用 ${formatBytes(quota.used)} · 总容量暂未获取",
+            if (quota.total > 0) tr("已用 ${formatBytes(quota.used)} / ${formatBytes(quota.total)}", "Used ${formatBytes(quota.used)} / ${formatBytes(quota.total)}")
+            else tr("已用 ${formatBytes(quota.used)} · 总容量暂未获取", "Used ${formatBytes(quota.used)} · Total capacity unavailable"),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (quota.total > 0) {
@@ -1061,15 +1061,15 @@ internal fun DrivePreviewContent() {
     val entries = remember {
         listOf(
             DriveEntry(
-                DriveAccount("quark", "夸克网盘", "工作资料 · 主账号（预览）", "夸", true),
+                DriveAccount("quark", tr("夸克网盘", "Quark Drive"), tr("工作资料 · 主账号（预览）", "Work files · Primary account (preview)"), tr("夸", "Q"), true),
                 QuotaInfo(used = 96L * 1024 * 1024 * 1024, total = 512L * 1024 * 1024 * 1024), {}, {}, {}
             ),
             DriveEntry(
-                DriveAccount("baidu", "百度网盘", "照片与日常备份（预览）", "度", true),
+                DriveAccount("baidu", tr("百度网盘", "Baidu Netdisk"), tr("照片与日常备份（预览）", "Photos & daily backup (preview)"), tr("度", "D"), true),
                 QuotaInfo(used = 320L * 1024 * 1024 * 1024, total = 1024L * 1024 * 1024 * 1024), {}, {}, {}
             ),
-            DriveEntry(DriveAccount("uc", "UC 网盘", "登录后浏览文件与下载", "UC"), null, {}, null, {}),
-            DriveEntry(DriveAccount("lanzou", "蓝奏云", "登录后浏览文件与下载", "蓝"), null, {}, null, {})
+            DriveEntry(DriveAccount("uc", tr("UC 网盘", "UC Drive"), tr("登录后浏览文件与下载", "Sign in to browse files and download"), "UC"), null, {}, null, {}),
+            DriveEntry(DriveAccount("lanzou", tr("蓝奏云", "Lanzou Cloud"), tr("登录后浏览文件与下载", "Sign in to browse files and download"), tr("蓝", "Blue")), null, {}, null, {})
         )
     }
     DriveListContent(

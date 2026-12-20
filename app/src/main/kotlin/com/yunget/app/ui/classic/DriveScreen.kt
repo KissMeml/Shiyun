@@ -111,7 +111,7 @@ private fun formatDriveSubtitle(
     mask: Boolean = false,
 ): String {
     val base = displayName(remark, nickname)?.let { if (mask) maskAccount(it) else it } ?: return fallback
-    return if (accountCount > 1) "$base · 共 $accountCount 个账号" else base
+    return if (accountCount > 1) tr("$base · 共 $accountCount 个账号", "$base · $accountCount accounts") else base
 }
 
 private data class DriveAccount(
@@ -244,9 +244,9 @@ fun DriveScreen(
     var hideUnlogged by remember { mutableStateOf(orderSettings.hideUnloggedDrives) }
     var showOrder by rememberSaveable { mutableStateOf(false) }
     val orderItems = listOf(
-        "quark" to "夸克网盘", "uc" to "UC 网盘", "xunlei" to "迅雷网盘",
-        "baidu" to "百度网盘", "c139" to "139 网盘", "pan123" to "123 云盘",
-        "pan115" to "115 网盘", "guangya" to "光鸭云盘", "ilanzou" to "蓝奏云优享版", "lanzou" to "蓝奏云"
+        "quark" to tr("夸克网盘", "Quark Drive"), "uc" to tr("UC 网盘", "UC Drive"), "xunlei" to tr("迅雷网盘", "Xunlei Drive"),
+        "baidu" to tr("百度网盘", "Baidu Netdisk"), "c139" to tr("139 网盘", "139 Cloud"), "pan123" to tr("123 云盘", "123 Cloud"),
+        "pan115" to tr("115 网盘", "115 Drive"), "guangya" to tr("光鸭云盘", "GuangYa Drive"), "ilanzou" to tr("蓝奏云优享版", "Lanzou Premium"), "lanzou" to tr("蓝奏云", "Lanzou Cloud")
     ) + externalDrives.map { (id, drive) -> id to drive.title }
     if (showOrder) DriveOrderDialog(
         items = orderItems, order = accountOrder,
@@ -287,72 +287,72 @@ fun DriveScreen(
     // 夸克：登录态由数据库驱动；已登录则副标题显示昵称
     val quark = DriveAccount(
         id = "quark",
-        name = "夸克网盘",
-        description = formatDriveSubtitle(quarkAccount?.remark, quarkAccount?.nickname, platformAccounts["quark"].orEmpty().size, "点击登录，支持解析下载"),
-        avatarText = "夸",
+        name = tr("夸克网盘", "Quark Drive"),
+        description = formatDriveSubtitle(quarkAccount?.remark, quarkAccount?.nickname, platformAccounts["quark"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
+        avatarText = tr("夸", "Q"),
         isLoggedIn = quarkAccount != null
     )
     val uc = DriveAccount(
         id = "uc",
-        name = "UC网盘",
-        description = formatDriveSubtitle(ucAccount?.remark, ucAccount?.nickname, platformAccounts["uc"].orEmpty().size, "点击登录，支持解析下载"),
+        name = tr("UC网盘", "UC Drive"),
+        description = formatDriveSubtitle(ucAccount?.remark, ucAccount?.nickname, platformAccounts["uc"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
         avatarText = "UC",
         isLoggedIn = ucAccount != null
     )
     val xunlei = DriveAccount(
         id = "xunlei",
-        name = "迅雷网盘",
-        description = formatDriveSubtitle(xunleiAccount?.remark, xunleiAccount?.nickname, platformAccounts["xunlei"].orEmpty().size, "点击登录，支持解析下载"),
-        avatarText = "迅",
+        name = tr("迅雷网盘", "Xunlei Drive"),
+        description = formatDriveSubtitle(xunleiAccount?.remark, xunleiAccount?.nickname, platformAccounts["xunlei"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
+        avatarText = tr("迅", "X"),
         isLoggedIn = xunleiAccount != null
     )
     val baidu = DriveAccount(
         id = "baidu",
-        name = "百度网盘",
-        description = formatDriveSubtitle(baiduAccount?.remark, baiduAccount?.nickname, platformAccounts["baidu"].orEmpty().size, "点击登录，支持解析下载"),
-        avatarText = "度",
+        name = tr("百度网盘", "Baidu Netdisk"),
+        description = formatDriveSubtitle(baiduAccount?.remark, baiduAccount?.nickname, platformAccounts["baidu"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
+        avatarText = tr("度", "D"),
         isLoggedIn = baiduAccount != null
     )
     val c139 = DriveAccount(
         id = "c139",
-        name = "139网盘",
-        description = formatDriveSubtitle(c139Account?.remark, c139Account?.nickname, platformAccounts["c139"].orEmpty().size, "点击登录，支持解析下载"),
+        name = tr("139网盘", "139 Drive"),
+        description = formatDriveSubtitle(c139Account?.remark, c139Account?.nickname, platformAccounts["c139"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
         avatarText = "139",
         isLoggedIn = c139Account != null
     )
     val pan123 = DriveAccount(
         id = "pan123",
-        name = "123云盘",
-        description = formatDriveSubtitle(pan123Account?.remark, pan123Account?.nickname, platformAccounts["pan123"].orEmpty().size, "点击登录，支持解析下载"),
+        name = tr("123云盘", "123 Cloud"),
+        description = formatDriveSubtitle(pan123Account?.remark, pan123Account?.nickname, platformAccounts["pan123"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
         avatarText = "123",
         isLoggedIn = pan123Account != null
     )
     val pan115 = DriveAccount(
         id = "pan115",
-        name = "115网盘",
-        description = formatDriveSubtitle(pan115Account?.remark, pan115Account?.nickname, platformAccounts["pan115"].orEmpty().size, "点击登录，支持解析下载"),
+        name = tr("115网盘", "115 Drive"),
+        description = formatDriveSubtitle(pan115Account?.remark, pan115Account?.nickname, platformAccounts["pan115"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
         avatarText = "115",
         isLoggedIn = pan115Account != null
     )
     val guangya = DriveAccount(
         id = "guangya",
-        name = "光鸭云盘",
-        description = formatDriveSubtitle(guangyaAccount?.remark, guangyaAccount?.nickname, platformAccounts["guangya"].orEmpty().size, "点击登录，支持解析下载"),
-        avatarText = "光",
+        name = tr("光鸭云盘", "GuangYa Drive"),
+        description = formatDriveSubtitle(guangyaAccount?.remark, guangyaAccount?.nickname, platformAccounts["guangya"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download")),
+        avatarText = tr("光", "G"),
         isLoggedIn = guangyaAccount != null
     )
     val ilanzou = DriveAccount(
         id = "ilanzou",
-        name = "蓝奏云优享版",
-        description = formatDriveSubtitle(ilanzouAccount?.remark, ilanzouAccount?.nickname, platformAccounts["ilanzou"].orEmpty().size, "点击登录，支持解析下载", mask = true),
-        avatarText = "蓝优",
+        name = tr("蓝奏云优享版", "Lanzou Premium"),
+        description = formatDriveSubtitle(ilanzouAccount?.remark, ilanzouAccount?.nickname, platformAccounts["ilanzou"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download"), mask = true),
+        avatarText = tr("蓝优", "LY"),
         isLoggedIn = ilanzouAccount != null
     )
     val lanzou = DriveAccount(
         id = "lanzou",
-        name = "蓝奏云",
-        description = formatDriveSubtitle(lanzouAccount?.remark, lanzouAccount?.nickname, platformAccounts["lanzou"].orEmpty().size, "点击登录，支持解析下载", mask = true),
-        avatarText = "蓝",
+        name = tr("蓝奏云", "Lanzou Cloud"),
+        description = formatDriveSubtitle(lanzouAccount?.remark, lanzouAccount?.nickname, platformAccounts["lanzou"].orEmpty().size, tr("点击登录，支持解析下载", "Tap to sign in to resolve and download"), mask = true),
+        avatarText = tr("蓝", "Blue"),
         isLoggedIn = lanzouAccount != null
     )
     val others = remember {
@@ -603,13 +603,13 @@ fun DriveScreen(
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "账号管理",
+                                        text = tr("账号管理", "Accounts"),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
                                     Text(
-                                        text = "查看各平台的全部账号，切换主账号或删除",
+                                        text = tr("查看各平台的全部账号，切换主账号或删除", "View all accounts per provider, switch primary or delete"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
@@ -675,9 +675,9 @@ fun DriveScreen(
                             name = drive.title,
                             description = when {
                                 saved && label.isNotBlank() && label != drive.title -> label
-                                drive.url == null -> "登录后浏览个人文件与下载"
-                                saved -> "网页入口已保存"
-                                else -> "使用官网登录、浏览文件与下载"
+                                drive.url == null -> tr("登录后浏览个人文件与下载", "Sign in to browse personal files and download")
+                                saved -> tr("网页入口已保存", "Web login saved")
+                                else -> tr("使用官网登录、浏览文件与下载", "Use official web to sign in, browse files and download")
                             },
                             avatarText = drive.avatar,
                             isLoggedIn = saved,
@@ -708,14 +708,14 @@ fun DriveScreen(
                 if (loggedIn.isEmpty()) {
                     item(key = "hint_not_logged_in") {
                         Text(
-                            text = "登录后即可自动携带凭证解析与下载",
+                            text = tr("登录后即可自动携带凭证解析与下载", "Sign in to automatically use credentials for resolving and downloading"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp)
                         )
                     }
                 } else {
-                    item(key = "header_logged_in") { DriveGroupLabel(if (accountOrder.isEmpty()) "已登录" else "网盘账号") }
+                    item(key = "header_logged_in") { DriveGroupLabel(if (accountOrder.isEmpty()) tr("已登录", "Signed in") else tr("网盘账号", "Drive accounts")) }
                     items(loggedIn, key = { it.account.id }) { entry ->
                         DriveAccountCard(
                             account = entry.account,
@@ -728,7 +728,7 @@ fun DriveScreen(
 
                 if (loggedOut.isNotEmpty()) {
                     item(key = "header_logged_out") {
-                        DriveGroupLabel(if (loggedIn.isEmpty()) "全部网盘" else "未登录")
+                        DriveGroupLabel(if (loggedIn.isEmpty()) tr("全部网盘", "All drives") else tr("未登录", "Not signed in"))
                     }
                     items(loggedOut, key = { it.account.id }) { entry ->
                         DriveAccountCard(
@@ -998,13 +998,13 @@ private fun DriveAccountCardContent(
             account.isLoggedIn && onMoreClick != null -> IconButton(onClick = onMoreClick) {
                 Icon(
                     imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = "更多",
+                    contentDescription = tr("更多", "More"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             account.isLoggedIn -> LoginBadge(isLoggedIn = true)
             clickable -> Text(
-                text = "去登录",
+                text = tr("去登录", "Sign in"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -1023,7 +1023,7 @@ private fun QuotaInlineBar(quota: QuotaInfo) {
     }
     Column {
         Text(
-            text = "已用 ${formatBytes(quota.used)} / ${formatBytes(quota.total)}",
+            text = tr("已用 ${formatBytes(quota.used)} / ${formatBytes(quota.total)}", "Used ${formatBytes(quota.used)} / ${formatBytes(quota.total)}"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1042,9 +1042,9 @@ private fun QuotaInlineBar(quota: QuotaInfo) {
 @Composable
 private fun LoginBadge(isLoggedIn: Boolean) {
     val (label, color) = if (isLoggedIn) {
-        "已登录" to MaterialTheme.colorScheme.primary
+        tr("已登录", "Signed in") to MaterialTheme.colorScheme.primary
     } else {
-        "未登录" to MaterialTheme.colorScheme.outline
+        tr("未登录", "Not signed in") to MaterialTheme.colorScheme.outline
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(

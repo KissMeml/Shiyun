@@ -320,17 +320,17 @@ fun CloudDriveScreen(
                         if (viewModel.multiSelectMode) {
                             // 多选模式：取消选择
                             IconButton(onClick = { viewModel.exitMultiSelect() }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "取消选择")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("取消选择", "Cancel selection"))
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "已选 ${viewModel.selected.size} 项",
+                                    text = tr("已选 ${viewModel.selected.size} 项", "${viewModel.selected.size} selected"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Medium
                                 )
                                 val allSelected = displayFiles.isNotEmpty() && viewModel.selected.size == displayFiles.size
                                 Text(
-                                    text = if (allSelected) "已全选" else "点击选择更多文件",
+                                    text = if (allSelected) tr("已全选", "All selected") else tr("点击选择更多文件", "Tap to select more files"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -339,23 +339,23 @@ fun CloudDriveScreen(
                                 onClick = { viewModel.toggleSelectAll(displayFiles) },
                                 enabled = displayFiles.isNotEmpty()
                             ) {
-                                Text(if (displayFiles.isNotEmpty() && viewModel.selected.size == displayFiles.size) "取消全选" else "全选")
+                                Text(if (displayFiles.isNotEmpty() && viewModel.selected.size == displayFiles.size) tr("取消全选", "Deselect all") else tr("全选", "Select all"))
                             }
                         } else {
                             IconButton(onClick = onExit) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "夸克网盘",
+                                    text = tr("夸克网盘", "Quark Drive"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = if (searchQuery.isBlank()) "共 ${s.files.size} 项"
-                                    else "匹配 ${displayFiles.size} / ${s.files.size} 项",
+                                    text = if (searchQuery.isBlank()) tr("共 ${s.files.size} 项", "${s.files.size} items")
+                                    else tr("匹配 ${displayFiles.size} / ${s.files.size} 项", "Matched ${displayFiles.size} / ${s.files.size} items"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -368,7 +368,7 @@ fun CloudDriveScreen(
                             IconButton(onClick = { showSearch = !showSearch }) {
                                 Icon(
                                     imageVector = Icons.Outlined.Search,
-                                    contentDescription = if (showSearch) "关闭搜索" else "搜索文件",
+                                    contentDescription = if (showSearch) tr("关闭搜索", "Close search") else tr("搜索文件", "Search files"),
                                     tint = if (showSearch) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
@@ -391,7 +391,7 @@ fun CloudDriveScreen(
                     // 可点击面包屑（多选模式下隐藏）
                     if (!viewModel.multiSelectMode) {
                         CrumbBar(
-                            rootTitle = "夸克网盘",
+                            rootTitle = tr("夸克网盘", "Quark Drive"),
                             pathNames = s.pathNames,
                             onNavigate = { level ->
                                 scrollPositions[currentDirKey] = listState.firstVisibleItemIndex
@@ -416,7 +416,7 @@ fun CloudDriveScreen(
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
                                         IconButton(onClick = { searchQuery = "" }) {
-                                            Icon(Icons.Filled.Close, contentDescription = "清空搜索")
+                                            Icon(Icons.Filled.Close, contentDescription = tr("清空搜索", "Clear search"))
                                         }
                                     }
                                 },
@@ -444,7 +444,7 @@ fun CloudDriveScreen(
             if (displayFiles.isEmpty()) {
                 item {
                     Text(
-                        text = if (s.files.isEmpty()) "此目录为空" else "未找到匹配「${searchQuery.trim()}」的文件",
+                        text = if (s.files.isEmpty()) tr("此目录为空", "This folder is empty") else tr("未找到匹配「${searchQuery.trim()}」的文件", "No files match ${searchQuery.trim()}"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -534,19 +534,19 @@ fun CloudDriveScreen(
                         busy = viewModel.isOperating || !hasSelection,
                         count = viewModel.selected.size,
                         actions = listOf(
-                            MultiSelectAction("下载", Icons.Outlined.Download, primaryTint) {
+                            MultiSelectAction(tr("下载", "Downloads"), Icons.Outlined.Download, primaryTint) {
                                 // 批量下载：保持网盘页显示处理中弹窗，不自动切页
                                 viewModel.downloadSelected()
                             },
-                            MultiSelectAction("分享", Icons.Outlined.Share, primaryTint) {
+                            MultiSelectAction(tr("分享", "Share"), Icons.Outlined.Share, primaryTint) {
                                 batchInitial = com.yunget.app.ui.screens.BatchStep.SHARE
                                 showBatchActions = true
                             },
-                            MultiSelectAction("移动", Icons.Outlined.DriveFileMove, primaryTint) {
+                            MultiSelectAction(tr("移动", "Move"), Icons.Outlined.DriveFileMove, primaryTint) {
                                 batchInitial = com.yunget.app.ui.screens.BatchStep.MOVE
                                 showBatchActions = true
                             },
-                            MultiSelectAction("删除", Icons.Outlined.Delete, errorTint) {
+                            MultiSelectAction(tr("删除", "Delete"), Icons.Outlined.Delete, errorTint) {
                                 showDeleteConfirm = true
                             }
                         )
@@ -573,7 +573,7 @@ fun CloudDriveScreen(
 
         !showDeleteConfirm -> null
 
-        viewModel.multiSelectMode -> "选中的 ${viewModel.selected.size} 项"
+        viewModel.multiSelectMode -> tr("选中的 ${viewModel.selected.size} 项", "${viewModel.selected.size} selected")
 
         else -> viewModel.actionFile?.let { "「${it.fname}」" }
 
@@ -709,7 +709,7 @@ fun CloudDriveScreen(
 
                 QuarkMoveStep(
 
-                    subtitle = "已选 ${viewModel.selected.size} 项",
+                    subtitle = tr("已选 ${viewModel.selected.size} 项", "${viewModel.selected.size} selected"),
 
                     viewModel = viewModel,
 
@@ -761,7 +761,7 @@ fun CloudDriveScreen(
 
             onDismiss = { viewModel.dismissShareResult() },
 
-            platformName = "夸克网盘"
+            platformName = tr("夸克网盘", "Quark Drive")
 
         )
 
@@ -776,7 +776,7 @@ fun CloudDriveScreen(
             confirmButton = { },
             dismissButton = {
                 TextButton(onClick = { viewModel.cancelDownload() }) {
-                    Text("中断", color = MaterialTheme.colorScheme.error)
+                    Text(tr("中断", "Stop"), color = MaterialTheme.colorScheme.error)
                 }
             },
             title = { Text(tr("处理中", "Processing")) },
@@ -785,7 +785,7 @@ fun CloudDriveScreen(
                     ShiyunLoading(modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = viewModel.folderProgress ?: "正在处理，请稍候…",
+                        text = viewModel.folderProgress ?: tr("正在处理，请稍候…", "Processing, please wait…"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }

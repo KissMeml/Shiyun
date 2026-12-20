@@ -206,7 +206,7 @@ fun DownloadScreen(
     var showDeleteAllConfirm by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) showAddDialog = true
-        else SnackbarController.show("需要存储权限才能保存到下载目录")
+        else SnackbarController.show(tr("需要存储权限才能保存到下载目录", "Storage permission is required to save to the download folder"))
     }
     // Android 9 及更早的系统仍需先申请公共下载目录写权限。
     val requestAddDownload: () -> Unit = {
@@ -254,7 +254,7 @@ fun DownloadScreen(
         onResumeAll = { viewModel.resumeAll() },
         onRetryFailed = {
             val count = viewModel.retryFailed()
-            if (count > 0) SnackbarController.show("已重新启动 $count 个失败任务")
+            if (count > 0) SnackbarController.show(tr("已重新启动 $count 个失败任务", "Restarted $count failed tasks"))
         },
         onDeleteAll = { showDeleteAllConfirm = true },
         onBatchRemove = viewModel::removeBatch,
@@ -269,7 +269,7 @@ fun DownloadScreen(
                 showAddDialog = false
                 entries.forEach { (url, name) -> viewModel.enqueue(url, name) }
                 if (entries.size > 1) {
-                    SnackbarController.show("已批量添加 ${entries.size} 个下载任务")
+                    SnackbarController.show(tr("已批量添加 ${entries.size} 个下载任务", "Added ${entries.size} download tasks"))
                 }
                 localActiveTabRequest++
             },
@@ -283,8 +283,8 @@ fun DownloadScreen(
             onInstall = onInstall, onRemove = onRemove,
             onRename = { taskId, newName ->
                 viewModel.renameCompletedTask(taskId, newName) { res ->
-                    res.onSuccess { updated -> SnackbarController.show("已重命名为 $updated") }
-                        .onFailure { err -> SnackbarController.show("重命名失败：${err.message ?: "未知错误"}") }
+                    res.onSuccess { updated -> SnackbarController.show(tr("已重命名为 $updated", "Renamed to $updated")) }
+                        .onFailure { err -> SnackbarController.show(tr("重命名失败：${err.message ?: "未知错误"}", "Rename failed: ${err.message ?: "Unknown error"}")) }
                 }
             },
             onFinishRecording = viewModel::finishRecording,
@@ -292,12 +292,12 @@ fun DownloadScreen(
             retryCooldownUntil = viewModel::retryCooldownUntil,
             onCancelWait = { taskId ->
                 viewModel.cancelWaitAndRetry(taskId)
-                SnackbarController.show("已取消等待，立即重试")
+                SnackbarController.show(tr("已取消等待，立即重试", "Wait cancelled, retrying now"))
             },
             onReplaceLink = { taskId, newUrl ->
                 viewModel.replaceTaskUrlInPlace(taskId, newUrl) { res ->
-                    res.onSuccess { SnackbarController.show("已原位换链并从断点续传") }
-                        .onFailure { err -> SnackbarController.show("换链失败：${err.message ?: "请检查链接"}") }
+                    res.onSuccess { SnackbarController.show(tr("已原位换链并从断点续传", "Link replaced and resumed from checkpoint")) }
+                        .onFailure { err -> SnackbarController.show(tr("换链失败：${err.message ?: "请检查链接"}", "Link replacement failed: ${err.message ?: "Check the link"}")) }
                 }
             },
         )
@@ -447,16 +447,16 @@ private fun DownloadPageContent(
                         },
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "退出多选")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("退出多选", "Link replacement failed: ${err.message ?: "Check the link"}"))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "已选 ${selectedIds.size} 项",
+                            text = tr("已选 ${selectedIds.size} 项", "${selectedIds.size} selected"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = if (allSelected) "当前列表已全选" else "点击或勾选任务进行批量操作",
+                            text = if (allSelected) tr("当前列表已全选", "All items on this list selected") else tr("点击或勾选任务进行批量操作", "Tap or check tasks for batch actions"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -471,7 +471,7 @@ private fun DownloadPageContent(
                             }
                         },
                     ) {
-                        Text(if (allSelected) "取消全选" else "全选")
+                        Text(if (allSelected) tr("取消全选", "Deselect all") else tr("全选", "Select all"))
                     }
                 }
             } else {
@@ -502,7 +502,7 @@ private fun DownloadPageContent(
                         modifier = Modifier.size(48.dp),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "添加下载任务")
+                        Icon(Icons.Filled.Add, contentDescription = tr("添加下载任务", "Add download"))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
@@ -523,7 +523,7 @@ private fun DownloadPageContent(
                             IconButton(onClick = {
                                 if (searchQuery.isEmpty()) showSearch = false else searchQuery = ""
                             }) {
-                                Icon(Icons.Filled.Close, contentDescription = if (searchQuery.isEmpty()) "关闭搜索" else "清空搜索")
+                                Icon(Icons.Filled.Close, contentDescription = if (searchQuery.isEmpty()) tr("关闭搜索", "Close search") else tr("清空搜索", "Clear search"))
                             }
                         },
                         singleLine = true,
@@ -777,7 +777,7 @@ private fun SelectableDownloadTaskWrapper(
             .fillMaxWidth()
             .combinedClickable(
                 onClick = { if (selectionMode) onToggleSelect() else onDetailsClick() },
-                onClickLabel = if (selectionMode) "切换选择" else "查看任务详情",
+                onClickLabel = if (selectionMode) tr("切换选择", "Toggle selection") else tr("查看任务详情", "View task details"),
                 onLongClick = { if (!selectionMode) onEnterSelection() else onToggleSelect() },
             ),
         verticalAlignment = Alignment.CenterVertically,
@@ -886,17 +886,17 @@ internal fun BatchDeleteConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("删除选中的 $count 项任务？") },
+        title = { Text(tr("删除选中的 $count 项任务？", "Delete $count selected tasks?")) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("确定删除选中的 $count 个下载任务吗？未完成任务的临时文件也会被清除。")
+                Text(tr("确定删除选中的 $count 个下载任务吗？未完成任务的临时文件也会被清除。", "Delete $count selected download tasks? Temporary files of unfinished tasks will also be removed."))
                 if (hasCompletedFile) {
                     DeleteLocalFileOption(deleteLocal) { deleteLocal = it }
                     Text(
-                        "勾选后会同时删除已保存的本地文件或文件夹，无法恢复。",
+                        tr("勾选后会同时删除已保存的本地文件或文件夹，无法恢复。", "Also deletes saved local files or folders. This cannot be undone."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -932,7 +932,7 @@ private fun DownloadTabs(
         for (done in listOf(false, true)) {
             val selected = completedTab == done
             val count = if (done) completedCount else activeCount
-            val label = if (done) "已完成" else "下载中"
+            val label = if (done) tr("已完成", "Completed") else tr("下载中", "Downloading")
             val tint = if (selected) colors.primary else colors.onSurfaceVariant
             Column(
                 modifier = Modifier.weight(1f)
@@ -998,13 +998,13 @@ private fun DownloadOverview(
         listItems.filter { it.status == DownloadTaskEntity.STATUS_DOWNLOADING }.map { it.id }.toSet()
     }
     val headline = when {
-        completedTab -> if (showSearch) "匹配 $completed 项" else "已保存"
-        listItems.isEmpty() -> "下载队列"
-        downloading > 0 -> "$downloading 项正在下载"
-        pending > 0 -> "$pending 项等待下载"
-        failed > 0 -> "$failed 项下载需要重试"
-        paused > 0 -> "$paused 项下载已暂停"
-        else -> "下载队列已完成"
+        completedTab -> if (showSearch) tr("匹配 $completed 项", "Matched $completed items") else tr("已保存", "Completed")
+        listItems.isEmpty() -> tr("下载队列", "Download queue")
+        downloading > 0 -> tr("$downloading 项正在下载", "$downloading downloading")
+        pending > 0 -> tr("$pending 项等待下载", "$pending waiting")
+        failed > 0 -> tr("$failed 项下载需要重试", "$failed need retry")
+        paused > 0 -> tr("$paused 项下载已暂停", "$paused paused")
+        else -> tr("下载队列已完成", "Download queue finished")
     }
     Row(
         Modifier.fillMaxWidth().padding(start = 4.dp),
@@ -1016,9 +1016,9 @@ private fun DownloadOverview(
             if (!completedTab && activeIds.size > 1) DownloadTotalSpeed(activeIds, stats)
             if (!completedTab) {
                 val otherStates = listOfNotNull(
-                    "等待 $pending".takeIf { downloading > 0 && pending > 0 },
-                    "失败 $failed".takeIf { downloading + pending > 0 && failed > 0 },
-                    "暂停 $paused".takeIf { downloading + pending + failed > 0 && paused > 0 },
+                    tr("等待 $pending", "Waiting $pending").takeIf { downloading > 0 && pending > 0 },
+                    tr("失败 $failed", "Failed $failed").takeIf { downloading + pending > 0 && failed > 0 },
+                    tr("暂停 $paused", "Paused $paused").takeIf { downloading + pending + failed > 0 && paused > 0 },
                 )
                 if (otherStates.isNotEmpty()) Text(
                     otherStates.joinToString(" · "),
@@ -1033,14 +1033,14 @@ private fun DownloadOverview(
             IconButton(onClick = onSearch, modifier = Modifier.size(48.dp)) {
                 Icon(
                     if (showSearch) Icons.Filled.Close else Icons.Outlined.Search,
-                    contentDescription = if (showSearch) "关闭搜索" else "搜索下载任务",
+                    contentDescription = if (showSearch) tr("关闭搜索", "Close search") else tr("搜索下载任务", "Search downloads"),
                     tint = if (showSearch) MaterialTheme.colorScheme.primary else toolbarIconTint,
                 )
             }
             IconButton(onClick = onFolder, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Outlined.Folder,
-                    contentDescription = "打开下载文件夹",
+                    contentDescription = tr("打开下载文件夹", "Open download folder"),
                     tint = toolbarIconTint,
                 )
             }
@@ -1049,7 +1049,7 @@ private fun DownloadOverview(
             IconButton(onClick = onStartSelectionMode, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Outlined.Checklist,
-                    contentDescription = "多选批量操作",
+                    contentDescription = tr("多选批量操作", "Batch actions"),
                     tint = toolbarIconTint,
                 )
             }
@@ -1058,7 +1058,7 @@ private fun DownloadOverview(
             IconButton(onClick = { showActions = true }, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Outlined.MoreVert,
-                    contentDescription = "批量操作",
+                    contentDescription = tr("批量操作", "Batch actions"),
                     tint = toolbarIconTint,
                 )
             }
@@ -1076,7 +1076,7 @@ private fun DownloadOverview(
                     })
                 }
                 if (!completedTab && failed > 0) {
-                    DropdownMenuItem(text = { Text("仅重试失败任务 ($failed)") }, onClick = {
+                    DropdownMenuItem(text = { Text(tr("仅重试失败任务 ($failed)", "Retry failed only ($failed)")) }, onClick = {
                         showActions = false
                         onRetryFailed()
                     })
@@ -1106,7 +1106,7 @@ private fun DownloadTotalSpeed(activeIds: Set<Long>, stats: StateFlow<Map<Long, 
     }
     val speed by speedFlow.collectAsState(initial = activeIds.sumOf { stats.value[it]?.speed?.coerceAtLeast(0) ?: 0L })
     Text(
-        text = "总速度 ${formatDownloadSpeed(speed)}",
+        text = tr("总速度 ${formatDownloadSpeed(speed)}", "Total speed ${formatDownloadSpeed(speed)}"),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -1125,7 +1125,7 @@ private fun DownloadFolderHeader(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = spatialFast(), label = "downloadFolderExpansion",
     )
-    val description = if (expanded) "已展开，点按收起" else "已收起，点按展开"
+    val description = if (expanded) tr("已展开，点按收起", "Expanded, tap to collapse") else tr("已收起，点按展开", "Collapsed, tap to expand")
     Surface(
         onClick = onToggle,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { stateDescription = description },
@@ -1139,7 +1139,7 @@ private fun DownloadFolderHeader(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FileNameText(folder, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = "${children.size} 个文件 · ${children.count { it.isCompleted }} 个已完成",
+                        text = tr("${children.size} 个文件 · ${children.count { it.isCompleted }} 个已完成", "${children.size} files · ${children.count { it.isCompleted }} completed"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1182,7 +1182,7 @@ private fun DownloadFolderProgress(
         }
         Text(
             text = if (progress.hasUnknownSize) {
-                "已下载 ${formatDownloadSize(progress.downloaded)} · 部分文件大小未知"
+                tr("已下载 ${formatDownloadSize(progress.downloaded)} · 部分文件大小未知", "Downloaded ${formatDownloadSize(progress.downloaded)} · Some file sizes unknown")
             } else "${formatDownloadSize(progress.downloaded)} / ${formatDownloadSize(progress.total)}",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1211,12 +1211,12 @@ private fun EmptyDownloadState(
     ) {
         Icon(Icons.Outlined.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
         Text(
-            text = if (completedTab) "还没有已完成的文件" else "暂无下载任务",
+            text = if (completedTab) tr("还没有已完成的文件", "No completed files yet") else tr("暂无下载任务", "No download tasks"),
             style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
         )
         Text(
-            text = if (completedTab) "下载完成后，文件会显示在这里，可直接打开或预览。"
-            else "解析分享链接后选择文件，或手动添加文件直链。",
+            text = if (completedTab) tr("下载完成后，文件会显示在这里，可直接打开或预览。", "Completed files appear here and can be opened or previewed directly.")
+            else tr("解析分享链接后选择文件，或手动添加文件直链。", "Resolve a share link and pick files, or add a direct link manually."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
@@ -1225,8 +1225,8 @@ private fun EmptyDownloadState(
             modifier = Modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp),
         ) {
             Text(if (hasOtherTasks) {
-                if (completedTab) "查看下载任务" else "查看已完成"
-            } else "手动添加下载")
+                if (completedTab) tr("查看下载任务", "View downloads") else tr("查看已完成", "View completed")
+            } else tr("手动添加下载", "Add download"))
         }
     }
 }
@@ -1279,9 +1279,9 @@ internal fun DownloadTaskDetails(
                 current.status == DownloadTaskEntity.STATUS_FAILED
             ) {
                 when (current.pipelineStage) {
-                    "PROCESSING" -> if (current.status == DownloadTaskEntity.STATUS_FAILED) "处理失败" else "处理中"
-                    "SAVING" -> if (current.status == DownloadTaskEntity.STATUS_FAILED) "保存失败" else "保存中"
-                    "SAVE_FAILED" -> "保存失败"
+                    "PROCESSING" -> if (current.status == DownloadTaskEntity.STATUS_FAILED) tr("处理失败", "Processing failed") else tr("处理中", "Processing")
+                    "SAVING" -> if (current.status == DownloadTaskEntity.STATUS_FAILED) tr("保存失败", "Save failed") else tr("保存中", "Saving")
+                    "SAVE_FAILED" -> tr("保存失败", "Save failed")
                     else -> null
                 }
             } else {
@@ -1292,24 +1292,24 @@ internal fun DownloadTaskDetails(
             } else {
                 DownloadTaskStatus(current.status)
             }
-            DownloadDetailField("文件名", current.fileName)
+            DownloadDetailField(tr("文件名", "File name"), current.fileName)
             val shown = if (current.totalSize > 0) current.downloadedSize.coerceIn(0, current.totalSize)
             else current.downloadedSize.coerceAtLeast(0)
             DownloadDetailField(
-                "下载进度",
+                tr("下载进度", "Download progress"),
                 if (current.totalSize > 0) "${formatDownloadSize(shown)} / ${formatDownloadSize(current.totalSize)}"
-                else "已下载 ${formatDownloadSize(shown)} · 大小未知",
+                else tr("已下载 ${formatDownloadSize(shown)} · 大小未知", "Downloaded ${formatDownloadSize(shown)} · Size unknown"),
             )
             if (current.status == DownloadTaskEntity.STATUS_DOWNLOADING) DownloadLiveStatistics(id, current.pipelineStage, stats)
             val recordingFlow = remember(stats, id) { stats.map { it[id]?.liveRecording == true }.distinctUntilChanged() }
             val recording by recordingFlow.collectAsState(initial = false)
             if (recording && current.status == DownloadTaskEntity.STATUS_DOWNLOADING) {
-                TextButton(onClick = { onFinishRecording(id) }) { Text("结束录制并保存") }
+                TextButton(onClick = { onFinishRecording(id) }) { Text(tr("结束录制并保存", "Finish recording & save")) }
             }
             DownloadDiagnosticsRows(id, stats, terminalDiagnostics(id))
-            if (current.avgSpeed > 0) DownloadDetailField("平均速度", formatDownloadSpeed(current.avgSpeed))
+            if (current.avgSpeed > 0) DownloadDetailField(tr("平均速度", "Average speed"), formatDownloadSpeed(current.avgSpeed))
             DownloadSpeedHistory(id, speedSeries)
-            if (current.errorMsg.isNotBlank()) DownloadDetailField("失败原因", current.errorMsg, isError = true)
+            if (current.errorMsg.isNotBlank()) DownloadDetailField(tr("失败原因", "Failure reason"), current.errorMsg, isError = true)
             if (current.status == DownloadTaskEntity.STATUS_FAILED) {
                 val failDiag = terminalDiagnostics(id)
                 val cooldownUntil = retryCooldownUntil(id)
@@ -1319,19 +1319,19 @@ internal fun DownloadTaskDetails(
                     retryUntilMs = cooldownUntil,
                 )
                 DownloadDetailField(
-                    "失败分类与定位",
-                    "${failInfo.category.label}（${failInfo.origin.label}） · 阶段：${failInfo.stageLabel}",
+                    tr("失败分类与定位", "Failure category & cause"),
+                    tr("${failInfo.category.label}（${failInfo.origin.label}） · 阶段：${failInfo.stageLabel}", "${failInfo.category.label} (${failInfo.origin.label}) · Stage: ${failInfo.stageLabel}"),
                     isError = true,
                 )
-                DownloadDetailField("建议下一步", failInfo.actionHint)
+                DownloadDetailField(tr("建议下一步", "Suggested next step"), failInfo.actionHint)
                 if (failInfo.retryAfterSec > 0) {
-                    DownloadDetailField("下次重试等待", "约 ${failInfo.retryAfterSec} 秒后可继续")
+                    DownloadDetailField(tr("下次重试等待", "Next retry wait"), tr("约 ${failInfo.retryAfterSec} 秒后可继续", "Continue in about ${failInfo.retryAfterSec}s"))
                 }
                 if (failInfo.category == com.yunget.app.data.download.FailureCategory.STORAGE_SPACE ||
                     failInfo.category == com.yunget.app.data.download.FailureCategory.STORAGE_PERM
                 ) {
                     val freeExt = runCatching { Environment.getExternalStorageDirectory().usableSpace }.getOrDefault(0L)
-                    DownloadDetailField("外部存储可用空间", formatDownloadSize(freeExt))
+                    DownloadDetailField(tr("外部存储可用空间", "Free external storage"), formatDownloadSize(freeExt))
                 }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1342,7 +1342,7 @@ internal fun DownloadTaskDetails(
                         FilledTonalButton(onClick = { onCancelWait(id) }) {
                             Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("取消等待立即重试")
+                            Text(tr("取消等待立即重试", "Retry now without waiting"))
                         }
                     }
                     FilledTonalButton(onClick = { showReplaceLinkDialog = true }) {
@@ -1359,7 +1359,7 @@ internal fun DownloadTaskDetails(
                             )
                             val cm = detailContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("yunget-failure", sanitized))
-                            SnackbarController.show("已复制脱敏失败原因（不含链接与文件名）")
+                            SnackbarController.show(tr("已复制脱敏失败原因（不含链接与文件名）", "Redacted failure reason copied (no links or file names)"))
                         },
                     ) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1368,12 +1368,12 @@ internal fun DownloadTaskDetails(
                     }
                 }
             }
-            DownloadDetailField("保存位置", current.savePath.ifBlank { "完成后保存到设置的下载目录" })
-            DownloadDetailField("下载地址", current.url)
-            if (current.platform.isNotBlank()) DownloadDetailField("来源", current.platform)
+            DownloadDetailField(tr("保存位置", "Save location"), current.savePath.ifBlank { tr("完成后保存到设置的下载目录", "Saved to the configured download folder on completion") })
+            DownloadDetailField(tr("下载地址", "Download URL"), current.url)
+            if (current.platform.isNotBlank()) DownloadDetailField(tr("来源", "Source"), current.platform)
             if (current.transferPolicyJson != "{}") {
                 val policyLabel = remember(current.transferPolicyJson) { TaskTransferPolicies.label(current.transferPolicyJson) }
-                DownloadDetailField("传输参数", policyLabel)
+                DownloadDetailField(tr("传输参数", "Transfer parameters"), policyLabel)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             if (current.status == DownloadTaskEntity.STATUS_COMPLETED && current.savePath.isNotBlank()) {
@@ -1424,14 +1424,14 @@ internal fun DownloadTaskDetails(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "粘贴同一文件的新高速直链后，将在原任务原地替换下载地址并保留已下载断点继续传输：",
+                        text = tr("粘贴同一文件的新高速直链后，将在原任务原地替换下载地址并保留已下载断点继续传输：", "Paste a new fast direct link for the same file to replace the download URL in place and resume from the existing checkpoint:"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedTextField(
                         value = newUrlInput,
                         onValueChange = { newUrlInput = it },
-                        label = { Text("新的 http:// 或 https:// 直链") },
+                        label = { Text(tr("新的 http:// 或 https:// 直链", "New http:// or https:// direct link")) },
                         minLines = 2,
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth(),
@@ -1463,14 +1463,14 @@ internal fun DownloadTaskDetails(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "将直接重命名已保存的文件并同步更新任务记录（请保留正确后缀名）：",
+                        text = tr("将直接重命名已保存的文件并同步更新任务记录（请保留正确后缀名）：", "Renames the saved file directly and updates the task record (keep the correct extension):"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedTextField(
                         value = renameInput,
                         onValueChange = { renameInput = it },
-                        label = { Text("新文件名") },
+                        label = { Text(tr("新文件名", "New file name")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1519,7 +1519,7 @@ internal fun FileHashCheckDialog(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            errorMsg = t.message ?: "计算文件哈希失败"
+            errorMsg = t.message ?: tr("计算文件哈希失败", "Failed to compute file hash")
         }
     }
 
@@ -1570,10 +1570,10 @@ internal fun FileHashCheckDialog(
                         ) {
                             ShiyunLoading(modifier = Modifier.size(24.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text("正在计算 MD5 / SHA-1 / SHA-256…", style = MaterialTheme.typography.bodyMedium)
+                                Text(tr("正在计算 MD5 / SHA-1 / SHA-256…", "Computing MD5 / SHA-1 / SHA-256…"), style = MaterialTheme.typography.bodyMedium)
                                 if (bytesRead > 0L) {
                                     Text(
-                                        text = "已读取 ${formatDownloadSize(bytesRead)}",
+                                        text = tr("已读取 ${formatDownloadSize(bytesRead)}", "Read ${formatDownloadSize(bytesRead)}"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -1591,15 +1591,15 @@ internal fun FileHashCheckDialog(
                             value = expectedHash,
                             onValueChange = { expectedHash = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("期望哈希（MD5 / SHA-1 / SHA-256）") },
-                            placeholder = { Text("粘贴官方提供的校验值") },
+                            label = { Text(tr("期望哈希（MD5 / SHA-1 / SHA-256）", "Expected hash (MD5 / SHA-1 / SHA-256)")) },
+                            placeholder = { Text(tr("粘贴官方提供的校验值", "Paste the official checksum")) },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             trailingIcon = {
                                 Row {
                                     if (expectedHash.isNotEmpty()) {
                                         IconButton(onClick = { expectedHash = "" }) {
-                                            Icon(Icons.Filled.Close, contentDescription = "清空")
+                                            Icon(Icons.Filled.Close, contentDescription = tr("清空", "Clear"))
                                         }
                                     } else {
                                         IconButton(onClick = {
@@ -1607,7 +1607,7 @@ internal fun FileHashCheckDialog(
                                             val clip = cm?.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
                                             if (clip.isNotBlank()) expectedHash = clip.trim()
                                         }) {
-                                            Icon(Icons.Outlined.ContentPaste, contentDescription = "粘贴")
+                                            Icon(Icons.Outlined.ContentPaste, contentDescription = tr("粘贴", "Paste"))
                                         }
                                     }
                                 }
@@ -1642,7 +1642,7 @@ internal fun FileHashCheckDialog(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Text(
-                                        text = if (matched) "✓ 校验一致（$matchedAlgo）" else "✗ 哈希不匹配",
+                                        text = if (matched) tr("✓ 校验一致（$matchedAlgo）", "✓ Checksum matches ($matchedAlgo)") else tr("✗ 哈希不匹配", "✗ Hash mismatch"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                     )
@@ -1659,12 +1659,12 @@ internal fun FileHashCheckDialog(
                 TextButton(
                     onClick = {
                         val allText = buildString {
-                            append("文件名：").append(fileName).append('\n')
+                            append(tr("文件名：", "File name:")).append(fileName).append('\n')
                             append("MD5：").append(result.md5).append('\n')
                             append("SHA-1：").append(result.sha1).append('\n')
                             append("SHA-256：").append(result.sha256)
                         }
-                        copyHashToClipboard(context, "file_hashes", allText, "三项哈希已复制")
+                        copyHashToClipboard(context, "file_hashes", allText, tr("三项哈希已复制", "All three hashes copied"))
                     },
                 ) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1689,10 +1689,10 @@ private fun HashValueRow(label: String, value: String, context: Context) {
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             IconButton(
-                onClick = { copyHashToClipboard(context, label, value, "$label 已复制") },
+                onClick = { copyHashToClipboard(context, label, value, tr("$label 已复制", "$label copied")) },
                 modifier = Modifier.size(28.dp),
             ) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = "复制 $label", modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.ContentCopy, contentDescription = tr("复制 $label", "Copy $label"), modifier = Modifier.size(16.dp))
             }
         }
         SelectionContainer {
@@ -1780,11 +1780,11 @@ private fun DownloadDiagnosticsRows(
     val diagnostics by diagnosticsFlow.collectAsState(initial = stats.value[id]?.diagnostics)
     val current = diagnostics ?: terminal ?: return
     if (current.httpProtocolDescription.isNotEmpty()) {
-        DownloadDetailField("实际 HTTP 协议", current.httpProtocolDescription)
+        DownloadDetailField(tr("实际 HTTP 协议", "Actual HTTP protocol"), current.httpProtocolDescription)
     }
-    current.lastHttpStatus?.let { DownloadDetailField("最近 HTTP 响应", it.toString()) }
-    DownloadDetailField("开始接收", formatDiagnosticsDuration(current.firstByteMillis))
-    DownloadDetailField("传输用时", formatDiagnosticsDuration(current.transferMillis))
+    current.lastHttpStatus?.let { DownloadDetailField(tr("最近 HTTP 响应", "Last HTTP response"), it.toString()) }
+    DownloadDetailField(tr("开始接收", "Started receiving"), formatDiagnosticsDuration(current.firstByteMillis))
+    DownloadDetailField(tr("传输用时", "Transfer time"), formatDiagnosticsDuration(current.transferMillis))
 }
 
 private fun formatDiagnosticsDuration(millis: Long?): String {
@@ -1792,7 +1792,7 @@ private fun formatDiagnosticsDuration(millis: Long?): String {
     val safeMillis = millis.coerceAtLeast(0L)
     if (safeMillis < 1_000L) return "$safeMillis ms"
     val seconds = String.format(Locale.ROOT, "%.1f", safeMillis / 1_000.0).removeSuffix(".0")
-    return "$seconds 秒"
+    return tr("$seconds 秒", "$seconds s")
 }
 
 /** 曲线仅在详情打开时订阅和创建，不在长列表中常驻图表。 */
@@ -1804,7 +1804,7 @@ private fun DownloadSpeedHistory(id: Long, speedSeries: StateFlow<Map<Long, List
         Text(tr("最近一分钟速度", "Speed in the last minute"), style = MaterialTheme.typography.labelLarge)
         if (samples.size >= 2) SpeedChart(samples = samples, modifier = Modifier.fillMaxWidth())
         else Text(
-            "下载开始后会显示速度曲线",
+            tr("下载开始后会显示速度曲线", "Speed chart appears once downloads start"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -1838,17 +1838,17 @@ private fun DeleteAllConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("删除全部 $taskCount 项任务？") },
+        title = { Text(tr("删除全部 $taskCount 项任务？", "Delete all $taskCount tasks?")) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("这会删除「下载」和「已完成」中的全部任务记录，并清除未完成任务的临时文件。记录无法恢复。")
+                Text(tr("这会删除「下载」和「已完成」中的全部任务记录，并清除未完成任务的临时文件。记录无法恢复。", "This removes all task records in Download and Completed, and clears temporary files of unfinished tasks. Records cannot be recovered."))
                 if (hasCompletedFile) {
                     DeleteLocalFileOption(deleteLocal) { deleteLocal = it }
                     Text(
-                        "勾选后会同时删除已保存的文件或整个文件夹，无法恢复。",
+                        tr("勾选后会同时删除已保存的文件或整个文件夹，无法恢复。", "Also deletes saved files or entire folders. This cannot be undone."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1878,7 +1878,7 @@ private fun DeleteLocalFileOption(checked: Boolean, onCheckedChange: (Boolean) -
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
-        Text("同时删除本地文件或文件夹", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(tr("同时删除本地文件或文件夹", "Also delete local files or folders"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
 
@@ -1969,11 +1969,11 @@ private fun DeleteConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("删除下载任务") },
+        title = { Text(tr("删除下载任务", "Delete download")) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "确定删除「${task.fileName}」吗？",
+                    text = tr("确定删除「${task.fileName}」吗？", "Delete \"${task.fileName}\"?"),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 if (hasLocalFile) {
@@ -1981,11 +1981,11 @@ private fun DeleteConfirmDialog(
                 }
                 Text(
                     text = if (hasLocalFile) {
-                        "勾选后将一并删除已保存的本地文件或整个文件夹，且不可恢复。"
+                        tr("勾选后将一并删除已保存的本地文件或整个文件夹，且不可恢复。", "Also deletes saved local files or the entire folder. Cannot be undone.")
                     } else if (task.status == DownloadTaskEntity.STATUS_COMPLETED) {
-                        "该任务没有已完成的本地文件。"
+                        tr("该任务没有已完成的本地文件。", "This task has no completed local file.")
                     } else {
-                        "该任务尚未完成，删除后将同时清除已下载的临时文件，且不可恢复。"
+                        tr("该任务尚未完成，删除后将同时清除已下载的临时文件，且不可恢复。", "This task is unfinished. Deleting it also clears downloaded temporary files. Cannot be undone.")
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2000,7 +2000,7 @@ private fun DeleteConfirmDialog(
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error
                 )
-            ) { Text("删除") }
+            ) { Text(tr("删除", "Delete")) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("取消", "Cancel")) }
@@ -2010,7 +2010,7 @@ private fun DeleteConfirmDialog(
 
 private fun openSavedFile(context: android.content.Context, savePath: String, fileName: String) {
     if (savePath.isBlank()) {
-        SnackbarController.show("文件不存在或已被删除")
+        SnackbarController.show(tr("文件不存在或已被删除", "File does not exist or was deleted"))
         return
     }
     runCatching {
@@ -2018,7 +2018,7 @@ private fun openSavedFile(context: android.content.Context, savePath: String, fi
             Uri.parse(savePath)
         } else {
             val file = File(savePath)
-            check(file.isFile) { "文件不存在或已被删除" }
+            check(file.isFile) { tr("文件不存在或已被删除", "File does not exist or was deleted") }
             // Android 7.0+ 禁止暴露 file:// URI，必须经 FileProvider 转 content://
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         }
@@ -2039,9 +2039,9 @@ private fun openSavedFile(context: android.content.Context, savePath: String, fi
             setDataAndType(uri, "*/*")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "打开文件"))
+        context.startActivity(Intent.createChooser(intent, tr("打开文件", "Open file")))
     }.onFailure {
-        SnackbarController.show("文件不存在或无法打开")
+        SnackbarController.show(tr("文件不存在或无法打开", "File does not exist or cannot be opened"))
     }
 }
 
@@ -2066,7 +2066,7 @@ private fun openDownloadFolder(context: android.content.Context) {
         }.isSuccess
         if (opened) return
     }
-    SnackbarController.show("未能找到可用的系统文件管理器，请手动查看 Download 目录")
+    SnackbarController.show(tr("未能找到可用的系统文件管理器，请手动查看 Download 目录", "No usable system file manager found. Please open the Download folder manually"))
 }
 
 /** 安装 APK：检查「安装未知来源应用」权限（Android 8+），若带 expectedSha256 则先校验完整性再调起系统安装器 */
@@ -2078,20 +2078,20 @@ internal fun installApk(
     expectedSha256: String? = null,
 ) {
     if (savePath.isBlank()) {
-        SnackbarController.show("文件不存在")
+        SnackbarController.show(tr("文件不存在", "File does not exist"))
         return
     }
     // Android 8+：需先授予「安装未知来源应用」
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
         !context.packageManager.canRequestPackageInstalls()
     ) {
-        SnackbarController.show("请先允许安装未知来源应用")
+        SnackbarController.show(tr("请先允许安装未知来源应用", "Please allow installing from unknown sources first"))
         val intent = Intent(
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
             Uri.parse("package:${context.packageName}")
         )
         runCatching { context.startActivity(intent) }.onFailure {
-            SnackbarController.show("无法打开设置")
+            SnackbarController.show(tr("无法打开设置", "Cannot open settings"))
         }
         return
     }
@@ -2101,7 +2101,7 @@ internal fun installApk(
                 Uri.parse(savePath)
             } else {
                 val file = File(savePath)
-                check(file.isFile) { "文件不存在或已被删除" }
+                check(file.isFile) { tr("文件不存在或已被删除", "File does not exist or was deleted") }
                 // Android 7.0+ 禁止暴露 file:// URI，必须经 FileProvider 转 content://
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             }
@@ -2109,9 +2109,9 @@ internal fun installApk(
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "安装应用"))
+            context.startActivity(Intent.createChooser(intent, tr("安装应用", "Install app")))
         }.onFailure {
-            SnackbarController.show("无法打开安装器")
+            SnackbarController.show(tr("无法打开安装器", "Cannot open installer"))
         }
     }
     if (expectedSha256.isNullOrBlank()) {
@@ -2121,7 +2121,7 @@ internal fun installApk(
     scope.launch {
         val matched = UpdateChecker.verifyFileSha256(context, savePath, expectedSha256)
         if (!matched) {
-            SnackbarController.show("安装包 SHA-256 校验失败，文件可能已损坏，已阻止安装")
+            SnackbarController.show(tr("安装包 SHA-256 校验失败，文件可能已损坏，已阻止安装", "APK SHA-256 verification failed; the file may be corrupted. Installation blocked"))
             return@launch
         }
         launchInstaller()
@@ -2154,7 +2154,7 @@ private fun AddDownloadDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text(if (isBatch) "批量添加下载任务" else "添加下载任务") },
+        title = { Text(if (isBatch) tr("批量添加下载任务", "Batch add download tasks") else tr("添加下载任务", "Add download")) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 val freeBytes = remember {
@@ -2162,9 +2162,9 @@ private fun AddDownloadDialog(
                 }
                 Text(
                     text = if (isBatch) {
-                        "已识别 ${parsedLines.size} 条链接，将自动推断文件名并批量入队。当前存储可用空间：${formatDownloadSize(freeBytes)}"
+                        tr("已识别 ${parsedLines.size} 条链接，将自动推断文件名并批量入队。当前存储可用空间：${formatDownloadSize(freeBytes)}", "Detected ${parsedLines.size} links; file names are inferred automatically and queued. Free storage: ${formatDownloadSize(freeBytes)}")
                     } else {
-                        "保存到设置的下载目录（默认 ${Environment.DIRECTORY_DOWNLOADS}），当前存储可用空间：${formatDownloadSize(freeBytes)}。支持换行粘贴多条链接批量下载。"
+                        tr("保存到设置的下载目录（默认 ${Environment.DIRECTORY_DOWNLOADS}），当前存储可用空间：${formatDownloadSize(freeBytes)}。支持换行粘贴多条链接批量下载。", "Saved to the configured download folder (default ${Environment.DIRECTORY_DOWNLOADS}). Free storage: ${formatDownloadSize(freeBytes)}. Paste multiple links on separate lines for batch download.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2213,7 +2213,7 @@ private fun AddDownloadDialog(
                     ),
                 modifier = Modifier.heightIn(min = 48.dp),
                 shape = RoundedCornerShape(16.dp)
-            ) { Text(if (isBatch) "批量下载 (${parsedLines.size})" else "开始下载") }
+            ) { Text(if (isBatch) tr("批量下载 (${parsedLines.size})", "Batch download (${parsedLines.size})") else tr("开始下载", "Start download")) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("取消", "Cancel")) }

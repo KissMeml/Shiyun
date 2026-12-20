@@ -368,7 +368,7 @@ fun SettingsScreen(
             runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
             settingsRepo.downloadDirUri = uri.toString()
             downloadDirUri = uri.toString()
-            SnackbarController.show("下载保存目录已更新")
+            SnackbarController.show(tr("下载保存目录已更新", "Download folder updated"))
         }
     }
     // 导入网盘认证文件选择器：选择后先判断是否加密备份，加密则弹密码框
@@ -386,7 +386,7 @@ fun SettingsScreen(
                     }.getOrNull()
                 }
                 if (text == null) {
-                    SnackbarController.show("读取文件失败")
+                    SnackbarController.show(tr("读取文件失败", "Failed to read file"))
                     return@launch
                 }
                 if (AuthCrypto.isEncrypted(text)) {
@@ -398,11 +398,11 @@ fun SettingsScreen(
                     val count = runCatching {
                         withContext(Dispatchers.IO) { backupManager.importJson(text) }
                     }.getOrElse { e ->
-                        SnackbarController.show("导入失败：${e.message}")
+                        SnackbarController.show(tr("导入失败：${e.message}", "Import failed: ${e.message}"))
                         return@launch
                     }
                     onAccountsRestored()
-                    SnackbarController.show("已恢复 $count 个平台的认证信息")
+                    SnackbarController.show(tr("已恢复 $count 个平台的认证信息", "Restored credentials for $count providers"))
                 }
             }
         }
@@ -484,17 +484,17 @@ fun SettingsScreen(
                         description = if (!dirHealth.first) {
                             dirHealth.second
                         } else {
-                            downloadDirUri?.let { "已自定义：${DownloadSaver.safDirDisplay(it)}" }
-                                ?: "系统默认 Download（点击自定义）"
+                            downloadDirUri?.let { tr("已自定义：${DownloadSaver.safDirDisplay(it)}", "Custom: ${DownloadSaver.safDirDisplay(it)}") }
+                                ?: tr("系统默认 Download（点击自定义）", "System default Download (tap to customize)")
                         },
                         onClick = {
                             runCatching { dirLauncher.launch(null) }
                                 .onFailure { e ->
                                     SnackbarController.show(
                                         if (e is ActivityNotFoundException) {
-                                            "本机没有可用的文件选择器，无法自定义目录"
+                                            tr("本机没有可用的文件选择器，无法自定义目录", "No file picker available on this device; cannot customize the folder")
                                         } else {
-                                            "打开目录选择器失败：${e.message ?: e::class.simpleName}"
+                                            tr("打开目录选择器失败：${e.message ?: e::class.simpleName}", "Failed to open folder picker: ${e.message ?: e::class.simpleName}")
                                         }
                                     )
                                 }
@@ -505,12 +505,12 @@ fun SettingsScreen(
                                     onClick = {
                                         downloadDirUri = null
                                         settingsRepo.downloadDirUri = null
-                                        SnackbarController.show("已恢复默认下载目录")
+                                        SnackbarController.show(tr("已恢复默认下载目录", "Restored default download folder"))
                                     },
                                     modifier = Modifier.padding(start = 8.dp)
                                 ) {
                                     Text(
-                                        text = if (!dirHealth.first) "立即修复" else "恢复默认",
+                                        text = if (!dirHealth.first) tr("立即修复", "Fix now") else tr("恢复默认", "Reset"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (!dirHealth.first) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                     )
@@ -524,19 +524,19 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Layers,
                         title = tr("同时下载任务数", "Concurrent downloads"),
-                        valueText = "$maxConcurrent 个任务",
-                        description = "同时下载 $maxConcurrent 个任务（限制后台并发，避免占满带宽）",
+                        valueText = tr("$maxConcurrent 个任务", "$maxConcurrent tasks"),
+                        description = tr("同时下载 $maxConcurrent 个任务（限制后台并发，避免占满带宽）", "Download $maxConcurrent tasks simultaneously (limit background concurrency to avoid saturating bandwidth)"),
                         onClick = { showConcurrencyDialog = true }
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Tune,
                         title = tr("最大下载线程数", "Max download threads"),
-                        valueText = if (activeConns != null) "$shownThreads 条上限 · 当前 $activeConns 条" else "$shownThreads 条连接",
+                        valueText = if (activeConns != null) tr("$shownThreads 条上限 · 当前 $activeConns 条", "$shownThreads connection limit · $activeConns active") else tr("$shownThreads 条连接", "$shownThreads connections"),
                         description = buildString {
                             append(ThreadCountAdvice.describe(shownThreads))
                             if (activeConns != null) {
-                                append("\n当前生效：$activeConns 条连接（引擎按实测吞吐自动调整）")
+                                append(tr("\n当前生效：$activeConns 条连接（引擎按实测吞吐自动调整）", "\nActive: $activeConns connections (engine adjusts based on measured throughput)"))
                             }
                         },
                         onClick = { showThreadsDialog = true }
@@ -545,13 +545,13 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Speed,
                         title = tr("速度限制与失败重试", "Speed limit & retry"),
-                        valueText = "${speedLimitText(speedLimitBps)} · 重试 ${if (retryCount == 0) "关闭" else "${retryCount}次"}",
-                        description = "限速：${speedLimitText(speedLimitBps)}（点此调整限速，长按调整重试次数）",
+                        valueText = tr("${speedLimitText(speedLimitBps)} · 重试 ${if (retryCount == 0) "关闭" else "${retryCount}次"}", "${speedLimitText(speedLimitBps)} · Retry ${if (retryCount == 0) "Off" else "${retryCount}x"}"),
+                        description = tr("限速：${speedLimitText(speedLimitBps)}（点此调整限速，长按调整重试次数）", "Speed limit: ${speedLimitText(speedLimitBps)} (tap to adjust, long-press to change retry count)"),
                         onClick = { showSpeedDialog = true },
                         onLongClick = { showRetryDialog = true },
                         trailing = {
                             TextButton(onClick = { showRetryDialog = true }) {
-                                Text("重试", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("重试", "Retry"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     )
@@ -564,25 +564,25 @@ fun SettingsScreen(
                         } else {
                             DownloadEngineRegistry.find(settingsRepo.downloadEngineId)?.displayName ?: "TurboDL"
                         },
-                        description = "切换下载引擎，或调整 HTTP、分片、连接预热、慢启动与超时",
+                        description = tr("切换下载引擎，或调整 HTTP、分片、连接预热、慢启动与超时", "Switch engine, or adjust HTTP, chunking, connection warm-up, slow start and timeouts"),
                         onClick = { showEngineAdvanced = true },
                         trailing = {
                             TextButton(onClick = { showDownloadEngine = true }) {
-                                Text("切换引擎", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("切换引擎", "Switch engine"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     )
                     SettingsDivider()
                     val conflictLabel = when (conflictPolicy) {
-                        "skip" -> "跳过保留"
-                        "overwrite" -> "直接覆盖"
-                        else -> "自动重命名"
+                        "skip" -> tr("跳过保留", "Keep existing file")
+                        "overwrite" -> tr("直接覆盖", "Overwrite")
+                        else -> tr("自动重命名", "Auto rename")
                     }
                     SettingsItem(
                         icon = Icons.Outlined.ContentCopy,
                         title = tr("文件归类、重名与自动安装", "File sorting, conflicts & auto-install"),
-                        valueText = if (expandFileRules) "收起" else "$conflictLabel${if (autoInstallApk) " · 自动装APK" else ""}",
-                        description = "按类型自动归类目录、重名冲突策略与 APK 下载完成自动安装",
+                        valueText = if (expandFileRules) tr("收起", "Collapse") else tr("$conflictLabel${if (autoInstallApk) " · 自动装APK" else ""}", "$conflictLabel${if (autoInstallApk) " · Auto-install APK" else ""}"),
+                        description = tr("按类型自动归类目录、重名冲突策略与 APK 下载完成自动安装", "Auto-sort folders by type, duplicate conflict policy and auto-install on APK completion"),
                         onClick = { expandFileRules = !expandFileRules }
                     )
                     AnimatedVisibility(
@@ -597,9 +597,9 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.FolderOpen,
                                 title = tr("按类型自动分类保存", "Sort downloads by file type"),
                                 description = if (autoCategorize) {
-                                    "已开启：视频 / 音乐 / 压缩包 / 文档 / 安装包 / 图片自动分目录保存"
+                                    tr("已开启：视频 / 音乐 / 压缩包 / 文档 / 安装包 / 图片自动分目录保存", "On: video / music / archive / document / installer / image folders are created automatically")
                                 } else {
-                                    "关闭：所有文件直接保存到当前下载目录"
+                                    tr("关闭：所有文件直接保存到当前下载目录", "Off: all files saved directly to the current download folder")
                                 },
                                 onClick = {
                                     autoCategorize = !autoCategorize
@@ -612,7 +612,7 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.ContentCopy,
                                 title = tr("重名文件处理", "Duplicate file handling"),
                                 valueText = conflictLabel,
-                                description = "遇到同名文件时：$conflictLabel（点此切换）",
+                                description = tr("遇到同名文件时：$conflictLabel（点此切换）", "On duplicate file name: $conflictLabel (tap to toggle)"),
                                 onClick = {
                                     val next = when (conflictPolicy) {
                                         "rename" -> "skip"
@@ -629,9 +629,9 @@ fun SettingsScreen(
                                 icon = Icons.Outlined.SystemUpdate,
                                 title = tr("APK 下载完成后自动安装", "Auto-install finished APKs"),
                                 description = if (autoInstallApk) {
-                                    "已开启：下载并保存完 .apk 文件后自动调起系统安装器"
+                                    tr("已开启：下载并保存完 .apk 文件后自动调起系统安装器", "On: system installer opens automatically after an .apk finishes downloading")
                                 } else {
-                                    "关闭：下载完成后需手动点击任务安装（默认）"
+                                    tr("关闭：下载完成后需手动点击任务安装（默认）", "Off: tap Install on the task manually after download (default)")
                                 },
                                 onClick = {
                                     autoInstallApk = !autoInstallApk
@@ -648,11 +648,11 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Extension,
                         title = tr("插件与插件市场", "Plugins & marketplace"),
-                        valueText = "已安装 $pluginTotal · 启用 $pluginEnabled",
+                        valueText = tr("已安装 $pluginTotal · 启用 $pluginEnabled", "$pluginTotal installed · $pluginEnabled enabled"),
                         description = if (restrictOnlineFeatures) {
-                            "当前版本存在已知安全风险，插件市场暂受限"
+                            tr("当前版本存在已知安全风险，插件市场暂受限", "This version has known security risks; plugin marketplace is limited")
                         } else {
-                            "管理已安装的 JS 解析插件，或从插件市场浏览安装"
+                            tr("管理已安装的 JS 解析插件，或从插件市场浏览安装", "Manage installed JS resolver plugins or browse & install from the marketplace")
                         },
                         onClick = { showPlugins = true },
                         trailing = {
@@ -667,7 +667,7 @@ fun SettingsScreen(
                                     showMarket = true
                                 }
                             }) {
-                                Text("市场", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("市场", "Market"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     )
@@ -677,9 +677,9 @@ fun SettingsScreen(
                         icon = Icons.Outlined.ContentPaste,
                         title = tr("自动识别剪贴板", "Detect links in clipboard"),
                         description = if (ThemeController.clipboardSuggestEnabled) {
-                            "复制分享链接后自动提示解析"
+                            tr("复制分享链接后自动提示解析", "Prompt to resolve after copying a share link")
                         } else {
-                            "已关闭，应用不再读取剪贴板"
+                            tr("已关闭，应用不再读取剪贴板", "Off; the app no longer reads the clipboard")
                         },
                         onClick = {
                             ThemeController.setClipboardSuggestEnabled(
@@ -697,9 +697,9 @@ fun SettingsScreen(
                         icon = Icons.Outlined.ContentPaste,
                         title = tr("粘贴 / 扫码后自动解析", "Resolve after paste or scan"),
                         description = if (autoResolveOnPaste) {
-                            "点击粘贴或完成扫码后直接开始解析，无需再点解析按钮"
+                            tr("点击粘贴或完成扫码后直接开始解析，无需再点解析按钮", "Start resolving right after paste or scan without tapping Resolve")
                         } else {
-                            "默认仅填入输入框，确认后再手动点击解析"
+                            tr("默认仅填入输入框，确认后再手动点击解析", "By default only fills the input; confirm before resolving")
                         },
                         onClick = {
                             autoResolveOnPaste = !autoResolveOnPaste
@@ -711,10 +711,10 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Dns,
                         title = tr("GitHub 网络镜像", "GitHub mirror"),
-                        valueText = if (mirrorDraft.isBlank()) "自动 / 直连" else mirrorDraft,
+                        valueText = if (mirrorDraft.isBlank()) tr("自动 / 直连", "Auto / Direct") else mirrorDraft,
                         description = when {
-                            mirrorDraft.isNullOrBlank() -> "未设置（直连；国内可按需填写镜像前缀）"
-                            else -> "已启用：$mirrorDraft"
+                            mirrorDraft.isNullOrBlank() -> tr("未设置（直连；国内可按需填写镜像前缀）", "Not set (direct; enter a mirror prefix if needed in China)")
+                            else -> tr("已启用：$mirrorDraft", "Enabled: $mirrorDraft")
                         },
                         onClick = { showMirrorDialog = true }
                     )
@@ -722,11 +722,11 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Dns,
                         title = tr("自定义 DNS (DoH)", "Custom DNS (DoH)"),
-                        valueText = if (dohUrl.isNullOrBlank()) "系统 DNS" else if (dohUrl == AUTO_DOH) "自动优选" else dohUrl,
+                        valueText = if (dohUrl.isNullOrBlank()) tr("系统 DNS", "System DNS") else if (dohUrl == AUTO_DOH) tr("自动优选", "Auto select") else dohUrl,
                         description = when {
-                            dohUrl == AUTO_DOH -> "自动（并发探测最快的公共 DoH）"
-                            dohUrl != null -> "已启用：$dohUrl"
-                            else -> "使用系统 DNS（点击配置 DNS over HTTPS）"
+                            dohUrl == AUTO_DOH -> tr("自动（并发探测最快的公共 DoH）", "Auto (race public DoH servers for the fastest)")
+                            dohUrl != null -> tr("已启用：$dohUrl", "Enabled: $dohUrl")
+                            else -> tr("使用系统 DNS（点击配置 DNS over HTTPS）", "Use system DNS (tap to configure DNS over HTTPS)")
                         },
                         onClick = { showDohDialog = true }
                     )
@@ -737,7 +737,7 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Palette,
                         title = tr("主题与外观", "Theme & appearance"),
-                        description = "主题色、动态色彩、对比度与深色模式",
+                        description = tr("主题色、动态色彩、对比度与深色模式", "Theme color, dynamic color, contrast and dark mode"),
                         onClick = onThemeClick
                     )
                     SettingsDivider()
@@ -748,9 +748,9 @@ fun SettingsScreen(
                         icon = Icons.Outlined.Image,
                         title = tr("列表缩略图", "List thumbnails"),
                         description = if (ThemeController.cloudThumbnails) {
-                            "图片文件在列表里显示小图（会消耗少量流量）"
+                            tr("图片文件在列表里显示小图（会消耗少量流量）", "Show thumbnails in lists (uses a little data)")
                         } else {
-                            "已关闭，列表仅显示文件图标"
+                            tr("已关闭，列表仅显示文件图标", "Off; lists show file icons only")
                         },
                         onClick = {
                             ThemeController.setCloudThumbnails(context, !ThemeController.cloudThumbnails)
@@ -764,7 +764,7 @@ fun SettingsScreen(
                         checked = keepLocked,
                         icon = Icons.Outlined.Power,
                         title = tr("锁屏后保持下载", "Keep downloading when locked"),
-                        description = "开启后下载时获取 WakeLock 维持网络，并可加入「忽略电池优化」白名单",
+                        description = tr("开启后下载时获取 WakeLock 维持网络，并可加入「忽略电池优化」白名单", "Requests a WakeLock during downloads to keep the network alive, and can join the battery optimization allowlist"),
                         onClick = {
                             keepLocked = !keepLocked
                             settingsRepo.keepDownloadWhenLocked = keepLocked
@@ -786,9 +786,9 @@ fun SettingsScreen(
                             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
                                 PackageManager.PERMISSION_GRANTED ->
-                                "未授予通知权限，下载通知将不可见（点击申请）"
-                            showSpeed -> "完整通知：进度条 + 下载速度"
-                            else -> "仅显示通知（隐藏下载速度）"
+                                tr("未授予通知权限，下载通知将不可见（点击申请）", "Notification permission not granted; download notifications will be hidden (tap to request)")
+                            showSpeed -> tr("完整通知：进度条 + 下载速度", "Full notification: progress bar + download speed")
+                            else -> tr("仅显示通知（隐藏下载速度）", "Show notification only (hide download speed)")
                         },
                         onClick = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -810,15 +810,15 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.VerifiedUser,
                         title = tr("升级自检、快照与更新策略", "Pre-upgrade checks & snapshots"),
-                        valueText = if (settingsRepo.pendingMigrationId.isNotBlank()) "待核对" else "v${MigrationPrepManager.SCHEMA_VERSION}",
-                        description = "历史任务核对、目录修复、单任务重新关联、无凭证本地快照、提醒频率与跳过版本",
+                        valueText = if (settingsRepo.pendingMigrationId.isNotBlank()) tr("待核对", "Needs review") else "v${MigrationPrepManager.SCHEMA_VERSION}",
+                        description = tr("历史任务核对、目录修复、单任务重新关联、无凭证本地快照、提醒频率与跳过版本", "Task history check, folder repair, per-task relink, credential-free local snapshot, reminder frequency and skipped versions"),
                         onClick = { showMigrationPrepDialog = true }
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Backup,
                         title = tr("网盘认证备份与 WebDAV 同步", "Credential backup & WebDAV sync"),
-                        description = "口令加密导出/导入网盘登录态，或通过 WebDAV（含坚果云）跨设备同步",
+                        description = tr("口令加密导出/导入网盘登录态，或通过 WebDAV（含坚果云）跨设备同步", "Encrypted export/import of drive sign-in states with a passphrase, or cross-device sync over WebDAV (incl. Nutstore)"),
                         onClick = { showBackupMenuDialog = true }
                     )
                     SettingsDivider()
@@ -826,10 +826,10 @@ fun SettingsScreen(
                         icon = Icons.Outlined.SystemUpdate,
                         title = tr("检查更新", "Check for updates"),
                         valueText = "v$currentVersionName",
-                        description = "优先从官网边缘源检查新版本，失败回退 GitHub",
+                        description = tr("优先从官网边缘源检查新版本，失败回退 GitHub", "Check for new versions from official edge mirror first, fall back to GitHub"),
                         onClick = {
                             scope.launch {
-                                SnackbarController.show("正在检查更新…")
+                                SnackbarController.show(tr("正在检查更新…", "Checking for updates…"))
                                 val release = runCatching {
                                     UpdateChecker.fetchLatestRelease(
                                         includePrerelease = ThemeController.acceptPrereleaseUpdate,
@@ -838,11 +838,11 @@ fun SettingsScreen(
                                 }.getOrNull()
                                 val current = UpdateChecker.currentVersion(context)
                                 if (release == null) {
-                                    SnackbarController.show("检查更新失败，请检查网络")
+                                    SnackbarController.show(tr("检查更新失败，请检查网络", "Update check failed; check your network"))
                                 } else if (UpdateChecker.compareVersions(release.tagName, current) > 0) {
                                     updateRelease = release
                                 } else {
-                                    SnackbarController.show("已是最新版本")
+                                    SnackbarController.show(tr("已是最新版本", "Already up to date"))
                                 }
                             }
                         }
@@ -851,7 +851,7 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.Analytics,
                         title = tr("匿名使用统计（已停用）", "Anonymous analytics (disabled)"),
-                        description = "仅记录功能结果和匿名安装标识，绝不包含链接、文件名、账号或 Cookie",
+                        description = tr("仅记录功能结果和匿名安装标识，绝不包含链接、文件名、账号或 Cookie", "Only feature results and anonymous install ID; never links, file names, accounts or cookies"),
                         onClick = {
                             ThemeController.setAnonymousAnalyticsEnabled(
                                 context,
@@ -872,48 +872,48 @@ fun SettingsScreen(
                 SettingsGroup(title = tr("关于拾云", "About Shiyun"), description = tr("更新内容、赞助与求星标、社区与项目致谢", "What is new, support the project and acknowledgements")) {
                     SettingsItem(
                         icon = Icons.Outlined.Campaign,
-                        title = "本版更新内容",
+                        title = tr("本版更新内容", "What's new in this version"),
                         valueText = "v$currentVersionName",
-                        description = "查看 v$currentVersionName 更新亮点、项目声明与修复清单",
+                        description = tr("查看 v$currentVersionName 更新亮点、项目声明与修复清单", "View v$currentVersionName highlights, project statement and fix list"),
                         onClick = onWhatsNewClick
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.VolunteerActivism,
-                        title = "支持开发与求星标",
-                        description = "微信 / 支付宝扫码赞赏，或前往 GitHub 为拾云与 TurboDL 点亮 Star",
+                        title = tr("支持开发与求星标", "Support development & star"),
+                        description = tr("微信 / 支付宝扫码赞赏，或前往 GitHub 为拾云与 TurboDL 点亮 Star", "Tip via WeChat / Alipay QR code, or star Shiyun and TurboDL on GitHub"),
                         onClick = onSupportClick
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.HelpOutline,
-                        title = "常见问题与公告社区",
-                        description = "平台限制说明、已修复问题与社区反馈（点击看 FAQ，右侧进社区）",
+                        title = tr("常见问题与公告社区", "FAQ & announcements/community"),
+                        description = tr("平台限制说明、已修复问题与社区反馈（点击看 FAQ，右侧进社区）", "Platform limits, fixed issues and community feedback (tap for FAQ, right side for community)"),
                         onClick = onFaqClick,
                         trailing = {
                             TextButton(onClick = onAnnouncementClick) {
-                                Text("社区", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("社区", "Community"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                        title = "实时日志与脱敏诊断导出",
-                        description = "查看实时运行日志，或预览脱敏后导出崩溃诊断记录",
+                        title = tr("实时日志与脱敏诊断导出", "Live logs & redacted diagnostics export"),
+                        description = tr("查看实时运行日志，或预览脱敏后导出崩溃诊断记录", "View live logs, or preview and export a redacted crash diagnostics report"),
                         onClick = onLogViewClick,
                         trailing = {
                             TextButton(onClick = { showLogDialog = true }) {
-                                Text("导出", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("导出", "Export"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Info,
-                        title = "关于拾云与开源致谢",
+                        title = tr("关于拾云与开源致谢", "About Shiyun & open-source credits"),
                         valueText = "TurboDL ${EngineBuildInfo.TURBO_DL_VERSION}",
-                        description = "由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨（长按打开调试菜单）",
+                        description = tr("由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨（长按打开调试菜单）", "Crafted by the maintainer with DeepSeek, ChatGPT and Gemini (long-press to open debug menu)"),
                         onClick = onAboutClick,
                         onLongClick = { showDevMenu = true }
                     )
@@ -925,11 +925,11 @@ fun SettingsScreen(
     if (showBackupMenuDialog) {
         AlertDialog(
             onDismissRequest = { showBackupMenuDialog = false },
-            title = { Text("网盘认证备份与同步") },
+            title = { Text(tr("网盘认证备份与同步", "Drive credential backup & sync")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "导出与 WebDAV 同步均采用口令加密；若只需要迁移设置与任务清单（不含登录凭证），请使用「升级自检与本地快照」。",
+                        tr("导出与 WebDAV 同步均采用口令加密；若只需要迁移设置与任务清单（不含登录凭证），请使用「升级自检与本地快照」。", "Export and WebDAV sync are passphrase-encrypted; to migrate only settings and task lists (without credentials), use Upgrade check & local snapshot."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -939,25 +939,25 @@ fun SettingsScreen(
                             showExportAuthDialog = true
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("导出加密网盘认证文件") }
+                    ) { Text(tr("导出加密网盘认证文件", "Export encrypted drive credential file")) }
                     TextButton(
                         onClick = {
                             showBackupMenuDialog = false
                             importLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("导入本地网盘认证文件") }
+                    ) { Text(tr("导入本地网盘认证文件", "Import local drive credential file")) }
                     TextButton(
                         onClick = {
                             showBackupMenuDialog = false
                             showWebDavDialog = true
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("WebDAV 加密云同步（支持坚果云）") }
+                    ) { Text(tr("WebDAV 加密云同步（支持坚果云）", "WebDAV encrypted cloud sync (supports Nutstore)")) }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showBackupMenuDialog = false }) { Text("关闭") }
+                TextButton(onClick = { showBackupMenuDialog = false }) { Text(tr("关闭", "Close")) }
             },
         )
     }
@@ -967,7 +967,7 @@ fun SettingsScreen(
             onDismiss = { showMigrationPrepDialog = false },
             onRepairDownloadDir = {
                 runCatching { dirLauncher.launch(null) }
-                    .onFailure { SnackbarController.show("无法打开目录选择器") }
+                    .onFailure { SnackbarController.show(tr("无法打开目录选择器", "Cannot open folder picker")) }
             },
         )
     }
@@ -977,11 +977,11 @@ fun SettingsScreen(
         val sanitizedPreview = remember { LogExporter.buildSanitizedPreview(context) }
         AlertDialog(
             onDismissRequest = { showLogDialog = false },
-            title = { Text("诊断预览与日志导出") },
+            title = { Text(tr("诊断预览与日志导出", "Diagnostics preview & log export")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        text = "导出前脱敏预览（已移除分享链接、文件名、凭证与账号信息）：",
+                        text = tr("导出前脱敏预览（已移除分享链接、文件名、凭证与账号信息）：", "Redacted preview before export (share links, file names, credentials and accounts removed):"),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -1004,11 +1004,11 @@ fun SettingsScreen(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                             cm.setPrimaryClip(android.content.ClipData.newPlainText("yunget-diag", sanitizedPreview))
-                            SnackbarController.show("已复制脱敏诊断预览")
+                            SnackbarController.show(tr("已复制脱敏诊断预览", "Redacted diagnostics preview copied"))
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("复制脱敏诊断预览")
+                        Text(tr("复制脱敏诊断预览", "Copy redacted diagnostics preview"))
                     }
                     TextButton(
                         onClick = {
@@ -1016,15 +1016,15 @@ fun SettingsScreen(
                             scope.launch {
                                 val file = withContext(Dispatchers.IO) { LogExporter.export(context) }
                                 if (file != null && LogExporter.share(context, file)) {
-                                    SnackbarController.show("日志已分享")
+                                    SnackbarController.show(tr("日志已分享", "Logs shared"))
                                 } else {
-                                    SnackbarController.show("导出日志失败")
+                                    SnackbarController.show(tr("导出日志失败", "Failed to export logs"))
                                 }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("分享日志（发送到其他应用）")
+                        Text(tr("分享日志（发送到其他应用）", "Share logs (send to another app)"))
                     }
                     TextButton(
                         onClick = {
@@ -1033,12 +1033,12 @@ fun SettingsScreen(
                                 val ok = withContext(Dispatchers.IO) {
                                     LogExporter.saveToDownloads(context)
                                 }
-                                SnackbarController.show(if (ok) "已保存到下载目录" else "保存失败")
+                                SnackbarController.show(if (ok) tr("已保存到下载目录", "Saved to download folder") else tr("保存失败", "Save failed"))
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("保存到下载目录")
+                        Text(tr("保存到下载目录", "Save to download folder"))
                     }
                     TextButton(
                         onClick = {
@@ -1047,17 +1047,17 @@ fun SettingsScreen(
                                 val ok = withContext(Dispatchers.IO) {
                                     LogExporter.clearLogcat()
                                 }
-                                SnackbarController.show(if (ok) "日志缓存已清空" else "清空失败")
+                                SnackbarController.show(if (ok) tr("日志缓存已清空", "Log buffer cleared") else tr("清空失败", "Clear failed"))
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("清空日志缓存（logcat -c）")
+                        Text(tr("清空日志缓存（logcat -c）", "Clear log buffer (logcat -c)"))
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLogDialog = false }) { Text("取消") }
+                TextButton(onClick = { showLogDialog = false }) { Text(tr("取消", "Cancel")) }
             }
         )
     }
@@ -1066,7 +1066,7 @@ fun SettingsScreen(
     if (showDevMenu) {
         AlertDialog(
             onDismissRequest = { showDevMenu = false },
-            title = { Text("开发调试") },
+            title = { Text(tr("开发调试", "Developer debug")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     val toggleIgnoreSsl = {
@@ -1074,7 +1074,7 @@ fun SettingsScreen(
                         settingsRepo.ignoreSslCert = ignoreSsl
                         HttpClients.ignoreSsl = ignoreSsl
                         SnackbarController.show(
-                            if (ignoreSsl) "已忽略 SSL 证书校验（抓包模式）" else "已恢复 SSL 证书校验"
+                            if (ignoreSsl) tr("已忽略 SSL 证书校验（抓包模式）", "SSL verification disabled (capture mode)") else tr("已恢复 SSL 证书校验", "SSL certificate verification restored")
                         )
                     }
                     val rowShape = MaterialTheme.shapes.medium
@@ -1092,12 +1092,12 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "忽略 SSL 证书",
+                                text = tr("忽略 SSL 证书", "Ignore SSL certificates"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = if (ignoreSsl) "已开启：所有网络请求不校验证书（抓包用）" else "已关闭：正常校验证书",
+                                text = if (ignoreSsl) tr("已开启：所有网络请求不校验证书（抓包用）", "On: all network requests skip certificate verification (for packet capture)") else tr("已关闭：正常校验证书", "Off: certificates verified normally"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1106,7 +1106,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "开启后所有 API 与下载请求将忽略 SSL 证书校验，便于配合抓包调试。请勿在日常使用中开启，存在中间人攻击风险。",
+                        text = tr("开启后所有 API 与下载请求将忽略 SSL 证书校验，便于配合抓包调试。请勿在日常使用中开启，存在中间人攻击风险。", "When enabled, all API and download requests ignore SSL certificate verification for packet capture debugging. Do not enable for daily use; this exposes you to man-in-the-middle attacks."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1123,15 +1123,15 @@ fun SettingsScreen(
                                     )
                                 }.getOrNull()
                                 updateRelease = release ?: UpdateChecker.Release(
-                                    tagName = "v${UpdateChecker.currentVersion(context)}（预览）",
-                                    body = "这是调试预览弹窗，用于查看更新弹窗 UI（含镜像站下载按钮）。",
+                                    tagName = tr("v${UpdateChecker.currentVersion(context)}（预览）", "v${UpdateChecker.currentVersion(context)} (preview)"),
+                                    body = tr("这是调试预览弹窗，用于查看更新弹窗 UI（含镜像站下载按钮）。", "This is a debug preview dialog showing the update dialog UI (including the mirror download button)."),
                                     assets = emptyList(),
                                     publishedAt = ""
                                 )
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("显示检查更新弹窗") }
+                    ) { Text(tr("显示检查更新弹窗", "Show update check dialog")) }
 
                     Spacer(modifier = Modifier.height(12.dp))
                     // 直链输入框（可空）：留空则自动从最近任务里挑一条可用的。
@@ -1141,8 +1141,8 @@ fun SettingsScreen(
                         value = diagUrlInput,
                         onValueChange = { diagUrlInput = it.trim() },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("诊断用直链（留空则用最近任务）") },
-                        placeholder = { Text("粘贴一条当前有效的下载直链") },
+                        label = { Text(tr("诊断用直链（留空则用最近任务）", "Diagnostic direct link (leave empty to use recent task)")) },
+                        placeholder = { Text(tr("粘贴一条当前有效的下载直链", "Paste a currently valid download link")) },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium
                     )
@@ -1161,20 +1161,20 @@ fun SettingsScreen(
                                     runCatching { onConnectionDiagnose(diagUrlInput.takeIf { it.isNotBlank() }) }
                                         .onFailure { e ->
                                             SnackbarController.show(
-                                                "诊断启动失败：${e.message ?: e::class.simpleName}"
+                                                tr("诊断启动失败：${e.message ?: e::class.simpleName}", "Diagnostics failed to start: ${e.message ?: e::class.simpleName}")
                                             )
                                         }
                                 }
-                                SnackbarController.show("连接数诊断已开始（约 1 分钟），跑完会提示")
+                                SnackbarController.show(tr("连接数诊断已开始（约 1 分钟），跑完会提示", "Connection diagnostics started (about 1 minute); will notify when done"))
                             }
                         },
                         enabled = !diagRunning,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            if (diagRunning) "连接数诊断运行中…（约 1 分钟）"
-                            else if (diagUrlInput.isNotBlank()) "连接数诊断（用上方直链）"
-                            else "连接数诊断（用最近任务）"
+                            if (diagRunning) tr("连接数诊断运行中…（约 1 分钟）", "Connection diagnostics running… (about 1 minute)")
+                            else if (diagUrlInput.isNotBlank()) tr("连接数诊断（用上方直链）", "Connection diagnostics (use link above)")
+                            else tr("连接数诊断（用最近任务）", "Connection diagnostics (use recent task)")
                         )
                     }
                     // 进度/完成状态：必须一直可见，用户才能知道"跑完了没有"。
@@ -1196,24 +1196,24 @@ fun SettingsScreen(
                                     runCatching { onConcurrentDiagnose() }
                                         .onFailure { e ->
                                             SnackbarController.show(
-                                                "诊断启动失败：${e.message ?: e::class.simpleName}"
+                                                tr("诊断启动失败：${e.message ?: e::class.simpleName}", "Diagnostics failed to start: ${e.message ?: e::class.simpleName}")
                                             )
                                         }
                                 }
-                                SnackbarController.show("并发任务诊断已开始（约 1 分钟），跑完会提示")
+                                SnackbarController.show(tr("并发任务诊断已开始（约 1 分钟），跑完会提示", "Concurrent task diagnostics started (about 1 minute); will notify when done"))
                             }
                         },
                         enabled = !diagRunning,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (diagRunning) "运行中…" else "并发任务诊断（1/2/3 任务并行）")
+                        Text(if (diagRunning) tr("运行中…", "Running…") else tr("并发任务诊断（1/2/3 任务并行）", "Concurrent task diagnostics (1/2/3 parallel tasks)"))
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "并发任务诊断看「多开任务能不能叠加速度」。" +
-                            "注意：本扫描固定每任务连接数，任务数增加时**总连接数也在增加**；" +
-                            "判读会同时对照两者——增益与连接数同步＝提速来自连接；" +
-                            "连接数涨而吞吐不动＝限速按 IP/账户（换来源才有用）。",
+                        text = tr("并发任务诊断看「多开任务能不能叠加速度」。", "Concurrent task diagnostics check whether running multiple tasks adds up speed.") +
+                            tr("注意：本扫描固定每任务连接数，任务数增加时**总连接数也在增加**；", "Note: this scan keeps connections per task fixed; as tasks increase, **total connections increase**;") +
+                            tr("判读会同时对照两者——增益与连接数同步＝提速来自连接；", "The verdict compares both — speed up with connections = speedup from connections;") +
+                            tr("连接数涨而吞吐不动＝限速按 IP/账户（换来源才有用）。", "Connections rise but throughput stays flat = per-IP/account throttling (change source to help)."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1223,30 +1223,30 @@ fun SettingsScreen(
                         enabled = diagResult != null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (diagResult == null) "查看上次诊断结果（暂无）" else "查看/分享上次诊断结果")
+                        Text(if (diagResult == null) tr("查看上次诊断结果（暂无）", "View last diagnostics result (none)") else tr("查看/分享上次诊断结果", "View/share last diagnostics result"))
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "只改连接数、每档只跑 15 秒即取消，不会下完整个文件。" +
-                            "结果用于判断服务器是「每连接限速」还是「按 IP 聚合限速」还是「对并发有惩罚」。" +
-                            "结果会同时落到文件与日志里。",
+                        text = tr("只改连接数、每档只跑 15 秒即取消，不会下完整个文件。", "Changes only connection count, cancels after 15 seconds per step; never downloads the whole file.") +
+                            tr("结果用于判断服务器是「每连接限速」还是「按 IP 聚合限速」还是「对并发有惩罚」。", "The result tells whether the server throttles per connection, aggregates by IP, or penalizes concurrency.") +
+                            tr("结果会同时落到文件与日志里。", "Results are also written to a file and logs."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDevMenu = false }) { Text("关闭") }
+                TextButton(onClick = { showDevMenu = false }) { Text(tr("关闭", "Close")) }
             }
         )
     }
 
     // 连接数诊断结果：可选择复制、可直接分享（发给别人/发给自己都行）
     if (showDiagResultDialog) {
-        val text = diagResult ?: "(暂无结果)"
+        val text = diagResult ?: tr("(暂无结果)", "(No results yet)")
         AlertDialog(
             onDismissRequest = { showDiagResultDialog = false },
-            title = { Text("连接数诊断结果") },
+            title = { Text(tr("连接数诊断结果", "Connection diagnostics result")) },
             text = {
                 Column(
                     modifier = Modifier
@@ -1266,22 +1266,22 @@ fun SettingsScreen(
                     TextButton(onClick = {
                         val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                             as android.content.ClipboardManager
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("连接数诊断", text))
-                        SnackbarController.show("已复制诊断结果")
-                    }) { Text("复制") }
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText(tr("连接数诊断", "Connection diagnostics"), text))
+                        SnackbarController.show(tr("已复制诊断结果", "Diagnostics result copied"))
+                    }) { Text(tr("复制", "Copy")) }
                     TextButton(onClick = {
                         val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_SUBJECT, "拾云 · 连接数诊断结果")
+                            putExtra(android.content.Intent.EXTRA_SUBJECT, tr("拾云 · 连接数诊断结果", "Shiyun · Connection diagnostics result"))
                             putExtra(android.content.Intent.EXTRA_TEXT, text)
                         }
                         runCatching {
                             context.startActivity(
-                                android.content.Intent.createChooser(send, "分享诊断结果")
+                                android.content.Intent.createChooser(send, tr("分享诊断结果", "Share diagnostics result"))
                             )
                         }
-                    }) { Text("分享") }
-                    TextButton(onClick = { showDiagResultDialog = false }) { Text("关闭") }
+                    }) { Text(tr("分享", "Share")) }
+                    TextButton(onClick = { showDiagResultDialog = false }) { Text(tr("关闭", "Close")) }
                 }
             }
         )
@@ -1305,17 +1305,17 @@ fun SettingsScreen(
                             targetApk = apk,
                             preferGhProxy = false,
                             onFallbackFullApk = { reason ->
-                                SnackbarController.show("增量更新未命中（$reason），已自动回退下载完整安装包")
+                                SnackbarController.show(tr("增量更新未命中（$reason），已自动回退下载完整安装包", "Incremental update missed ($reason); fall back to full package download"))
                                 onDownloadUpdateApk(plan.primaryUrl, apk.name, plan.fallbackUrl, plan.altSources, plan.expectedSha256)
                             },
                         )
                     } else {
                         onDownloadUpdateApk(plan.primaryUrl, apk.name, plan.fallbackUrl, plan.altSources, plan.expectedSha256)
-                        SnackbarController.show("已加入下载 ${apk.name}")
+                        SnackbarController.show(tr("已加入下载 ${apk.name}", "Added to downloads: ${apk.name}"))
                     }
                 } else {
                     val hasAnyApk = release.assets.any { it.name.endsWith(".apk", ignoreCase = true) }
-                    SnackbarController.show(if (hasAnyApk) "当前设备架构暂无匹配 APK" else "未找到 APK 下载链接")
+                    SnackbarController.show(if (hasAnyApk) tr("当前设备架构暂无匹配 APK", "No matching APK for this device architecture") else tr("未找到 APK 下载链接", "No APK download link found"))
                 }
             },
             onDownloadMirror = {
@@ -1331,17 +1331,17 @@ fun SettingsScreen(
                             targetApk = apk,
                             preferGhProxy = true,
                             onFallbackFullApk = { reason ->
-                                SnackbarController.show("增量更新未命中（$reason），已自动回退镜像站下载完整安装包")
+                                SnackbarController.show(tr("增量更新未命中（$reason），已自动回退镜像站下载完整安装包", "Incremental update missed ($reason); fall back to mirror full package download"))
                                 onDownloadUpdateApk(plan.primaryUrl, apk.name, plan.fallbackUrl, plan.altSources, plan.expectedSha256)
                             },
                         )
                     } else {
                         onDownloadUpdateApk(plan.primaryUrl, apk.name, plan.fallbackUrl, plan.altSources, plan.expectedSha256)
-                        SnackbarController.show("已通过镜像站加入下载 ${apk.name}")
+                        SnackbarController.show(tr("已通过镜像站加入下载 ${apk.name}", "Added via mirror: ${apk.name}"))
                     }
                 } else {
                     val hasAnyApk = release.assets.any { it.name.endsWith(".apk", ignoreCase = true) }
-                    SnackbarController.show(if (hasAnyApk) "当前设备架构暂无匹配 APK" else "未找到 APK 下载链接")
+                    SnackbarController.show(if (hasAnyApk) tr("当前设备架构暂无匹配 APK", "No matching APK for this device architecture") else tr("未找到 APK 下载链接", "No APK download link found"))
                 }
             },
             onLater = { updateRelease = null },
@@ -1360,7 +1360,7 @@ fun SettingsScreen(
         val threadColumns = if (LocalDensity.current.fontScale > 1.2f) 1 else 2
         AlertDialog(
             onDismissRequest = { showThreadsDialog = false },
-            title = { Text("下载线程数") },
+            title = { Text(tr("下载线程数", "Download threads")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
@@ -1410,10 +1410,10 @@ fun SettingsScreen(
                     providerSafeCapEnabled = settingsRepo.providerSafeCapEnabled
                     providerThreadOverrides = settingsRepo.providerThreadOverrides
                     showProviderConcurrencyDialog = true
-                }) { Text("分网盘快捷调节") }
+                }) { Text(tr("分网盘快捷调节", "Per-drive quick adjustment")) }
             },
             dismissButton = {
-                TextButton(onClick = { showThreadsDialog = false }) { Text("关闭") }
+                TextButton(onClick = { showThreadsDialog = false }) { Text(tr("关闭", "Close")) }
             }
         )
     }
@@ -1439,7 +1439,7 @@ fun SettingsScreen(
                 providerThreadOverrides = emptyMap()
                 settingsRepo.providerSafeCapEnabled = true
                 settingsRepo.providerThreadOverrides = emptyMap()
-                SnackbarController.show("已恢复全部分网盘默认安全并发")
+                SnackbarController.show(tr("已恢复全部分网盘默认安全并发", "All per-drive safe concurrency limits restored"))
             },
             onDismiss = { showProviderConcurrencyDialog = false },
         )
@@ -1499,7 +1499,7 @@ fun SettingsScreen(
                         withContext(Dispatchers.IO) { backupManager.export(password, onlyLoggedIn) }
                     }.getOrNull()
                     if (content == null) {
-                        SnackbarController.show("导出失败")
+                        SnackbarController.show(tr("导出失败", "Export failed"))
                         return@launch
                     }
                     val encrypted = true
@@ -1508,9 +1508,9 @@ fun SettingsScreen(
                     }
                     SnackbarController.show(
                         if (saved) {
-                            if (encrypted) "已加密导出到下载目录" else "已导出到下载目录"
+                            if (encrypted) tr("已加密导出到下载目录", "Exported encrypted to download folder") else tr("已导出到下载目录", "Exported to download folder")
                         } else {
-                            "导出失败"
+                            tr("导出失败", "Export failed")
                         }
                     )
                 }
@@ -1534,14 +1534,14 @@ fun SettingsScreen(
                         val count = try {
                             withContext(Dispatchers.IO) { backupManager.import(content, password) }
                         } catch (e: javax.crypto.AEADBadTagException) {
-                            SnackbarController.show("密码错误，解密失败")
+                            SnackbarController.show(tr("密码错误，解密失败", "Wrong password; decryption failed"))
                             return@launch
                         } catch (e: Exception) {
-                            SnackbarController.show("导入失败：${e.message}")
+                            SnackbarController.show(tr("导入失败：${e.message}", "Import failed: ${e.message}"))
                             return@launch
                         }
                         onAccountsRestored()
-                        SnackbarController.show("已恢复 $count 个平台的认证信息")
+                        SnackbarController.show(tr("已恢复 $count 个平台的认证信息", "Restored credentials for $count providers"))
                     }
                 }
             }
@@ -1554,7 +1554,7 @@ fun SettingsScreen(
         val options = listOf(1, 2, 3, 5, 8)
         AlertDialog(
             onDismissRequest = { showConcurrencyDialog = false },
-            title = { Text("最大同时下载任务数") },
+            title = { Text(tr("最大同时下载任务数", "Max concurrent downloads")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     options.forEach { v ->
@@ -1571,13 +1571,13 @@ fun SettingsScreen(
                                 }
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("同时下载 $v 个任务", style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("同时下载 $v 个任务", "Download $v tasks simultaneously"), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showConcurrencyDialog = false }) { Text("取消") }
+                TextButton(onClick = { showConcurrencyDialog = false }) { Text(tr("取消", "Cancel")) }
             }
         )
     }
@@ -1602,7 +1602,7 @@ fun SettingsScreen(
         }
         AlertDialog(
             onDismissRequest = { showSpeedDialog = false },
-            title = { Text("下载速度限制") },
+            title = { Text(tr("下载速度限制", "Download speed limit")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     presets.forEach { v ->
@@ -1616,7 +1616,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (v == 0L) "不限速" else speedLimitText(v),
+                                text = if (v == 0L) tr("不限速", "Unlimited") else speedLimitText(v),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -1645,7 +1645,7 @@ fun SettingsScreen(
                                 tempSelected = -1L
                             },
                             modifier = Modifier.weight(1f),
-                            label = { Text("自定义 KB/s") },
+                            label = { Text(tr("自定义 KB/s", "Custom KB/s")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true
                         )
@@ -1671,10 +1671,10 @@ fun SettingsScreen(
                         // 未做任何选择：保持当前值
                         showSpeedDialog = false
                     }
-                ) { Text("确定") }
+                ) { Text(tr("确定", "OK")) }
             },
             dismissButton = {
-                TextButton(onClick = { showSpeedDialog = false }) { Text("取消") }
+                TextButton(onClick = { showSpeedDialog = false }) { Text(tr("取消", "Cancel")) }
             }
         )
     }
@@ -1684,7 +1684,7 @@ fun SettingsScreen(
         val options = listOf(0, 1, 2, 3, 5, 8, 10)
         AlertDialog(
             onDismissRequest = { showRetryDialog = false },
-            title = { Text("失败自动重试") },
+            title = { Text(tr("失败自动重试", "Auto-retry on failure")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     options.forEach { v ->
@@ -1702,7 +1702,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (v == 0) "不自动重试" else "失败后自动重试 $v 次",
+                                text = if (v == 0) tr("不自动重试", "Do not auto-retry") else tr("失败后自动重试 $v 次", "Auto-retry $v times on failure"),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -1710,7 +1710,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showRetryDialog = false }) { Text("取消") }
+                TextButton(onClick = { showRetryDialog = false }) { Text(tr("取消", "Cancel")) }
             }
         )
     }
@@ -1721,12 +1721,12 @@ fun SettingsScreen(
 
     if (showDohDialog) {
         val presets = listOf(
-            "" to "不使用（系统 DNS）",
-            AUTO_DOH to "自动（推荐：并发探测最快的公共 DoH）",
-            "https://dns.alidns.com/dns-query" to "阿里 DoH（国内快）",
-            "https://doh.pub/dns-query" to "腾讯 DoH（国内快）",
-            "https://dns.google/dns-query" to "Google DoH（境外）",
-            "https://cloudflare-dns.com/dns-query" to "Cloudflare DoH（境外）",
+            "" to tr("不使用（系统 DNS）", "None (system DNS)"),
+            AUTO_DOH to tr("自动（推荐：并发探测最快的公共 DoH）", "Auto (recommended: race public DoH)"),
+            "https://dns.alidns.com/dns-query" to tr("阿里 DoH（国内快）", "Ali DoH (fast in China)"),
+            "https://doh.pub/dns-query" to tr("腾讯 DoH（国内快）", "Tencent DoH (fast in China)"),
+            "https://dns.google/dns-query" to tr("Google DoH（境外）", "Google DoH (outside China)"),
+            "https://cloudflare-dns.com/dns-query" to tr("Cloudflare DoH（境外）", "Cloudflare DoH (outside China)"),
         )
         // -1 = 自定义档位哨兵；null = 未操作
         var tempPick by remember { mutableStateOf<Int?>(null) }
@@ -1743,11 +1743,11 @@ fun SettingsScreen(
         }
         AlertDialog(
             onDismissRequest = { showDohDialog = false },
-            title = { Text("自定义 DNS (DoH)") },
+            title = { Text(tr("自定义 DNS (DoH)", "Custom DNS (DoH)")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        text = "下载请求改用加密 DNS 解析域名，可绕过本地 DNS 污染、提升解析速度。仅影响下载引擎，不影响其他应用。",
+                        text = tr("下载请求改用加密 DNS 解析域名，可绕过本地 DNS 污染、提升解析速度。仅影响下载引擎，不影响其他应用。", "Use encrypted DNS for download host resolution to bypass local DNS poisoning and speed up resolution. Affects only the download engine, not other apps."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1796,7 +1796,7 @@ fun SettingsScreen(
                                 tempPick = -1
                             },
                             modifier = Modifier.weight(1f),
-                            label = { Text("自定义 DoH URL") },
+                            label = { Text(tr("自定义 DoH URL", "Custom DoH URL")) },
                             placeholder = { Text("https://…/dns-query") },
                             isError = dohError != null,
                             singleLine = true
@@ -1827,7 +1827,7 @@ fun SettingsScreen(
                             pick == -1 || (pick == null && isCustom) -> {
                                 val trimmed = customUrl.trim()
                                 if (!trimmed.startsWith("https://", ignoreCase = true) || trimmed.length <= "https://".length) {
-                                    val msg = "自定义 DoH 地址必须以 https:// 开头"
+                                    val msg = tr("自定义 DoH 地址必须以 https:// 开头", "Custom DoH address must start with https://")
                                     dohError = msg
                                     SnackbarController.show(msg)
                                 } else {
@@ -1840,10 +1840,10 @@ fun SettingsScreen(
                             else -> showDohDialog = false
                         }
                     }
-                ) { Text("确定") }
+                ) { Text(tr("确定", "OK")) }
             },
             dismissButton = {
-                TextButton(onClick = { showDohDialog = false }) { Text("取消") }
+                TextButton(onClick = { showDohDialog = false }) { Text(tr("取消", "Cancel")) }
             }
         )
     }
@@ -1852,10 +1852,10 @@ fun SettingsScreen(
     if (showBatteryDialog) {
         AlertDialog(
             onDismissRequest = { showBatteryDialog = false },
-            title = { Text("保持后台下载") },
+            title = { Text(tr("保持后台下载", "Keep downloading in background")) },
             text = {
                 Text(
-                    text = "为确保锁屏后下载不中断，建议将拾云加入「忽略电池优化」白名单。是否前往系统设置？",
+                    text = tr("为确保锁屏后下载不中断，建议将拾云加入「忽略电池优化」白名单。是否前往系统设置？", "To keep downloads running when the screen is locked, add Shiyun to the battery optimization allowlist. Open system settings?"),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -1872,10 +1872,10 @@ fun SettingsScreen(
                             )
                         }
                     }
-                ) { Text("前往设置") }
+                ) { Text(tr("前往设置", "Open settings")) }
             },
             dismissButton = {
-                TextButton(onClick = { showBatteryDialog = false }) { Text("暂不") }
+                TextButton(onClick = { showBatteryDialog = false }) { Text(tr("暂不", "Not now")) }
             }
         )
     }
@@ -1893,7 +1893,7 @@ fun SettingsScreen(
                 if (trimmed.isNotEmpty()) {
                     val scheme = trimmed.substringBefore(':', "").lowercase()
                     if (scheme != "http" && scheme != "https") {
-                        SnackbarController.show("镜像前缀必须是 http/https 地址")
+                        SnackbarController.show(tr("镜像前缀必须是 http/https 地址", "Mirror prefix must be an http/https address"))
                         return@GitHubMirrorDialog
                     }
                 }
@@ -1903,7 +1903,7 @@ fun SettingsScreen(
                 mirrorDraft = trimmed
                 showMirrorDialog = false
                 SnackbarController.show(
-                    if (trimmed.isEmpty()) "已取消镜像（直连）" else "镜像已设为：$trimmed"
+                    if (trimmed.isEmpty()) tr("已取消镜像（直连）", "Mirror cleared (direct)") else tr("镜像已设为：$trimmed", "Mirror set to: $trimmed")
                 )
             },
         )
@@ -1912,14 +1912,14 @@ fun SettingsScreen(
     if (showRestrictMarketDialog) {
         AlertDialog(
             onDismissRequest = { showRestrictMarketDialog = false },
-            title = { Text("需要安全修复升级") },
+            title = { Text(tr("需要安全修复升级", "Security update required")) },
             text = {
                 Text(
-                    "当前版本存在已知安全风险，已暂缓开放插件市场等在线入口。请先通过「检查更新」或官网下载升级至最新版本。",
+                    tr("当前版本存在已知安全风险，已暂缓开放插件市场等在线入口。请先通过「检查更新」或官网下载升级至最新版本。", "This version has known security risks, so plugin marketplace and other online features are paused. Update to the latest version via Check for updates or the official site first."),
                 )
             },
             confirmButton = {
-                TextButton(onClick = { showRestrictMarketDialog = false }) { Text("知道了") }
+                TextButton(onClick = { showRestrictMarketDialog = false }) { Text(tr("知道了", "Got it")) }
             },
         )
     }
@@ -1941,35 +1941,35 @@ private fun GitHubMirrorDialog(
     var draft by remember(initial) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("GitHub 网络镜像") },
+        title = { Text(tr("GitHub 网络镜像", "GitHub mirror")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "国内直连 raw.githubusercontent.com 经常取不到内容。填一个镜像前缀后，" +
-                        "插件源、插件图片与应用更新会先走镜像、失败再回退直连。",
+                    text = tr("国内直连 raw.githubusercontent.com 经常取不到内容。填一个镜像前缀后，", "Direct access to raw.githubusercontent.com often fails in China. After setting a mirror prefix,") +
+                        tr("插件源、插件图片与应用更新会先走镜像、失败再回退直连。", "plugin sources, plugin images and app updates try the mirror first, then fall back to direct."),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { Text("镜像前缀（留空 = 直连）") },
+                    label = { Text(tr("镜像前缀（留空 = 直连）", "Mirror prefix (empty = direct)")) },
                     placeholder = { Text("https://gh.example.com/") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    text = "镜像只负责分发：取回的内容照验 SHA-256 与签名，换镜像不会让没验签的插件装得上。" +
-                        "它只对 GitHub 系地址生效，其它图床不受影响。",
+                    text = tr("镜像只负责分发：取回的内容照验 SHA-256 与签名，换镜像不会让没验签的插件装得上。", "The mirror only distributes content: fetched content is still verified by SHA-256 and signature, so a mirror cannot install an unverified plugin.") +
+                        tr("它只对 GitHub 系地址生效，其它图床不受影响。", "It only applies to GitHub addresses; other image hosts are unaffected."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(draft) }) { Text("保存") }
+            TextButton(onClick = { onSave(draft) }) { Text(tr("保存", "Save")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) }
         },
     )
 }
@@ -1984,11 +1984,11 @@ private fun ExportAuthDialog(
     var onlyLoggedIn by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("导出网盘认证") },
+        title = { Text(tr("导出网盘认证", "Export drive credentials")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "设置至少 8 位密码对认证文件进行 AES 加密。密码请务必牢记，丢失无法找回。",
+                    text = tr("设置至少 8 位密码对认证文件进行 AES 加密。密码请务必牢记，丢失无法找回。", "Set a password of at least 8 characters to AES-encrypt the credential file. Remember it; if lost it cannot be recovered."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1996,13 +1996,13 @@ private fun ExportAuthDialog(
                     value = password,
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("加密密码（至少 8 位）") },
+                    label = { Text(tr("加密密码（至少 8 位）", "Encryption password (at least 8 characters)")) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true
                 )
                 Text(
-                    text = "导出范围",
+                    text = tr("导出范围", "Export scope"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2015,7 +2015,7 @@ private fun ExportAuthDialog(
                         onClick = { onlyLoggedIn = true }
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("仅导出当前已登录的网盘", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("仅导出当前已登录的网盘", "Only export currently signed-in drives"), style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -2026,7 +2026,7 @@ private fun ExportAuthDialog(
                         onClick = { onlyLoggedIn = false }
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("导出全部绑定的网盘", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("导出全部绑定的网盘", "Export all linked drives"), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },
@@ -2034,10 +2034,10 @@ private fun ExportAuthDialog(
             Button(
                 onClick = { onConfirm(password, onlyLoggedIn) },
                 enabled = password.length >= 8
-            ) { Text("导出") }
+            ) { Text(tr("导出", "Export")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) }
         }
     )
 }
@@ -2051,11 +2051,11 @@ private fun ImportAuthDialog(
     var password by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("导入网盘认证") },
+        title = { Text(tr("导入网盘认证", "Import drive credentials")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "该备份文件已加密，请输入导出时设置的密码进行解密。",
+                    text = tr("该备份文件已加密，请输入导出时设置的密码进行解密。", "This backup is encrypted. Enter the password set during export to decrypt it."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2063,7 +2063,7 @@ private fun ImportAuthDialog(
                     value = password,
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("解密密码") },
+                    label = { Text(tr("解密密码", "Decryption password")) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true
@@ -2074,10 +2074,10 @@ private fun ImportAuthDialog(
             Button(
                 onClick = { onConfirm(password) },
                 enabled = password.isNotBlank()
-            ) { Text("解密并导入") }
+            ) { Text(tr("解密并导入", "Decrypt & import")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) }
         }
     )
 }
@@ -2117,7 +2117,7 @@ private fun SettingsOverview(threads: Int, concurrent: Int, engineName: String, 
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text("并发 $concurrent 项 · 每项 $threads 连接",
+                Text(tr("并发 $concurrent 项 · 每项 $threads 连接", "$concurrent concurrent · $threads connections each"),
                     style = MaterialTheme.typography.bodySmall)
             }
             Icon(Icons.Outlined.ChevronRight, contentDescription = null)
@@ -2134,8 +2134,8 @@ private fun SettingsQuickActions(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SettingsQuickAction(Icons.Outlined.Palette, "主题外观", onTheme, Modifier.weight(1f))
-        SettingsQuickAction(Icons.AutoMirrored.Outlined.ReceiptLong, "实时日志", onLogs, Modifier.weight(1f))
+        SettingsQuickAction(Icons.Outlined.Palette, tr("主题外观", "Theme & Appearance"), onTheme, Modifier.weight(1f))
+        SettingsQuickAction(Icons.AutoMirrored.Outlined.ReceiptLong, tr("实时日志", "Live Logs"), onLogs, Modifier.weight(1f))
     }
 }
 
@@ -2244,7 +2244,7 @@ private fun SettingsItem(
             .semantics {
                 if (checked != null) {
                     toggleableState = ToggleableState(checked)
-                    stateDescription = if (checked) "已开启" else "已关闭"
+                    stateDescription = if (checked) tr("已开启", "Enabled") else tr("已关闭", "Disabled")
                 }
             }
             .combinedClickable(
@@ -2303,7 +2303,7 @@ private fun RadioThreadRow(value: Int, threads: Int, onSelect: (Int) -> Unit, mo
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         RadioButton(selected = threads == value, onClick = null, modifier = Modifier.size(24.dp))
-        Text("$value 线程", style = MaterialTheme.typography.bodyLarge)
+        Text(tr("$value 线程", "$value threads"), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -2324,60 +2324,60 @@ internal fun SettingsPreviewContent() {
             )
         }
         item {
-            SettingsGroup("下载与引擎", "保存位置、并发限速、引擎参数与自动安装") {
-                SettingsItem(Icons.Outlined.FolderOpen, "下载保存目录", "系统默认 Download（点击自定义）", {}, valueText = "Download")
+            SettingsGroup(tr("下载与引擎", "Downloads & Engine"), tr("保存位置、并发限速、引擎参数与自动安装", "Save location, concurrency, speed limits, engine options and auto-install")) {
+                SettingsItem(Icons.Outlined.FolderOpen, tr("下载保存目录", "Download folder"), tr("系统默认 Download（点击自定义）", "System default Download (tap to customize)"), {}, valueText = "Download")
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Layers, "并发与速度限制", "3 并发 · 16 线程 · 不限速 · 自动重试 3 次", {}, valueText = "3 并发 · 16 线程")
+                SettingsItem(Icons.Outlined.Layers, tr("并发与速度限制", "Concurrency & speed limits"), tr("3 并发 · 16 线程 · 不限速 · 自动重试 3 次", "3 concurrent · 16 threads · Unlimited · Auto-retry 3 times"), {}, valueText = tr("3 并发 · 16 线程", "3 concurrent · 16 threads"))
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Memory, "TurboDL 下载引擎与高级参数", "自适应分片、慢启动、连接预热与分网盘安全并发", {}, valueText = "TurboDL")
+                SettingsItem(Icons.Outlined.Memory, tr("TurboDL 下载引擎与高级参数", "TurboDL engine & advanced options"), tr("自适应分片、慢启动、连接预热与分网盘安全并发", "Adaptive chunking, slow start, connection warm-up and per-drive safe concurrency"), {}, valueText = "TurboDL")
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.SystemUpdate, "APK 下载完成自动唤起安装", "仅在应用位于前台且校验通过时触发系统安装器", {},
+                SettingsItem(Icons.Outlined.SystemUpdate, tr("APK 下载完成自动唤起安装", "Auto-install after APK download"), tr("仅在应用位于前台且校验通过时触发系统安装器", "Only opens the system installer when the app is in the foreground and verification passes"), {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) })
             }
         }
         item {
-            SettingsGroup("解析与网络", "插件扩展、剪贴板识别、镜像与域名解析") {
-                SettingsItem(Icons.Outlined.Extension, "插件与插件市场", "已安装 3 · 已启用 3，支持自定义解析脚本", {}, valueText = "已启用 3")
+            SettingsGroup(tr("解析与网络", "Resolver & network"), tr("插件扩展、剪贴板识别、镜像与域名解析", "Plugin extensions, clipboard detection, mirrors and DNS")) {
+                SettingsItem(Icons.Outlined.Extension, tr("插件与插件市场", "Plugins & marketplace"), tr("已安装 3 · 已启用 3，支持自定义解析脚本", "3 installed · 3 enabled, supports custom resolver scripts"), {}, valueText = tr("已启用 3", "3 enabled"))
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.ContentPaste, "自动识别剪贴板", "复制分享链接后自动提示解析", {},
+                SettingsItem(Icons.Outlined.ContentPaste, tr("自动识别剪贴板", "Detect links in clipboard"), tr("复制分享链接后自动提示解析", "Prompt to resolve after copying a share link"), {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) })
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Dns, "GitHub 网络镜像与自定义 DNS", "自动镜像加速 · 系统默认 DoH", {}, valueText = "自动 / 直连")
+                SettingsItem(Icons.Outlined.Dns, tr("GitHub 网络镜像与自定义 DNS", "GitHub mirror & custom DNS"), tr("自动镜像加速 · 系统默认 DoH", "Auto mirror acceleration · System default DoH"), {}, valueText = tr("自动 / 直连", "Auto / Direct"))
             }
         }
         item {
-            SettingsGroup("外观与后台", "主题配色、缩略图、锁屏保活与进度通知") {
-                SettingsItem(Icons.Outlined.Palette, "主题、配色与列表显示", "动态色彩、深浅色、缩略图与紧凑度设置", {})
+            SettingsGroup(tr("外观与后台", "Appearance & background"), tr("主题配色、缩略图、锁屏保活与进度通知", "Theme colors, thumbnails, lock-screen keep-alive and progress notifications")) {
+                SettingsItem(Icons.Outlined.Palette, tr("主题、配色与列表显示", "Theme, colors & list display"), tr("动态色彩、深浅色、缩略图与紧凑度设置", "Dynamic color, light/dark, thumbnails and compactness"), {})
                 SettingsDivider()
                 SettingsItem(
                     icon = Icons.Outlined.Power, title = tr("锁屏后保持下载", "Keep downloading when locked"),
-                    description = "维持网络连接，并可加入忽略电池优化名单", onClick = {},
+                    description = tr("维持网络连接，并可加入忽略电池优化名单", "Keeps the network connection alive and can join the battery optimization allowlist"), onClick = {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) }
                 )
                 SettingsDivider()
                 SettingsItem(
                     icon = Icons.Outlined.Notifications, title = tr("通知栏下载进度", "Download progress notification"),
-                    description = "实时显示进度条与当前传输速率", onClick = {},
+                    description = tr("实时显示进度条与当前传输速率", "Shows live progress bar and current transfer speed"), onClick = {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) }
                 )
             }
         }
         item {
-            SettingsGroup("备份、迁移与更新", "大版本升级准备、WebDAV 加密同步与低打扰更新") {
-                SettingsItem(Icons.Outlined.Backup, "升级自检与本地快照 (2.8.15)", "历史核对、目录修复、不含凭证的快照导出与回退", {})
+            SettingsGroup(tr("备份、迁移与更新", "Backup, Migration & Updates"), tr("大版本升级准备、WebDAV 加密同步与低打扰更新", "Major upgrade prep, WebDAV encrypted sync and quiet updates")) {
+                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照 (2.8.15)", "Upgrade check & local snapshot (2.8.15)"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Restore, "网盘认证与 WebDAV 加密备份", "使用口令加密备份与跨设备恢复登录态", {})
+                SettingsItem(Icons.Outlined.Restore, tr("网盘认证与 WebDAV 加密备份", "Drive credentials & WebDAV encrypted backup"), tr("使用口令加密备份与跨设备恢复登录态", "Passphrase-encrypted backup and cross-device sign-in restore"), {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.SystemUpdate, "检查更新与低打扰提醒", "支持提醒频率、时段、跳过本版与测试版退出指引", {}, valueText = "v2.8.15")
+                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {}, valueText = "v2.8.15")
             }
         }
         item {
-            SettingsGroup("关于拾云", "更新内容、赞助与求星标、社区与 AI 协作致谢") {
-                SettingsItem(Icons.Outlined.Campaign, "本版更新内容", "查看 v2.8.15 更新亮点、项目声明与修复清单", {}, valueText = "v2.8.15")
+            SettingsGroup(tr("关于拾云", "About Shiyun"), tr("更新内容、赞助与求星标、社区与 AI 协作致谢", "What's new, support & star, community and AI collaboration credits")) {
+                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v2.8.15 更新亮点、项目声明与修复清单", "View v2.8.15 highlights, project statement and fix list"), {}, valueText = "v2.8.15")
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.VolunteerActivism, "支持开发与求星标", "微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", {})
+                SettingsItem(Icons.Outlined.VolunteerActivism, tr("支持开发与求星标", "Support development & star"), tr("微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", "Tip via WeChat / Alipay QR code, or star on GitHub"), {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Info, "关于拾云与 AI 协作致谢", "由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨", {})
+                SettingsItem(Icons.Outlined.Info, tr("关于拾云与 AI 协作致谢", "About Shiyun & AI collaboration credits"), tr("由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨", "Crafted by the maintainer with DeepSeek, ChatGPT and Gemini"), {})
             }
         }
     }
@@ -2385,7 +2385,7 @@ internal fun SettingsPreviewContent() {
 
 /** 速度限制展示文案：0=不限速；>=1MB/s 显示 MB/s，否则 KB/s */
 private fun speedLimitText(bps: Long): String {
-    if (bps <= 0) return "不限速"
+    if (bps <= 0) return tr("不限速", "Unlimited")
     return if (bps >= 1024 * 1024) {
         val mb = bps / (1024.0 * 1024.0)
         if (mb >= 10) String.format("%.0f MB/s", mb) else String.format("%.1f MB/s", mb)
@@ -2425,7 +2425,7 @@ private fun DohLatencyPanel() {
     val list = results
     Spacer(modifier = Modifier.height(4.dp))
     Text(
-        text = if (probing) "正在测速…" else "各 DoH 端点延迟（越短越好）",
+        text = if (probing) tr("正在测速…", "Testing speed…") else tr("各 DoH 端点延迟（越短越好）", "DoH endpoint latency (lower is better)"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -2449,7 +2449,7 @@ private fun DohLatencyPanel() {
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = if (ms < 0) "不可用" else "${ms}ms",
+                    text = if (ms < 0) tr("不可用", "Unavailable") else "${ms}ms",
                     style = MaterialTheme.typography.bodyMedium,
                     color = when {
                         ms < 0 -> MaterialTheme.colorScheme.error

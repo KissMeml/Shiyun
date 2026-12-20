@@ -310,9 +310,9 @@ fun MainScreen(
             if (showResultToast) {
                 SnackbarController.show(
                     if (!next.status.isHardBlocked && next.status != VersionPolicyStatus.RESTRICT) {
-                        "已刷新状态，当前版本可正常使用"
+                        tr("已刷新状态，当前版本可正常使用", "Status refreshed; this version is usable")
                     } else {
-                        "已刷新安全修复更新状态"
+                        tr("已刷新安全修复更新状态", "Security update status refreshed")
                     },
                 )
             }
@@ -760,7 +760,7 @@ fun MainScreen(
                 downloadViewModel.enqueue(text, "")
             } else {
                 com.yunget.app.ui.SnackbarController.show(
-                    "当前引擎不支持 BT，请先在「下载引擎」里切换到支持 BT 的引擎",
+                    tr("当前引擎不支持 BT，请先在「下载引擎」里切换到支持 BT 的引擎", "Current engine does not support BT. Switch to a BT-capable engine in Download engine first"),
                 )
             }
         } else {
@@ -946,10 +946,10 @@ fun MainScreen(
                 showXunleiLogin = true // 回到登录页
                 if (success) {
                     // 设备已验证受信任：自动重试密码登录（应直接成功并自动关闭登录页）
-                    SnackbarController.show("验证完成，正在自动登录…")
+                    SnackbarController.show(tr("验证完成，正在自动登录…", "Verification complete; signing in automatically…"))
                     xunleiViewModel.retryLoginAfterVerify()
                 } else {
-                    SnackbarController.show("验证未完成，请重试")
+                    SnackbarController.show(tr("验证未完成，请重试", "Verification incomplete; try again"))
                 }
             },
             onBack = {
@@ -1093,7 +1093,7 @@ fun MainScreen(
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl)))
         }.onFailure {
-            SnackbarController.show("无法打开浏览器，请访问：$safeUrl")
+            SnackbarController.show(tr("无法打开浏览器，请访问：$safeUrl", "Cannot open browser; visit: $safeUrl"))
         }
     }
 
@@ -1292,7 +1292,7 @@ fun MainScreen(
                                 val primary = accounts.firstOrNull { it.isPrimary } ?: accounts.firstOrNull()
                                 if (primary != null) {
                                     val label = if (accounts.size > 1) {
-                                        "${primary.displayLabel} · 共 ${accounts.size} 个账号"
+                                        tr("${primary.displayLabel} · 共 ${accounts.size} 个账号", "${primary.displayLabel} · ${accounts.size} accounts")
                                     } else {
                                         primary.displayLabel
                                     }
@@ -1582,47 +1582,47 @@ fun MainScreen(
         com.yunget.app.ui.screens.AccountManagerScreen(
             platforms = listOf(
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "quark", "夸克网盘",
+                    "quark", tr("夸克网盘", "Quark Drive"),
                     quarkAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "uc", "UC 网盘",
+                    "uc", tr("UC 网盘", "UC Drive"),
                     ucAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "xunlei", "迅雷网盘",
+                    "xunlei", tr("迅雷网盘", "Xunlei Drive"),
                     xunleiAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "baidu", "百度网盘",
+                    "baidu", tr("百度网盘", "Baidu Netdisk"),
                     baiduAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "c139", "中国移动云盘",
+                    "c139", tr("中国移动云盘", "China Mobile Cloud"),
                     c139Accounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "pan123", "123 云盘",
+                    "pan123", tr("123 云盘", "123 Cloud"),
                     pan123Accounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "pan115", "115 网盘",
+                    "pan115", tr("115 网盘", "115 Drive"),
                     pan115Accounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "guangya", "光鸭云盘",
+                    "guangya", tr("光鸭云盘", "GuangYa Drive"),
                     guangyaAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "ilanzou", "蓝奏云优享版",
+                    "ilanzou", tr("蓝奏云优享版", "Lanzou Premium"),
                     ilanzouAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "lanzou", "蓝奏云",
+                    "lanzou", tr("蓝奏云", "Lanzou Cloud"),
                     lanzouAccounts.map { com.yunget.app.ui.items.MultiAccountRow(it.id, it.remark, it.nickname, it.isPrimary) },
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "feijipan", "小飞机网盘",
+                    "feijipan", tr("小飞机网盘", "FeijiPan"),
                     externalAccountsByPlatform["feijipan"].orEmpty().map {
                         com.yunget.app.ui.items.MultiAccountRow(
                             id = it.id,
@@ -1635,7 +1635,7 @@ fun MainScreen(
                     openable = true,
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "ctfile", "城通网盘",
+                    "ctfile", tr("城通网盘", "CTFile"),
                     externalAccountsByPlatform["ctfile"].orEmpty().map {
                         com.yunget.app.ui.items.MultiAccountRow(
                             id = it.id,
@@ -1648,7 +1648,7 @@ fun MainScreen(
                     openable = true,
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "aliyun", "阿里云盘",
+                    "aliyun", tr("阿里云盘", "Alibaba Cloud Drive"),
                     externalAccountsByPlatform["aliyun"].orEmpty().map {
                         com.yunget.app.ui.items.MultiAccountRow(
                             id = it.id,
@@ -1661,7 +1661,7 @@ fun MainScreen(
                     openable = true,
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "tianyi", "天翼云盘",
+                    "tianyi", tr("天翼云盘", "Tianyi Cloud"),
                     externalAccountsByPlatform["tianyi"].orEmpty().map {
                         com.yunget.app.ui.items.MultiAccountRow(
                             id = it.id,
@@ -1674,7 +1674,7 @@ fun MainScreen(
                     openable = true,
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "weiyun", "腾讯微云",
+                    "weiyun", tr("腾讯微云", "Tencent Weiyun"),
                     externalAccountsByPlatform["weiyun"].orEmpty().map {
                         com.yunget.app.ui.items.MultiAccountRow(
                             id = it.id,
@@ -1687,7 +1687,7 @@ fun MainScreen(
                     openable = true,
                 ),
                 com.yunget.app.ui.screens.PlatformAccounts(
-                    "wopan", "联通沃盘",
+                    "wopan", tr("联通沃盘", "Unicom WoPan"),
                     externalAccountsByPlatform["wopan"].orEmpty().map {
                         com.yunget.app.ui.items.MultiAccountRow(
                             id = it.id,
@@ -1751,7 +1751,7 @@ fun MainScreen(
                             if (externalAccountStore.loadAll(platform).isEmpty()) {
                                 com.yunget.app.ui.login.clearExternalDriveSession(platform) { cleared ->
                                     if (!cleared) {
-                                        SnackbarController.show("已移除拾云中的账号记录。请在官网退出网页会话，或更新系统 WebView。")
+                                        SnackbarController.show(tr("已移除拾云中的账号记录。请在官网退出网页会话，或更新系统 WebView。", "Removed account record from Shiyun. Sign out of the web session on the official site, or update system WebView."))
                                     }
                                 }
                             }
@@ -2049,10 +2049,10 @@ fun MainScreen(
     if (showBatteryGuide) {
         AlertDialog(
             onDismissRequest = { showBatteryGuide = false },
-            title = { Text("保持后台下载") },
+            title = { Text(tr("保持后台下载", "Keep downloading in background")) },
             text = {
                 Text(
-                    text = "「锁屏后保持下载」已开启，但应用尚未加入「忽略电池优化」白名单，息屏后可能被系统中断下载。是否前往系统设置？",
+                    text = tr("「锁屏后保持下载」已开启，但应用尚未加入「忽略电池优化」白名单，息屏后可能被系统中断下载。是否前往系统设置？", "Keep downloading when locked is on, but the app is not on the battery optimization allowlist; downloads may be interrupted when the screen turns off. Open system settings?"),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -2069,10 +2069,10 @@ fun MainScreen(
                             )
                         }
                     }
-                ) { Text("前往设置") }
+                ) { Text(tr("前往设置", "Open settings")) }
             },
             dismissButton = {
-                TextButton(onClick = { showBatteryGuide = false }) { Text("暂不") }
+                TextButton(onClick = { showBatteryGuide = false }) { Text(tr("暂不", "Not now")) }
             }
         )
     }
@@ -2131,7 +2131,7 @@ fun MainScreen(
                         val enqueueFull: (String?) -> Unit = { fallbackReason ->
                             scope.launch {
                                 if (!fallbackReason.isNullOrBlank()) {
-                                    SnackbarController.show("增量更新未命中（$fallbackReason），已自动回退下载完整安装包")
+                                    SnackbarController.show(tr("增量更新未命中（$fallbackReason），已自动回退下载完整安装包", "Incremental update missed ($fallbackReason); fall back to full package download"))
                                 }
                                 downloadManager.enqueue(
                                     url = plan.primaryUrl,
@@ -2156,13 +2156,13 @@ fun MainScreen(
                         } else {
                             enqueueFull(null)
                             SnackbarController.show(
-                                if (policyVerdict.status.isHardBlocked) "已加入后台下载，完成后请从系统通知栏点击安装"
-                                else "已加入下载，完成后点击「打开」即可安装"
+                                if (policyVerdict.status.isHardBlocked) tr("已加入后台下载，完成后请从系统通知栏点击安装", "Added to background downloads; tap Install from the system notification when done")
+                                else tr("已加入下载，完成后点击「打开」即可安装", "Added to downloads; tap Open to install when done")
                             )
                         }
                     } else {
                         val hasAnyApk = release.assets.any { it.name.endsWith(".apk", ignoreCase = true) }
-                        SnackbarController.show(if (hasAnyApk) "当前设备架构暂无匹配 APK" else "未找到 APK 下载链接")
+                        SnackbarController.show(if (hasAnyApk) tr("当前设备架构暂无匹配 APK", "No matching APK for this device architecture") else tr("未找到 APK 下载链接", "No APK download link found"))
                     }
                 },
                 onDownloadMirror = {
@@ -2175,7 +2175,7 @@ fun MainScreen(
                         val enqueueFull: (String?) -> Unit = { fallbackReason ->
                             scope.launch {
                                 if (!fallbackReason.isNullOrBlank()) {
-                                    SnackbarController.show("增量更新未命中（$fallbackReason），已自动回退通过镜像站下载完整包")
+                                    SnackbarController.show(tr("增量更新未命中（$fallbackReason），已自动回退通过镜像站下载完整包", "Incremental update missed ($fallbackReason); fall back to full package download via mirror"))
                                 }
                                 downloadManager.enqueue(
                                     url = plan.primaryUrl,
@@ -2200,13 +2200,13 @@ fun MainScreen(
                         } else {
                             enqueueFull(null)
                             SnackbarController.show(
-                                if (policyVerdict.status.isHardBlocked) "已通过镜像站加入后台下载，完成后请从系统通知栏点击安装"
-                                else "已通过镜像站加入下载，完成后点击「打开」即可安装"
+                                if (policyVerdict.status.isHardBlocked) tr("已通过镜像站加入后台下载，完成后请从系统通知栏点击安装", "Added via mirror to background downloads; tap Install from the system notification when done")
+                                else tr("已通过镜像站加入下载，完成后点击「打开」即可安装", "Added via mirror; tap Open to install when done")
                             )
                         }
                     } else {
                         val hasAnyApk = release.assets.any { it.name.endsWith(".apk", ignoreCase = true) }
-                        SnackbarController.show(if (hasAnyApk) "当前设备架构暂无匹配 APK" else "未找到 APK 下载链接")
+                        SnackbarController.show(if (hasAnyApk) tr("当前设备架构暂无匹配 APK", "No matching APK for this device architecture") else tr("未找到 APK 下载链接", "No APK download link found"))
                     }
                 },
                 onLater = { showUpdateDialog = false },
@@ -2228,15 +2228,15 @@ fun MainScreen(
         is com.yunget.app.data.update.DeltaUpdateCoordinator.State.Downloading -> {
             val pct = if (st.totalBytes > 0L) (st.downloadedBytes.toFloat() / st.totalBytes.toFloat()).coerceIn(0f, 1f) else -1f
             val dlText = android.text.format.Formatter.formatShortFileSize(context, st.downloadedBytes)
-            val totalText = if (st.totalBytes > 0L) android.text.format.Formatter.formatShortFileSize(context, st.totalBytes) else "未知大小"
+            val totalText = if (st.totalBytes > 0L) android.text.format.Formatter.formatShortFileSize(context, st.totalBytes) else tr("未知大小", "Unknown size")
             val speedText = if (st.speedBps > 0L) " · ${android.text.format.Formatter.formatShortFileSize(context, st.speedBps)}/s" else ""
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("正在增量更新至 ${st.targetVersion}") },
+                title = { Text(tr("正在增量更新至 ${st.targetVersion}", "Updating incrementally to ${st.targetVersion}")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "正在下载增量补丁：${st.patchName}",
+                            text = tr("正在下载增量补丁：${st.patchName}", "Downloading incremental patch: ${st.patchName}"),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         if (pct >= 0f) {
@@ -2245,14 +2245,14 @@ fun MainScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Text(
-                                text = "已下载 $dlText / $totalText（${(pct * 100).toInt()}%）$speedText",
+                                text = tr("已下载 $dlText / $totalText（${(pct * 100).toInt()}%）$speedText", "Downloaded $dlText / $totalText (${(pct * 100).toInt()}%)$speedText"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         } else {
                             androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             Text(
-                                text = "已下载 $dlText$speedText",
+                                text = tr("已下载 $dlText$speedText", "Downloaded $dlText$speedText"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -2261,7 +2261,7 @@ fun MainScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { com.yunget.app.data.update.DeltaUpdateCoordinator.cancel() }) {
-                        Text("取消")
+                        Text(tr("取消", "Cancel"))
                     }
                 },
             )
@@ -2269,7 +2269,7 @@ fun MainScreen(
         is com.yunget.app.data.update.DeltaUpdateCoordinator.State.Merging -> {
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("正在合并安装包 ${st.targetVersion}") },
+                title = { Text(tr("正在合并安装包 ${st.targetVersion}", "Merging package ${st.targetVersion}")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(text = st.stageText, style = MaterialTheme.typography.bodyMedium)
@@ -2278,7 +2278,7 @@ fun MainScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { com.yunget.app.data.update.DeltaUpdateCoordinator.cancel() }) {
-                        Text("取消")
+                        Text(tr("取消", "Cancel"))
                     }
                 },
             )
@@ -2286,11 +2286,11 @@ fun MainScreen(
         is com.yunget.app.data.update.DeltaUpdateCoordinator.State.ReadyToInstall -> {
             AlertDialog(
                 onDismissRequest = { com.yunget.app.data.update.DeltaUpdateCoordinator.dismiss() },
-                title = { Text("增量更新已就绪（${st.targetVersion}）") },
+                title = { Text(tr("增量更新已就绪（${st.targetVersion}）", "Incremental update ready (${st.targetVersion})")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "新安装包已在本地合并完成并通过 SHA-256 与签名证书校验。",
+                            text = tr("新安装包已在本地合并完成并通过 SHA-256 与签名证书校验。", "The new package was merged locally and passed SHA-256 and signing certificate verification."),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         if (!st.launchError.isNullOrBlank()) {
@@ -2301,7 +2301,7 @@ fun MainScreen(
                             )
                         } else {
                             Text(
-                                text = "若系统安装界面未自动弹出，请直接点击下方「立即安装」。",
+                                text = tr("若系统安装界面未自动弹出，请直接点击下方「立即安装」。", "If the system installer did not open automatically, tap Install now below."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -2310,12 +2310,12 @@ fun MainScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { com.yunget.app.data.update.DeltaUpdateCoordinator.retryInstall(context) }) {
-                        Text(if (st.needsUnknownSourcesPermission) "前往授权 / 立即安装" else "立即安装")
+                        Text(if (st.needsUnknownSourcesPermission) tr("前往授权 / 立即安装", "Grant permission / Install now") else tr("立即安装", "Install now"))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { com.yunget.app.data.update.DeltaUpdateCoordinator.dismiss() }) {
-                        Text("稍后")
+                        Text(tr("稍后", "Later"))
                     }
                 },
             )
@@ -2340,7 +2340,7 @@ fun MainScreen(
                 TextButton(onClick = {
                     CredentialStore.consumeKeyLostNotice(context)
                     credentialLostNotice = false
-                }) { Text("知道了") }
+                }) { Text(tr("知道了", "Got it")) }
             }
         )
     }
@@ -2388,7 +2388,7 @@ fun MainScreen(
                 providerThreadOverrides = emptyMap()
                 settings.providerSafeCapEnabled = true
                 settings.providerThreadOverrides = emptyMap()
-                SnackbarController.show("已恢复全部分网盘默认安全并发")
+                SnackbarController.show(tr("已恢复全部分网盘默认安全并发", "All per-drive safe concurrency limits restored"))
             },
             onDismiss = { showProviderConcurrencyDialog = false },
         )
@@ -2400,7 +2400,7 @@ fun MainScreen(
             title = { Text(policyVerdict.displayTitle()) },
             text = {
                 Text(
-                    "当前版本已暂停社区互动等非核心在线入口，请升级至最新版本恢复完整体验；核心下载、网盘浏览与备份导出仍可正常使用。",
+                    tr("当前版本已暂停社区互动等非核心在线入口，请升级至最新版本恢复完整体验；核心下载、网盘浏览与备份导出仍可正常使用。", "This version has paused community and other non-core online features. Update to the latest version to restore them; core downloads, drive browsing and backup export still work."),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -2408,10 +2408,10 @@ fun MainScreen(
                 Button(onClick = {
                     showRestrictNoticeDialog = false
                     triggerSecurityUpgrade()
-                }) { Text("立即升级") }
+                }) { Text(tr("立即升级", "Upgrade now")) }
             },
             dismissButton = {
-                TextButton(onClick = { showRestrictNoticeDialog = false }) { Text("知道了") }
+                TextButton(onClick = { showRestrictNoticeDialog = false }) { Text(tr("知道了", "Got it")) }
             },
         )
     }
@@ -2419,11 +2419,11 @@ fun MainScreen(
     if (showPolicyBackupMenu) {
         AlertDialog(
             onDismissRequest = { showPolicyBackupMenu = false },
-            title = { Text("导出 / 备份本地数据与账号") },
+            title = { Text(tr("导出 / 备份本地数据与账号", "Export / back up local data and accounts")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "请选择备份方式，可将已登录网盘凭据、收藏夹与下载配置完整带走迁移：",
+                        tr("请选择备份方式，可将已登录网盘凭据、收藏夹与下载配置完整带走迁移：", "Choose a backup method to migrate signed-in drive credentials, bookmarks and download settings:"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -2434,7 +2434,7 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("本地加密导出到下载目录")
+                        Text(tr("本地加密导出到下载目录", "Export encrypted locally to download folder"))
                     }
                     FilledTonalButton(
                         onClick = {
@@ -2443,13 +2443,13 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("WebDAV 加密备份 / 同步")
+                        Text(tr("WebDAV 加密备份 / 同步", "WebDAV encrypted backup / sync"))
                     }
                 }
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showPolicyBackupMenu = false }) { Text("关闭") }
+                TextButton(onClick = { showPolicyBackupMenu = false }) { Text(tr("关闭", "Close")) }
             },
         )
     }
@@ -2488,13 +2488,13 @@ fun MainScreen(
                         withContext(Dispatchers.IO) { backupManager.export(password, onlyLoggedIn) }
                     }.getOrNull()
                     if (content == null) {
-                        SnackbarController.show("导出失败")
+                        SnackbarController.show(tr("导出失败", "Export failed"))
                         return@launch
                     }
                     val saved = withContext(Dispatchers.IO) {
                         backupManager.saveToDownloads(context, content, encrypted = true)
                     }
-                    SnackbarController.show(if (saved) "已加密导出到下载目录" else "导出失败")
+                    SnackbarController.show(if (saved) tr("已加密导出到下载目录", "Exported encrypted to download folder") else tr("导出失败", "Export failed"))
                 }
             },
         )
@@ -2559,13 +2559,13 @@ private fun VersionPolicyTopBanner(
                 enabled = !checkingUpgrade,
                 onClick = onUpgrade,
             ) {
-                Text(if (checkingUpgrade) "检查中…" else "立即升级", color = onContainer, fontWeight = FontWeight.SemiBold)
+                Text(if (checkingUpgrade) tr("检查中…", "Checking…") else tr("立即升级", "Upgrade now"), color = onContainer, fontWeight = FontWeight.SemiBold)
             }
             if (!persistent) {
                 IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = "稍后",
+                        contentDescription = tr("稍后", "Later"),
                         tint = onContainer,
                         modifier = Modifier.size(18.dp),
                     )
@@ -2633,7 +2633,7 @@ private fun VersionPolicyBlockingScreen(
                         shape = RoundedCornerShape(999.dp),
                     ) {
                         Text(
-                            text = "建议升级至 ${verdict.targetVersion}",
+                            text = tr("建议升级至 ${verdict.targetVersion}", "Upgrade to ${verdict.targetVersion} recommended"),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -2654,7 +2654,7 @@ private fun VersionPolicyBlockingScreen(
                 ) {
                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (checkingUpgrade) "正在获取安全更新…" else "立即下载并安全升级")
+                    Text(if (checkingUpgrade) tr("正在获取安全更新…", "Fetching security update…") else tr("立即下载并安全升级", "Download & upgrade now"))
                 }
                 if (verdict.allowBackupExport) {
                     FilledTonalButton(
@@ -2663,7 +2663,7 @@ private fun VersionPolicyBlockingScreen(
                     ) {
                         Icon(Icons.Outlined.Backup, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("导出 / 备份本地数据与账号")
+                        Text(tr("导出 / 备份本地数据与账号", "Export / back up local data and accounts"))
                     }
                 }
                 OutlinedButton(
@@ -2673,10 +2673,10 @@ private fun VersionPolicyBlockingScreen(
                 ) {
                     Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (rechecking) "正在重新检查…" else "重新检查状态")
+                    Text(if (rechecking) tr("正在重新检查…", "Rechecking…") else tr("重新检查状态", "Re-check status"))
                 }
                 TextButton(onClick = onOpenDownloadPage) {
-                    Text("在浏览器中打开官方下载页")
+                    Text(tr("在浏览器中打开官方下载页", "Open official download page in browser"))
                 }
             }
         }
@@ -2692,11 +2692,11 @@ private fun PolicyExportAuthDialog(
     var onlyLoggedIn by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("导出网盘认证") },
+        title = { Text(tr("导出网盘认证", "Export drive credentials")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "设置至少 8 位密码对认证文件进行 AES 加密。密码请务必牢记，丢失无法找回。",
+                    text = tr("设置至少 8 位密码对认证文件进行 AES 加密。密码请务必牢记，丢失无法找回。", "Set a password of at least 8 characters to AES-encrypt the credential file. Remember it; if lost it cannot be recovered."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -2704,7 +2704,7 @@ private fun PolicyExportAuthDialog(
                     value = password,
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("加密密码（至少 8 位）") },
+                    label = { Text(tr("加密密码（至少 8 位）", "Encryption password (at least 8 characters)")) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
@@ -2715,7 +2715,7 @@ private fun PolicyExportAuthDialog(
                 ) {
                     RadioButton(selected = onlyLoggedIn, onClick = { onlyLoggedIn = true })
                     Spacer(Modifier.width(8.dp))
-                    Text("仅导出当前已登录的网盘", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("仅导出当前已登录的网盘", "Only export currently signed-in drives"), style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -2723,7 +2723,7 @@ private fun PolicyExportAuthDialog(
                 ) {
                     RadioButton(selected = !onlyLoggedIn, onClick = { onlyLoggedIn = false })
                     Spacer(Modifier.width(8.dp))
-                    Text("导出全部绑定的网盘", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("导出全部绑定的网盘", "Export all linked drives"), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },
@@ -2731,10 +2731,10 @@ private fun PolicyExportAuthDialog(
             Button(
                 onClick = { onConfirm(password, onlyLoggedIn) },
                 enabled = password.length >= 8,
-            ) { Text("导出") }
+            ) { Text(tr("导出", "Export")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) }
         },
     )
 }

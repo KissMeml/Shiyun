@@ -285,7 +285,7 @@ fun ResolveScreen(
                 val parsed = ShareLinkParser.parse(suggestion)
                 val command = com.yunget.app.data.network.C139KoulingParser.parse(suggestion)
                 ClipboardSuggestCard(
-                    platformName = parsed?.platform?.let { platformLabel(it) } ?: if (command != null) "139 网盘口令" else "下载",
+                    platformName = parsed?.platform?.let { platformLabel(it) } ?: if (command != null) tr("139 网盘口令", "139 Cloud code") else tr("下载", "Downloads"),
                     isDirectLink = parsed == null && command == null,
                     onPaste = {
                         val resolvedPwd = parsed?.pwd ?: command?.password
@@ -417,17 +417,17 @@ fun ResolveScreen(
                     onClick = { viewModel.cancelFetchDownloadLink() },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("取消")
+                    Text(tr("取消", "Cancel"))
                 }
             },
             confirmButton = {},
-            title = { Text("获取下载链接") },
+            title = { Text(tr("获取下载链接", "Get download link")) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ShiyunLoading(modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "正在获取下载链接，请稍候…",
+                        text = tr("正在获取下载链接，请稍候…", "Fetching download link, please wait…"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -488,12 +488,12 @@ private fun ResolveInputContent(
     val pasteLink = {
         val raw = readClipboardSafely(context)?.trim().orEmpty()
         if (raw.isBlank()) {
-            SnackbarController.show("剪贴板为空")
+            SnackbarController.show(tr("剪贴板为空", "Clipboard is empty"))
         } else {
             val candidates = extractMultiLineLinkCandidates(raw)
             val target = if (candidates.size > 1) {
                 multiLineCandidates = candidates
-                SnackbarController.show("检测到 ${candidates.size} 条链接，已提取第 1 条，可在下方切换")
+                SnackbarController.show(tr("检测到 ${candidates.size} 条链接，已提取第 1 条，可在下方切换", "Detected ${candidates.size} links; extracted the first one. Switch below"))
                 candidates.first()
             } else {
                 multiLineCandidates = emptyList()
@@ -517,7 +517,7 @@ private fun ResolveInputContent(
             val p = extractPwdFromText(text) ?: pwd
             runResolve(text, p)
         } else {
-            SnackbarController.show("已识别二维码内容，确认后即可解析")
+            SnackbarController.show(tr("已识别二维码内容，确认后即可解析", "QR code content recognized. Confirm to resolve"))
         }
     }
 
@@ -777,7 +777,7 @@ internal fun ResolveLandingContent(
                                     ) {
                                         Icon(Icons.Outlined.ErrorOutline, contentDescription = null, modifier = Modifier.size(24.dp))
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text("解析未完成", style = MaterialTheme.typography.titleSmall)
+                                            Text(tr("解析未完成", "Resolve incomplete"), style = MaterialTheme.typography.titleSmall)
                                             Text(errorMessage, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
@@ -904,18 +904,18 @@ private fun readClipboardSafely(context: Context): String? = runCatching {
 
 /** 平台名称（提示卡片展示） */
 private fun platformLabel(platform: SharePlatform): String = when (platform) {
-    SharePlatform.QUARK -> "夸克网盘"
-    SharePlatform.UC -> "UC 网盘"
-    SharePlatform.XUNLEI -> "迅雷网盘"
-    SharePlatform.BAIDU -> "百度网盘"
-    SharePlatform.C139 -> "139 网盘"
-    SharePlatform.PAN123 -> "123云盘"
-    SharePlatform.PAN115 -> "115网盘"
-    SharePlatform.GUANGYA -> "光鸭云盘"
-    SharePlatform.ILANZOU -> "蓝奏云优享版"
-    SharePlatform.LANZOU -> "蓝奏云"
-    SharePlatform.FEIJIPAN -> "小飞机网盘"
-    SharePlatform.CTFILE -> "城通网盘"
+    SharePlatform.QUARK -> tr("夸克网盘", "Quark Drive")
+    SharePlatform.UC -> tr("UC 网盘", "UC Drive")
+    SharePlatform.XUNLEI -> tr("迅雷网盘", "Xunlei Drive")
+    SharePlatform.BAIDU -> tr("百度网盘", "Baidu Netdisk")
+    SharePlatform.C139 -> tr("139 网盘", "139 Cloud")
+    SharePlatform.PAN123 -> tr("123云盘", "123 Cloud")
+    SharePlatform.PAN115 -> tr("115网盘", "115 Drive")
+    SharePlatform.GUANGYA -> tr("光鸭云盘", "GuangYa Drive")
+    SharePlatform.ILANZOU -> tr("蓝奏云优享版", "Lanzou Premium")
+    SharePlatform.LANZOU -> tr("蓝奏云", "Lanzou Cloud")
+    SharePlatform.FEIJIPAN -> tr("小飞机网盘", "FeijiPan")
+    SharePlatform.CTFILE -> tr("城通网盘", "CTFile")
     SharePlatform.GITHUB -> "GitHub"
 }
 
@@ -949,7 +949,7 @@ private fun ClipboardSuggestCard(
                 Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(24.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = if (isDirectLink) "剪贴板中有下载链接" else "剪贴板中有 $platformName 分享",
+                        text = if (isDirectLink) tr("剪贴板中有下载链接", "Download link in clipboard") else tr("剪贴板中有 $platformName 分享", "Clipboard has a $platformName share"),
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
@@ -1046,9 +1046,9 @@ internal object ResolveHistoryStore {
 
 private fun inferResolveLabel(text: String): String {
     ShareLinkParser.parse(text)?.let { return platformLabel(it.platform) }
-    if (com.yunget.app.data.network.C139KoulingParser.parse(text) != null) return "139 口令"
+    if (com.yunget.app.data.network.C139KoulingParser.parse(text) != null) return tr("139 口令", "139 Cloud code")
     com.yunget.app.data.network.video.VideoLinkParser.parse(text)?.let { return it.platform.displayName }
-    return "直链"
+    return tr("直链", "Direct link")
 }
 
 internal fun extractPwdFromText(text: String): String? =
@@ -1162,7 +1162,7 @@ internal fun ResolveHistorySection(
                                 )
                                 if (entry.pwd.isNotBlank()) {
                                     Text(
-                                        text = "码:${entry.pwd}",
+                                        text = tr("码:${entry.pwd}", "Code:${entry.pwd}"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )

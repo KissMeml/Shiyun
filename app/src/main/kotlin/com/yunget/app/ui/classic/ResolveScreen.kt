@@ -274,7 +274,7 @@ fun ResolveScreen(
                     ) {
                         Text(s.title, style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给拾云。",
+                            tr("该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给拾云。", "This drive uses an in-app web connector. Sign in to browse files; downloads triggered on the page are handed to Shiyun."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 10.dp, bottom = 20.dp),
@@ -370,7 +370,7 @@ fun ResolveScreen(
                 val parsed = ShareLinkParser.parse(suggestion)
                 val command = com.yunget.app.data.network.C139KoulingParser.parse(suggestion)
                 ClipboardSuggestCard(
-                    platformName = parsed?.platform?.let { platformLabel(it) } ?: if (command != null) "139 网盘口令" else "下载",
+                    platformName = parsed?.platform?.let { platformLabel(it) } ?: if (command != null) tr("139 网盘口令", "139 Cloud code") else tr("下载", "Downloads"),
                     isDirectLink = parsed == null && command == null,
                     onPaste = {
                         val resolvedPwd = parsed?.pwd ?: command?.password
@@ -408,7 +408,7 @@ fun ResolveScreen(
                     ShiyunLoading(modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "正在获取下载链接，请稍候…",
+                        text = tr("正在获取下载链接，请稍候…", "Fetching download link, please wait…"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -466,12 +466,12 @@ internal fun ResolveInputContent(
     val pasteLink = {
         val raw = readClipboardSafely(context)?.trim().orEmpty()
         if (raw.isBlank()) {
-            SnackbarController.show("剪贴板为空")
+            SnackbarController.show(tr("剪贴板为空", "Clipboard is empty"))
         } else {
             val candidates = extractMultiLineLinkCandidates(raw)
             val target = if (candidates.size > 1) {
                 multiLineCandidates = candidates
-                SnackbarController.show("检测到 ${candidates.size} 条链接，已提取第 1 条，可在下方切换")
+                SnackbarController.show(tr("检测到 ${candidates.size} 条链接，已提取第 1 条，可在下方切换", "Detected ${candidates.size} links; extracted the first one. Switch below"))
                 candidates.first()
             } else {
                 multiLineCandidates = emptyList()
@@ -495,7 +495,7 @@ internal fun ResolveInputContent(
             val p = extractPwdFromText(text) ?: pwd
             onResolve(text, p)
         } else {
-            SnackbarController.show("已识别二维码内容，确认后即可解析")
+            SnackbarController.show(tr("已识别二维码内容，确认后即可解析", "QR code content recognized. Confirm to resolve"))
         }
     }
 
@@ -508,7 +508,7 @@ internal fun ResolveInputContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            text = "粘贴分享链接，一键解析分享内容",
+            text = tr("粘贴分享链接，一键解析分享内容", "Paste a share link to resolve it in one tap"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -528,7 +528,7 @@ internal fun ResolveInputContent(
                         multiLineCandidates = emptyList()
                         onClearLink()
                     }) {
-                        Icon(Icons.Filled.Close, contentDescription = "清空链接")
+                        Icon(Icons.Filled.Close, contentDescription = tr("清空链接", "Clear link"))
                     }
                 }
             },
@@ -545,7 +545,7 @@ internal fun ResolveInputContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "检测到 ${multiLineCandidates.size} 条链接，点击切换：",
+                        text = tr("检测到 ${multiLineCandidates.size} 条链接，点击切换：", "Detected ${multiLineCandidates.size} links; tap to switch:"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -623,7 +623,7 @@ internal fun ResolveInputContent(
                 Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = if (hasPwd) "码:$pwd" else "提取码",
+                    text = if (hasPwd) tr("码:$pwd", "Code:$pwd") else tr("提取码", "Code"),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
@@ -632,7 +632,7 @@ internal fun ResolveInputContent(
                 Spacer(Modifier.width(2.dp))
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (showPassword) "收起提取码" else "展开提取码",
+                    contentDescription = if (showPassword) tr("收起提取码", "Hide code") else tr("展开提取码", "Show code"),
                     modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = passwordRotation },
                 )
             }
@@ -652,7 +652,7 @@ internal fun ResolveInputContent(
                 trailingIcon = {
                     if (pwd.isNotEmpty()) {
                         IconButton(onClick = onClearPwd) {
-                            Icon(Icons.Filled.Close, contentDescription = "清空提取码")
+                            Icon(Icons.Filled.Close, contentDescription = tr("清空提取码", "Clear code"))
                         }
                     }
                 },
@@ -675,7 +675,7 @@ internal fun ResolveInputContent(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(tr("解析中…", "Resolving…"))
             } else {
-                Text(if (isDirect) "开始下载" else "开始解析")
+                Text(if (isDirect) tr("开始下载", "Start download") else tr("开始解析", "Start resolving"))
             }
         }
 
@@ -723,7 +723,7 @@ private fun LoadingContent() {
             ShiyunLoading(modifier = Modifier.size(28.dp))
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "加载中…",
+                text = tr("加载中…", "Loading…"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -743,18 +743,18 @@ private fun readClipboardSafely(context: Context): String? = runCatching {
 
 /** 平台名称（提示卡片展示） */
 private fun platformLabel(platform: SharePlatform): String = when (platform) {
-    SharePlatform.QUARK -> "夸克网盘"
-    SharePlatform.UC -> "UC 网盘"
-    SharePlatform.XUNLEI -> "迅雷网盘"
-    SharePlatform.BAIDU -> "百度网盘"
-    SharePlatform.C139 -> "139 网盘"
-    SharePlatform.PAN123 -> "123云盘"
-    SharePlatform.PAN115 -> "115网盘"
-    SharePlatform.GUANGYA -> "光鸭云盘"
-    SharePlatform.ILANZOU -> "蓝奏云优享版"
-    SharePlatform.LANZOU -> "蓝奏云"
-    SharePlatform.FEIJIPAN -> "小飞机网盘"
-    SharePlatform.CTFILE -> "城通网盘"
+    SharePlatform.QUARK -> tr("夸克网盘", "Quark Drive")
+    SharePlatform.UC -> tr("UC 网盘", "UC Drive")
+    SharePlatform.XUNLEI -> tr("迅雷网盘", "Xunlei Drive")
+    SharePlatform.BAIDU -> tr("百度网盘", "Baidu Netdisk")
+    SharePlatform.C139 -> tr("139 网盘", "139 Cloud")
+    SharePlatform.PAN123 -> tr("123云盘", "123 Cloud")
+    SharePlatform.PAN115 -> tr("115网盘", "115 Drive")
+    SharePlatform.GUANGYA -> tr("光鸭云盘", "GuangYa Drive")
+    SharePlatform.ILANZOU -> tr("蓝奏云优享版", "Lanzou Premium")
+    SharePlatform.LANZOU -> tr("蓝奏云", "Lanzou Cloud")
+    SharePlatform.FEIJIPAN -> tr("小飞机网盘", "FeijiPan")
+    SharePlatform.CTFILE -> tr("城通网盘", "CTFile")
     SharePlatform.GITHUB -> "GitHub"
 }
 
@@ -794,13 +794,13 @@ private fun ClipboardSuggestCard(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = if (isDirectLink) "检测到下载链接" else "检测到 $platformName 分享链接",
+                        text = if (isDirectLink) tr("检测到下载链接", "Download link detected") else tr("检测到 $platformName 分享链接", "$platformName share link detected"),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        text = if (isDirectLink) "是否用多线程下载器直接下载？" else "是否粘贴到解析框并开始解析？",
+                        text = if (isDirectLink) tr("是否用多线程下载器直接下载？", "Download directly with the multi-thread downloader?") else tr("是否粘贴到解析框并开始解析？", "Paste into the resolver and start resolving?"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
