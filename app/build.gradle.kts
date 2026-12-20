@@ -453,6 +453,8 @@ dependencies {
     // MiuiX (HyperOS style components) + Kyant0 Backdrop (liquid glass) for the modern UI layer.
     implementation(libs.miuix)
     implementation(libs.backdrop)
+    // Capsule shape used by the liquid glass bottom bar (MiuiX declares it runtime-only).
+    implementation("com.mocharealm.gaze:capsule-android:2.1.1-patch2")
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)          // 提供协程扩展，如 Flow、suspend
