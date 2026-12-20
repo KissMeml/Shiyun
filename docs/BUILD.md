@@ -19,7 +19,7 @@
 ## Android Job
 
 1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.6.3`；
-2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（`dev.turbodl:*:0.6.3`）；
+2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.6.2`，与原生 0.6.3 引擎配套使用）；
 3. 下载 TurboDL Release 的 `TurboDL-v0.6.3-native-windows-android.zip`，取
    `android-jniLibs/` 作为 `-PshiyunNativePreviewLibraries`；
 4. 生成临时 CI 签名证书（仅用于测试安装，**不是正式发布签名**，每次构建都会变化）；

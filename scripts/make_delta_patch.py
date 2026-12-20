@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-YunGet 跨端二进制增量补丁生成与自校验工具（YGDP v1 格式）。
+Shiyun 跨端二进制增量补丁生成与自校验工具（YGDP v1 格式）。
 
 格式说明（Python / Go / Kotlin 三端完全一致，零第三方原生依赖）：
   Header（88 字节，未压缩）：
@@ -276,9 +276,9 @@ def run_batch_manifest(args: argparse.Namespace) -> int:
     to_ver = args.to_version.lstrip("vV")
     pairs: list[tuple[str, str, Path, Path, Path]] = []
 
-    # 1. 匹配 Windows 单文件主程序 YunGet.exe（若伴生原生 DLL 发生变化或显式指定 --skip-windows，跳过单文件增量，避免旧端缺失新版 DLL）
-    old_exe = from_dir / "YunGet.exe"
-    new_exe = to_dir / "YunGet.exe"
+    # 1. 匹配 Windows 单文件主程序 Shiyun.exe（若伴生原生 DLL 发生变化或显式指定 --skip-windows，跳过单文件增量，避免旧端缺失新版 DLL）
+    old_exe = from_dir / "Shiyun.exe"
+    new_exe = to_dir / "Shiyun.exe"
     skip_windows_reason = "explicit --skip-windows" if getattr(args, "skip_windows", False) else ""
     if not skip_windows_reason and old_exe.is_file() and new_exe.is_file():
         import zipfile
@@ -301,7 +301,7 @@ def run_batch_manifest(args: argparse.Namespace) -> int:
     if skip_windows_reason:
         print(f"SKIPPED: [windows/x64] {skip_windows_reason}")
     elif old_exe.is_file() and new_exe.is_file():
-        patch_name = f"YunGet-{from_ver}-to-{to_ver}-windows-x64.exe.ygdp"
+        patch_name = f"Shiyun-{from_ver}-to-{to_ver}-windows-x64.exe.ygdp"
         pairs.append(("windows", "x64", old_exe, new_exe, out_dir / patch_name))
 
     # 2. 按 ABI 自动配对 Android APK
@@ -341,9 +341,9 @@ def run_batch_manifest(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="生成并自校验 YunGet YGDP v1 二进制增量补丁（支持单文件与批量 Manifest）")
-    parser.add_argument("--old", help="单文件模式：旧版包路径（APK 或 YunGet.exe）")
-    parser.add_argument("--new", help="单文件模式：新版包路径（APK 或 YunGet.exe）")
+    parser = argparse.ArgumentParser(description="生成并自校验 Shiyun YGDP v1 二进制增量补丁（支持单文件与批量 Manifest）")
+    parser.add_argument("--old", help="单文件模式：旧版包路径（APK 或 Shiyun.exe）")
+    parser.add_argument("--new", help="单文件模式：新版包路径（APK 或 Shiyun.exe）")
     parser.add_argument("--out", help="单文件模式：输出补丁文件路径（.ygdp）")
     parser.add_argument("--from-dir", help="批量模式：旧版本产物目录")
     parser.add_argument("--to-dir", help="批量模式：新版本产物目录")
