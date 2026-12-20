@@ -36,39 +36,17 @@ import android.util.Base64
  */
 internal object TextCipher {
 
-    private val K = intArrayOf(89, 79, 163, 17, 126, 216, 60, 155, 6, 242, 104, 29, 144, 90, 183, 76)
+    // Shiyun: plain strings (no longer encrypted upstream copy). The storage key keeps the
+    // legacy key name so previously acknowledged installs do not see the notice again.
+    private const val P_NOTICE_FLAG = "shiyun_safety_notice_ack"
 
-    internal fun dec(cipher: String): String {
-        return try {
-            val data = Base64.decode(cipher, Base64.NO_WRAP)
-            val out = ByteArray(data.size)
-            for (i in data.indices) {
-                out[i] = (data[i].toInt() xor K[i % K.size]).toByte()
-            }
-            String(out, Charsets.UTF_8)
-        } catch (t: Throwable) {
-            ""
-        }
-    }
-
-    /** 已确认过安全提示的标记（SharedPreferences key） */
-    private const val P_NOTICE_FLAG = "IDz8fxGsVfhjrQl++w=="
-    private const val D_TITLE = "vOEq9Ptw2hSWFcyn"
-    private const val D_BODY = "v9MP9MRM2w+uF8aRdd8fqdzCS6XHN4AX407o+yrKUtDpqj6RkWSm83KGGG6qdZgrMDvLZBz2X/Rr3QJ08SPCNCwuzSBM6xPCc5wveOS5N86xxAb3/HDYIIgb9YN19C+qz/ZFqd4xvQjufN/4H8xS9e+nAbqWfr19t3CMpgiyA/W28y/50WzaA4gU6rV04jyk5PJHq/gwnjDhXcn7BONQ1t2oKpmYRJB0un6Asie9HMe8whD082DUJrsR6J8="
-    private const val D_BTN = "v8cy9uF91RqVFtKb"
-    private const val D_COUNTDOWN = "fCuD9tlK2QuIF+eydd8Epc7i"
-    private const val D_OFFICIAL = "vOE79+hh2SeGFNKNd9M/"
-    private const val D_URL = "MTvXYQ3iE7Rhmxx15TiZLzYijHsXuUXufocJc6FohGMAOs1WG6w="
-    private const val D_COPIED = "vPgR9NpV2ROw"
-    private const val D_COPY = "vOsu9PZu1Qi4FOa4"
-
-    val pNoticeFlag get() = dec(P_NOTICE_FLAG)
-    val dTitle get() = dec(D_TITLE)
-    val dBody get() = dec(D_BODY)
-    val dBtn get() = dec(D_BTN)
-    val dCountdown get() = dec(D_COUNTDOWN)
-    val dOfficial get() = dec(D_OFFICIAL)
-    val dUrl get() = dec(D_URL)
-    val dCopied get() = dec(D_COPIED)
-    val dCopy get() = dec(D_COPY)
+    val pNoticeFlag get() = P_NOTICE_FLAG
+    val dTitle get() = "安全提示"
+    val dOfficial get() = "拾云 · 开源版"
+    val dBody get() = "本应用完全免费并开源，项目地址：\nhttps://github.com/KissMeml/Shiyun\n若您从非官方渠道获取并被要求付费，说明您下载了被篡改的版本，请立即卸载。"
+    val dBtn get() = "我知道了"
+    val dCountdown get() = "%d 秒后可关闭"
+    val dUrl get() = "https://github.com/KissMeml/Shiyun"
+    val dCopied get() = "已复制仓库地址"
+    val dCopy get() = "复制链接"
 }

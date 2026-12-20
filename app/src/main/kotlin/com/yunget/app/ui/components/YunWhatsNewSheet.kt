@@ -61,65 +61,42 @@ internal fun buildV2815WhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Shield,
-        title = "项目声明：正式拒绝 Claude 参与本项目",
-        description = "拾云与 TurboDL 双仓均已新增 CLAUDE.md、PR 贡献保证与附加条款，正式拒绝 Claude 参与代码贡献；项目由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.FavoriteBorder,
-        title = "支持作者继续打磨应用",
-        description = "如果拾云对你有帮助，欢迎在赞赏页面支持维护，或前往 GitHub 点亮星标。",
-        onClick = {
-            onDismiss()
-            onOpenSupport()
-        },
-    ),
-    WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "全新 6 页图文引导、预测性返回与流畅动效",
-        description = "大幅扩充首次引导页，用可视化卡片讲清 17+ 网盘、TurboDL 与本地加密；接入系统预测性返回手势与 M3E 波浪下载进度条，并修复狂点底部导航栏偶发卡在两页中间的 Bug。",
+        title = "全新 MiuiX 界面与液态玻璃悬浮底栏",
+        description = "接入 MiuiX 主题与组件，解析工作区改用 MiuiX 卡片、输入框与按钮；底部导航升级为 KSU 同款液态玻璃悬浮胶囊，支持拖拽切换、模糊、折射与高光。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Tune,
-        title = "设置页收敛整合与全新「关于拾云」",
-        description = "设置项从 9 组收拢为 5 大清晰分类，查找更省心；新增独立「关于拾云」与完整 AI 协作致谢，赞赏页下方新增双仓「求星标」一键入口。",
+        icon = Icons.Outlined.Palette,
+        title = "全新拾云开屏动画",
+        description = "冷启动展示品牌开屏动画，主界面在后台同步准备，动画结束后自然淡入，告别白屏闪烁。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.SystemUpdate,
+        title = "iOS 15+ 客户端上线",
+        description = "新增 SwiftUI 原生 iOS 端，复用 Go 解析核心，支持 17+ 网盘与视频链接、Cookie 管理、后台下载与中英双语；需使用个人证书签名安装。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Shield,
+        title = "去云取化与中英双语",
+        description = "移除上游匿名统计、社区与版本策略服务，Windows 可执行文件更名为 Shiyun.exe 并提供 Setup 安装版；Android/Windows 核心界面支持英文。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Memory,
+        title = "关于拾云与开源致谢",
+        description = "查看版本、项目仓库、开源协议与第三方组件（TurboDL、MiuiX、Backdrop）致谢。",
         onClick = {
             onDismiss()
             onOpenAbout()
         },
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Backup,
-        title = "大版本迁移准备中心（20 项升级保障）",
-        description = "支持升级自检、历史任务核对、下载目录健康检测与一键修复、单任务本地文件重关联、严格排除 Cookie/Token 的 v2 本地快照导出与异常回滚、低空间保护及幂等跳过。",
+        icon = Icons.Outlined.FavoriteBorder,
+        title = "支持开发与求星标",
+        description = "如果拾云对你有帮助，欢迎前往 GitHub 仓库点亮星标或反馈问题。",
         onClick = {
             onDismiss()
-            onOpenMigrationCenter()
+            onOpenSupport()
         },
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Notifications,
-        title = "低打扰更新控制与通道管理",
-        description = "新增更新检查频率（每次启动 / 每天 / 每周 / 仅手动）、允许提醒时段（全天 / 白天 / 晚间）、跳过指定版本，以及测试版平滑退回正式版指引。",
-        onClick = {
-            onDismiss()
-            onOpenMigrationCenter()
-        },
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Memory,
-        title = "TurboDL v0.6.3 原生引擎加固与诊断升级",
-        description = "C++20 四架构原生内核新增纯软 SHA-256 兜底、路径规范化防抛错与 td_last_error() 精准错误诊断；同步修复 Windows 提交任务 rc=6 异常并支持兜底引擎自动接管。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Build,
-        title = "多网盘与客户端高频故障全面修复",
-        description = "修复小飞机 Android 10 登录崩溃、坚果云 WebDAV 缺少 ETag 无法备份、迅雷 503 限流回退不足与 HTTP 400 过期直链自动刷新、夸克小文件游客降级及分享页多选底栏被导航栏遮挡。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.SystemUpdate,
-        title = "APK 自动安装开关、YunUI 令牌与官网焕新",
-        description = "新增「APK 下载完成自动唤起安装」可选开关（前台校验通过后触发）；修复自动识别剪贴板图标；双端与官网全面接入自研 YunUI 令牌并更新 2.8.15 实拍界面图。",
     ),
 )
 

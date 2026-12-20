@@ -822,9 +822,8 @@ fun MainScreen(
     )
     var showBatteryGuide by remember { mutableStateOf(false) }
     var batteryGuideShown by remember { mutableStateOf(false) }
-    var showAnalyticsDisclosure by rememberSaveable {
-        mutableStateOf(com.yunget.app.data.analytics.AnonymousAnalytics.needsDisclosure(context))
-    }
+    // Shiyun removed upstream analytics entirely; never show the analytics consent dialog.
+    var showAnalyticsDisclosure by rememberSaveable { mutableStateOf(false) }
     var showProviderConcurrencyNotice by rememberSaveable {
         mutableStateOf(settings.providerConcurrencyNoticeAckVersion < com.yunget.app.data.download.ProviderDownloadPolicy.CONCURRENCY_NOTICE_VERSION)
     }
