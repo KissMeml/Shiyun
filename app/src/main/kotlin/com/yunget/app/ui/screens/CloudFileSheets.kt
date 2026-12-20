@@ -689,7 +689,7 @@ private fun ShareStep(
                 Text("提取码", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(6.dp))
                 // 间距置 0 + checkedShape 指回未选中形状：避免两段之间出现缝/豁口（选中态由填充色表达）
-                ButtonGroup(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                     ToggleButton(
                         checked = !withPassword,
                         onCheckedChange = { withPassword = false },
