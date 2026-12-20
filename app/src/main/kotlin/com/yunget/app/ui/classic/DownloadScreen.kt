@@ -1,5 +1,7 @@
 package com.yunget.app.ui.classic
 
+import com.yunget.app.ui.i18n.tr
+
 import com.yunget.app.ui.screens.*
 
 import android.Manifest
@@ -438,7 +440,7 @@ fun DownloadScreen(
         }
         AlertDialog(
             onDismissRequest = { showDeleteAllConfirm = false },
-            title = { Text("删除全部任务") },
+            title = { Text(tr("删除全部任务", "Delete all tasks")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
@@ -477,10 +479,10 @@ fun DownloadScreen(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error
                     )
-                ) { Text("全部删除") }
+                ) { Text(tr("全部删除", "Delete all")) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteAllConfirm = false }) { Text("取消") }
+                TextButton(onClick = { showDeleteAllConfirm = false }) { Text(tr("取消", "Cancel")) }
             }
         )
     }
@@ -543,7 +545,7 @@ private fun DownloadBatchBar(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text("全部暂停")
+            Text(tr("全部暂停", "Pause all"))
         }
         TextButton(onClick = onResumeAll, enabled = hasResumable) {
             Icon(
@@ -552,7 +554,7 @@ private fun DownloadBatchBar(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text("全部开始")
+            Text(tr("全部开始", "Start all"))
         }
         // 合计速度：只在一个以上任务同时下载时出现（单任务时卡片上已经有了，重复显示是噪音）
         if (activeCount > 1 && totalSpeed > 0) {
@@ -571,7 +573,7 @@ private fun DownloadBatchBar(
                 tint = MaterialTheme.colorScheme.error
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text("删除全部", color = MaterialTheme.colorScheme.error)
+            Text(tr("删除全部", "Delete all"), color = MaterialTheme.colorScheme.error)
         }
         TextButton(onClick = onEnterMultiSelect) {
             Icon(
@@ -580,7 +582,7 @@ private fun DownloadBatchBar(
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text("多选")
+            Text(tr("多选", "Select"))
         }
     }
 }
@@ -596,7 +598,7 @@ private fun DeleteConfirmDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("删除下载任务") },
+        title = { Text(tr("删除下载任务", "Delete download")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -641,7 +643,7 @@ private fun DeleteConfirmDialog(
             ) { Text("删除") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) }
         }
     )
 }
@@ -691,7 +693,7 @@ private fun EmptyDownloadState(
                 modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("手动添加下载")
+            Text(tr("手动添加下载", "Add download"))
         }
     }
 }
@@ -976,7 +978,7 @@ private fun DownloadSubTaskRow(
                         ) {
                             Icon(Icons.Outlined.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("暂停", maxLines = 1, softWrap = false)
+                            Text(tr("暂停", "Pause"), maxLines = 1, softWrap = false)
                         }
                         DownloadTaskEntity.STATUS_PAUSED -> TextButton(
                             onClick = onResume,
@@ -984,7 +986,7 @@ private fun DownloadSubTaskRow(
                         ) {
                             Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("继续", maxLines = 1, softWrap = false)
+                            Text(tr("继续", "Resume"), maxLines = 1, softWrap = false)
                         }
                         DownloadTaskEntity.STATUS_FAILED -> TextButton(
                             onClick = onResume,
@@ -993,7 +995,7 @@ private fun DownloadSubTaskRow(
                         ) {
                             Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("重试", maxLines = 1, softWrap = false)
+                            Text(tr("重试", "Retry"), maxLines = 1, softWrap = false)
                         }
                         DownloadTaskEntity.STATUS_COMPLETED -> {
                             if (task.savePath.isNotBlank()) {
@@ -1003,7 +1005,7 @@ private fun DownloadSubTaskRow(
                                 ) {
                                     Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("打开", maxLines = 1, softWrap = false)
+                                    Text(tr("打开", "Open"), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -1012,7 +1014,7 @@ private fun DownloadSubTaskRow(
                         onClick = onDetails,
                         contentPadding = compactPadding,
                     ) {
-                        Text("详情", maxLines = 1, softWrap = false)
+                        Text(tr("详情", "Details"), maxLines = 1, softWrap = false)
                     }
                     if (task.status == DownloadTaskEntity.STATUS_COMPLETED && task.savePath.isNotBlank()) {
                         TextButton(
@@ -1021,7 +1023,7 @@ private fun DownloadSubTaskRow(
                         ) {
                             Icon(Icons.Outlined.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("校验", maxLines = 1, softWrap = false)
+                            Text(tr("校验", "Verify"), maxLines = 1, softWrap = false)
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -1032,7 +1034,7 @@ private fun DownloadSubTaskRow(
                     ) {
                         Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("删除", maxLines = 1, softWrap = false)
+                        Text(tr("删除", "Delete"), maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -1225,7 +1227,7 @@ private fun DownloadTaskCard(
                         ) {
                             Icon(Icons.Outlined.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("暂停", maxLines = 1, softWrap = false)
+                            Text(tr("暂停", "Pause"), maxLines = 1, softWrap = false)
                         }
                         DownloadTaskEntity.STATUS_PAUSED -> TextButton(
                             onClick = onResume,
@@ -1233,7 +1235,7 @@ private fun DownloadTaskCard(
                         ) {
                             Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("继续", maxLines = 1, softWrap = false)
+                            Text(tr("继续", "Resume"), maxLines = 1, softWrap = false)
                         }
                         DownloadTaskEntity.STATUS_FAILED -> TextButton(
                             onClick = onResume,
@@ -1242,7 +1244,7 @@ private fun DownloadTaskCard(
                         ) {
                             Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("重试", maxLines = 1, softWrap = false)
+                            Text(tr("重试", "Retry"), maxLines = 1, softWrap = false)
                         }
                         DownloadTaskEntity.STATUS_COMPLETED -> if (isCompletedWithFile) {
                             if (isApk) {
@@ -1260,7 +1262,7 @@ private fun DownloadTaskCard(
                                 ) {
                                     Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("安装", maxLines = 1, softWrap = false)
+                                    Text(tr("安装", "Install"), maxLines = 1, softWrap = false)
                                 }
                             } else {
                                 TextButton(
@@ -1269,7 +1271,7 @@ private fun DownloadTaskCard(
                                 ) {
                                     Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("打开", maxLines = 1, softWrap = false)
+                                    Text(tr("打开", "Open"), maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -1278,7 +1280,7 @@ private fun DownloadTaskCard(
                         onClick = onDetails,
                         contentPadding = compactPadding,
                     ) {
-                        Text("详情", maxLines = 1, softWrap = false)
+                        Text(tr("详情", "Details"), maxLines = 1, softWrap = false)
                     }
                     if (isCompletedWithFile && !isApk) {
                         TextButton(
@@ -1287,7 +1289,7 @@ private fun DownloadTaskCard(
                         ) {
                             Icon(Icons.Outlined.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("校验", maxLines = 1, softWrap = false)
+                            Text(tr("校验", "Verify"), maxLines = 1, softWrap = false)
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -1298,7 +1300,7 @@ private fun DownloadTaskCard(
                         ) {
                             Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("打开", maxLines = 1, softWrap = false)
+                            Text(tr("打开", "Open"), maxLines = 1, softWrap = false)
                         }
                         Box {
                             IconButton(onClick = { showMore = true }, modifier = Modifier.size(36.dp)) {
@@ -1340,7 +1342,7 @@ private fun DownloadTaskCard(
                         ) {
                             Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("删除", maxLines = 1, softWrap = false)
+                            Text(tr("删除", "Delete"), maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -1481,7 +1483,7 @@ private fun AddDownloadDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("添加下载任务") },
+        title = { Text(tr("添加下载任务", "Add download")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -1496,14 +1498,14 @@ private fun AddDownloadDialog(
                         if (name.isBlank()) name = it.substringAfterLast('/').take(80)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("文件直链 URL") },
+                    placeholder = { Text(tr("文件直链 URL", "Direct file URL")) },
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("保存文件名") },
+                    placeholder = { Text(tr("保存文件名", "File name")) },
                     singleLine = true
                 )
             }
@@ -1512,10 +1514,10 @@ private fun AddDownloadDialog(
             Button(
                 onClick = { onConfirm(url.trim(), name.trim()) },
                 enabled = url.isNotBlank() && name.isNotBlank()
-            ) { Text("开始下载") }
+            ) { Text(tr("开始下载", "Start download")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(tr("取消", "Cancel")) }
         }
     )
 }

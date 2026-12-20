@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.i18n.tr
+
 import com.yunget.app.ui.SnackbarController
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -276,8 +278,8 @@ fun CloudDriveScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = onExit) { Text("返回") }
-                        TextButton(onClick = { viewModel.loadRoot() }) { Text("重试") }
+                        OutlinedButton(onClick = onExit) { Text(tr("返回", "Back")) }
+                        TextButton(onClick = { viewModel.loadRoot() }) { Text(tr("重试", "Retry")) }
                     }
                 }
             }
@@ -409,7 +411,7 @@ fun CloudDriveScreen(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
                                 modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("搜索当前目录文件") },
+                                placeholder = { Text(tr("搜索当前目录文件", "Search this folder")) },
                                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
@@ -777,7 +779,7 @@ fun CloudDriveScreen(
                     Text("中断", color = MaterialTheme.colorScheme.error)
                 }
             },
-            title = { Text("处理中") },
+            title = { Text(tr("处理中", "Processing")) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ShiyunLoading(modifier = Modifier.size(24.dp))

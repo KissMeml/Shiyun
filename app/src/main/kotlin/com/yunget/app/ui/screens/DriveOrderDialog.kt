@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.i18n.tr
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -28,7 +30,7 @@ internal fun DriveOrderDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("账号排序") },
+        title = { Text(tr("账号排序", "Account order")) },
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 itemsIndexed(ids, key = { _, id -> id }) { index, id ->
@@ -45,7 +47,7 @@ internal fun DriveOrderDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("完成") } },
-        dismissButton = { TextButton(onClick = { onChange(emptyList()) }) { Text("恢复默认") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("完成", "Done")) } },
+        dismissButton = { TextButton(onClick = { onChange(emptyList()) }) { Text(tr("恢复默认", "Reset")) } },
     )
 }

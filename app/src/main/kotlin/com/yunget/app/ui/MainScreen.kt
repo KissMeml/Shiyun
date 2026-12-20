@@ -1,5 +1,7 @@
 package com.yunget.app.ui
 
+import com.yunget.app.ui.i18n.tr
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -2747,7 +2749,7 @@ internal fun MainAppBar(
     onNotifications: () -> Unit = {},
     unreadNotifications: Int = 0,
 ) {
-    val title = if (tab == MainTab.Resolve) "拾云" else tab.title
+    val title = if (tab == MainTab.Resolve) tr("拾云", "Shiyun") else tab.title
     val haptic = LocalHapticFeedback.current
     val animatedTitle: @Composable () -> Unit = {
         AnimatedContent(
@@ -2773,7 +2775,7 @@ internal fun MainAppBar(
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onBookmarks()
             }) {
-                Icon(Icons.Outlined.Bookmarks, contentDescription = "收藏网盘链接")
+                Icon(Icons.Outlined.Bookmarks, contentDescription = tr("收藏网盘链接", "Saved links"))
             }
             Spacer(Modifier.size(4.dp))
         }
@@ -2784,7 +2786,7 @@ internal fun MainAppBar(
             }) {
                 Icon(
                     Icons.Outlined.Tune,
-                    contentDescription = "分网盘并发快捷调节",
+                    contentDescription = tr("分网盘并发快捷调节", "Per-provider concurrency"),
                 )
             }
             Spacer(Modifier.size(4.dp))
@@ -2800,7 +2802,7 @@ internal fun MainAppBar(
                     }
                 }
             ) {
-                Icon(androidx.compose.material.icons.Icons.Outlined.Notifications, contentDescription = "社区通知")
+                Icon(androidx.compose.material.icons.Icons.Outlined.Notifications, contentDescription = tr("社区通知", "Notifications"))
             }
         }
         Spacer(Modifier.size(12.dp))

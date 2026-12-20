@@ -13,7 +13,7 @@
 | Job | Artifact |
 |---|---|
 | Android APK | `shiyun-android-0.1.0`（4 个 APK：universal / arm64-v8a / armeabi-v7a / x86_64） |
-| Windows Portable | `shiyun-windows-x64-0.1.0`（便携 ZIP） |
+| Windows | `shiyun-windows-x64-0.1.0`（`Shiyun-0.1.0-x64-Setup.exe` NSIS 安装版 + `Shiyun-0.1.0-windows-x64-portable.zip` 便携版） |
 | iOS Unsigned IPA | `shiyun-ios-ipa-0.1.0`（未签名 IPA） |
 
 ## Android Job
@@ -33,7 +33,9 @@
 2. 下载同一 TurboDL 原生包，取 `windows-x64/*.dll`；
 3. 运行 `CGO_ENABLED=0 go test ./...`；
 4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=0.1.0`），复制 DLL 与
-   `resources/`，打包便携 ZIP。
+   `resources/`，打包便携 ZIP；
+5. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-x64-Setup.exe`
+   （用户级安装到 `%LOCALAPPDATA%\Programs\Shiyun`，保留已有账号与下载记录）。
 
 Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参考 TurboDL 仓库
 `native/engine/build-windows.ps1`。

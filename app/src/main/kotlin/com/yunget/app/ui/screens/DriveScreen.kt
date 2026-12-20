@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.i18n.tr
+
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
@@ -867,7 +869,7 @@ private fun DriveListContent(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Icon(Icons.Outlined.Sort, null, tint = MaterialTheme.colorScheme.primary)
-                                Text("平台排序", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                Text(tr("平台排序", "Provider order"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                                 Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -879,7 +881,7 @@ private fun DriveListContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("隐藏未登录网盘", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                            Text(tr("隐藏未登录网盘", "Hide signed-out drives"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                             Switch(checked = hideUnlogged, onCheckedChange = null)
                         }
                     }
@@ -901,10 +903,10 @@ private fun DriveListContent(
                     ) {
                         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.Outlined.Cloud, null, tint = MaterialTheme.colorScheme.primary)
-                            Text("还没有已登录账号", style = MaterialTheme.typography.titleMedium)
-                            Text("显示全部网盘，选择一个平台登录后即可浏览文件与下载。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("还没有已登录账号", "No signed-in accounts yet"), style = MaterialTheme.typography.titleMedium)
+                            Text(tr("显示全部网盘，选择一个平台登录后即可浏览文件与下载。", "Show all drives and sign in to a provider to browse files and download."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             FilledTonalButton(onClick = { onHideUnloggedChange(false) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text("显示全部网盘")
+                                Text(tr("显示全部网盘", "Show all drives"))
                             }
                         }
                     }
@@ -957,7 +959,7 @@ private fun DriveOverview(loggedInCount: Int, platformCount: Int, onManageAccoun
                 ) {
                     Icon(Icons.Outlined.ManageAccounts, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("管理账号", style = MaterialTheme.typography.labelLarge)
+                    Text(tr("管理账号", "Manage accounts"), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -972,7 +974,7 @@ private fun DriveAccountGroup(title: String, entries: List<DriveEntry>) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text("${entries.size} 个平台", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${entries.size}" + tr(" 个平台", " providers"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Surface(
             Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),

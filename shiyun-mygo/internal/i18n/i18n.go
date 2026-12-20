@@ -60,7 +60,7 @@ func T(text string) string {
 	}
 	for _, rule := range dynamicRules {
 		if strings.HasPrefix(trimmed, rule.prefix) {
-			return rule.english + strings.TrimPrefix(trimmed, rule.prefix)
+			return rule.english + T(strings.TrimPrefix(trimmed, rule.prefix))
 		}
 	}
 	return text

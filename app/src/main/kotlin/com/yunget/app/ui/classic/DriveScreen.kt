@@ -1,5 +1,7 @@
 package com.yunget.app.ui.classic
 
+import com.yunget.app.ui.i18n.tr
+
 import com.yunget.app.ui.login.externalDrives
 import com.yunget.app.ui.screens.*
 
@@ -688,9 +690,9 @@ fun DriveScreen(
                 }
                 item(key = "account_order") {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { showOrder = true }) { Text("账号排序") }
+                        TextButton(onClick = { showOrder = true }) { Text(tr("账号排序", "Account order")) }
                         Spacer(Modifier.weight(1f))
-                        Text("隐藏未登录", style = MaterialTheme.typography.labelMedium)
+                        Text(tr("隐藏未登录", "Hide signed-out"), style = MaterialTheme.typography.labelMedium)
                         Switch(checked = hideUnlogged, onCheckedChange = {
                             hideUnlogged = it; orderSettings.hideUnloggedDrives = it
                         })

@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.i18n.tr
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -515,7 +517,7 @@ private fun DownloadPageContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = ui.space(14.dp), vertical = ui.space(4.dp)),
-                        placeholder = { Text("按文件名搜索下载任务…") },
+                        placeholder = { Text(tr("按文件名搜索下载任务…", "Search downloads by file name…")) },
                         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                         trailingIcon = {
                             IconButton(onClick = {
@@ -834,7 +836,7 @@ internal fun DownloadMultiSelectBottomBar(
             ) {
                 Icon(Icons.Outlined.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("暂停", maxLines = 1, softWrap = false)
+                Text(tr("暂停", "Pause"), maxLines = 1, softWrap = false)
             }
             TextButton(
                 onClick = onBatchResume,
@@ -844,7 +846,7 @@ internal fun DownloadMultiSelectBottomBar(
             ) {
                 Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("继续", maxLines = 1, softWrap = false)
+                Text(tr("继续", "Resume"), maxLines = 1, softWrap = false)
             }
             TextButton(
                 onClick = onBatchRetry,
@@ -854,7 +856,7 @@ internal fun DownloadMultiSelectBottomBar(
             ) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("重试", maxLines = 1, softWrap = false)
+                Text(tr("重试", "Retry"), maxLines = 1, softWrap = false)
             }
             TextButton(
                 onClick = onBatchDelete,
@@ -867,7 +869,7 @@ internal fun DownloadMultiSelectBottomBar(
             ) {
                 Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("删除", maxLines = 1, softWrap = false)
+                Text(tr("删除", "Delete"), maxLines = 1, softWrap = false)
             }
         }
     }
@@ -907,10 +909,10 @@ internal fun BatchDeleteConfirmDialog(
                 modifier = Modifier.heightIn(min = 48.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-            ) { Text("批量删除") }
+            ) { Text(tr("批量删除", "Delete selected")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("取消") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("取消", "Cancel")) }
         },
     )
 }
@@ -1062,13 +1064,13 @@ private fun DownloadOverview(
             }
             DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
                 if (!selectionMode && currentTabHasItems) {
-                    DropdownMenuItem(text = { Text("多选批量操作") }, onClick = {
+                    DropdownMenuItem(text = { Text(tr("多选批量操作", "Batch actions")) }, onClick = {
                         showActions = false
                         onStartSelectionMode()
                     })
                 }
                 if (!completedTab && downloading + pending > 0) {
-                    DropdownMenuItem(text = { Text("全部暂停") }, onClick = {
+                    DropdownMenuItem(text = { Text(tr("全部暂停", "Pause all")) }, onClick = {
                         showActions = false
                         onPauseAll()
                     })
@@ -1080,13 +1082,13 @@ private fun DownloadOverview(
                     })
                 }
                 if (!completedTab && paused + failed > 0) {
-                    DropdownMenuItem(text = { Text("全部开始") }, onClick = {
+                    DropdownMenuItem(text = { Text(tr("全部开始", "Start all")) }, onClick = {
                         showActions = false
                         onResumeAll()
                     })
                 }
                 DropdownMenuItem(
-                    text = { Text("删除全部任务") },
+                    text = { Text(tr("删除全部任务", "Delete all tasks")) },
                     onClick = {
                         showActions = false
                         onDeleteAll()
@@ -1271,7 +1273,7 @@ internal fun DownloadTaskDetails(
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("任务详情", style = MaterialTheme.typography.titleLarge)
+            Text(tr("任务详情", "Task details"), style = MaterialTheme.typography.titleLarge)
             val pipelineStatusLabel = if (
                 current.status == DownloadTaskEntity.STATUS_DOWNLOADING ||
                 current.status == DownloadTaskEntity.STATUS_FAILED
@@ -1346,7 +1348,7 @@ internal fun DownloadTaskDetails(
                     FilledTonalButton(onClick = { showReplaceLinkDialog = true }) {
                         Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("原位换链")
+                        Text(tr("原位换链", "Replace link"))
                     }
                     androidx.compose.material3.OutlinedButton(
                         onClick = {
@@ -1362,7 +1364,7 @@ internal fun DownloadTaskDetails(
                     ) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("复制脱敏原因")
+                        Text(tr("复制脱敏原因", "Copy redacted reason"))
                     }
                 }
             }
@@ -1382,7 +1384,7 @@ internal fun DownloadTaskDetails(
                 ) {
                     Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("重命名本地文件")
+                    Text(tr("重命名本地文件", "Rename local file"))
                 }
                 FilledTonalButton(
                     onClick = { showHashDialog = true },
@@ -1391,7 +1393,7 @@ internal fun DownloadTaskDetails(
                 ) {
                     Icon(Icons.Outlined.VerifiedUser, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("校验文件哈希（MD5 / SHA-1 / SHA-256）")
+                    Text(tr("校验文件哈希（MD5 / SHA-1 / SHA-256）", "Verify file hash (MD5 / SHA-1 / SHA-256)"))
                 }
             }
             DownloadTaskActions(
@@ -1403,7 +1405,7 @@ internal fun DownloadTaskDetails(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp),
                 shape = RoundedCornerShape(16.dp),
-            ) { Text("关闭") }
+            ) { Text(tr("关闭", "Close")) }
         }
     }
     if (showHashDialog) {
@@ -1418,7 +1420,7 @@ internal fun DownloadTaskDetails(
         AlertDialog(
             onDismissRequest = { showReplaceLinkDialog = false },
             shape = RoundedCornerShape(24.dp),
-            title = { Text("原位换链续传") },
+            title = { Text(tr("原位换链续传", "Resume with a new URL")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -1444,10 +1446,10 @@ internal fun DownloadTaskDetails(
                     },
                     enabled = newUrlInput.trim().startsWith("http://", ignoreCase = true) ||
                         newUrlInput.trim().startsWith("https://", ignoreCase = true),
-                ) { Text("原位替换并续传") }
+                ) { Text(tr("原位替换并续传", "Replace and resume")) }
             },
             dismissButton = {
-                TextButton(onClick = { showReplaceLinkDialog = false }) { Text("取消") }
+                TextButton(onClick = { showReplaceLinkDialog = false }) { Text(tr("取消", "Cancel")) }
             },
         )
     }
@@ -1457,7 +1459,7 @@ internal fun DownloadTaskDetails(
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
             shape = RoundedCornerShape(24.dp),
-            title = { Text("重命名本地文件") },
+            title = { Text(tr("重命名本地文件", "Rename local file")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -1481,10 +1483,10 @@ internal fun DownloadTaskDetails(
                         showRenameDialog = false
                         onRename(current.id, renameInput.trim())
                     },
-                ) { Text("确认重命名") }
+                ) { Text(tr("确认重命名", "Rename")) }
             },
             dismissButton = {
-                TextButton(onClick = { showRenameDialog = false }) { Text("取消") }
+                TextButton(onClick = { showRenameDialog = false }) { Text(tr("取消", "Cancel")) }
             },
         )
     }
@@ -1526,7 +1528,7 @@ internal fun FileHashCheckDialog(
         shape = RoundedCornerShape(24.dp),
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("校验文件哈希")
+                Text(tr("校验文件哈希", "Verify file hash"))
                 Text(
                     text = fileName,
                     style = MaterialTheme.typography.bodySmall,
@@ -1556,7 +1558,7 @@ internal fun FileHashCheckDialog(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(errorMsg.orEmpty(), style = MaterialTheme.typography.bodyMedium)
-                                TextButton(onClick = { retryTick++ }) { Text("重新计算") }
+                                TextButton(onClick = { retryTick++ }) { Text(tr("重新计算", "Recalculate")) }
                             }
                         }
                     }
@@ -1667,12 +1669,12 @@ internal fun FileHashCheckDialog(
                 ) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("一键复制")
+                    Text(tr("一键复制", "Copy all"))
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("关闭") }
+            TextButton(onClick = onDismiss) { Text(tr("关闭", "Close")) }
         },
     )
 }
@@ -1799,7 +1801,7 @@ private fun DownloadSpeedHistory(id: Long, speedSeries: StateFlow<Map<Long, List
     val seriesFlow = remember(speedSeries, id) { speedSeries.map { it[id].orEmpty() }.distinctUntilChanged() }
     val samples by seriesFlow.collectAsState(initial = speedSeries.value[id].orEmpty())
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("最近一分钟速度", style = MaterialTheme.typography.labelLarge)
+        Text(tr("最近一分钟速度", "Speed in the last minute"), style = MaterialTheme.typography.labelLarge)
         if (samples.size >= 2) SpeedChart(samples = samples, modifier = Modifier.fillMaxWidth())
         else Text(
             "下载开始后会显示速度曲线",
@@ -1859,10 +1861,10 @@ private fun DeleteAllConfirmDialog(
                 modifier = Modifier.heightIn(min = 48.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-            ) { Text("全部删除") }
+            ) { Text(tr("全部删除", "Delete all")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("取消") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("取消", "Cancel")) }
         },
     )
 }
@@ -2001,7 +2003,7 @@ private fun DeleteConfirmDialog(
             ) { Text("删除") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("取消") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("取消", "Cancel")) }
         }
     )
 }
@@ -2177,7 +2179,7 @@ private fun AddDownloadDialog(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("文件、直播或磁力链接（可多行）") },
+                    label = { Text(tr("文件、直播或磁力链接（可多行）", "File, live stream or magnet links (one per line)")) },
                     shape = RoundedCornerShape(16.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     minLines = 1,
@@ -2188,7 +2190,7 @@ private fun AddDownloadDialog(
                         value = name,
                         onValueChange = { name = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("保存文件名") },
+                        label = { Text(tr("保存文件名", "File name")) },
                         shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
@@ -2214,7 +2216,7 @@ private fun AddDownloadDialog(
             ) { Text(if (isBatch) "批量下载 (${parsedLines.size})" else "开始下载") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("取消") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("取消", "Cancel")) }
         }
     )
 }

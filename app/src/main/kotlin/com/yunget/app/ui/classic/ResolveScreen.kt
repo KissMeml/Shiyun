@@ -1,5 +1,7 @@
 package com.yunget.app.ui.classic
 
+import com.yunget.app.ui.i18n.tr
+
 import com.yunget.app.ui.screens.*
 
 import android.content.ClipboardManager
@@ -279,10 +281,10 @@ fun ResolveScreen(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Button(onClick = { onOpenExternalWeb(s.platform, s.url) }) {
-                                Text("打开应用内网页")
+                                Text(tr("打开应用内网页", "Open in-app page"))
                             }
                             androidx.compose.material3.OutlinedButton(onClick = { viewModel.backToInput() }) {
-                                Text("返回解析输入")
+                                Text(tr("返回解析输入", "Back to resolver"))
                             }
                         }
                     }
@@ -396,11 +398,11 @@ fun ResolveScreen(
             onDismissRequest = { viewModel.cancelFetchDownloadLink() },
             dismissButton = {
                 TextButton(onClick = { viewModel.cancelFetchDownloadLink() }) {
-                    Text("取消")
+                    Text(tr("取消", "Cancel"))
                 }
             },
             confirmButton = {},
-            title = { Text("获取下载链接") },
+            title = { Text(tr("获取下载链接", "Get download link")) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ShiyunLoading(modifier = Modifier.size(24.dp))
@@ -518,7 +520,7 @@ internal fun ResolveInputContent(
                 onLinkChange(it)
             },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("例如：https://pan.quark.cn/s/xxxx") },
+            placeholder = { Text(tr("例如：https://pan.quark.cn/s/xxxx", "e.g. https://pan.quark.cn/s/xxxx")) },
             leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
             trailingIcon = {
                 if (link.isNotEmpty()) {
@@ -551,7 +553,7 @@ internal fun ResolveInputContent(
                         onClick = { multiLineCandidates = emptyList() },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     ) {
-                        Text("收起", style = MaterialTheme.typography.labelSmall)
+                        Text(tr("收起", "Collapse"), style = MaterialTheme.typography.labelSmall)
                     }
                 }
                 Row(
@@ -588,7 +590,7 @@ internal fun ResolveInputContent(
             ) {
                 Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("粘贴", maxLines = 1, softWrap = false)
+                Text(tr("粘贴", "Paste"), maxLines = 1, softWrap = false)
             }
             FilledTonalButton(
                 onClick = launchQrScanner,
@@ -598,7 +600,7 @@ internal fun ResolveInputContent(
             ) {
                 Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("扫码", maxLines = 1, softWrap = false)
+                Text(tr("扫码", "Scan"), maxLines = 1, softWrap = false)
             }
             val hasPwd = pwd.isNotBlank()
             FilledTonalButton(
@@ -645,8 +647,8 @@ internal fun ResolveInputContent(
                 value = pwd,
                 onValueChange = onPwdChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("提取码（可选）") },
-                placeholder = { Text("自动识别或手动输入") },
+                label = { Text(tr("提取码（可选）", "Share code (optional)")) },
+                placeholder = { Text(tr("自动识别或手动输入", "Auto-detected or enter manually")) },
                 trailingIcon = {
                     if (pwd.isNotEmpty()) {
                         IconButton(onClick = onClearPwd) {
@@ -671,7 +673,7 @@ internal fun ResolveInputContent(
             if (isLoading) {
                 ShiyunLoading(modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("解析中…")
+                Text(tr("解析中…", "Resolving…"))
             } else {
                 Text(if (isDirect) "开始下载" else "开始解析")
             }
@@ -811,7 +813,7 @@ private fun ClipboardSuggestCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text("忽略", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(tr("忽略", "Ignore"), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Button(
@@ -821,7 +823,7 @@ private fun ClipboardSuggestCard(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text("粘贴并解析")
+                    Text(tr("粘贴并解析", "Paste & resolve"))
                 }
             }
         }

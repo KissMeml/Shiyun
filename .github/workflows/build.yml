@@ -95,6 +95,12 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP "turbodl-native.zip"
           Invoke-WebRequest -Uri "https://github.com/jiayuxuan123/TurboDL/releases/download/v$env:TURBODL_VERSION/TurboDL-v$env:TURBODL_VERSION-native-windows-android.zip" -OutFile $zip
           Expand-Archive -Path $zip -DestinationPath $dst -Force
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
       - name: Test Go backend
         working-directory: shiyun-mygo
         env:
@@ -123,11 +129,23 @@ jobs:
           if (-not (Test-Path (Join-Path $dist "turbodl_engine.dll"))) { throw "missing turbodl_engine.dll" }
           $zipOut = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-windows-x64-portable.zip"
           Compress-Archive -Path (Join-Path $dist "*") -DestinationPath $zipOut -Force
-      - name: Upload Windows portable zip
+          $nsis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) {
+            $cmd = Get-Command makensis -ErrorAction SilentlyContinue
+            if ($cmd) { $nsis = $cmd.Source }
+          }
+          if (-not (Test-Path $nsis)) { throw "makensis not found" }
+          $installerOut = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-x64-Setup.exe"
+          & $nsis "/DVERSION=$env:APP_VERSION" "/DDIST_DIR=$dist" "/DOUT_FILE=$installerOut" (Join-Path $root "resources/shiyun-installer.nsi")
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $installerOut)) { throw "NSIS installer build failed" }
+          Write-Host "Installer built: $installerOut"
+      - name: Upload Windows portable zip and installer
         uses: actions/upload-artifact@v4
         with:
           name: shiyun-windows-x64-${{ env.APP_VERSION }}
-          path: ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-windows-x64-portable.zip
+          path: |
+            ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-windows-x64-portable.zip
+            ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-x64-Setup.exe
           if-no-files-found: error
 
   ios:
