@@ -18,7 +18,7 @@
 
 ## Android Job
 
-1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.6.3`；
+1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.6.3`；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
 2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.6.2`，与原生 0.6.3 引擎配套使用）；
 3. 下载 TurboDL Release 的 `TurboDL-v0.6.3-native-windows-android.zip`，取
    `android-jniLibs/` 作为 `-PshiyunNativePreviewLibraries`；
@@ -34,8 +34,11 @@
 3. 运行 `CGO_ENABLED=0 go test ./...`；
 4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=0.1.0`），复制 DLL 与
    `resources/`，打包便携 ZIP；
-5. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-x64-Setup.exe`
-   （用户级安装到 `%LOCALAPPDATA%\Programs\Shiyun`，保留已有账号与下载记录）。
+5. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-x64-Setup.exe`：
+   现代简体中文单窗口安装器（同一窗口内完成安装位置选择 → 立即安装 → 进度 → 完成并启动），
+   用户级安装到 `%LOCALAPPDATA%\Programs\Shiyun`，自动关闭旧版并保留已有账号与下载记录；
+   升级时对占用的 DLL 先改名再覆盖，支持 `/S` 静默安装与中文卸载向导。
+   CI 与本地 `shiyun-mygo/scripts/build-all.ps1` 共用同一份 `.nsi` 脚本。
 
 Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参考 TurboDL 仓库
 `native/engine/build-windows.ps1`。
@@ -65,7 +68,14 @@ CGO_ENABLED=0 go test ./...
 
 # 仅 iOS 解析桥编译检查（Windows 上可做纯编译检查）
 CGO_ENABLED=0 go build ./mobilebridge
+
+# Windows 安装器「浏览...」自定义目录冒烟测试（需要本地 NSIS 3.x）
+powershell -ExecutionPolicy Bypass -File shiyun-mygo/scripts/test-installer-browse.ps1
 ```
+
+安装器冒烟测试会使用沙盒副本（隔离注册表与快捷方式、不结束正在运行的拾云），
+在 Downloads 下创建临时目标目录并走真实文件夹选择器，验证路径回填、安装落盘、
+注册表 `InstallLocation`、完成页路径与卸载清理，结束后自动清理临时目录。
 
 Android 端本地构建需要 JDK 17、Android SDK 36、TurboDL 的 Maven 依赖与原生库，
 步骤与上游一致，详见 `app/build.gradle.kts` 与工作流。

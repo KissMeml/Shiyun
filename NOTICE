@@ -48,17 +48,17 @@
 第三方 UI 组件与效果（Android）
 --------------------------------
 
-1. MiuiX（HyperOS 风格 Compose 组件）
+1. MiuiX（HyperOS 风格 Compose 组件，含 blur / glass 液态玻璃模块）
    https://github.com/compose-miuix-ui/miuix
-   Maven: top.yukonga.miuix.kmp:miuix:0.7.2
+   Maven: top.yukonga.miuix.kmp:miuix-{ui,blur,glass,icons-symbol}-android:0.9.5-rc06
    许可：Apache License 2.0
 
-2. Backdrop / AndroidLiquidGlass（液态玻璃背景采样、模糊、折射与高光）
+2. AndroidLiquidGlass（液态玻璃背景采样、模糊、折射与高光辅助算法）
    https://github.com/Kyant0/AndroidLiquidGlass
-   Maven: io.github.kyant0:backdrop:1.0.2
    许可：Apache License 2.0
-   本仓库的液态玻璃悬浮底部栏相关文件（LiquidBottomTabs、LiquidBottomTab、
-   DampedDragAnimation、InteractiveHighlight、DragGestureInspector）改编自该
-   项目 catalog 示例，保留 Apache-2.0 许可与来源说明。
+   本仓库的液态玻璃悬浮底部栏辅助文件（CombinedBackdrop、InnerShadow、Lens、
+   Vibrancy、DampedDragAnimation、InteractiveHighlight、DragGestureInspector）
+   改编自该项目及 compose-miuix-ui 示例（经 KernelSU FloatingBottomBar 同款方案），
+   保留 Apache-2.0 许可与来源说明。
 
-3. 悬浮底部栏交互参考 KernelSU 的 KSU 液态玻璃底部栏设计；未复制其 GPL 源码。
+3. 悬浮底部栏交互布局参考 KernelSU 的 KSU 液态玻璃底部栏设计。
