@@ -447,7 +447,7 @@ private fun DownloadPageContent(
                         },
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("退出多选", "Link replacement failed: ${err.message ?: "Check the link"}"))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("退出多选", "Exit multi-select"))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(

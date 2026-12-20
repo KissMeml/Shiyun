@@ -228,7 +228,7 @@ fun DownloadScreen(
                             selectionMode = false
                             selectedIds = emptyList()
                         }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("退出多选", "Link replacement failed: ${err.message ?: "Check the link"}"))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("退出多选", "Exit multi-select"))
                         }
                         Text(
                             text = tr("已选 ${selectedIds.size} 项", "${selectedIds.size} selected"),
