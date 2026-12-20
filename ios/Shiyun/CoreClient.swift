@@ -3,12 +3,15 @@ import ShiyunCore
 
 enum CoreError: LocalizedError {
     case invalidResponse
+    case unavailable
     case message(String)
 
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
             return L10n.t("解析核心返回了无法识别的数据", "The resolver returned an invalid response")
+        case .unavailable:
+            return L10n.t("解析核心初始化失败", "The resolver could not be initialized")
         case .message(let value):
             return value
         }
@@ -16,10 +19,15 @@ enum CoreError: LocalizedError {
 }
 
 /// Thin Swift wrapper around the Go resolver framework built by gomobile.
-/// Every method is synchronous; callers run it off the main thread.
+/// Generated Objective-C methods are synchronous and take an NSError pointer.
 final class CoreClient {
-    private let core = ShiyunCoreCore()
+    private let core: ShiyunCoreCore
     private let decoder = JSONDecoder()
+
+    init?() {
+        guard let instance = ShiyunCoreCore() else { return nil }
+        core = instance
+    }
 
     private func cookiesJSON(_ cookies: [String: String]) -> String {
         let filtered = cookies.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -41,47 +49,38 @@ final class CoreClient {
         return text
     }
 
-    func resolve(text: String, manualPwd: String, cookies: [String: String]) throws -> ResolvePayload {
-        do {
-            let raw = try core.resolve(text, manualPwd: manualPwd, cookiesJSON: cookiesJSON(cookies))
-            return try decode(ResolvePayload.self, from: raw)
-        } catch let error as CoreError {
-            throw error
-        } catch {
+    private func unwrap(_ raw: String, _ error: NSError?) throws -> String {
+        if let error {
             throw CoreError.message(error.localizedDescription)
         }
+        return raw
+    }
+
+    func resolve(text: String, manualPwd: String, cookies: [String: String]) throws -> ResolvePayload {
+        var err: NSError?
+        let raw = core.resolve(text, manualPwd: manualPwd, cookiesJSON: cookiesJSON(cookies), error: &err)
+        let payload = try decode(ResolvePayload.self, from: try unwrap(raw, err))
+        return payload
     }
 
     func listShareDir(item: ResolvedItem, cookies: [String: String]) throws -> [ResolvedItem] {
-        do {
-            let raw = try core.listShareDir(try encodeItem(item), cookiesJSON: cookiesJSON(cookies))
-            return try decode(ItemsPayload.self, from: raw).items
-        } catch let error as CoreError {
-            throw error
-        } catch {
-            throw CoreError.message(error.localizedDescription)
-        }
+        var err: NSError?
+        let itemJSON = try encodeItem(item)
+        let raw = core.listShareDir(itemJSON, cookiesJSON: cookiesJSON(cookies), error: &err)
+        let valid = try unwrap(raw, err)
+        return try decode(ItemsPayload.self, from: valid).items
     }
 
     func resolveDownloadLink(item: ResolvedItem, cookies: [String: String]) throws -> LinkPayload {
-        do {
-            let raw = try core.resolveDownloadLink(try encodeItem(item), cookiesJSON: cookiesJSON(cookies))
-            return try decode(LinkPayload.self, from: raw)
-        } catch let error as CoreError {
-            throw error
-        } catch {
-            throw CoreError.message(error.localizedDescription)
-        }
+        var err: NSError?
+        let itemJSON = try encodeItem(item)
+        let raw = core.resolveDownloadLink(itemJSON, cookiesJSON: cookiesJSON(cookies), error: &err)
+        return try decode(LinkPayload.self, from: try unwrap(raw, err))
     }
 
     func verifyCookie(platform: String, cookie: String) throws -> VerifyPayload {
-        do {
-            let raw = try core.verifyLoginCookie(platform, cookie: cookie)
-            return try decode(VerifyPayload.self, from: raw)
-        } catch let error as CoreError {
-            throw error
-        } catch {
-            throw CoreError.message(error.localizedDescription)
-        }
+        var err: NSError?
+        let raw = core.verifyLoginCookie(platform, cookie: cookie, error: &err)
+        return try decode(VerifyPayload.self, from: try unwrap(raw, err))
     }
 }

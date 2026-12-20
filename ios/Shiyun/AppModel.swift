@@ -19,7 +19,7 @@ final class AppModel: ObservableObject {
     }
 
     let downloads = DownloadManager()
-    private let core = CoreClient()
+    private let core: CoreClient? = CoreClient()
     private let keychain = KeychainStore()
 
     init() {
@@ -56,10 +56,13 @@ final class AppModel: ObservableObject {
         }
         let pwd = password
         let cookies = accounts
+        guard let client = core else {
+            errorMessage = CoreError.unavailable.localizedDescription
+            return
+        }
         isResolving = true
         errorMessage = nil
         note = ""
-        let client = core
         Task.detached(priority: .userInitiated) {
             do {
                 let payload = try client.resolve(text: text, manualPwd: pwd, cookies: cookies)
@@ -88,14 +91,14 @@ final class AppModel: ObservableObject {
 
     func children(of folder: ResolvedItem) async throws -> [ResolvedItem] {
         let cookies = accounts
-        let client = core
+        guard let client = core else { throw CoreError.unavailable }
         return try await Task.detached(priority: .userInitiated) {
             try client.listShareDir(item: folder, cookies: cookies)
         }.value
     }
 
     func verifyCookie(platform: String, value: String) async throws -> VerifyPayload {
-        let client = core
+        guard let client = core else { throw CoreError.unavailable }
         return try await Task.detached(priority: .userInitiated) {
             try client.verifyCookie(platform: platform, cookie: value)
         }.value
@@ -106,7 +109,11 @@ final class AppModel: ObservableObject {
         preparingItemIDs.insert(item.id)
         errorMessage = nil
         let cookies = accounts
-        let client = core
+        guard let client = core else {
+            errorMessage = CoreError.unavailable.localizedDescription
+            preparingItemIDs.remove(item.id)
+            return
+        }
         let downloads = downloads
         Task.detached(priority: .userInitiated) {
             do {
