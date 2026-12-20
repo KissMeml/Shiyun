@@ -67,12 +67,8 @@ fun LiquidBottomTabs(
     content: @Composable RowScope.() -> Unit
 ) {
     val isLightTheme = !isSystemInDarkTheme()
-    val accentColor =
-        if (isLightTheme) Color(0xFF1F7A5C)
-        else Color(0xFF6FD6B4)
-    val containerColor =
-        if (isLightTheme) Color(0xFFFAF8F2).copy(0.42f)
-        else Color(0xFF0F1B18).copy(0.42f)
+    val accentColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
+    val containerColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer.copy(0.42f)
 
     val tabsBackdrop = rememberLayerBackdrop()
 

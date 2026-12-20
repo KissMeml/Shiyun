@@ -315,35 +315,6 @@ fun ComposeEmptyActivityTheme(
     } else {
         AppUiStyle.MODERN
     }
-    val colorScheme = when {
-        // 动态色彩：Android 12+ 从系统壁纸取色。
-        // 系统只给"标准对比度"这一套，选中中等/高对比时改走种子色路径 ——
-        // 用动态色算出的种子重新生成带对比度的方案，观感仍是壁纸色调。
-        dynamicColor && !inspecting && ThemeController.colorMode == 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            ThemeController.contrastLevel == 0 -> {
-            remember(context, isDark) {
-                if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-        }
-        // 自定义种子色（预选色 / 颜色卡自选）：基于种子色生成完整 Material3 方案
-        ThemeController.colorMode == 2 ||
-            (ThemeController.colorMode == 0 && ThemeController.contrastLevel != 0 &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) -> {
-            val seed = if (ThemeController.colorMode == 2) {
-                ThemeController.seedColor
-            } else {
-                // 动态模式下选了对比度：从系统方案的主色反推一个种子，保持壁纸色调
-                val dyn = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                dyn.primary.toArgb().toLong() and 0xFFFFFFFFL
-            }
-            seedColorScheme(seed, isDark, ThemeController.contrastLevel)
-        }
-        // 内置方案：标准 / 中等对比 / 高对比 × 浅色 / 深色（六选一）
-        uiStyle == AppUiStyle.CLASSIC -> com.yunget.app.ui.classic.classicColorScheme(isDark, ThemeController.contrastLevel)
-        else -> builtinScheme(isDark, ThemeController.contrastLevel)
-    }
-
-
     // Material 3 Expressive 主题入口：一次性注入 colorScheme / motionScheme / shapes / typography，
     // 并置 LocalUsingExpressiveTheme=true —— 所有 M3 组件据此切换到 Expressive 形态
     // （尺寸、圆角、形变、弹簧动效），无需逐个组件改造。
@@ -370,25 +341,24 @@ fun ComposeEmptyActivityTheme(
         LocalAppUiStyle provides uiStyle,
         LocalShowSettingDescriptions provides (showDescriptionsOverride ?: ThemeController.showSettingDescriptions),
     ) {
-        if (uiStyle == AppUiStyle.CLASSIC) {
-            MaterialTheme(
-                colorScheme = colorScheme,
-                shapes = ClassicShapes,
-                typography = appTypography,
-                content = {
-                    ShiyunMiuixTheme(dark = isDark) { content() }
-                },
-            )
-        } else {
-            MaterialExpressiveTheme(
-                colorScheme = colorScheme,
-                motionScheme = AppMotionScheme,
-                shapes = ExpressiveShapes,
-                typography = appTypography,
-                content = {
-                    ShiyunMiuixTheme(dark = isDark) { content() }
-                }
-            )
+        ShiyunMiuixTheme(dark = isDark) {
+            val miuixColorScheme = rememberMiuixMaterialColorScheme(isDark)
+            if (uiStyle == AppUiStyle.CLASSIC) {
+                MaterialTheme(
+                    colorScheme = miuixColorScheme,
+                    shapes = ClassicShapes,
+                    typography = appTypography,
+                    content = content,
+                )
+            } else {
+                MaterialExpressiveTheme(
+                    colorScheme = miuixColorScheme,
+                    motionScheme = AppMotionScheme,
+                    shapes = ExpressiveShapes,
+                    typography = appTypography,
+                    content = content,
+                )
+            }
         }
     }
 }

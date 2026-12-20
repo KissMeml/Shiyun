@@ -1,6 +1,9 @@
 package com.yunget.app.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme as materialDarkColorScheme
+import androidx.compose.material3.lightColorScheme as materialLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -8,81 +11,57 @@ import top.yukonga.miuix.kmp.theme.darkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme
 
 /**
- * Bridges Shiyun's Material color scheme into MiuiX's HyperOS-style color scheme so
- * MiuiX components follow the user's dynamic/seed color, contrast mode and dark theme.
+ * Shiyun now uses MiuiX's default HyperOS palette instead of Material You dynamic/seed colors.
+ * The Material3 scheme for any remaining legacy components is derived from the same MiuiX colors.
  */
 @Composable
 fun ShiyunMiuixTheme(
     dark: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val m = MaterialTheme.colorScheme
-    val colors = remember(dark, m) {
-        if (dark) {
-            darkColorScheme(
-                primary = m.primary,
-                onPrimary = m.onPrimary,
-                primaryVariant = m.primaryContainer,
-                onPrimaryVariant = m.onPrimaryContainer,
-                primaryContainer = m.primaryContainer,
-                onPrimaryContainer = m.onPrimaryContainer,
-                secondary = m.secondaryContainer,
-                onSecondary = m.onSecondaryContainer,
-                secondaryVariant = m.surfaceContainerHigh,
-                onSecondaryVariant = m.onSurface,
-                secondaryContainer = m.surfaceContainerHigh,
-                onSecondaryContainer = m.onSurfaceVariant,
-                tertiaryContainer = m.tertiaryContainer,
-                onTertiaryContainer = m.onTertiaryContainer,
-                error = m.error,
-                onError = m.onError,
-                errorContainer = m.errorContainer,
-                onErrorContainer = m.onErrorContainer,
-                background = m.background,
-                onBackground = m.onBackground,
-                surface = m.surface,
-                onSurface = m.onSurface,
-                surfaceVariant = m.surfaceVariant,
-                surfaceContainer = m.surfaceContainer,
-                onSurfaceContainer = m.onSurface,
-                surfaceContainerHigh = m.surfaceContainerHigh,
-                surfaceContainerHighest = m.surfaceContainerHighest,
-                outline = m.outlineVariant,
-                dividerLine = m.outlineVariant,
-            )
-        } else {
-            lightColorScheme(
-                primary = m.primary,
-                onPrimary = m.onPrimary,
-                primaryVariant = m.primaryContainer,
-                onPrimaryVariant = m.onPrimaryContainer,
-                primaryContainer = m.primaryContainer,
-                onPrimaryContainer = m.onPrimaryContainer,
-                secondary = m.secondaryContainer,
-                onSecondary = m.onSecondaryContainer,
-                secondaryVariant = m.surfaceContainerHigh,
-                onSecondaryVariant = m.onSurface,
-                secondaryContainer = m.surfaceContainerHigh,
-                onSecondaryContainer = m.onSurfaceVariant,
-                tertiaryContainer = m.tertiaryContainer,
-                onTertiaryContainer = m.onTertiaryContainer,
-                error = m.error,
-                onError = m.onError,
-                errorContainer = m.errorContainer,
-                onErrorContainer = m.onErrorContainer,
-                background = m.background,
-                onBackground = m.onBackground,
-                surface = m.surface,
-                onSurface = m.onSurface,
-                surfaceVariant = m.surfaceVariant,
-                surfaceContainer = m.surfaceContainer,
-                onSurfaceContainer = m.onSurface,
-                surfaceContainerHigh = m.surfaceContainerHigh,
-                surfaceContainerHighest = m.surfaceContainerHighest,
-                outline = m.outlineVariant,
-                dividerLine = m.outlineVariant,
-            )
-        }
+    val colors = remember(dark) {
+        if (dark) darkColorScheme() else lightColorScheme()
     }
     MiuixTheme(colors = colors, content = content)
+}
+
+@Composable
+fun rememberMiuixMaterialColorScheme(dark: Boolean): ColorScheme {
+    val c = MiuixTheme.colorScheme
+    return remember(dark) {
+        val base = if (dark) materialDarkColorScheme() else materialLightColorScheme()
+        base.copy(
+            primary = c.primary,
+            onPrimary = c.onPrimary,
+            primaryContainer = c.primaryContainer,
+            onPrimaryContainer = c.onPrimaryContainer,
+            secondary = c.secondary,
+            onSecondary = c.onSecondary,
+            secondaryContainer = c.secondaryContainer,
+            onSecondaryContainer = c.onSecondaryContainer,
+            tertiary = c.primaryContainer,
+            onTertiary = c.onPrimaryContainer,
+            tertiaryContainer = c.tertiaryContainer,
+            onTertiaryContainer = c.onTertiaryContainer,
+            error = c.error,
+            onError = c.onError,
+            errorContainer = c.errorContainer,
+            onErrorContainer = c.onErrorContainer,
+            background = c.background,
+            onBackground = c.onBackground,
+            surface = c.surface,
+            onSurface = c.onSurface,
+            surfaceVariant = c.surfaceVariant,
+            onSurfaceVariant = c.onBackgroundVariant,
+            outline = c.outline,
+            outlineVariant = c.dividerLine,
+            surfaceContainerLowest = c.background,
+            surfaceContainerLow = c.surfaceVariant,
+            surfaceContainer = c.surfaceContainer,
+            surfaceContainerHigh = c.surfaceContainerHigh,
+            surfaceContainerHighest = c.surfaceContainerHighest,
+            surfaceDim = c.surface,
+            surfaceBright = c.surfaceContainerHighest,
+        )
+    }
 }
