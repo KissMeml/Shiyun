@@ -1091,10 +1091,10 @@ fun MainScreen(
     // The modern UI uses MiuiX's SmallTopAppBar, which does not drive the Material3
     // exit-until-collapsed state. Without zeroing its limits the leftover nested-scroll
     // connection consumes every vertical drag, making all tab pages unable to scroll.
-    LaunchedEffect(scrollBehavior, LocalAppUiStyle.current) {
-        if (LocalAppUiStyle.current != AppUiStyle.CLASSIC) {
+    val appUiStyle = LocalAppUiStyle.current
+    LaunchedEffect(scrollBehavior, appUiStyle) {
+        if (appUiStyle != AppUiStyle.CLASSIC) {
             scrollBehavior.state.heightOffsetLimit = 0f
-            scrollBehavior.state.contentOffsetLimit = 0f
         }
     }
 
