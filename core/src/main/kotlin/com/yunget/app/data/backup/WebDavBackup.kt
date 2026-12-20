@@ -143,7 +143,7 @@ class WebDavBackup internal constructor(
         fun validate(snapshot: JSONObject) {
             require(snapshot.optString("app") == "yunget_auth_backup" && snapshot.optInt("version") == 1 &&
                 snapshot.optJSONArray("accounts") != null
-            ) { "无法识别该云取备份" }
+            ) { "无法识别该拾云备份" }
         }
 
         fun publicAddress(address: InetAddress): Boolean {

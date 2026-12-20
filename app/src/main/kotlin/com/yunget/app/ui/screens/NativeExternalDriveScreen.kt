@@ -82,7 +82,7 @@ import com.yunget.app.data.network.NativeExternalDriveRegistry
 import com.yunget.app.data.network.model.ShareFile
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.components.LazyColumnFastScrollbar
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.login.externalDrives
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -524,7 +524,7 @@ fun NativeExternalDriveScreen(
             ) {
                 when {
                     loading && files.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        YunGetLoading()
+                        ShiyunLoading()
                     }
                     errorMsg != null && files.isEmpty() -> Column(
                         modifier = Modifier.fillMaxSize().padding(24.dp),

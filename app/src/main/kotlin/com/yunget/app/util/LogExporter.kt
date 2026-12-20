@@ -106,7 +106,7 @@ object LogExporter {
         OutputStreamWriter(output, StandardCharsets.UTF_8).use { writer ->
             // ---------- 头部：应用与设备信息 ----------
             val pkg = context.packageManager.getPackageInfo(context.packageName, 0)
-            writer.write("云取（YunGet）日志导出\n")
+            writer.write("拾云（Shiyun）日志导出\n")
             writer.write("导出时间：${now()}\n")
             writer.write("应用版本：${pkg.versionName}（${pkg.versionCode}）\n")
             writer.write("设备：${Build.MANUFACTURER} ${Build.MODEL}\n")
@@ -168,7 +168,7 @@ object LogExporter {
             }.getOrNull()
             if (structured.isNullOrBlank()) {
                 writer.write("（未启用诊断模式，或还没有记录）\n")
-                writer.write("（开启方式：设置 → 关于云取 → 长按进入开发菜单 → 诊断模式）\n")
+                writer.write("（开启方式：设置 → 关于拾云 → 长按进入开发菜单 → 诊断模式）\n")
             } else {
                 writer.write(structured)
             }

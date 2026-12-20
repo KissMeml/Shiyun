@@ -3088,7 +3088,7 @@ private fun DeveloperVersionPolicyEditorDialog(
                         onValueChange = { downloadUrl = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("升级下载页（https://，可选）") },
-                        placeholder = { Text("https://yunget.yunl.us.ci/download/") },
+                        placeholder = { Text("https://github.com/KissMeml/Shiyun/releases") },
                         singleLine = true,
                     )
                     OutlinedTextField(

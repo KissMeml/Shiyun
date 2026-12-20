@@ -1,5 +1,5 @@
 /*
- * YunGet (云取) - A network drive share-link parser and high-speed downloader for Android.
+ * Shiyun (拾云) - A network drive share-link parser and high-speed downloader for Android.
  * Copyright (C) 2026 CYQawa
  *
  * This program is free software: you can redistribute it and/or modify
@@ -65,7 +65,7 @@ import com.yunget.app.ui.resolve.ShareFileRow
 import com.yunget.app.ui.viewmodel.QuarkCloudUiState
 import com.yunget.app.ui.viewmodel.QuarkCloudViewModel
 import com.yunget.app.ui.viewmodel.ResolveViewModel
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.ListGroupGap
 import com.yunget.app.ui.theme.effectsFast
@@ -180,7 +180,7 @@ fun SaveToCloudSheet(
                         .height(200.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    YunGetLoading()
+                    ShiyunLoading()
                 }
 
                 is QuarkCloudUiState.Error -> Box(
@@ -256,7 +256,7 @@ fun SaveToCloudSheet(
                     .height(50.dp)
             ) {
                 if (saving) {
-                    YunGetLoading(modifier = Modifier.size(20.dp)
+                    ShiyunLoading(modifier = Modifier.size(20.dp)
                     )
                 } else {
                     Icon(

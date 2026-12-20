@@ -64,7 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.data.network.model.ShareFile
 import com.yunget.app.data.network.model.ShareSession
 import com.yunget.app.data.prefs.SettingsRepository
@@ -450,7 +450,7 @@ fun ShareDetailScreen(
             title = { Text("批量处理中") },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunGetLoading(modifier = Modifier.size(24.dp)
+                    ShiyunLoading(modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(

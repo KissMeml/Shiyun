@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -67,7 +67,7 @@ import com.yunget.app.ui.resolve.ShareFileRow
 import com.yunget.app.ui.viewmodel.Pan115CloudUiState
 import com.yunget.app.ui.viewmodel.Pan115CloudViewModel
 import com.yunget.app.ui.viewmodel.ResolveViewModel
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.ListGroupGap
 import com.yunget.app.ui.theme.effectsFast
@@ -184,7 +184,7 @@ fun Pan115SaveSheet(
                             .height(200.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        YunGetLoading()
+                        ShiyunLoading()
                     }
 
                     is Pan115CloudUiState.Error -> Box(
@@ -260,7 +260,7 @@ fun Pan115SaveSheet(
                     .height(50.dp)
             ) {
                 if (saving) {
-                    YunGetLoading(modifier = Modifier.size(20.dp))
+                    ShiyunLoading(modifier = Modifier.size(20.dp))
                 } else {
                     Icon(
                         imageVector = Icons.Outlined.Folder,

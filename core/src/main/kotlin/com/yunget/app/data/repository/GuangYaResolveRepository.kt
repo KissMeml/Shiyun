@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -100,7 +100,7 @@ class GuangYaResolveRepository(
     }
 
     /**
-     * 受限分享下载：复用个人盘根目录的单一「YunGet临时转存」目录（不再每次新建随机 UUID 根目录）→
+     * 受限分享下载：复用个人盘根目录的单一「Shiyun临时转存」目录（不再每次新建随机 UUID 根目录）→
      * restore_share 转存 → 轮询目标文件 → 取个人盘直链，并在清理时先删文件、目录为空则一并删除空目录。
      */
     private suspend fun transferAndDownload(
@@ -111,8 +111,8 @@ class GuangYaResolveRepository(
         val token = cookie.takeIf { it.isNotBlank() } ?: tokenProvider()
             ?: throw IllegalStateException("请先登录光鸭云盘")
         val rootFiles = runCatching { api.listCloudFiles(token, "") }.getOrDefault(emptyList())
-        val folderId = rootFiles.firstOrNull { it.isdir && it.fname == "YunGet临时转存" }?.fid
-            ?: api.createDir(token, "", "YunGet临时转存")
+        val folderId = rootFiles.firstOrNull { it.isdir && it.fname == "Shiyun临时转存" }?.fid
+            ?: api.createDir(token, "", "Shiyun临时转存")
         var copiedFid: String? = null
         try {
             api.restoreShare(token, session.stoken, listOf(file.fid), folderId)

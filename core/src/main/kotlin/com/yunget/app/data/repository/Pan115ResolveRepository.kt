@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -100,7 +100,7 @@ class Pan115ResolveRepository(private val api: Pan115Api) : ShareResolveReposito
     )
 
     /**
-     * 确保「YunGet临时转存」下的**唯一子目录**存在，返回子目录 cid。
+     * 确保「Shiyun临时转存」下的**唯一子目录**存在，返回子目录 cid。
      *
      * 只在分享直链被 115 拒发（大文件 `50029`）时用到：转存进去 → 用电脑端接口取链 →
      * 下载完成后由 [cleanupTempDir] 连目录带文件一起删掉。
@@ -122,7 +122,7 @@ class Pan115ResolveRepository(private val api: Pan115Api) : ShareResolveReposito
         onFailure = { Result.failure(it) }
     )
 
-    /** 下载完成（或用户取消）后清理：删掉本次转存的唯一子目录，若外层「YunGet临时转存」已空则一并清理 */
+    /** 下载完成（或用户取消）后清理：删掉本次转存的唯一子目录，若外层「Shiyun临时转存」已空则一并清理 */
     override suspend fun cleanupTempDir(dirFid: String, cookie: String) {
         if (dirFid.isBlank() || !Pan115Constants.hasLoginCookie(cookie)) return
         runCatching {

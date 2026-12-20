@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -32,7 +32,7 @@ package com.yunget.app.data.plugin
  *  - 首批 4 个 L2 网盘 Provider 实际上都是**空壳**（委托宿主的既有仓库干活），
  *    也就是说 L2 这一档从来没提供过宿主做不到的能力。
  *
- * 产品决定：**Android 上原生插件暂时禁用**，等云取出 Windows 端时在 Windows 端启用
+ * 产品决定：**Android 上原生插件暂时禁用**，等拾云出 Windows 端时在 Windows 端启用
  * （那边没有能写 dex 目录的限制）。整条 dex 加载链（内存加载器、jar 落盘、级别分流）
  * 随之暂时移除，插件源里的 native 条目也一并撤下。
  *

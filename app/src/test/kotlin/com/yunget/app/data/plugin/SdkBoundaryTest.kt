@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -23,12 +23,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * **分层边界**：TurboDL 是独立开源 SDK，云取只是它的一个使用者。
+ * **分层边界**：TurboDL 是独立开源 SDK，拾云只是它的一个使用者。
  *
  * ## 这条边界为什么重要
  *
  * 起因是一个真实错误：P16 做 `FileHandler` 挂载点时，我把它的 id 写成了
- * `yung.cap.file.handler` —— 那是**云取的名字**。引擎侧的编译与测试全都通过
+ * `yung.cap.file.handler` —— 那是**拾云的名字**。引擎侧的编译与测试全都通过
  * （它只是一个字符串），但对任何别的 TurboDL 使用者来说，这个挂载点等于不存在：
  * 他们的插件里不可能有 `yung` 这个前缀。
  *
@@ -41,14 +41,14 @@ import org.junit.Test
  * |---|---|---|
  * | **TurboDL SDK** | 下载核心、`DownloadBackend` 契约、任务生命周期、通用扩展点 | 任何宿主的选择策略、权限模型、界面 |
  * | **插件运行时** | `BackendRegistry`、`PluginLoaderProvider`：发现与注册 | 决定是否加载、如何授权、何时重启 |
- * | **云取宿主** | 接线、权限、配置、界面、用户确认 | —— |
+ * | **拾云宿主** | 接线、权限、配置、界面、用户确认 | —— |
  *
  * 推论：**「支持插件」不等于「必须使用插件」**。别人用 TurboDL SDK 可以完全
- * 不用插件系统，直接用内置后端。SDK 不该强制所有使用者接受云取的方案。
+ * 不用插件系统，直接用内置后端。SDK 不该强制所有使用者接受拾云的方案。
  */
 class SdkBoundaryTest {
 
-    /** 宿主自己的命名空间。云取保留它，但**不由 SDK 保留**。 */
+    /** 宿主自己的命名空间。拾云保留它，但**不由 SDK 保留**。 */
     private val hostNamespace = "yung"
 
     /** SDK 自己的命名空间。所有 SDK 内建的挂载点与能力都在这里。 */

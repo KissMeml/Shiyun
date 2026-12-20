@@ -1,5 +1,5 @@
 /*
- * YunGet (云取) - A network drive share-link parser and high-speed downloader for Android.
+ * Shiyun (拾云) - A network drive share-link parser and high-speed downloader for Android.
  * Copyright (C) 2026 CYQawa
  *
  * This program is free software: you can redistribute it and/or modify
@@ -76,7 +76,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.yunget.app.data.network.Pan123Constants
 import com.yunget.app.ui.components.LoginMultiAccountCard
 import com.yunget.app.ui.viewmodel.Pan123AccountViewModel
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import kotlin.coroutines.resume
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -300,7 +300,7 @@ fun Pan123LoginScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                     if (isLoading) {
-                        YunGetLoading(modifier = Modifier.align(Alignment.Center).size(40.dp))
+                        ShiyunLoading(modifier = Modifier.align(Alignment.Center).size(40.dp))
                     }
                     if (webPageBlank && !isLoading) {
                         androidx.compose.material3.Surface(

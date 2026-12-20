@@ -104,7 +104,7 @@ class SupportEntriesTest {
                 SupportEntry(
                     "微信赞赏码",
                     kind = SupportEntry.Kind.IMAGE,
-                    payload = "https://raw.githubusercontent.com/jiayuxuan123/YunGet-Plugins/main/assets/weixin.png",
+                    payload = "https://raw.githubusercontent.com/KissMeml/Shiyun-Plugins/main/assets/weixin.png",
                 ),
             ),
             root,

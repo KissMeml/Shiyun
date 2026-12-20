@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -61,7 +61,7 @@ import com.yunget.app.ui.resolve.ShareFileRow
 import com.yunget.app.ui.viewmodel.GuangYaCloudUiState
 import com.yunget.app.ui.viewmodel.GuangYaCloudViewModel
 import com.yunget.app.ui.viewmodel.ResolveViewModel
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.ListGroupGap
 import com.yunget.app.ui.theme.effectsFast
@@ -132,7 +132,7 @@ internal fun GuangYaSaveContent(
                     is GuangYaCloudUiState.Loading -> Box(
                         modifier = Modifier.fillMaxWidth().height(200.dp),
                         contentAlignment = Alignment.Center
-                    ) { YunGetLoading() }
+                    ) { ShiyunLoading() }
 
                     is GuangYaCloudUiState.Error -> Box(
                         modifier = Modifier.fillMaxWidth().height(200.dp),

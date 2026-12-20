@@ -223,7 +223,7 @@ fun CommunityWebScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("云取社区") },
+                title = { Text("拾云社区") },
                 navigationIcon = {
                     IconButton(onClick = ::navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

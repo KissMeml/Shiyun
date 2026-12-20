@@ -97,7 +97,7 @@ fun AboutScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("关于云取") },
+                title = { Text("关于拾云") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -136,7 +136,7 @@ fun AboutScreen(
                         )
                         AboutDivider()
                         AboutActionRow(
-                            Icons.Outlined.Public, "云取官网", AppLinks.WEBSITE_DISPLAY,
+                            Icons.Outlined.Public, "拾云官网", AppLinks.WEBSITE_DISPLAY,
                             onClick = { openLink(AppLinks.WEBSITE) }
                         )
                         AboutDivider()
@@ -159,7 +159,7 @@ fun AboutScreen(
                 item(key = "introduction") {
                     AboutPanel("应用简介", Icons.Outlined.Cloud) {
                         Text(
-                            "云取（YunGet）是一款跨平台网盘分享链接解析与本地高速下载客户端，内置自研 TurboDL C++20 原生多线程引擎。" +
+                            "拾云（Shiyun）是一款跨平台网盘分享链接解析与本地高速下载客户端，内置自研 TurboDL C++20 原生多线程引擎。" +
                                 "粘贴分享链接即可浏览目录、多账号切换并直接高速下载文件，全程本地直连无中转。",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -178,7 +178,7 @@ fun AboutScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "云取 v$versionName · TurboDL ${EngineBuildInfo.TURBO_DL_VERSION}\n" +
+                            "拾云 v$versionName · TurboDL ${EngineBuildInfo.TURBO_DL_VERSION}\n" +
                                 "由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨（拒绝 Claude 参与，详见仓库 CLAUDE.md）",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -207,7 +207,7 @@ private fun AppHeader(versionName: String, versionCode: Int) {
                 ) {
                     Image(
                         painter = painterResource(R.drawable.yunget_mark_approved),
-                        contentDescription = "云取图标",
+                        contentDescription = "拾云图标",
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(22.dp)),
@@ -215,8 +215,8 @@ private fun AppHeader(versionName: String, versionCode: Int) {
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("云取", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("YunGet", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("拾云", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("Shiyun", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Text("v$versionName ($versionCode)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }

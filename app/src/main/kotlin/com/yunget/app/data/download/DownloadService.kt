@@ -31,7 +31,7 @@ class DownloadService : Service() {
         }
         // 在 onCreate 即提前满足 startForeground 契约，避免 Android 14–16 下因主线程排队或快速 stopService 触发 ForegroundServiceDidNotStartInTimeException
         val promoted = runCatching { startAsForeground("准备下载…", -1, "", false, emptyList()); true }
-            .onFailure { android.util.Log.e("YunGet-DL", "onCreate startForeground failed: ${it.message}", it) }
+            .onFailure { android.util.Log.e("Shiyun-DL", "onCreate startForeground failed: ${it.message}", it) }
             .getOrDefault(false)
         synchronized(serviceLock) {
             if (promoted) foregroundPromoted = true
@@ -48,7 +48,7 @@ class DownloadService : Service() {
         val showSpeed = intent?.getBooleanExtra(EXTRA_SHOW_SPEED, true) ?: true
         val lines = intent?.getStringArrayListExtra(EXTRA_LINES).orEmpty()
         val promoted = runCatching { startAsForeground(title, progress, speed, showSpeed, lines); true }
-            .onFailure { android.util.Log.e("YunGet-DL", "startForeground failed: ${it.message}", it) }
+            .onFailure { android.util.Log.e("Shiyun-DL", "startForeground failed: ${it.message}", it) }
             .getOrDefault(false)
 
         val shouldStop = synchronized(serviceLock) {
@@ -203,7 +203,7 @@ class DownloadService : Service() {
                     val notification = buildNotification(appCtx, title, progress, speed, showSpeed, lines)
                     nm.notify(NOTIFICATION_ID, notification)
                 }.onFailure { e ->
-                    android.util.Log.w("YunGet-DL", "update notification failed: ${e.message}")
+                    android.util.Log.w("Shiyun-DL", "update notification failed: ${e.message}")
                 }
             }
         }
@@ -231,7 +231,7 @@ class DownloadService : Service() {
                 }
                 true
             }.onFailure { e ->
-                android.util.Log.w("YunGet-DL", "startForegroundService failed: ${e.message}", e)
+                android.util.Log.w("Shiyun-DL", "startForegroundService failed: ${e.message}", e)
                 DiagLog.w(appCtx, DiagLog.Category.DOWNLOAD, "拉起下载前台服务失败（${e.javaClass.simpleName}）：${e.message}")
             }.getOrDefault(false)
         }
@@ -254,7 +254,7 @@ class DownloadService : Service() {
                 runCatching {
                     readyInstance.stopForegroundCompat()
                     readyInstance.stopSelf()
-                }.onFailure { android.util.Log.w("YunGet-DL", "stopSelf failed: ${it.message}") }
+                }.onFailure { android.util.Log.w("Shiyun-DL", "stopSelf failed: ${it.message}") }
             }
             runCatching {
                 (appCtx.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(NOTIFICATION_ID)
@@ -278,7 +278,7 @@ class DownloadService : Service() {
                     }
                 }
             }.onFailure { e ->
-                android.util.Log.w("YunGet-DL", "acquire keep-alive failed: ${e.message}", e)
+                android.util.Log.w("Shiyun-DL", "acquire keep-alive failed: ${e.message}", e)
                 DiagLog.w(
                     context.applicationContext,
                     DiagLog.Category.DOWNLOAD,

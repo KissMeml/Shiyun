@@ -72,13 +72,13 @@ class DownloadFailureClassifierTest {
 
     @Test
     fun `github link parser supports bare urls and archive codeload direct links`() {
-        val bare = GitHubLinkParser.parse("github.com/jiayuxuan123/YunGet")
+        val bare = GitHubLinkParser.parse("github.com/KissMeml/Shiyun")
         assertTrue(bare is GitHubLinkType.Repository)
 
-        val archive = GitHubLinkParser.parse("https://github.com/jiayuxuan123/YunGet/archive/refs/heads/main.zip")
+        val archive = GitHubLinkParser.parse("https://github.com/KissMeml/Shiyun/archive/refs/heads/main.zip")
         assertTrue(archive is GitHubLinkType.DirectFile)
 
-        val latest = GitHubLinkParser.parse("https://github.com/jiayuxuan123/YunGet/releases/latest/download/app.apk")
+        val latest = GitHubLinkParser.parse("https://github.com/KissMeml/Shiyun/releases/latest/download/app.apk")
         assertTrue(latest is GitHubLinkType.DirectFile)
     }
 }

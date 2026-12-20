@@ -495,7 +495,7 @@ private fun DownloadTaskProgress(
     )
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (progress.total == 0L && status == DownloadTaskEntity.STATUS_DOWNLOADING) {
-            com.yunget.app.ui.components.YunGetWavyLoading(modifier = Modifier.fillMaxWidth())
+            com.yunget.app.ui.components.ShiyunWavyLoading(modifier = Modifier.fillMaxWidth())
         } else if (!completed) {
             val barColor = when (status) {
                 DownloadTaskEntity.STATUS_FAILED -> MaterialTheme.colorScheme.error
@@ -503,7 +503,7 @@ private fun DownloadTaskProgress(
                 else -> MaterialTheme.colorScheme.primary
             }
             if (status == DownloadTaskEntity.STATUS_DOWNLOADING) {
-                com.yunget.app.ui.components.YunGetWavyProgress(
+                com.yunget.app.ui.components.ShiyunWavyProgress(
                     progress = { animatedProgress.value.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                     color = barColor,

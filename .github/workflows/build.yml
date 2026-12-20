@@ -1,0 +1,165 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP_VERSION: "0.1.0"
+  TURBODL_VERSION: "0.6.3"
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout TurboDL source
+        uses: actions/checkout@v4
+        with:
+          repository: jiayuxuan123/TurboDL
+          ref: v${{ env.TURBODL_VERSION }}
+          path: TurboDL
+      - name: Link sibling TurboDL checkout
+        run: ln -s "$GITHUB_WORKSPACE/TurboDL" "$GITHUB_WORKSPACE/../TurboDL"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Publish TurboDL SDK to Maven Local
+        working-directory: TurboDL
+        run: |
+          ./gradlew --no-daemon \
+            :turbodl-core:publishToMavenLocal \
+            :turbo-plugin-runtime:publishToMavenLocal \
+            :turbo-plugin-bootstrap:publishToMavenLocal \
+            :turbo-plugin-js:publishToMavenLocal \
+            :turbo-plugin-parser:publishToMavenLocal
+      - name: Download TurboDL native engine
+        run: |
+          mkdir -p "$RUNNER_TEMP/turbodl-native"
+          curl -fL "https://github.com/jiayuxuan123/TurboDL/releases/download/v${TURBODL_VERSION}/TurboDL-v${TURBODL_VERSION}-native-windows-android.zip" -o "$RUNNER_TEMP/turbodl-native.zip"
+          python -m zipfile -e "$RUNNER_TEMP/turbodl-native.zip" "$RUNNER_TEMP/turbodl-native"
+      - name: Create CI signing key
+        run: |
+          keytool -genkeypair -keystore ci-release.jks -alias shiyun -keyalg RSA -keysize 2048 -validity 10000 -storepass shiyunci -keypass shiyunci -dname "CN=Shiyun CI, O=Shiyun"
+          cat > keystore.properties <<EOF
+          storeFile=ci-release.jks
+          storePassword=shiyunci
+          keyAlias=shiyun
+          keyPassword=shiyunci
+          EOF
+      - name: Test and build Android
+        run: |
+          ./gradlew --no-daemon :core:test :app:testReleaseUnitTest :app:verifyApkVersion \
+            -PshiyunNativePreviewLibraries="$RUNNER_TEMP/turbodl-native/android-jniLibs"
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiyun-android-${{ env.APP_VERSION }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows Portable
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: shiyun-mygo/go.mod
+          cache-dependency-path: shiyun-mygo/go.sum
+      - name: Download TurboDL native engine
+        shell: pwsh
+        run: |
+          $dst = Join-Path $env:RUNNER_TEMP "turbodl-native"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP "turbodl-native.zip"
+          Invoke-WebRequest -Uri "https://github.com/jiayuxuan123/TurboDL/releases/download/v$env:TURBODL_VERSION/TurboDL-v$env:TURBODL_VERSION-native-windows-android.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dst -Force
+      - name: Test Go backend
+        working-directory: shiyun-mygo
+        env:
+          CGO_ENABLED: "0"
+        run: go test ./...
+      - name: Build Shiyun.exe and package portable zip
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE "shiyun-mygo"
+          $dist = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-windows-x64"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          $env:CGO_ENABLED = "0"
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          $ld = "-s -w -H=windowsgui -X github.com/KissMeml/Shiyun/shiyun-mygo/internal/version.Current=$env:APP_VERSION"
+          Push-Location $root
+          go build -trimpath -ldflags $ld -o (Join-Path $dist "Shiyun.exe") .
+          if ($LASTEXITCODE -ne 0) { throw "go build failed" }
+          Pop-Location
+          $res = Join-Path $dist "resources"
+          New-Item -ItemType Directory -Force -Path $res | Out-Null
+          Copy-Item (Join-Path $root "resources/icon.png") $res -Force
+          Copy-Item (Join-Path $root "resources/icon.ico") $res -Force
+          $native = Join-Path $env:RUNNER_TEMP "turbodl-native/windows-x64"
+          Copy-Item (Join-Path $native "*.dll") $dist -Force
+          if (-not (Test-Path (Join-Path $dist "turbodl_engine.dll"))) { throw "missing turbodl_engine.dll" }
+          $zipOut = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-windows-x64-portable.zip"
+          Compress-Archive -Path (Join-Path $dist "*") -DestinationPath $zipOut -Force
+      - name: Upload Windows portable zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiyun-windows-x64-${{ env.APP_VERSION }}
+          path: ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-windows-x64-portable.zip
+          if-no-files-found: error
+
+  ios:
+    name: iOS Unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: shiyun-mygo/go.mod
+          cache-dependency-path: shiyun-mygo/go.sum
+      - name: Install gomobile and xcodegen
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gobind@latest
+          brew install xcodegen
+      - name: Build Go resolver framework
+        working-directory: shiyun-mygo
+        run: |
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          gomobile bind -target=ios -prefix Shiyun -o ../ios/Frameworks/ShiyunCore.xcframework ./mobilebridge
+          ls -R ../ios/Frameworks/ShiyunCore.xcframework | head -40
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Archive unsigned app
+        run: |
+          xcodebuild -project ios/Shiyun.xcodeproj -scheme Shiyun -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/Shiyun.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/Shiyun.xcarchive/Products/Applications/Shiyun.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$RUNNER_TEMP/Shiyun-$APP_VERSION-unsigned.ipa" Payload
+          ls -lh "$RUNNER_TEMP/Shiyun-$APP_VERSION-unsigned.ipa"
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiyun-ios-ipa-${{ env.APP_VERSION }}
+          path: ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-unsigned.ipa
+          if-no-files-found: error

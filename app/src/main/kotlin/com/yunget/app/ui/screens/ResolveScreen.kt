@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.i18n.tr
+
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
@@ -56,7 +58,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import com.yunget.app.ui.components.HomeShortcutGrid
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.theme.LocalUiMetrics
@@ -365,17 +367,17 @@ fun ResolveScreen(
                     ) {
                         Text(s.title, style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给云取。",
+                            tr("该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给拾云。", "This drive uses an in-app web connector. Sign in to browse files; downloads triggered on the page are handed to Shiyun."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 10.dp, bottom = 20.dp),
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Button(onClick = { onOpenExternalWeb(s.platform, s.url) }) {
-                                Text("打开应用内网页")
+                                Text(tr("打开应用内网页", "Open in-app web page"))
                             }
                             androidx.compose.material3.OutlinedButton(onClick = { viewModel.backToInput() }) {
-                                Text("返回解析输入")
+                                Text(tr("返回解析输入", "Back to resolver"))
                             }
                         }
                     }
@@ -422,7 +424,7 @@ fun ResolveScreen(
             title = { Text("获取下载链接") },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunGetLoading(modifier = Modifier.size(48.dp))
+                    ShiyunLoading(modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "正在获取下载链接，请稍候…",
@@ -641,7 +643,7 @@ internal fun ResolveLandingContent(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = "检测到 ${multiLineCandidates.size} 条链接，点击切换：",
+                                        text = tr("检测到 ", "Found ") + "${multiLineCandidates.size}" + tr(" 条链接，点击切换：", " links. Tap to switch:"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -649,7 +651,7 @@ internal fun ResolveLandingContent(
                                         onClick = onDismissCandidates,
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                     ) {
-                                        Text("收起", style = MaterialTheme.typography.labelSmall)
+                                        Text(tr("收起", "Collapse"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                                 Row(
@@ -686,7 +688,7 @@ internal fun ResolveLandingContent(
                             ) {
                                 Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("粘贴", maxLines = 1, softWrap = false)
+                                Text(tr("粘贴", "Paste"), maxLines = 1, softWrap = false)
                             }
                             FilledTonalButton(
                                 onClick = { onScanQr() },
@@ -696,7 +698,7 @@ internal fun ResolveLandingContent(
                             ) {
                                 Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("扫码", maxLines = 1, softWrap = false)
+                                Text(tr("扫码", "Scan"), maxLines = 1, softWrap = false)
                             }
                             val hasPwd = pwd.isNotBlank()
                             FilledTonalButton(
@@ -719,7 +721,7 @@ internal fun ResolveLandingContent(
                                 Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = if (hasPwd) "码:$pwd" else "提取码",
+                                    text = if (hasPwd) tr("码", "Code") + ":$pwd" else tr("提取码", "Code"),
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
@@ -728,7 +730,7 @@ internal fun ResolveLandingContent(
                                 Spacer(Modifier.width(2.dp))
                                 Icon(
                                     Icons.Outlined.KeyboardArrowDown,
-                                    contentDescription = if (showPassword) "收起提取码" else "展开提取码",
+                                    contentDescription = if (showPassword) tr("收起提取码", "Hide code") else tr("展开提取码", "Show code"),
                                     modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = passwordRotation }
                                 )
                             }
@@ -743,12 +745,12 @@ internal fun ResolveLandingContent(
                                 value = pwd,
                                 onValueChange = onPwdChange,
                                 modifier = Modifier.fillMaxWidth(),
-                                label = { Text("提取码") },
-                                placeholder = { Text("自动识别，也可手动填写") },
+                                label = { Text(tr("提取码", "Share code")) },
+                                placeholder = { Text(tr("自动识别，也可手动填写", "Auto-detected or enter manually")) },
                                 trailingIcon = {
                                     if (pwd.isNotEmpty()) {
                                         IconButton(onClick = onClearPwd, modifier = Modifier.size(48.dp)) {
-                                            Icon(Icons.Filled.Close, contentDescription = "清空提取码")
+                                            Icon(Icons.Filled.Close, contentDescription = tr("清空提取码", "Clear code"))
                                         }
                                     }
                                 },
@@ -809,7 +811,7 @@ internal fun ResolveLandingContent(
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        if (direct) "开始下载" else "开始解析",
+                                        if (direct) tr("开始下载", "Start download") else tr("开始解析", "Start resolving"),
                                         style = MaterialTheme.typography.labelLarge,
                                     )
                                 }
@@ -878,10 +880,10 @@ private fun LoadingContent() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                YunGetLoading(modifier = Modifier.size(48.dp))
-                Text("正在加载内容", style = MaterialTheme.typography.titleMedium)
+                ShiyunLoading(modifier = Modifier.size(48.dp))
+                Text(tr("正在加载内容", "Loading"), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "正在解析链接或读取目录，请稍候…",
+                    text = tr("正在解析链接或读取目录，请稍候…", "Resolving the link or reading the folder…"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -951,7 +953,7 @@ private fun ClipboardSuggestCard(
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        text = if (isDirectLink) "可直接添加到下载任务" else "可直接粘贴并解析分享内容",
+                        text = if (isDirectLink) tr("可直接添加到下载任务", "Can be added to downloads directly") else tr("可直接粘贴并解析分享内容", "Paste to resolve the shared content"),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -962,10 +964,10 @@ private fun ClipboardSuggestCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("忽略", color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text(tr("忽略", "Ignore"), color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
                 TextButton(onClick = onPaste, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(if (isDirectLink) "粘贴并下载" else "粘贴并解析")
+                    Text(if (isDirectLink) tr("粘贴并下载", "Paste & download") else tr("粘贴并解析", "Paste & resolve"))
                 }
             }
         }
@@ -1103,7 +1105,7 @@ internal fun ResolveHistorySection(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "最近解析（${history.size}）",
+                    text = tr("最近解析", "Recent") + " (${history.size})",
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -1112,12 +1114,12 @@ internal fun ResolveHistorySection(
                         onClick = onClear,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     ) {
-                        Text("清空", style = MaterialTheme.typography.labelMedium)
+                        Text(tr("清空", "Clear"), style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) "收起历史" else "展开历史",
+                    contentDescription = if (expanded) tr("收起历史", "Collapse history") else tr("展开历史", "Expand history"),
                     modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = arrowRotation },
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1172,7 +1174,7 @@ internal fun ResolveHistorySection(
                                     ) {
                                         Icon(
                                             Icons.Filled.Close,
-                                            contentDescription = "删除历史",
+                                            contentDescription = tr("删除历史", "Delete history"),
                                             modifier = Modifier.size(16.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

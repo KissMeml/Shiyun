@@ -34,7 +34,7 @@
         tools:ignore="ScopedStorage" />
 
     <application
-        android:name=".YunGetApp"
+        android:name=".ShiyunApp"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
@@ -284,7 +284,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- 云取 解析 -->
+        <!-- 拾云 解析 -->
         <activity-alias
             android:name=".link.ResolveLink"
             android:exported="true"
@@ -298,7 +298,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- 系统「分享」与「选中文本 → 云取」：把文本交给解析页。
+        <!-- 系统「分享」与「选中文本 → 拾云」：把文本交给解析页。
              单独一个 alias，不带 host 过滤（任何文本都可能含链接/口令）。 -->
         <activity-alias
             android:name=".link.ShareText"

@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -278,7 +278,7 @@ internal fun parseMarketPlugin(
             ?: return Result.failure(
                 IllegalArgumentException(
                     if (levelRaw.equals("native", ignoreCase = true)) {
-                        "这是一个原生（L2）插件。Android 版云取只支持 JS 插件，" +
+                        "这是一个原生（L2）插件。Android 版拾云只支持 JS 插件，" +
                             "原生插件在手机端暂时停用，后续 Windows 版将启用"
                     } else {
                         "level「$levelRaw」不是当前应用支持的插件级别，请更新应用"

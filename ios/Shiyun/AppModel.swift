@@ -1,0 +1,128 @@
+import Foundation
+import SwiftUI
+
+final class AppModel: ObservableObject {
+    @Published var linkText = ""
+    @Published var password = ""
+    @Published var isResolving = false
+    @Published var parsed: ParsedLink?
+    @Published var items: [ResolvedItem] = []
+    @Published var note = ""
+    @Published var errorMessage: String?
+    @Published var preparingItemIDs: Set<String> = []
+    @Published var accounts: [String: String] = [:]
+    @Published var language: AppLanguage {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: "app_language")
+            L10n.override = language
+        }
+    }
+
+    let downloads = DownloadManager()
+    private let core = CoreClient()
+    private let keychain = KeychainStore()
+
+    init() {
+        let saved = UserDefaults.standard.string(forKey: "app_language") ?? AppLanguage.system.rawValue
+        let lang = AppLanguage(rawValue: saved) ?? .system
+        language = lang
+        L10n.override = lang
+        accounts = keychain.load()
+    }
+
+    func cookie(for platform: String) -> String {
+        accounts[platform] ?? ""
+    }
+
+    func saveAccount(platform: String, value: String) {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            accounts.removeValue(forKey: platform)
+        } else {
+            accounts[platform] = trimmed
+        }
+        keychain.save(accounts)
+    }
+
+    func clearError() {
+        errorMessage = nil
+    }
+
+    func resolve() {
+        let text = linkText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            errorMessage = L10n.t("请先粘贴分享链接或口令", "Paste a share link or code first")
+            return
+        }
+        let pwd = password
+        let cookies = accounts
+        isResolving = true
+        errorMessage = nil
+        note = ""
+        let client = core
+        Task.detached(priority: .userInitiated) {
+            do {
+                let payload = try client.resolve(text: text, manualPwd: pwd, cookies: cookies)
+                await MainActor.run {
+                    self.parsed = payload.parsed
+                    self.items = payload.items
+                    self.note = payload.note
+                    self.password = ""
+                    self.isResolving = false
+                }
+            } catch {
+                await MainActor.run {
+                    self.errorMessage = error.localizedDescription
+                    self.isResolving = false
+                }
+            }
+        }
+    }
+
+    func clearResult() {
+        parsed = nil
+        items = []
+        note = ""
+        errorMessage = nil
+    }
+
+    func children(of folder: ResolvedItem) async throws -> [ResolvedItem] {
+        let cookies = accounts
+        let client = core
+        return try await Task.detached(priority: .userInitiated) {
+            try client.listShareDir(item: folder, cookies: cookies)
+        }.value
+    }
+
+    func verifyCookie(platform: String, value: String) async throws -> VerifyPayload {
+        let client = core
+        return try await Task.detached(priority: .userInitiated) {
+            try client.verifyCookie(platform: platform, cookie: value)
+        }.value
+    }
+
+    func download(_ item: ResolvedItem) {
+        guard !preparingItemIDs.contains(item.id) else { return }
+        preparingItemIDs.insert(item.id)
+        errorMessage = nil
+        let cookies = accounts
+        let client = core
+        let downloads = downloads
+        Task.detached(priority: .userInitiated) {
+            do {
+                let link = try client.resolveDownloadLink(item: item, cookies: cookies)
+                await MainActor.run {
+                    if downloads.enqueue(name: item.safeName, platform: item.provider, directURL: link.url, headers: link.headers) == nil {
+                        self.errorMessage = L10n.t("下载链接无效", "The download link is invalid")
+                    }
+                    self.preparingItemIDs.remove(item.id)
+                }
+            } catch {
+                await MainActor.run {
+                    self.errorMessage = error.localizedDescription
+                    self.preparingItemIDs.remove(item.id)
+                }
+            }
+        }
+    }
+}

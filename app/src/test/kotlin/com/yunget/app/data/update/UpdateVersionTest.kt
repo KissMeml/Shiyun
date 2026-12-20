@@ -153,34 +153,34 @@ class UpdateVersionTest {
     @Test
     fun updaterNeverSelectsOptionalKernelApk() {
         val release = release(
-            "YunGet-aria2-kernel-arm64-v8a.apk",
-            "YunGet-2.7.25-universal.apk",
-            "YunGet-2.7.25-arm64-v8a.apk",
+            "Shiyun-aria2-kernel-arm64-v8a.apk",
+            "Shiyun-2.7.25-universal.apk",
+            "Shiyun-2.7.25-arm64-v8a.apk",
         )
-        assertEquals("YunGet-2.7.25-arm64-v8a.apk",
+        assertEquals("Shiyun-2.7.25-arm64-v8a.apk",
             UpdateChecker.selectApk(release, listOf("arm64-v8a"))?.name)
         assertNull(UpdateChecker.selectApk(
-            release("YunGet-aria2-kernel-arm64-v8a.apk"), listOf("arm64-v8a")))
+            release("Shiyun-aria2-kernel-arm64-v8a.apk"), listOf("arm64-v8a")))
     }
 
     @Test
     fun deviceChoosesExactAbiBeforeUniversalPackage() {
         val release = release(
-            "YunGet-2.7.24-universal.apk",
-            "YunGet-2.7.24-arm64-v8a.apk",
-            "YunGet-2.7.24-armeabi-v7a.apk",
-            "YunGet-2.7.24-x86_64.apk",
+            "Shiyun-2.7.24-universal.apk",
+            "Shiyun-2.7.24-arm64-v8a.apk",
+            "Shiyun-2.7.24-armeabi-v7a.apk",
+            "Shiyun-2.7.24-x86_64.apk",
         )
         assertEquals(
-            "YunGet-2.7.24-arm64-v8a.apk",
+            "Shiyun-2.7.24-arm64-v8a.apk",
             UpdateChecker.selectApk(release, listOf("arm64-v8a"))?.name,
         )
         assertEquals(
-            "YunGet-2.7.24-armeabi-v7a.apk",
+            "Shiyun-2.7.24-armeabi-v7a.apk",
             UpdateChecker.selectApk(release, listOf("armeabi-v7a"))?.name,
         )
         assertEquals(
-            "YunGet-2.7.24-x86_64.apk",
+            "Shiyun-2.7.24-x86_64.apk",
             UpdateChecker.selectApk(release, listOf("x86_64"))?.name,
         )
     }
@@ -188,11 +188,11 @@ class UpdateVersionTest {
     @Test
     fun arm64DeviceCanUse32BitFallbackButNeverX8664() {
         val release = release(
-            "YunGet-2.7.24-x86_64.apk",
-            "YunGet-2.7.24-armeabi-v7a.apk",
+            "Shiyun-2.7.24-x86_64.apk",
+            "Shiyun-2.7.24-armeabi-v7a.apk",
         )
         assertEquals(
-            "YunGet-2.7.24-armeabi-v7a.apk",
+            "Shiyun-2.7.24-armeabi-v7a.apk",
             UpdateChecker.selectApk(release, listOf("arm64-v8a"))?.name,
         )
     }
@@ -200,11 +200,11 @@ class UpdateVersionTest {
     @Test
     fun universalBridgeIsUsedWhenNoAbiMatches() {
         val release = release(
-            "YunGet-2.7.24-arm64-v8a.apk",
-            "YunGet-2.7.24-universal.apk",
+            "Shiyun-2.7.24-arm64-v8a.apk",
+            "Shiyun-2.7.24-universal.apk",
         )
         assertEquals(
-            "YunGet-2.7.24-universal.apk",
+            "Shiyun-2.7.24-universal.apk",
             UpdateChecker.selectApk(release, listOf("mips"))?.name,
         )
     }
@@ -228,19 +228,19 @@ class UpdateVersionTest {
     fun singleMismatchedAbiApkIsRejected() {
         assertNull(
             UpdateChecker.selectApk(
-                release("YunGet-2.7.55-x86_64.apk"),
+                release("Shiyun-2.7.55-x86_64.apk"),
                 listOf("arm64-v8a", "armeabi-v7a"),
             ),
         )
         assertNull(
             UpdateChecker.selectApk(
-                release("YunGet-2.7.55-arm64-v8a.apk"),
+                release("Shiyun-2.7.55-arm64-v8a.apk"),
                 listOf("armeabi-v7a"),
             ),
         )
         assertEquals(
-            "YunGet-2.7.55-universal.apk",
-            UpdateChecker.selectApk(release("YunGet-2.7.55-universal.apk"), listOf("x86_64"))?.name,
+            "Shiyun-2.7.55-universal.apk",
+            UpdateChecker.selectApk(release("Shiyun-2.7.55-universal.apk"), listOf("x86_64"))?.name,
         )
     }
 
@@ -249,36 +249,36 @@ class UpdateVersionTest {
         val validSha = "349546b350fbf5e25c4f439bb55eaefe3d5f4b4e510573dceb12907ef6a665c8"
         val json = """
             {
-              "repo": "jiayuxuan123/YunGet",
+              "repo": "KissMeml/Shiyun",
               "releases": [
                 {
                   "tag": "v2.7.56-rc1",
-                  "name": "YunGet v2.7.56-rc1",
+                  "name": "Shiyun v2.7.56-rc1",
                   "published": "2026-12-01T09:00:00Z",
                   "prerelease": true,
-                  "url": "https://github.com/jiayuxuan123/YunGet/releases/tag/v2.7.56-rc1",
+                  "url": "https://github.com/KissMeml/Shiyun/releases/tag/v2.7.56-rc1",
                   "summary": "rc notes",
                   "assets": [
                     {
                       "name": "app-arm64-v8a-release.apk",
                       "size": 1024,
-                      "url": "https://github.com/jiayuxuan123/YunGet/releases/download/v2.7.56-rc1/app-arm64-v8a-release.apk",
+                      "url": "https://github.com/KissMeml/Shiyun/releases/download/v2.7.56-rc1/app-arm64-v8a-release.apk",
                       "sha256": null
                     }
                   ]
                 },
                 {
                   "tag": "v2.7.55",
-                  "name": "YunGet v2.7.55",
+                  "name": "Shiyun v2.7.55",
                   "published": "2026-12-01T08:14:21Z",
                   "prerelease": false,
-                  "url": "https://github.com/jiayuxuan123/YunGet/releases/tag/v2.7.55",
+                  "url": "https://github.com/KissMeml/Shiyun/releases/tag/v2.7.55",
                   "summary": "stable notes",
                   "assets": [
                     {
                       "name": "app-arm64-v8a-release.apk",
                       "size": 14871726,
-                      "url": "https://github.com/jiayuxuan123/YunGet/releases/download/v2.7.55/app-arm64-v8a-release.apk",
+                      "url": "https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
                       "sha256": "$validSha"
                     }
                   ]
@@ -307,7 +307,7 @@ class UpdateVersionTest {
                 "draft": false,
                 "prerelease": true,
                 "published_at": "2026-12-01T09:00:00Z",
-                "html_url": "https://github.com/jiayuxuan123/YunGet/releases/tag/v2.7.56-rc1",
+                "html_url": "https://github.com/KissMeml/Shiyun/releases/tag/v2.7.56-rc1",
                 "body": "rc",
                 "assets": []
               },
@@ -316,13 +316,13 @@ class UpdateVersionTest {
                 "draft": false,
                 "prerelease": false,
                 "published_at": "2026-12-01T08:14:21Z",
-                "html_url": "https://github.com/jiayuxuan123/YunGet/releases/tag/v2.7.55",
+                "html_url": "https://github.com/KissMeml/Shiyun/releases/tag/v2.7.55",
                 "body": "stable",
                 "assets": [
                   {
                     "name": "app-arm64-v8a-release.apk",
                     "size": 14871726,
-                    "browser_download_url": "https://github.com/jiayuxuan123/YunGet/releases/download/v2.7.55/app-arm64-v8a-release.apk",
+                    "browser_download_url": "https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
                     "digest": "sha256:$validSha"
                   }
                 ]
@@ -343,7 +343,7 @@ class UpdateVersionTest {
         val validSha = "349546b350fbf5e25c4f439bb55eaefe3d5f4b4e510573dceb12907ef6a665c8"
         val asset = UpdateChecker.Asset(
             name = "app-arm64-v8a-release.apk",
-            downloadUrl = "https://github.com/jiayuxuan123/YunGet/releases/download/v2.7.55/app-arm64-v8a-release.apk",
+            downloadUrl = "https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
             sha256 = validSha,
         )
         val rel = UpdateChecker.Release(
@@ -353,18 +353,17 @@ class UpdateVersionTest {
             publishedAt = "",
         )
         val plan = UpdateChecker.buildDownloadPlan(rel, asset, preferGhProxy = false)
+        // Shiyun removed the upstream dl.yunl.us.ci edge CDN and official mirror;
+        // the GH proxy stays first and the GitHub release URL is the fallback.
         assertEquals(
-            "https://dl.yunl.us.ci/yunget/releases/download/v2.7.55/app-arm64-v8a-release.apk",
+            "https://cdn.gh-proxy.org/https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
             plan.primaryUrl,
         )
         assertEquals(
-            "https://cdn.gh-proxy.org/https://github.com/jiayuxuan123/YunGet/releases/download/v2.7.55/app-arm64-v8a-release.apk",
+            "https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
             plan.fallbackUrl,
         )
-        assertEquals(
-            listOf("https://github.com/jiayuxuan123/YunGet/releases/download/v2.7.55/app-arm64-v8a-release.apk"),
-            plan.altSources.map { it.url },
-        )
+        assertEquals(emptyList<String>(), plan.altSources.map { it.url })
         assertEquals(validSha, plan.expectedSha256)
     }
 }

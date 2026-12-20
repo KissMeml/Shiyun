@@ -110,7 +110,7 @@ fun DownloadLinkDialog(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "在电脑端云取「设置 → 浏览器扩展接管与手机局域网推送」开启局域网接收，填入地址与配对令牌：",
+                        "在电脑端拾云「设置 → 浏览器扩展接管与手机局域网推送」开启局域网接收，填入地址与配对令牌：",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

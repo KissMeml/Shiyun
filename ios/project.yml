@@ -1,0 +1,41 @@
+name: Shiyun
+options:
+  bundleIdPrefix: com.shiyun
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Shiyun:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shiyun
+        excludes:
+          - Info.plist
+    dependencies:
+      - framework: Frameworks/ShiyunCore.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shiyun.app
+        PRODUCT_NAME: Shiyun
+        INFOPLIST_FILE: Shiyun/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+schemes:
+  Shiyun:
+    build:
+      targets:
+        Shiyun: all
+    run:
+      config: Debug
+    archive:
+      config: Release

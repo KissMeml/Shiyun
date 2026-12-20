@@ -207,7 +207,7 @@ fun SettingsScreen(
     // 插件仓库：只用来给下面「插件」一行取已装/启用数量（插件页自己会再拿一份，各管各的）
     val pluginRepo = remember { PluginRepository(context) }
     var downloadDirUri by remember { mutableStateOf(settingsRepo.downloadDirUri) }
-    // 隐藏开发调试：忽略 SSL 证书（抓包用，长按「关于云取」打开菜单）
+    // 隐藏开发调试：忽略 SSL 证书（抓包用，长按「关于拾云」打开菜单）
     var ignoreSsl by remember { mutableStateOf(settingsRepo.ignoreSslCert) }
     var showDevMenu by remember { mutableStateOf(false) }
     // 下载引擎页（两套下载器切换、导入内核、引擎启停与状态）：独立全屏页，返回时同步副标题
@@ -904,7 +904,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(8.dp))
         SettingsItem(
             icon = Icons.Outlined.Info,
-            title = "关于云取",
+            title = "关于拾云",
             description = "版本信息、支持平台与技术说明",
             onClick = onAboutClick,
             onLongClick = { showDevMenu = true } // 长按打开隐藏开发调试菜单
@@ -991,7 +991,7 @@ fun SettingsScreen(
         )
     }
 
-    // 隐藏开发调试菜单（长按「关于云取」打开）：忽略 SSL 证书（抓包调试用）
+    // 隐藏开发调试菜单（长按「关于拾云」打开）：忽略 SSL 证书（抓包调试用）
     if (showDevMenu) {
         AlertDialog(
             onDismissRequest = { showDevMenu = false },
@@ -1201,7 +1201,7 @@ fun SettingsScreen(
                     TextButton(onClick = {
                         val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_SUBJECT, "云取 · 连接数诊断结果")
+                            putExtra(android.content.Intent.EXTRA_SUBJECT, "拾云 · 连接数诊断结果")
                             putExtra(android.content.Intent.EXTRA_TEXT, text)
                         }
                         runCatching {
@@ -1785,7 +1785,7 @@ fun SettingsScreen(
             title = { Text("保持后台下载") },
             text = {
                 Text(
-                    text = "为确保锁屏后下载不中断，建议将云取加入「忽略电池优化」白名单。是否前往系统设置？",
+                    text = "为确保锁屏后下载不中断，建议将拾云加入「忽略电池优化」白名单。是否前往系统设置？",
                     style = MaterialTheme.typography.bodyMedium
                 )
             },

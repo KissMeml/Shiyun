@@ -304,10 +304,10 @@ class NativeCommunityClient(
     }
 
     private fun Request.Builder.withClientVersionHeaders(): Request.Builder = apply {
-        header("X-YunGet-Platform", VersionPolicyClient.PLATFORM_ANDROID)
-        header("X-YunGet-Version", appVersion)
+        header("X-Shiyun-Platform", VersionPolicyClient.PLATFORM_ANDROID)
+        header("X-Shiyun-Version", appVersion)
         if (policySeed.isNotBlank()) {
-            header("X-YunGet-Seed", policySeed)
+            header("X-Shiyun-Seed", policySeed)
         }
     }
 
@@ -518,8 +518,8 @@ class NativeCommunityClient(
             .url(CommunityApi.url("/api/media"))
             .header("Accept", "application/json")
             .header("Origin", CommunityApi.BASE_URL)
-            .header("X-YunGet-Native", "1")
-            .header("User-Agent", "YunGet/$appVersion (Android)")
+            .header("X-Shiyun-Native", "1")
+            .header("User-Agent", "Shiyun/$appVersion (Android)")
             .withClientVersionHeaders()
             .header("Idempotency-Key", "yg-img-" + UUID.randomUUID().toString())
         currentToken()?.let { token ->
@@ -789,7 +789,7 @@ class NativeCommunityClient(
         val full = if (relativeOrFullUrl.startsWith("http")) relativeOrFullUrl else CommunityApi.url(relativeOrFullUrl)
         val req = Request.Builder()
             .url(full)
-            .header("User-Agent", "YunGet/$appVersion (Android)")
+            .header("User-Agent", "Shiyun/$appVersion (Android)")
             .withClientVersionHeaders()
             .apply {
                 val webCookie = adminWebCookieHeader()
@@ -847,7 +847,7 @@ class NativeCommunityClient(
             .header("Accept", "application/json")
             .header("Origin", CommunityApi.BASE_URL)
             .header("Cookie", cookie)
-            .header("User-Agent", "YunGet/$appVersion (Android)")
+            .header("User-Agent", "Shiyun/$appVersion (Android)")
             .withClientVersionHeaders()
             .header("Idempotency-Key", "yg-adm-img-" + UUID.randomUUID().toString())
             .post(webpBytes.toRequestBody(WEBP_TYPE))
@@ -1262,7 +1262,7 @@ class NativeCommunityClient(
             .header("Accept", "application/json")
             .header("Origin", CommunityApi.BASE_URL)
             .header("Cookie", cookie)
-            .header("User-Agent", "YunGet/$appVersion (Android)")
+            .header("User-Agent", "Shiyun/$appVersion (Android)")
             .withClientVersionHeaders()
         if (idempotent) builder.header("Idempotency-Key", "yg-adm-" + UUID.randomUUID().toString())
         if (method == "GET") builder.get()
@@ -1338,8 +1338,8 @@ class NativeCommunityClient(
             .url(CommunityApi.url(path))
             .header("Accept", "application/json")
             .header("Origin", CommunityApi.BASE_URL)
-            .header("X-YunGet-Native", "1")
-            .header("User-Agent", "YunGet/$appVersion (Android)")
+            .header("X-Shiyun-Native", "1")
+            .header("User-Agent", "Shiyun/$appVersion (Android)")
             .withClientVersionHeaders()
         currentToken()?.let { token ->
             builder.header("Authorization", "Bearer $token")

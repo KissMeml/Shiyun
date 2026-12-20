@@ -23,7 +23,7 @@ import java.io.File
  */
 class SignatureRealIndexTest {
 
-    private val indexFile = File("../../YunGet-Plugins/plugins.json")
+    private val indexFile = File("../../Shiyun-Plugins/plugins.json")
 
     /**
      * 插件文件的路径。
@@ -35,7 +35,7 @@ class SignatureRealIndexTest {
      * 这里放开后缀即可。）
      */
     private fun payloadPath(pluginId: String): File =
-        File("../../YunGet-Plugins/plugins/$pluginId/$pluginId.js")
+        File("../../Shiyun-Plugins/plugins/$pluginId/$pluginId.js")
 
     private fun entries(): List<Entry> {
         if (!indexFile.isFile) return emptyList()

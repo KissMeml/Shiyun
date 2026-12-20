@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yunget.app.data.network.Pan115Constants
 import com.yunget.app.ui.viewmodel.Pan115AccountViewModel
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import kotlinx.coroutines.launch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -263,7 +263,7 @@ fun Pan115LoginScreen(
                     modifier = Modifier.fillMaxSize()
                 )
                 if (isLoading) {
-                    YunGetLoading(modifier = Modifier.align(Alignment.Center).size(40.dp))
+                    ShiyunLoading(modifier = Modifier.align(Alignment.Center).size(40.dp))
                 }
             }
             if (existingCount > 0) {
@@ -379,4 +379,4 @@ fun Pan115LoginScreen(
 }
 
 /** 日志 TAG（上游这里是 DiagnosticLog 的分模块标签，本项目降级为普通 Log） */
-private const val TAG = "YunGet-Pan115Login"
+private const val TAG = "Shiyun-Pan115Login"

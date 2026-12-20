@@ -1489,7 +1489,7 @@ fun MainScreen(
         }
     }
 
-    // 关于云取：M3 Expressive 弹簧过渡 + Android 预测性返回
+    // 关于拾云：M3 Expressive 弹簧过渡 + Android 预测性返回
     AnimatedVisibility(
         visible = showAbout,
         enter = fadeIn(effectsDefault()) + scaleIn(spatialFast(), initialScale = 0.96f),
@@ -1749,7 +1749,7 @@ fun MainScreen(
                             if (externalAccountStore.loadAll(platform).isEmpty()) {
                                 com.yunget.app.ui.login.clearExternalDriveSession(platform) { cleared ->
                                     if (!cleared) {
-                                        SnackbarController.show("已移除云取中的账号记录。请在官网退出网页会话，或更新系统 WebView。")
+                                        SnackbarController.show("已移除拾云中的账号记录。请在官网退出网页会话，或更新系统 WebView。")
                                     }
                                 }
                             }
@@ -2747,7 +2747,7 @@ internal fun MainAppBar(
     onNotifications: () -> Unit = {},
     unreadNotifications: Int = 0,
 ) {
-    val title = if (tab == MainTab.Resolve) "云取" else tab.title
+    val title = if (tab == MainTab.Resolve) "拾云" else tab.title
     val haptic = LocalHapticFeedback.current
     val animatedTitle: @Composable () -> Unit = {
         AnimatedContent(

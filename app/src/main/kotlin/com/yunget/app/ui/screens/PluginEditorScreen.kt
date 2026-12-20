@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -68,7 +68,7 @@ import com.yunget.app.data.plugin.PluginIds
 import com.yunget.app.data.plugin.PluginRepository
 import com.yunget.app.data.plugin.sharedPluginRuntime
 import com.yunget.app.ui.SnackbarController
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -216,7 +216,7 @@ fun PluginEditorScreen(
                     .background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(10.dp))
             ) {
                 if (!loaded) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { YunGetLoading() }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShiyunLoading() }
                 } else {
                     Row(
                         modifier = Modifier
@@ -310,7 +310,7 @@ fun PluginEditorScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (busy) {
-                    YunGetLoading(modifier = Modifier.height(18.dp))
+                    ShiyunLoading(modifier = Modifier.height(18.dp))
                 } else {
                     Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.height(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -498,7 +498,7 @@ private fun PublishGuideSheet(
                 Text("复制命令", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 14.dp))
             }
 
-            Step(3, "把脚本放进 YunGet-Plugins 仓库的 plugins/<id>/ 目录，跑 python tools/sign_plugin.py index 重新生成 plugins.json（手抄容易出错）。")
+            Step(3, "把脚本放进 Shiyun-Plugins 仓库的 plugins/<id>/ 目录，跑 python tools/sign_plugin.py index 重新生成 plugins.json（手抄容易出错）。")
             Step(4, "提 PR 到官方源；或者自建一个源：把 plugins.json、脚本、公钥放在你自己的仓库里，别人在「插件市场 → 添加源」填索引地址就能看到。")
             Spacer(Modifier.height(10.dp))
             Text(
@@ -514,7 +514,7 @@ private fun PublishGuideSheet(
             )
             Spacer(Modifier.height(12.dp))
             FilledTonalButton(
-                onClick = { onCopy("https://github.com/jiayuxuan123/YunGet-Plugins") },
+                onClick = { onCopy("https://github.com/KissMeml/Shiyun-Plugins") },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Outlined.Extension, contentDescription = null, modifier = Modifier.height(18.dp))

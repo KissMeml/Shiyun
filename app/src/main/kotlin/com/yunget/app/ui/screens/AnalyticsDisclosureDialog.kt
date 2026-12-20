@@ -43,7 +43,7 @@ fun AnalyticsDisclosureDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("为了判断哪些功能和网盘需要优先修，云取会发送少量匿名统计。")
+                Text("为了判断哪些功能和网盘需要优先修，拾云会发送少量匿名统计。")
                 Text("• 只记录功能结果、版本、系统版本、引擎和粗粒度文件大小/耗时。")
                 Text("• 不记录分享链接、文件名、账号、Cookie、二维码内容、IP 或精确文件大小。")
                 Text("• 统计通过 Google Analytics 发送，匿名安装标识只用于去重。")
@@ -53,7 +53,7 @@ fun AnalyticsDisclosureDialog(
                         context.startActivity(
                             Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://yunget.yunl.us.ci/legal/privacy/"),
+                                Uri.parse("https://github.com/KissMeml/Shiyun"),
                             ),
                         )
                     },

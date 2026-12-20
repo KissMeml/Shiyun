@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -78,13 +78,13 @@ object PluginTrust {
      * 官方源的插件即使离线也能验签，不依赖网络去取公钥 —— 这一点很重要：
      * 公钥从网络取意味着"能改公钥的人就能伪造插件"，而内置公钥把这个信任根钉在应用里。
      *
-     * 轮换规矩（照 `YunGet-Plugins/keys/README.md` 的「吊销」一节）：
+     * 轮换规矩（照 `Shiyun-Plugins/keys/README.md` 的「吊销」一节）：
      *  - **轮换**：加新 keyId 重新签，旧 keyId **保留**（已发布的插件还要验它）；
      *  - **吊销**：把 keyId 加进 [REVOKED_KEYS]，旧公钥从这张表里**移走**
      *    （留着只会让人以为还能用；历史审计靠的是 keys/ 里的文件，不是这张表）。
      */
     private val BUILTIN_KEYS: List<BuiltinKey> = listOf(
-        // 官方源公钥，取自 YunGet-Plugins 仓库的 keys/official-2026.pub（SPKI PEM）。
+        // 官方源公钥，取自 Shiyun-Plugins 仓库的 keys/official-2026.pub（SPKI PEM）。
         BuiltinKey(
             keyId = "official-2026",
             pem = """
@@ -103,7 +103,7 @@ object PluginTrust {
      *
      * 随 App 版本发布，**不从网络更新**（理由见文件头规则 ③）。
      *
-     * 吊销步骤（完整流程见 `YunGet-Plugins/keys/README.md`）：
+     * 吊销步骤（完整流程见 `Shiyun-Plugins/keys/README.md`）：
      * 1. 停用泄露的私钥，生成新密钥用新 keyId 重签并发布；
      * 2. 把泄露的 keyId 写进下面这张表，附上原因；
      * 3. 发 App 更新 —— 这一步是**唯一**能挡住老版本用户的办法。

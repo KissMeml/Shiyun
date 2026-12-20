@@ -56,7 +56,7 @@ internal class GoogleAnalyticsUpload(
         val request = Request.Builder()
             .url(endpoint)
             .post(body)
-            .header("User-Agent", "YunGet")
+            .header("User-Agent", "Shiyun")
             .build()
         val next = client.newCall(request)
         call = next

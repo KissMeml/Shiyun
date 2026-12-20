@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -36,7 +36,7 @@ import java.util.Base64
  *  - **API < 33**：用本文件里的纯 Kotlin 实现（RFC 8032 的验证部分）。
  *
  * 两条路都只做**验证**，不做签名 —— 私钥只存在于发布者的签名工具链里
- * （`YunGet-Plugins/tools/sign_plugin.py`），应用端永远不需要私钥，也就没有"应用里藏着密钥"
+ * （`Shiyun-Plugins/tools/sign_plugin.py`），应用端永远不需要私钥，也就没有"应用里藏着密钥"
  * 这种更糟的设计。
  *
  * ## 载荷

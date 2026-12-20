@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -33,7 +33,7 @@ import java.util.Base64
  *  - 更新判据：错了等于"永远不提示更新"或"把降级当更新"；
  *  - 信任分级：错了等于给未验证的插件贴上"官方"。
  *
- * 测试数据用的是**真实**的：公钥与签名取自 `YunGet-Plugins` 仓库（`keys/official-2026.pub`
+ * 测试数据用的是**真实**的：公钥与签名取自 `Shiyun-Plugins` 仓库（`keys/official-2026.pub`
  * 与 `plugins.json` 里那条），脚本内容也按同一条 sig 的原文逐字使用。这样验签用例验的不是
  * "我写了一个自洽的实现"，而是"它能不能验真仓库发出来的那份签名"。
  */
@@ -48,7 +48,7 @@ class PluginMarketLogicTest {
         -----END PUBLIC KEY-----
     """.trimIndent()
 
-    /** 示例插件脚本的**摘要**（真实值，见 YunGet-Plugins/plugins.json）。 */
+    /** 示例插件脚本的**摘要**（真实值，见 Shiyun-Plugins/plugins.json）。 */
     private val sampleSha256 = "b1aa85197621be29befd0f84d0144326d13e8b156c42c1f170d7845455de0fd7"
 
     private val sampleSignature =
@@ -60,14 +60,14 @@ class PluginMarketLogicTest {
     /**
      * 从仓库里读示例脚本。
      *
-     * 找不到就**跳过**依赖它的用例（只克隆了 App 仓库、没有同级 `YunGet-Plugins` 的环境）。
+     * 找不到就**跳过**依赖它的用例（只克隆了 App 仓库、没有同级 `Shiyun-Plugins` 的环境）。
      * 用 JUnit4 的 assumption 而不是 `return`：没跑的事不该被记成通过 ——
      * 这一点在 TurboDL 那边的 JS 用例里有同样的约定（那里用 JUnit5 的 assumeTrue）。
      */
     private fun readSampleScriptBytes(): ByteArray {
         val candidates = listOf(
-            java.io.File("../YunGet-Plugins/plugins/parser.example-cloud/parser.example-cloud.js"),
-            java.io.File("../../YunGet-Plugins/plugins/parser.example-cloud/parser.example-cloud.js"),
+            java.io.File("../Shiyun-Plugins/plugins/parser.example-cloud/parser.example-cloud.js"),
+            java.io.File("../../Shiyun-Plugins/plugins/parser.example-cloud/parser.example-cloud.js"),
         )
         val file = candidates.firstOrNull { it.isFile } ?: return ByteArray(0)
         return file.readBytes()
@@ -75,7 +75,7 @@ class PluginMarketLogicTest {
 
     private fun assumeSample() {
         org.junit.Assume.assumeTrue(
-            "同级目录下没有 YunGet-Plugins 仓库，跳过依赖真实签名数据的用例",
+            "同级目录下没有 Shiyun-Plugins 仓库，跳过依赖真实签名数据的用例",
             sampleScript.isNotEmpty(),
         )
     }
@@ -148,7 +148,7 @@ class PluginMarketLogicTest {
     }
 
     /**
-     * **真仓库的签名**：这条是"端到端"的 —— 公钥与签名都来自 `YunGet-Plugins`，
+     * **真仓库的签名**：这条是"端到端"的 —— 公钥与签名都来自 `Shiyun-Plugins`，
      * 脚本字节从仓库文件直接读。它同时钉住三件事：验签实现、公钥内置值、以及
      * "签名覆盖原始字节"这个约定（任何一处被改，这条就会红）。
      */

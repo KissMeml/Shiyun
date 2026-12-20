@@ -1,5 +1,5 @@
 /*
- * YunGet (云取) - A network drive share-link parser and high-speed downloader for Android.
+ * Shiyun (拾云) - A network drive share-link parser and high-speed downloader for Android.
  * Copyright (C) 2026 CYQawa
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -97,7 +97,7 @@ import java.util.Locale
 
 /** 种子色仅用于选色样本，页面本身使用 Material 语义颜色。 */
 private val presetColors = listOf(
-    "云取蓝" to 0xFF2B62ADL, "靛蓝" to 0xFF3F51B5L, "紫色" to 0xFF6750A4L,
+    "拾云蓝" to 0xFF2B62ADL, "靛蓝" to 0xFF3F51B5L, "紫色" to 0xFF6750A4L,
     "玫红" to 0xFFC2185BL, "红色" to 0xFFB3261EL, "橙色" to 0xFFF4631CL,
     "金黄" to 0xFFF9A825L, "绿色" to 0xFF38761DL, "青色" to 0xFF00897BL, "天蓝" to 0xFF0288D1L
 )
@@ -190,7 +190,7 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         description = when (effectiveColorMode) {
                             0 -> "动态色彩 · 从系统壁纸取色"
                             2 -> "自定义种子色 · ${colorToHex(Color(ThemeController.seedColor.toInt()))}"
-                                else -> "云取蓝"
+                                else -> "拾云蓝"
                         }
                     ) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -337,7 +337,7 @@ private fun ThemePreview() {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    "Aa  云取  123",
+                    "Aa  拾云  123",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,

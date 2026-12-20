@@ -47,7 +47,7 @@ class SettingsRepository(context: Context) {
         }
 
     /**
-     * Gopeed 引擎的下载目录（**真实文件系统路径**，如 `/storage/emulated/0/Download/YunGet`）；
+     * Gopeed 引擎的下载目录（**真实文件系统路径**，如 `/storage/emulated/0/Download/Shiyun`）；
      * 空 = 默认目录（公共 `Download` 根目录，与内置下载器同一口径，见 `StorageDirs`）。
      *
      * 为什么不复用 [downloadDirUri]：引擎是原生核心，写不了 SAF 的 `content://` 目录，只能拿真实路径。
@@ -184,7 +184,7 @@ class SettingsRepository(context: Context) {
         }
 
     /**
-     * 慢启动（默认关）：云取的主要任务是网盘/直链大文件，文件本身可能在下完前
+     * 慢启动（默认关）：拾云的主要任务是网盘/直链大文件，文件本身可能在下完前
      * 只有很短的可下载窗口；线程数必须先从用户设定值起跑。
      *
      * 吞吐自适应仍然默认开启，负责在服务器聚合限速时向下收敛。
@@ -553,7 +553,7 @@ class SettingsRepository(context: Context) {
             prefs.edit().putString("webdav_user", value.trim()).apply()
         }
 
-    /** 推送任务到局域网 PC 云取的地址（如 http://192.168.1.10:17890）与配对令牌。 */
+    /** 推送任务到局域网 PC 拾云的地址（如 http://192.168.1.10:17890）与配对令牌。 */
     var pcPushEndpoint: String
         get() = prefs.getString("pc_push_endpoint", "").orEmpty()
         set(value) {

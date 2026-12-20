@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -29,8 +29,8 @@ import java.security.SecureRandom
  * （`50028 文件大小超出限制，请使用115电脑端下载`），分享直链同样被拒（`50029 当前版本过低…`）。
  * 115 电脑端走的是 proapi + RSA/XOR 包装的私有协议，实测 482MB/1.05GB 文件在网页端被拒、
  * 而下面这套协议是 115 官方电脑端自己用的（参考实现：
- * `云取分析资料/网盘参考/115drive-webdav-main/115/api.go`、`115/crypto.go` 与
- * `云取分析资料/网盘参考/115-minus-main/src/platform/115/download-codec.ts`，两份实现互为印证）。
+ * `拾云分析资料/网盘参考/115drive-webdav-main/115/api.go`、`115/crypto.go` 与
+ * `拾云分析资料/网盘参考/115-minus-main/src/platform/115/download-codec.ts`，两份实现互为印证）。
  *
  * 协议结构（以 [encode]/[decode] 为准）：
  * - 请求：`data = base64( RSA( 我们的16字节key || 密文 ) )`，RSA 为 1024 位、指数 65537、128 字节分块；

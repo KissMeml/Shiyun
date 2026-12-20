@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -243,7 +243,7 @@ private fun GitHubStarSection() {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("云取 YunGet", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text("拾云 Shiyun", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     Text(
                         AppLinks.GITHUB_REPO_DISPLAY,
                         style = MaterialTheme.typography.bodySmall,
@@ -344,13 +344,13 @@ private fun BuiltinSupport(initialPage: Int = 0) {
         // 也不写"献出一点爱"这种施压式文案。
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "云取一直免费，也没有广告和付费墙",
+                text = "拾云一直免费，也没有广告和付费墙",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "如果云取帮到了你，可以扫码支持后续维护。",
+                text = "如果拾云帮到了你，可以扫码支持后续维护。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -757,7 +757,7 @@ private sealed interface SupportImageState {
 private fun copyToClipboard(context: android.content.Context, text: String) {
     runCatching {
         val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-        cm?.setPrimaryClip(android.content.ClipData.newPlainText("YunGet", text))
+        cm?.setPrimaryClip(android.content.ClipData.newPlainText("Shiyun", text))
         SnackbarController.show("已复制")
     }.onFailure { SnackbarController.show("复制失败") }
 }

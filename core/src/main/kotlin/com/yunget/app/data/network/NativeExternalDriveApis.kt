@@ -1327,7 +1327,7 @@ class WeiyunDriveClient(
             val item = resp.optJSONArray("file_list")?.optJSONObject(0)
                 ?: throw IllegalStateException("腾讯微云未返回下载信息")
             val itemRet = item.optInt("retcode", 0)
-            if (itemRet != 0) throw IllegalStateException("腾讯微云取链失败（$itemRet）")
+            if (itemRet != 0) throw IllegalStateException("腾讯微拾云链失败（$itemRet）")
             val url = item.optString("https_download_url").ifBlank { item.optString("download_url") }
             if (!url.startsWith("http://") && !url.startsWith("https://")) {
                 throw IllegalStateException("腾讯微云未返回有效直链")

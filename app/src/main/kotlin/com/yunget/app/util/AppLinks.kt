@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -29,65 +29,42 @@ import android.net.Uri
  * ★ 为什么要集中放：同一个仓库地址会在多个界面出现，就地写死的话改一处漏一处，
  *   所以对外入口一律从这里取常量。新增对外入口时，先往这里加常量，再到界面里引用。
  *
- * ★ 本二次开发版（YunGet）**没有自己的社区群**，因此不设群号入口 ——
+ * ★ 本二次开发版（Shiyun）**没有自己的社区群**，因此不设群号入口 ——
  *   上游 YunX 的社区群与本版无关，把上游群号放进来会让用户以为那是本版的支持渠道。
  *   问题反馈走 [GITHUB_REPO] 的 issue 即可。
  */
 object AppLinks {
 
-    /** GitHub 仓库完整地址（点击用系统浏览器打开）：本二次开发版仓库 */
-    const val GITHUB_REPO = "https://github.com/jiayuxuan123/YunGet"
+    /** Project repository: the single external entry point after removing upstream operations. */
+    const val GITHUB_REPO = "https://github.com/KissMeml/Shiyun"
+    const val GITHUB_REPO_DISPLAY = "github.com/KissMeml/Shiyun"
 
-    /** GitHub 仓库展示用短地址（去掉协议头，界面文字用；与 [GITHUB_REPO] 必须指向同一仓库） */
-    const val GITHUB_REPO_DISPLAY = "github.com/jiayuxuan123/YunGet"
+    /** Shiyun has no separate marketing site; link to the repository instead. */
+    const val WEBSITE = GITHUB_REPO
+    const val WEBSITE_DISPLAY = GITHUB_REPO_DISPLAY
 
-    /**
-     * 云取官网（正式域名）。
-     *
-     * 站点源码就在本仓库的 `website/` 下、产物在 `docs/`，所以这个地址与仓库同源：
-     * 官网上的版本、截图、下载入口都是从仓库里生成出来的，不会与仓库各说各话。
-     */
-    const val WEBSITE = "https://yunget.yunl.us.ci/"
+    /** FAQ currently lives in the repository README. */
+    const val FAQ_URL = GITHUB_REPO
 
-    /** 官网展示用短地址。 */
-    const val WEBSITE_DISPLAY = "yunget.yunl.us.ci"
+    /** Issue tracker replaces the removed YunGet community service. */
+    const val COMMUNITY_URL = "$GITHUB_REPO/issues"
 
-    /** 官网常见问题汇总页。 */
-    const val FAQ_URL = "https://yunget.yunl.us.ci/docs/faq/"
-
-    /** 云取官方社区地址。 */
-    const val COMMUNITY_URL = "https://community.yunget.yunl.us.ci/"
-
-    /**
-     * TurboDL（下载引擎）官网。
-     *
-     * 单列出来是因为它讲的是**另一件事**：引擎是可独立使用的 SDK，
-     * 想看"分片调度与插件机制到底怎么做的"该去引擎那边，而不是在应用官网里翻。
-     */
-    const val ENGINE_WEBSITE = "https://turbodl.yunl.us.ci/"
-
-    /** 引擎官网展示用短地址。 */
-    const val ENGINE_WEBSITE_DISPLAY = "turbodl.yunl.us.ci"
-
-    /** 引擎仓库（插件开发文档、Release、Issue 都在那边）。 */
+    /** TurboDL is an independent MIT-licensed engine owned by its original author. */
+    const val ENGINE_WEBSITE = "https://github.com/jiayuxuan123/TurboDL"
+    const val ENGINE_WEBSITE_DISPLAY = "github.com/jiayuxuan123/TurboDL"
     const val ENGINE_REPO = "https://github.com/jiayuxuan123/TurboDL"
 
-    /** 插件源仓库（官方插件源：索引、示例插件、签名公钥）。 */
-    const val PLUGINS_REPO = "https://github.com/jiayuxuan123/YunGet-Plugins"
+    /** No default upstream plugin marketplace: Shiyun starts without third-party plugin sources. */
+    const val PLUGINS_REPO = GITHUB_REPO
 
-    /** 用系统浏览器打开仓库页；返回 false 表示没有可用浏览器 */
     fun openRepo(context: Context): Boolean = open(context, GITHUB_REPO)
 
-    /** 用系统浏览器打开云取官网。 */
     fun openWebsite(context: Context): Boolean = open(context, WEBSITE)
 
-    /** 用系统浏览器打开 TurboDL 引擎官网。 */
     fun openEngineWebsite(context: Context): Boolean = open(context, ENGINE_WEBSITE)
 
-    /** 用系统浏览器打开插件源仓库。 */
     fun openPluginsRepo(context: Context): Boolean = open(context, PLUGINS_REPO)
 
-    /** 打开任意地址；返回 false 表示没有可用浏览器。 */
     private fun open(context: Context, url: String): Boolean {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         return runCatching { context.startActivity(intent) }.isSuccess

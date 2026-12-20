@@ -44,10 +44,10 @@ import java.util.concurrent.TimeUnit
 object UpdateChecker {
 
     /** 官网 Cloudflare Release 元数据镜像（国内免代理秒开，失败自动回退 GitHub API） */
-    const val RELEASES_MIRROR_URL = "https://yunget.yunl.us.ci/assets/releases.json"
+    const val RELEASES_MIRROR_URL = "" // Shiyun: upstream mirror is not used
 
     /** 官网 Cloudflare 下载直链镜像前缀（优先通道，保留 cdn.gh-proxy.org 与 GitHub 原链回退） */
-    const val DOWNLOAD_EDGE_PREFIX = "https://dl.yunl.us.ci/yunget/releases/download"
+    const val DOWNLOAD_EDGE_PREFIX = "" // Shiyun: upstream CDN is not used
 
     /**
      * 列表接口：一次取最近 30 个 release（含预发布），按版本号挑最大者。
@@ -56,7 +56,7 @@ object UpdateChecker {
      * 再多也只是徒增响应体积，30 个足够覆盖到"比当前版本新的那个"。
      */
     private const val RELEASES_LIST_URL =
-        "https://api.github.com/repos/jiayuxuan123/YunGet/releases?per_page=30"
+        "https://api.github.com/repos/KissMeml/Shiyun/releases?per_page=30"
 
     /**
      * 任意仓库的 Release 列表接口（Gopeed 内核仓库等参数化调用用）。
@@ -75,7 +75,7 @@ object UpdateChecker {
     fun edgeDownloadUrl(tag: String, assetName: String): String {
         val cleanTag = tag.trim()
         val cleanName = assetName.trim()
-        if (cleanTag.isBlank() || cleanName.isBlank()) return ""
+        if (DOWNLOAD_EDGE_PREFIX.isBlank() || cleanTag.isBlank() || cleanName.isBlank()) return ""
         return "$DOWNLOAD_EDGE_PREFIX/$cleanTag/$cleanName"
     }
 
@@ -285,7 +285,7 @@ object UpdateChecker {
         var lastDownloadErr = "补丁下载失败"
         for (url in candidates) {
             val attempt = runCatching {
-                val req = Request.Builder().url(url).header("User-Agent", "YunGet").get().build()
+                val req = Request.Builder().url(url).header("User-Agent", "Shiyun").get().build()
                 client.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) {
                         error("HTTP ${resp.code}")
@@ -395,7 +395,7 @@ object UpdateChecker {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)
             val directIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
-                clipData = ClipData.newRawUri("YunGetUpdateApk", uri)
+                clipData = ClipData.newRawUri("ShiyunUpdateApk", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -417,7 +417,7 @@ object UpdateChecker {
                 @Suppress("DEPRECATION")
                 val fallbackIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
                     data = uri
-                    clipData = ClipData.newRawUri("YunGetUpdateApk", uri)
+                    clipData = ClipData.newRawUri("ShiyunUpdateApk", uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -569,13 +569,13 @@ object UpdateChecker {
         repo: String? = null,
         context: Context? = null,
     ): Release? = withContext(Dispatchers.IO) {
-        if (repo.isNullOrBlank()) {
+        if (repo.isNullOrBlank() && RELEASES_MIRROR_URL.isNotBlank()) {
             fetchFromMirror(includePrerelease)?.let { return@withContext it }
         }
         fetchFromGitHub(includePrerelease = includePrerelease, repo = repo, context = context)
     }
 
-    private fun fetchFromMirror(includePrerelease: Boolean): Release? = runCatching {
+    private fun fetchFromMirror(includePrerelease: Boolean): Release? = if (RELEASES_MIRROR_URL.isBlank()) null else runCatching {
         val mirrorClient = HttpClients.apiClient().newBuilder()
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
@@ -584,7 +584,7 @@ object UpdateChecker {
         val request = Request.Builder()
             .url(RELEASES_MIRROR_URL)
             .header("Accept", "application/json")
-            .header("User-Agent", "YunGet")
+            .header("User-Agent", "Shiyun")
             .get()
             .build()
         val body = mirrorClient.newCall(request).execute().use { resp ->
@@ -603,7 +603,7 @@ object UpdateChecker {
         val builder = Request.Builder()
             .url(if (repo.isNullOrBlank()) RELEASES_LIST_URL else releasesListUrl(repo))
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "YunGet")
+            .header("User-Agent", "Shiyun")
             .get()
         val effectiveContext = context ?: HttpClients.appContext
         val token = effectiveContext?.let { ctx ->

@@ -131,7 +131,7 @@ import com.yunget.app.data.community.CommunityPost
 import com.yunget.app.data.community.CommunitySession
 import com.yunget.app.data.community.NativeCommunityClient
 import com.yunget.app.ui.SnackbarController
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -152,7 +152,7 @@ private data class CategorySpec(
 private val postCategories = listOf(
     CategorySpec("discussion", "讨论", Icons.Outlined.Forum, "分享使用体验、高速配置心得或日常交流…"),
     CategorySpec("bug", "报错", Icons.Outlined.BugReport, "描述遇到的报错信息、使用的网盘与版本，欢迎附上截图…"),
-    CategorySpec("idea", "建议", Icons.Outlined.Lightbulb, "希望云取新增哪些实用功能或界面改进？"),
+    CategorySpec("idea", "建议", Icons.Outlined.Lightbulb, "希望拾云新增哪些实用功能或界面改进？"),
     CategorySpec("question", "提问", Icons.Outlined.HelpOutline, "写下你遇到的使用疑问，大家和开发者会来帮忙…"),
 )
 
@@ -795,7 +795,7 @@ fun NativeCommunityScreen(
                     )
                 }
                 if (commentsLoading) {
-                    item { Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { YunGetLoading() } }
+                    item { Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { ShiyunLoading() } }
                 } else if (postComments.isEmpty()) {
                     item { Text("暂无评论，快来发表你的看法吧", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 } else {
@@ -1038,7 +1038,7 @@ fun NativeCommunityScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("云取社区", fontWeight = FontWeight.SemiBold) },
+                title = { Text("拾云社区", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = { onUnreadChanged(); onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -1206,7 +1206,7 @@ fun NativeCommunityScreen(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when {
-                            postsLoading && posts.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { YunGetLoading() }
+                            postsLoading && posts.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShiyunLoading() }
                             postsError != null && posts.isEmpty() -> Column(
                                 Modifier.fillMaxSize().padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -1299,7 +1299,7 @@ fun NativeCommunityScreen(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         when {
-                            feedbackLoading && feedbacks.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { YunGetLoading() }
+                            feedbackLoading && feedbacks.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShiyunLoading() }
                             feedbackError != null && feedbacks.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(feedbackError.orEmpty(), color = MaterialTheme.colorScheme.error)
                             }
@@ -2125,7 +2125,7 @@ private fun CommunityFeedbackComposerPage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        TagPill("云取 v${api.appVersion} · Android", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+                        TagPill("拾云 v${api.appVersion} · Android", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
                         Spacer(Modifier.weight(1f))
                         TextButton(
                             onClick = { showDiagPreview = !showDiagPreview },

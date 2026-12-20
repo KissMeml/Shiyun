@@ -1334,7 +1334,7 @@ class ResolveViewModel(
         val byPlugin = runCatching { downloadManager.parseByPlugins(link) }
             .onFailure {
                 if (it is kotlinx.coroutines.CancellationException) throw it
-                android.util.Log.w("YunGet", "插件解析失败（回退内置）：${it.message}")
+                android.util.Log.w("Shiyun", "插件解析失败（回退内置）：${it.message}")
             }
             .getOrNull()
         if (byPlugin != null && byPlugin.medias.isNotEmpty()) {
@@ -2830,4 +2830,4 @@ class ResolveViewModel(
     }
 }
 
-private const val DIRECT_DOWNLOAD_UA = "Mozilla/5.0 YunGet"
+private const val DIRECT_DOWNLOAD_UA = "Mozilla/5.0 Shiyun"

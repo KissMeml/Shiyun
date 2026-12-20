@@ -91,7 +91,7 @@ object HttpClients {
      * ```
      * android.os.NetworkOnMainThreadException
      *   at HttpClients.evictIdleConnections(HttpClients.kt:75)
-     *   at YunGetApp.onTrimMemory(YunGetApp.kt:47)
+     *   at ShiyunApp.onTrimMemory(ShiyunApp.kt:47)
      * ```
      * `onTrimMemory` 是**主线程**回调，而 `evictAll()` 不是"清空一个列表"这么无害 ——
      * 它会真的 close 掉每条空闲连接的 socket（`RealConnectionPool.evictAll` → `Util.closeQuietly(socket)`）。

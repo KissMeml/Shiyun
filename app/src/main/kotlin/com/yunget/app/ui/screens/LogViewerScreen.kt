@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -158,7 +158,7 @@ fun LogViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                         android.content.ClipboardManager::class.java
                                     )
                                     cm?.setPrimaryClip(
-                                        android.content.ClipData.newPlainText("YunGet 日志", text)
+                                        android.content.ClipData.newPlainText("Shiyun 日志", text)
                                     )
                                     true
                                 }.getOrDefault(false)

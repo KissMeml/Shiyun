@@ -57,3 +57,11 @@ output/
 /.wrangler/
 /.impeccable/review/
 /$null
+
+# iOS build outputs (CI generated)
+ios/Frameworks/
+ios/*.xcodeproj/
+ios/build/
+ios/DerivedData/
+*.ipa
+*.xcarchive

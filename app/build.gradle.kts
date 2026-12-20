@@ -16,13 +16,13 @@ plugins {
 // 只要 keystore 文件不变，签名（SHA-256 指纹）就永久固定，升级可原地覆盖安装。
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties()
-val gaMeasurementId = providers.gradleProperty("yungetGaMeasurementId")
-    .orElse(providers.environmentVariable("YUNGET_GA_MEASUREMENT_ID"))
+val gaMeasurementId = providers.gradleProperty("shiyunGaMeasurementId")
+    .orElse(providers.environmentVariable("SHIYUN_GA_MEASUREMENT_ID"))
     .orNull.orEmpty()
-val gaApiSecret = providers.gradleProperty("yungetGaApiSecret")
-    .orElse(providers.environmentVariable("YUNGET_GA_API_SECRET"))
+val gaApiSecret = providers.gradleProperty("shiyunGaApiSecret")
+    .orElse(providers.environmentVariable("SHIYUN_GA_API_SECRET"))
     .orNull.orEmpty()
-val nativePreviewLibraries = providers.gradleProperty("yungetNativePreviewLibraries").orNull?.let(::file)
+val nativePreviewLibraries = providers.gradleProperty("shiyunNativePreviewLibraries").orNull?.let(::file)
 val turboDlPreviewSource = rootProject.file("../TurboDL/turbodl-native/src/main")
 val turboDlCorePreviewSource = rootProject.file("../TurboDL/turbodl-core/src/main/kotlin")
 if (nativePreviewLibraries != null) {
@@ -30,7 +30,7 @@ if (nativePreviewLibraries != null) {
         "The native preview requires an Android ARM64 libturbodl_engine.so"
     }
     require(turboDlPreviewSource.resolve("java").isDirectory && turboDlPreviewSource.resolve("kotlin").isDirectory) {
-        "Check out TurboDL beside YunGet to build the native preview"
+        "Check out TurboDL beside Shiyun to build the native preview"
     }
     require(turboDlCorePreviewSource.isDirectory) {
         "The native preview requires the matching TurboDL core source"
@@ -46,14 +46,14 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.yunget.app"
+        applicationId = "com.shiyun.app"
         // 24（Android 7.0）：androidx.webkit 1.13+ 的最低要求，
         // 而 headless WebView 的视频解析要用它的 client-hints 同步能力。
         // Android 7.0 发布于 2016 年，覆盖率早已 >99%。
         minSdk = 24
         targetSdk = 34
-        versionCode = 125
-        versionName = providers.gradleProperty("yungetVersion").get()
+        versionCode = 1
+        versionName = providers.gradleProperty("shiyunVersion").get()
         buildConfigField("String", "GA_MEASUREMENT_ID", "\"$gaMeasurementId\"")
         buildConfigField("String", "GA_API_SECRET", "\"$gaApiSecret\"")
 
@@ -141,7 +141,7 @@ android {
             if (nativePreviewLibraries != null) {
                 applicationIdSuffix = ".nativepreview"
                 versionNameSuffix = ".1-native-preview"
-                resValue("string", "app_name", "云取·原生测试")
+                resValue("string", "app_name", "拾云·原生测试")
             }
         }
         release {
@@ -284,7 +284,7 @@ tasks.register("verifyApkVersion") {
                     }
                 )
             }
-            // 起因（真实事故）：2.7.46 发布时漏传 -PyungetNativePreviewLibraries，
+            // 起因（真实事故）：2.7.46 发布时漏传 -PshiyunNativePreviewLibraries，
             // release 源集退回 compatEngine，APK 里没有 libturbodl_engine.so，
             // 用户端 512 线程档被判定为不支持并降到 256。这里在发布前直接拦住。
             val engineAbis = ZipFile(apk).use { zip ->
@@ -306,7 +306,7 @@ tasks.register("verifyApkVersion") {
                         appendLine("release APK 缺少内置原生引擎 libturbodl_engine.so（ABI: ${missingEngines.sorted().joinToString()}）。")
                         appendLine("    APK  : ${apk.name}")
                         appendLine("    影响：TurboDL 原生下载不可用，512 线程档被降为 256。")
-                        appendLine("处理：构建时传入 -PyungetNativePreviewLibraries=<TurboDL Android jniLibs 目录>，然后重新 assembleRelease。")
+                        appendLine("处理：构建时传入 -PshiyunNativePreviewLibraries=<TurboDL Android jniLibs 目录>，然后重新 assembleRelease。")
                     }
                 )
             }
@@ -355,7 +355,7 @@ tasks.register("verifyApkVersion") {
 
             val tags = try {
                 providers.exec {
-                    commandLine(gh.absolutePath, "api", "repos/jiayuxuan123/YunGet/releases", "--jq", ".[].tag_name")
+                    commandLine(gh.absolutePath, "api", "repos/KissMeml/Shiyun/releases", "--jq", ".[].tag_name")
                 }.standardOutput.asText.get().lines().map { it.trim() }.filter { it.isNotBlank() }
             } catch (e: Exception) {
                 logger.warn("verifyVersionIsNewest: 拉取线上版本失败（${e.message}），跳过校验")
@@ -411,14 +411,14 @@ dependencies {
 
     // TurboDL SDK（纯 JVM 多线程下载引擎 + 可选插件框架），从 mavenLocal 解析 dev.turbodl:*:0.6.2
     // 0.2.0.8：读缓冲改为按并发摊薄（修 256 连接 = 256MB = 整堆的 OOM，见 2.7.2 说明）
-    implementation("dev.turbodl:turbodl-core:0.6.2")
-    implementation("dev.turbodl:turbo-plugin-runtime:0.6.2")
-    implementation("dev.turbodl:turbo-plugin-bootstrap:0.6.2")
+    implementation("dev.turbodl:turbodl-core:0.6.3")
+    implementation("dev.turbodl:turbo-plugin-runtime:0.6.3")
+    implementation("dev.turbodl:turbo-plugin-bootstrap:0.6.3")
     // HLS/DASH 由 C++20 原生引擎 libturbodl_engine.so 原生承载，移除冗余 JVM turbo-plugin-hls。
     // 视频平台链接解析（微博/小红书/Pixiv）—— 引擎级原生插件。
     // 它自己往 LINK_PARSER 注册解析器、往 PROTOCOL_HANDLER 每平台声明一条；
     // 宿主只负责把它装进 PluginHost（见 TurboBootstrap.extraPlugins）。
-    implementation("dev.turbodl:turbo-plugin-parser:0.6.2")
+    implementation("dev.turbodl:turbo-plugin-parser:0.6.3")
 
     // JavaScript 插件加载器：让用户能自己写/导入脚本插件。
     //
@@ -432,7 +432,7 @@ dependencies {
     //     公开 API（interruptEvaluation / memoryLimit / memoryUsage…）与 jvm 版逐名一致，
     //     且 Android 侧走 System.loadLibrary（不再有 createTempFile 问题）。
     // 所以：排掉 jvm 版，换成 android 版 —— turbo-plugin-js 自身一行代码都不用改。
-    implementation("dev.turbodl:turbo-plugin-js:0.6.2") {
+    implementation("dev.turbodl:turbo-plugin-js:0.6.3") {
         exclude(group = "io.github.dokar3", module = "quickjs-kt-jvm")
     }
     implementation("io.github.dokar3:quickjs-kt-android:1.0.15")

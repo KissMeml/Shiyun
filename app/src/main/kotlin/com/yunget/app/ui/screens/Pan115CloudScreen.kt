@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -89,7 +89,7 @@ import com.yunget.app.data.network.model.ShareFile
 import com.yunget.app.ui.items.MultiSelectAction
 import com.yunget.app.ui.items.MultiSelectBar
 import com.yunget.app.ui.components.ScrollToTopButton
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.resolve.DownloadLinkDialog
 import com.yunget.app.ui.resolve.BackToParentItem
 import com.yunget.app.ui.resolve.CrumbBar
@@ -258,7 +258,7 @@ fun Pan115CloudScreen(
                 is Pan115CloudUiState.Loading -> Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
-                ) { YunGetLoading() }
+                ) { ShiyunLoading() }
 
                 is Pan115CloudUiState.Error -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -718,7 +718,7 @@ fun Pan115CloudScreen(
             title = { Text("处理中") },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunGetLoading(modifier = Modifier.size(24.dp))
+                    ShiyunLoading(modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = viewModel.folderProgress ?: "正在处理，请稍候…",
@@ -767,7 +767,7 @@ private fun Pan115MoveStep(
                 is Pan115CloudUiState.Loading -> Box(
                     modifier = Modifier.fillMaxWidth().height(180.dp),
                     contentAlignment = Alignment.Center
-                ) { YunGetLoading() }
+                ) { ShiyunLoading() }
 
                 is Pan115CloudUiState.Error -> Box(
                     modifier = Modifier.fillMaxWidth().height(140.dp),

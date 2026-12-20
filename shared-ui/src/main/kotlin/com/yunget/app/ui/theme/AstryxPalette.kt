@@ -3,7 +3,7 @@ package com.yunget.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Astryx semantic palette for the modern YunGet interface.
+ * Astryx semantic palette for the modern Shiyun interface.
  *
  * The classic interface keeps its own frozen palette. Dynamic color and custom
  * seed colors continue to override this palette when the user selects them.

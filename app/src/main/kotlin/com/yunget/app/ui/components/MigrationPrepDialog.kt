@@ -441,7 +441,7 @@ fun MigrationPrepScreen(
                                                 putExtra(Intent.EXTRA_STREAM, uri)
                                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                             }
-                                            context.startActivity(Intent.createChooser(share, "分享云取迁移快照"))
+                                            context.startActivity(Intent.createChooser(share, "分享拾云迁移快照"))
                                         }.onFailure { SnackbarController.show("分享快照失败：${it.message}") }
                                     },
                                 ) { Text("分享刚导出的快照文件") }

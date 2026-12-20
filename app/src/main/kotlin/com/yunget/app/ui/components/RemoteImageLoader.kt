@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -85,7 +85,7 @@ object RemoteImageLoader {
                 val bytes: ByteArray? = runCatching {
                     semaphore.withPermit {
                         val req = okhttp3.Request.Builder().url(candidate)
-                            .header("User-Agent", "YunGet").build()
+                            .header("User-Agent", "Shiyun").build()
                         client.newCall(req).execute().use { resp ->
                             if (!resp.isSuccessful) return@withPermit null
                             resp.body?.bytes()

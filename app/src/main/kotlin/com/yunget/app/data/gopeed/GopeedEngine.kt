@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -144,7 +144,7 @@ object GopeedEngine {
      * 把内存里的状态与真实文件对齐一次。
      *
      * `_state` 只在导入 / 启动 / 停止 / 卸载时被写过，进程重启后它一律是 `NOT_INSTALLED`；
-     * 而**选内置下载器时启动流程根本不会去碰引擎**（见 YunGetApp），于是内核明明还在、界面却显示
+     * 而**选内置下载器时启动流程根本不会去碰引擎**（见 ShiyunApp），于是内核明明还在、界面却显示
      * 「未导入内核」。`state` 的读者都要先调一次这个（引擎页进页面时、应用启动时）。
      * 运行中的状态不动；只做一次 `stat`，很轻。
      */
@@ -231,7 +231,7 @@ object GopeedEngine {
      * 从 SAF 选的 tree Uri 反解真实文件系统路径（拿不到返回 null）。
      *
      * 只有系统「文件」应用里代表**本机存储**的位置才能反解：它们的 documentId 形如
-     * `primary:Download/YunGet`（主存储 → `/storage/emulated/0/Download/YunGet`）或
+     * `primary:Download/Shiyun`（主存储 → `/storage/emulated/0/Download/Shiyun`）或
      * `1A2B-3C4D:xxx`（SD 卡 / OTG，卷名就是那个 UUID → `/storage/1A2B-3C4D/xxx`）。
      * 第三方 provider（网盘、Google Drive 之类）的 documentId 不对应任何真实路径，一律返回 null ——
      * 调用方要退到手输路径，别把拿到的字符串当路径用。

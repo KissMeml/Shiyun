@@ -27,7 +27,7 @@ internal class AnalyticsUpload(
             .put("events", events).toString()
             .toRequestBody("application/json; charset=utf-8".toMediaType())
         val next = client.newCall(Request.Builder().url(endpoint)
-            .header("X-YunGet-Analytics", "1").post(body).build())
+            .header("X-Shiyun-Analytics", "1").post(body).build())
         call = next
         try {
             if (!queue.isCurrent(batch)) return false

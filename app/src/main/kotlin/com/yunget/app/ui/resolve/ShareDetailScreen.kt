@@ -89,7 +89,7 @@ import com.yunget.app.data.network.model.ShareSession
 import com.yunget.app.data.prefs.SettingsRepository
 import com.yunget.app.ui.components.CloudSortMenuButton
 import com.yunget.app.ui.components.ScrollToTopButton
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.components.rememberCloudFileSortOption
 import com.yunget.app.ui.components.sortShareFiles
 import com.yunget.app.ui.preview.CloudPreview
@@ -491,7 +491,7 @@ fun ShareDetailScreen(
             title = { Text("批量处理中") },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunGetLoading(modifier = Modifier.size(48.dp))
+                    ShiyunLoading(modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = viewModel.batchProgress?.let { "正在获取下载链接 $it" }

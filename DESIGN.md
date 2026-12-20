@@ -1,5 +1,5 @@
 ---
-name: YunGet Website
+name: Shiyun Website
 description: Transit wayfinding for turning cloud-drive links into local files.
 colors:
   paper: "#f4f0e6"
@@ -56,13 +56,13 @@ components:
     height: "44px"
 ---
 
-# Design System: YunGet Website
+# Design System: Shiyun Website
 
 ## Overview
 
 **Creative North Star: "The Download Line"**
 
-YunGet is presented as one continuous route rather than a stack of feature cards. A share link enters at one station, passes through platform authorization and parsing, reaches a direct URL, and ends as a local file. The interface borrows the calm clarity of public transit wayfinding: named stops, route color, directional lines, timetable-like rows, and small operational labels.
+Shiyun is presented as one continuous route rather than a stack of feature cards. A share link enters at one station, passes through platform authorization and parsing, reaches a direct URL, and ends as a local file. The interface borrows the calm clarity of public transit wayfinding: named stops, route color, directional lines, timetable-like rows, and small operational labels.
 
 The world is friendly but not playful at the expense of trust. It stays mostly light and paper-like, with one strong green route and a restrained signal orange for interruptions. There is no central-server imagery, no cable-ship mythology, and no fake transfer telemetry.
 
@@ -161,7 +161,7 @@ The desktop header is a compact wayfinding strip with a persistent APK action. O
 
 ### Don't
 
-- **Don't** imply that a YunGet server proxies or stores user downloads.
+- **Don't** imply that a Shiyun server proxies or stores user downloads.
 - **Don't** use fake parser results, speed numbers, or file sizes.
 - **Don't** build arrays of identical icon cards.
 - **Don't** hide the mobile download action.

@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -92,7 +92,7 @@ object KernelProvisioner {
      */
     const val KERNEL_REPO = "CYQawa/yunx_gopeed_build"
 
-    private const val TAG = "YunGet-Kernel"
+    private const val TAG = "Shiyun-Kernel"
 
     /** 分片下载用的合成任务 id（只给 ChunkDownloader 的取消登记表用） */
     private const val TASK_ID = -20261004L

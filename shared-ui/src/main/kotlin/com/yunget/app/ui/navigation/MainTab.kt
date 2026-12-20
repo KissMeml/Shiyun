@@ -20,17 +20,21 @@ package com.yunget.app.ui.navigation
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.yunget.app.ui.components.SharedIcons
+import com.yunget.app.ui.i18n.ShiyunI18n
 
 /**
  * 主页底部导航的 4 个 Tab。
  */
 enum class MainTab(
-    val title: String,
+    val zhTitle: String,
+    val enTitle: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
-    Resolve("解析", SharedIcons.link, SharedIcons.link),
-    Drive("网盘", SharedIcons.cloud, SharedIcons.cloudOutline),
-    Download("下载", SharedIcons.download, SharedIcons.downloadOutline),
-    Settings("设置", SharedIcons.settings, SharedIcons.settingsOutline)
+    Resolve("解析", "Resolve", SharedIcons.link, SharedIcons.link),
+    Drive("网盘", "Drives", SharedIcons.cloud, SharedIcons.cloudOutline),
+    Download("下载", "Downloads", SharedIcons.download, SharedIcons.downloadOutline),
+    Settings("设置", "Settings", SharedIcons.settings, SharedIcons.settingsOutline);
+
+    val title: String get() = ShiyunI18n.t(zhTitle, enTitle)
 }

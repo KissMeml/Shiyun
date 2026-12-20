@@ -1,32 +1,46 @@
-YunGet（云取）
-==============
+拾云（Shiyun）
+================
 
-本项目是 CYQawa/YunX（云析）的二次开发（fork）版本。
+本项目是基于 YunGet（云取）的独立二次开发（fork）分支。
 
-上游原项目：
-  YunX（云析）
-  https://github.com/CYQawa/YunX
-  Copyright (C) 上游原作者（CYQawa 及贡献者）
-  许可协议：GNU Affero General Public License v3.0 (AGPL-3.0)
+上游来源与版权
+--------------
 
-本二次开发版本：
-  YunGet（云取）
-  https://github.com/jiayuxuan123/YunGet
-  许可协议：GNU Affero General Public License v3.0 (AGPL-3.0)
+1. YunX（云析）
+   https://github.com/CYQawa/YunX
+   Copyright (C) 2026 CYQawa 及贡献者
+   许可：GNU Affero General Public License v3.0 (AGPL-3.0)
+
+2. YunGet（云取）
+   https://github.com/jiayuxuan123/YunGet
+   Copyright (C) YunGet 维护者及贡献者
+   许可：GNU Affero General Public License v3.0 (AGPL-3.0)
+
+3. TurboDL 下载引擎（独立项目，非本仓库版权）
+   https://github.com/jiayuxuan123/TurboDL
+   Copyright (C) TurboDL 作者及贡献者
+   许可：MIT License
+   本仓库在 Android/Windows 端通过 Maven 依赖与预编译原生库使用 TurboDL 0.6.3。
+
+本二次开发分支
+--------------
+
+   拾云（Shiyun）
+   https://github.com/KissMeml/Shiyun
+   许可：GNU Affero General Public License v3.0 (AGPL-3.0)
 
 主要修改说明
 ------------
-1. 将下载引擎从上游的「主池 70% 等分 + 弹性区 30% 中点劈分」两阶段模型，
-   重写为自适应多线程引擎（app/src/main/kotlin/com/yunget/app/data/download/AdaptiveDownloadEngine.kt）：
-   - 工作窃取调度（work-stealing）
-   - 动态并发调节（AIMD）
-   - 自适应分块
-   - HTTP/2 连接复用
-2. 品牌标识（应用名、包名、图标、内部标识）由 YunX 调整为 YunGet。
-3. 新增默认桌面图标（多线程下载主题），并保留原「经典图标」作为可切换选项，
-   另增「云 X 图标」变体。
-4. 应用内赞赏码替换为本二次开发版本维护者的收款码，并在文案中明确：
-   上游原项目的捐赠请移步上游仓库，二者互不相关。
 
-依据 AGPL-3.0，本项目在分发时同步公开全部源代码，并保留上游的版权与协议声明。
-上游代码版权归其原作者所有。
+1. 品牌重塑：应用名、应用 ID（com.shiyun.app）、Windows 可执行名与界面核心文案改为
+   「拾云 / Shiyun」。
+2. 去云取化：停用上游匿名统计、社区、版本策略、公告/官网 releases 镜像、
+   dl.yunl.us.ci 下载 CDN 与默认插件源；应用内更新指向本仓库 GitHub Releases。
+3. 新增 iOS 端：SwiftUI 原生界面 + Go 解析核心（gomobile 静态 XCFramework），
+   使用系统 URLSession 下载；CI 产出未签名 IPA，由用户以个人证书签名安装。
+4. 核心界面中英双语（iOS 全量，Android/Windows 先覆盖主流程与设置）。
+5. 保留上游 AGPL-3.0 许可、版权声明与协议解析实现；删除的原上游运营站点/社区代码
+   不属于本分支分发内容。
+
+依据 AGPL-3.0，本分支分发时同步公开全部对应源代码，并保留上游版权与协议声明。
+上游代码版权归其原作者所有；本项目与上游维护者无隶属、赞助或背书关系。

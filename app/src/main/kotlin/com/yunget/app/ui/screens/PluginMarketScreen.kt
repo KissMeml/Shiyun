@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -1471,7 +1471,7 @@ private fun PluginMarketDetailSheet(
             Spacer(Modifier.height(12.dp))
             if (needsNewerApp) {
                 Text(
-                    text = "这一版要求云取 ${target.version.minHostVersion} 或更高版本" +
+                    text = "这一版要求拾云 ${target.version.minHostVersion} 或更高版本" +
                         (if (appVersion.isNotBlank()) "（当前 $appVersion）" else "") +
                         "，先更新应用再回来装。",
                     style = MaterialTheme.typography.bodySmall,

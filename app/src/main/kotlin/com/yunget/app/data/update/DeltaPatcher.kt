@@ -21,7 +21,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * YunGet 跨端二进制增量补丁合并器（YGDP v1 格式，与 scripts/make_delta_patch.py 及 Windows Go 端字节级一致）。
+ * Shiyun 跨端二进制增量补丁合并器（YGDP v1 格式，与 scripts/make_delta_patch.py 及 Windows Go 端字节级一致）。
  *
  * 硬约束保障：
  * 1. 基线旧包体积 + SHA-256 必须与补丁头完全一致，否则直接拒绝合并；

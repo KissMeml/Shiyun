@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -209,7 +209,7 @@ class GitHubApi(
         runCatching {
             val request = Request.Builder()
                 .url("https://api.github.com/user")
-                .header("User-Agent", "YunGet")
+                .header("User-Agent", "Shiyun")
                 .header("Accept", "application/vnd.github+json")
                 .header("Authorization", "Bearer $token")
                 .get()
@@ -242,7 +242,7 @@ class GitHubApi(
                     // 1) API readme 接口（原始 Markdown）
                     val apiRequest = Request.Builder()
                         .url("https://api.github.com/repos/$owner/$repo/readme")
-                        .header("User-Agent", "YunGet")
+                        .header("User-Agent", "Shiyun")
                         .header("Accept", "application/vnd.github.raw")
                         .get()
                         .also { b ->
@@ -366,7 +366,7 @@ class GitHubApi(
     private fun buildRequest(url: String): Request {
         val builder = Request.Builder()
             .url(url)
-            .header("User-Agent", "YunGet")
+            .header("User-Agent", "Shiyun")
             .header("Accept", "application/vnd.github+json")
             .get()
         // Token 非空时携带 Authorization: Bearer（仅提升限额，不打印）

@@ -53,13 +53,13 @@ object AnonymousAnalytics {
         queue = pending
         appContext = app
         val settings = SettingsRepository(app)
-        changeEnabled(analyticsConsentAllowsSending(settings.anonymousAnalyticsEnabled, settings.anonymousAnalyticsNoticeVersion))
+        changeEnabled(false) // Shiyun: no upstream analytics
     }
 
     @Synchronized fun setEnabled(context: Context, value: Boolean) {
         initialize(context)
         val settings = SettingsRepository(context)
-        changeEnabled(analyticsConsentAllowsSending(value, settings.anonymousAnalyticsNoticeVersion))
+        changeEnabled(false) // Shiyun: no upstream analytics
     }
 
     private fun changeEnabled(enabled: Boolean) {
@@ -105,12 +105,13 @@ object AnonymousAnalytics {
     }
 
     fun track(event: String, properties: Map<String, Any> = emptyMap()) {
+        return // Shiyun: anonymous analytics is disabled
         if (event !in ALLOWED_EVENTS) return
         val pending = queue ?: return
         val ticket = pending.ticket() ?: return
         scope.launch {
             val payload = JSONObject().put("event_id", UUID.randomUUID().toString())
-                .put("event", event).put("product", "yunget").put("app_version", appVersion)
+                .put("event", event).put("product", "shiyun").put("app_version", appVersion)
                 .put("platform", "android")
                 .put("time_bucket", System.currentTimeMillis() / 60_000L)
                 .put("properties", JSONObject().apply {

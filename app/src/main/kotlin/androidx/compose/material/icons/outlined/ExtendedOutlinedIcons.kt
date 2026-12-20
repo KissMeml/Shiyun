@@ -5,7 +5,7 @@ import androidx.compose.material.icons.materialIcon
 import androidx.compose.material.icons.materialPath
 import androidx.compose.ui.graphics.vector.ImageVector
 
-// Auto-extracted subset of material-icons-extended (only icons actually used by YunGet).
+// Auto-extracted subset of material-icons-extended (only icons actually used by Shiyun).
 // Replaces the 35 MB / 11,123-class material-icons-extended AAR to slash R8 & compile time.
 
 private var _addToHomeScreen: ImageVector? = null

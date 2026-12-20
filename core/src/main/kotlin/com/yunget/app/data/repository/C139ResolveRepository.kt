@@ -259,6 +259,6 @@ class C139ResolveRepository(private val api: C139Api) : ShareResolveRepository {
     }
 
     companion object {
-        private const val TEMP_DIR_NAME = "YunGet_Temp"
+        private const val TEMP_DIR_NAME = "Shiyun_Temp"
     }
 }

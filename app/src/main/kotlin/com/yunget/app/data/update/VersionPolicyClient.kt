@@ -76,7 +76,7 @@ object VersionPolicyClient {
     const val MIN_TTL_SECONDS = 60L
     const val MAX_TTL_SECONDS = 86_400L
     const val DEFAULT_TITLE = "发现重要安全修复更新"
-    const val DEFAULT_DOWNLOAD_URL = "https://yunget.yunl.us.ci/download/"
+    const val DEFAULT_DOWNLOAD_URL = "https://github.com/KissMeml/Shiyun/releases"
 
     private const val PREFS_NAME = "yunget_version_policy"
     private const val KEY_SEED_UUID = "install_seed_uuid"
@@ -121,6 +121,8 @@ object VersionPolicyClient {
         clientOverride: OkHttpClient? = null,
         baseUrl: String = CommunityApi.BASE_URL,
     ): VersionPolicyVerdict = withContext(Dispatchers.IO) {
+        // Shiyun: do not call the upstream version policy service.
+        if (baseUrl.isBlank() || baseUrl.startsWith("https://github.com/")) return@withContext failOpenVerdict()
         val appCtx = context.applicationContext
         val versionName = UpdateChecker.currentVersion(appCtx)
         val seed = runCatching { anonSeed(appCtx) }.getOrDefault("")
@@ -152,12 +154,12 @@ object VersionPolicyClient {
             .url(url)
             .header("Accept", "application/json")
             .header("Cache-Control", "no-cache")
-            .header("X-YunGet-Platform", PLATFORM_ANDROID)
-            .header("X-YunGet-Version", versionName)
+            .header("X-Shiyun-Platform", PLATFORM_ANDROID)
+            .header("X-Shiyun-Version", versionName)
             .apply {
-                if (seed.isNotBlank()) header("X-YunGet-Seed", seed)
+                if (seed.isNotBlank()) header("X-Shiyun-Seed", seed)
             }
-            .header("User-Agent", "YunGet/$versionName (Android)")
+            .header("User-Agent", "Shiyun/$versionName (Android)")
             .get()
             .build()
         client.newCall(request).execute().use { resp ->

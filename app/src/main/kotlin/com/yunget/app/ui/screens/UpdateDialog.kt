@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.yunget.app.data.update.UpdateChecker
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 
@@ -208,7 +208,7 @@ fun UpdateDialog(
                     shape = RoundedCornerShape(14.dp),
                 ) {
                     if (downloading) {
-                        YunGetLoading(modifier = Modifier.size(16.dp))
+                        ShiyunLoading(modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("下载中…")
                     } else {

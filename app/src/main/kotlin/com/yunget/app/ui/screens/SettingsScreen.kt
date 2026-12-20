@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.i18n.tr
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
@@ -275,7 +277,7 @@ fun SettingsScreen(
     // 插件仓库：只用来给下面「插件」一行取已装/启用数量（插件页自己会再拿一份，各管各的）
     val pluginRepo = remember { PluginRepository(context) }
     var downloadDirUri by remember { mutableStateOf(settingsRepo.downloadDirUri) }
-    // 隐藏开发调试：忽略 SSL 证书（抓包用，长按「关于云取」打开菜单）
+    // 隐藏开发调试：忽略 SSL 证书（抓包用，长按「关于拾云」打开菜单）
     var ignoreSsl by remember { mutableStateOf(settingsRepo.ignoreSslCert) }
     var showDevMenu by remember { mutableStateOf(false) }
     // 下载引擎页（两套下载器切换、导入内核、引擎启停与状态）：独立全屏页，返回时同步副标题
@@ -474,10 +476,10 @@ fun SettingsScreen(
                 )
             }
             item(key = "settings_group_0") {
-                SettingsGroup(title = "下载与引擎", description = "保存位置、并发限速、引擎参数与自动安装") {
+                SettingsGroup(title = tr("下载与引擎", "Downloads & Engine"), description = tr("保存位置、并发限速、引擎参数与自动安装", "Save location, concurrency, speed limits, engine options and auto-install")) {
                     SettingsItem(
                         icon = Icons.Outlined.FolderOpen,
-                        title = "下载保存目录",
+                        title = tr("下载保存目录", "Download folder"),
                         valueText = downloadDirUri?.let { DownloadSaver.safDirDisplay(it) } ?: "Download",
                         description = if (!dirHealth.first) {
                             dirHealth.second
@@ -521,7 +523,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Layers,
-                        title = "同时下载任务数",
+                        title = tr("同时下载任务数", "Concurrent downloads"),
                         valueText = "$maxConcurrent 个任务",
                         description = "同时下载 $maxConcurrent 个任务（限制后台并发，避免占满带宽）",
                         onClick = { showConcurrencyDialog = true }
@@ -529,7 +531,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Tune,
-                        title = "最大下载线程数",
+                        title = tr("最大下载线程数", "Max download threads"),
                         valueText = if (activeConns != null) "$shownThreads 条上限 · 当前 $activeConns 条" else "$shownThreads 条连接",
                         description = buildString {
                             append(ThreadCountAdvice.describe(shownThreads))
@@ -542,7 +544,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Speed,
-                        title = "速度限制与失败重试",
+                        title = tr("速度限制与失败重试", "Speed limit & retry"),
                         valueText = "${speedLimitText(speedLimitBps)} · 重试 ${if (retryCount == 0) "关闭" else "${retryCount}次"}",
                         description = "限速：${speedLimitText(speedLimitBps)}（点此调整限速，长按调整重试次数）",
                         onClick = { showSpeedDialog = true },
@@ -556,7 +558,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Memory,
-                        title = "下载引擎与高级参数",
+                        title = tr("下载引擎与高级参数", "Engine & advanced options"),
                         valueText = if (engineChoice == SettingsRepository.ENGINE_GOPEED) {
                             "Gopeed"
                         } else {
@@ -578,7 +580,7 @@ fun SettingsScreen(
                     }
                     SettingsItem(
                         icon = Icons.Outlined.ContentCopy,
-                        title = "文件归类、重名与自动安装",
+                        title = tr("文件归类、重名与自动安装", "File sorting, conflicts & auto-install"),
                         valueText = if (expandFileRules) "收起" else "$conflictLabel${if (autoInstallApk) " · 自动装APK" else ""}",
                         description = "按类型自动归类目录、重名冲突策略与 APK 下载完成自动安装",
                         onClick = { expandFileRules = !expandFileRules }
@@ -593,7 +595,7 @@ fun SettingsScreen(
                             SettingsItem(
                                 checked = autoCategorize,
                                 icon = Icons.Outlined.FolderOpen,
-                                title = "按类型自动分类保存",
+                                title = tr("按类型自动分类保存", "Sort downloads by file type"),
                                 description = if (autoCategorize) {
                                     "已开启：视频 / 音乐 / 压缩包 / 文档 / 安装包 / 图片自动分目录保存"
                                 } else {
@@ -608,7 +610,7 @@ fun SettingsScreen(
                             SettingsDivider()
                             SettingsItem(
                                 icon = Icons.Outlined.ContentCopy,
-                                title = "重名文件处理",
+                                title = tr("重名文件处理", "Duplicate file handling"),
                                 valueText = conflictLabel,
                                 description = "遇到同名文件时：$conflictLabel（点此切换）",
                                 onClick = {
@@ -625,7 +627,7 @@ fun SettingsScreen(
                             SettingsItem(
                                 checked = autoInstallApk,
                                 icon = Icons.Outlined.SystemUpdate,
-                                title = "APK 下载完成后自动安装",
+                                title = tr("APK 下载完成后自动安装", "Auto-install finished APKs"),
                                 description = if (autoInstallApk) {
                                     "已开启：下载并保存完 .apk 文件后自动调起系统安装器"
                                 } else {
@@ -642,10 +644,10 @@ fun SettingsScreen(
                 }
             }
             item(key = "settings_group_1") {
-                SettingsGroup(title = "解析、插件与网络", description = "插件扩展、剪贴板识别、镜像加速与 DoH") {
+                SettingsGroup(title = tr("解析、插件与网络", "Resolver, Plugins & Network"), description = tr("插件扩展、剪贴板识别、镜像加速与 DoH", "Plugins, clipboard detection, mirrors and DoH")) {
                     SettingsItem(
                         icon = Icons.Outlined.Extension,
-                        title = "插件与插件市场",
+                        title = tr("插件与插件市场", "Plugins & marketplace"),
                         valueText = "已安装 $pluginTotal · 启用 $pluginEnabled",
                         description = if (restrictOnlineFeatures) {
                             "当前版本存在已知安全风险，插件市场暂受限"
@@ -673,7 +675,7 @@ fun SettingsScreen(
                     SettingsItem(
                         checked = ThemeController.clipboardSuggestEnabled,
                         icon = Icons.Outlined.ContentPaste,
-                        title = "自动识别剪贴板",
+                        title = tr("自动识别剪贴板", "Detect links in clipboard"),
                         description = if (ThemeController.clipboardSuggestEnabled) {
                             "复制分享链接后自动提示解析"
                         } else {
@@ -693,7 +695,7 @@ fun SettingsScreen(
                     SettingsItem(
                         checked = autoResolveOnPaste,
                         icon = Icons.Outlined.ContentPaste,
-                        title = "粘贴 / 扫码后自动解析",
+                        title = tr("粘贴 / 扫码后自动解析", "Resolve after paste or scan"),
                         description = if (autoResolveOnPaste) {
                             "点击粘贴或完成扫码后直接开始解析，无需再点解析按钮"
                         } else {
@@ -708,7 +710,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Dns,
-                        title = "GitHub 网络镜像",
+                        title = tr("GitHub 网络镜像", "GitHub mirror"),
                         valueText = if (mirrorDraft.isBlank()) "自动 / 直连" else mirrorDraft,
                         description = when {
                             mirrorDraft.isNullOrBlank() -> "未设置（直连；国内可按需填写镜像前缀）"
@@ -719,7 +721,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Dns,
-                        title = "自定义 DNS (DoH)",
+                        title = tr("自定义 DNS (DoH)", "Custom DNS (DoH)"),
                         valueText = if (dohUrl.isNullOrBlank()) "系统 DNS" else if (dohUrl == AUTO_DOH) "自动优选" else dohUrl,
                         description = when {
                             dohUrl == AUTO_DOH -> "自动（并发探测最快的公共 DoH）"
@@ -731,10 +733,10 @@ fun SettingsScreen(
                 }
             }
             item(key = "settings_group_2") {
-                SettingsGroup(title = "外观与系统", description = "主题配色、缩略图、后台保活与通知") {
+                SettingsGroup(title = tr("外观与系统", "Appearance & System"), description = tr("主题配色、缩略图、后台保活与通知", "Theme, thumbnails, background downloads and notifications")) {
                     SettingsItem(
                         icon = Icons.Outlined.Palette,
-                        title = "主题与外观",
+                        title = tr("主题与外观", "Theme & appearance"),
                         description = "主题色、动态色彩、对比度与深色模式",
                         onClick = onThemeClick
                     )
@@ -744,7 +746,7 @@ fun SettingsScreen(
                     SettingsItem(
                         checked = ThemeController.cloudThumbnails,
                         icon = Icons.Outlined.Image,
-                        title = "列表缩略图",
+                        title = tr("列表缩略图", "List thumbnails"),
                         description = if (ThemeController.cloudThumbnails) {
                             "图片文件在列表里显示小图（会消耗少量流量）"
                         } else {
@@ -761,7 +763,7 @@ fun SettingsScreen(
                     SettingsItem(
                         checked = keepLocked,
                         icon = Icons.Outlined.Power,
-                        title = "锁屏后保持下载",
+                        title = tr("锁屏后保持下载", "Keep downloading when locked"),
                         description = "开启后下载时获取 WakeLock 维持网络，并可加入「忽略电池优化」白名单",
                         onClick = {
                             keepLocked = !keepLocked
@@ -779,7 +781,7 @@ fun SettingsScreen(
                     SettingsItem(
                         checked = showSpeed,
                         icon = Icons.Outlined.Notifications,
-                        title = "通知栏下载进度",
+                        title = tr("通知栏下载进度", "Download progress notification"),
                         description = when {
                             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -804,10 +806,10 @@ fun SettingsScreen(
                 }
             }
             item(key = "settings_group_3") {
-                SettingsGroup(title = "备份、迁移与更新", description = "升级自检、无凭证快照、WebDAV 与低打扰更新控制") {
+                SettingsGroup(title = tr("备份、迁移与更新", "Backup, Migration & Updates"), description = tr("升级自检、无凭证快照、WebDAV 与低打扰更新控制", "Pre-upgrade checks, credential-free snapshots, WebDAV and quiet updates")) {
                     SettingsItem(
                         icon = Icons.Outlined.VerifiedUser,
-                        title = "升级自检、快照与更新策略",
+                        title = tr("升级自检、快照与更新策略", "Pre-upgrade checks & snapshots"),
                         valueText = if (settingsRepo.pendingMigrationId.isNotBlank()) "待核对" else "v${MigrationPrepManager.SCHEMA_VERSION}",
                         description = "历史任务核对、目录修复、单任务重新关联、无凭证本地快照、提醒频率与跳过版本",
                         onClick = { showMigrationPrepDialog = true }
@@ -815,14 +817,14 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Backup,
-                        title = "网盘认证备份与 WebDAV 同步",
+                        title = tr("网盘认证备份与 WebDAV 同步", "Credential backup & WebDAV sync"),
                         description = "口令加密导出/导入网盘登录态，或通过 WebDAV（含坚果云）跨设备同步",
                         onClick = { showBackupMenuDialog = true }
                     )
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.SystemUpdate,
-                        title = "检查更新",
+                        title = tr("检查更新", "Check for updates"),
                         valueText = "v$currentVersionName",
                         description = "优先从官网边缘源检查新版本，失败回退 GitHub",
                         onClick = {
@@ -848,7 +850,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Analytics,
-                        title = "匿名使用统计",
+                        title = tr("匿名使用统计（已停用）", "Anonymous analytics (disabled)"),
                         description = "仅记录功能结果和匿名安装标识，绝不包含链接、文件名、账号或 Cookie",
                         onClick = {
                             ThemeController.setAnonymousAnalyticsEnabled(
@@ -867,7 +869,7 @@ fun SettingsScreen(
                 }
             }
             item(key = "settings_group_4") {
-                SettingsGroup(title = "关于云取", description = "更新内容、赞助与求星标、社区与 AI 协作致谢") {
+                SettingsGroup(title = tr("关于拾云", "About Shiyun"), description = tr("更新内容、赞助与求星标、社区与项目致谢", "What is new, support the project and acknowledgements")) {
                     SettingsItem(
                         icon = Icons.Outlined.Campaign,
                         title = "本版更新内容",
@@ -879,7 +881,7 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.VolunteerActivism,
                         title = "支持开发与求星标",
-                        description = "微信 / 支付宝扫码赞赏，或前往 GitHub 为云取与 TurboDL 点亮 Star",
+                        description = "微信 / 支付宝扫码赞赏，或前往 GitHub 为拾云与 TurboDL 点亮 Star",
                         onClick = onSupportClick
                     )
                     SettingsDivider()
@@ -909,7 +911,7 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.Info,
-                        title = "关于云取与开源致谢",
+                        title = "关于拾云与开源致谢",
                         valueText = "TurboDL ${EngineBuildInfo.TURBO_DL_VERSION}",
                         description = "由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨（长按打开调试菜单）",
                         onClick = onAboutClick,
@@ -1060,7 +1062,7 @@ fun SettingsScreen(
         )
     }
 
-    // 隐藏开发调试菜单（长按「关于云取」打开）：忽略 SSL 证书（抓包调试用）
+    // 隐藏开发调试菜单（长按「关于拾云」打开）：忽略 SSL 证书（抓包调试用）
     if (showDevMenu) {
         AlertDialog(
             onDismissRequest = { showDevMenu = false },
@@ -1270,7 +1272,7 @@ fun SettingsScreen(
                     TextButton(onClick = {
                         val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_SUBJECT, "云取 · 连接数诊断结果")
+                            putExtra(android.content.Intent.EXTRA_SUBJECT, "拾云 · 连接数诊断结果")
                             putExtra(android.content.Intent.EXTRA_TEXT, text)
                         }
                         runCatching {
@@ -1853,7 +1855,7 @@ fun SettingsScreen(
             title = { Text("保持后台下载") },
             text = {
                 Text(
-                    text = "为确保锁屏后下载不中断，建议将云取加入「忽略电池优化」白名单。是否前往系统设置？",
+                    text = "为确保锁屏后下载不中断，建议将拾云加入「忽略电池优化」白名单。是否前往系统设置？",
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -2348,13 +2350,13 @@ internal fun SettingsPreviewContent() {
                 SettingsItem(Icons.Outlined.Palette, "主题、配色与列表显示", "动态色彩、深浅色、缩略图与紧凑度设置", {})
                 SettingsDivider()
                 SettingsItem(
-                    icon = Icons.Outlined.Power, title = "锁屏后保持下载",
+                    icon = Icons.Outlined.Power, title = tr("锁屏后保持下载", "Keep downloading when locked"),
                     description = "维持网络连接，并可加入忽略电池优化名单", onClick = {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) }
                 )
                 SettingsDivider()
                 SettingsItem(
-                    icon = Icons.Outlined.Notifications, title = "通知栏下载进度",
+                    icon = Icons.Outlined.Notifications, title = tr("通知栏下载进度", "Download progress notification"),
                     description = "实时显示进度条与当前传输速率", onClick = {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) }
                 )
@@ -2370,12 +2372,12 @@ internal fun SettingsPreviewContent() {
             }
         }
         item {
-            SettingsGroup("关于云取", "更新内容、赞助与求星标、社区与 AI 协作致谢") {
+            SettingsGroup("关于拾云", "更新内容、赞助与求星标、社区与 AI 协作致谢") {
                 SettingsItem(Icons.Outlined.Campaign, "本版更新内容", "查看 v2.8.15 更新亮点、项目声明与修复清单", {}, valueText = "v2.8.15")
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.VolunteerActivism, "支持开发与求星标", "微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Info, "关于云取与 AI 协作致谢", "由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨", {})
+                SettingsItem(Icons.Outlined.Info, "关于拾云与 AI 协作致谢", "由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨", {})
             }
         }
     }

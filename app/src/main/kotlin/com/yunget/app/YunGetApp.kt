@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * Copyright (C) 2026 CYQawa
  *
  * This program is free software: you can redistribute it and/or modify
@@ -31,7 +31,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
 
-class YunGetApp : Application() {
+class ShiyunApp : Application() {
     override fun onCreate() {
         super.onCreate()
         if (!isMainProcess()) return
@@ -85,7 +85,7 @@ class YunGetApp : Application() {
         healthCheckPlugins(this)
         // 异步清理历史遗留的 MediaStore IS_PENDING=1 孤儿占位记录
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            com.yunget.app.data.download.DownloadSaver.purgeOwnPendingFiles(this@YunGetApp)
+            com.yunget.app.data.download.DownloadSaver.purgeOwnPendingFiles(this@ShiyunApp)
         }
     }
 
@@ -155,14 +155,14 @@ private fun healthCheckPlugins(context: android.content.Context) {
             val unhealthy = runtime.healthCheck()
             if (unhealthy.isNotEmpty()) {
                 android.util.Log.w(
-                    "YunGet",
+                    "Shiyun",
                     "插件健康检查：${unhealthy.size} 个插件不健康 → $unhealthy（已记录，可在插件页查看）"
                 )
             } else if (started.isNotEmpty()) {
-                android.util.Log.i("YunGet", "插件健康检查：${started.size} 个插件全部正常")
+                android.util.Log.i("Shiyun", "插件健康检查：${started.size} 个插件全部正常")
             }
         }.onFailure {
-            android.util.Log.e("YunGet", "插件健康检查失败（不影响启动）：${it.message}", it)
+            android.util.Log.e("Shiyun", "插件健康检查失败（不影响启动）：${it.message}", it)
         }
     }
 }
@@ -190,7 +190,7 @@ private fun autoStartGopeedIfSelected(context: android.content.Context) {
         runCatching {
             engine.start(context, engine.resolveDownloadDir(context))
         }.onFailure {
-            android.util.Log.e("YunGet", "启动时自动加载 Gopeed 引擎失败：${it.message}", it)
+            android.util.Log.e("Shiyun", "启动时自动加载 Gopeed 引擎失败：${it.message}", it)
         }
     }.start()
 }

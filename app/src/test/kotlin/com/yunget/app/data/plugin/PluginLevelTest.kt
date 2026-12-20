@@ -199,7 +199,7 @@ class PluginLevelTest {
      */
     @Test
     fun `仓库里的真实索引能被解析_原生条目被跳过并留痕`() {
-        val file = java.io.File("../../YunGet-Plugins/plugins.json")
+        val file = java.io.File("../../Shiyun-Plugins/plugins.json")
         if (!file.isFile) return // 只拷了 app 模块时跳过
         val index = MarketIndex.parse(file.readText()).getOrThrow()
         assertTrue("真实索引里应当有插件", index.plugins.isNotEmpty())

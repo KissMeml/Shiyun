@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -104,8 +104,8 @@ import com.yunget.app.data.download.NativePreviewRouting
 import com.yunget.app.data.gopeed.GopeedEngine
 import com.yunget.app.data.gopeed.KernelProvisioner
 import com.yunget.app.data.prefs.SettingsRepository
-import com.yunget.app.ui.components.YunGetLoading
-import com.yunget.app.ui.components.YunGetWavyProgress
+import com.yunget.app.ui.components.ShiyunLoading
+import com.yunget.app.ui.components.ShiyunWavyProgress
 import com.yunget.app.ui.resolve.formatSize
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
@@ -149,7 +149,7 @@ import androidx.compose.material3.TopAppBar
  *    被写过，进程重启后是 NOT_INSTALLED，选内置下载器时启动流程不会碰引擎）。
  *
  * 切换结果写进 `SettingsRepository.downloadEngine`；选 Gopeed 且已导入内核时，应用启动应自动加载引擎
- * （本项目接线点：`YunGetApp` 目前尚未加 autoStart，见移植报告）。
+ * （本项目接线点：`ShiyunApp` 目前尚未加 autoStart，见移植报告）。
  * **删掉内核会自动切回内置下载器**，避免"设置说在用 Gopeed、实际跑的是内置下载器"这种不一致。
  *
  * @param onBack 返回上一级（调用方提供）
@@ -1308,14 +1308,14 @@ private fun KernelProgressDialog(
                             0f
                         }
                         if (known) {
-                            YunGetWavyProgress(
+                            ShiyunWavyProgress(
                                 progress = { fraction },
                                 modifier = Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.primary,
                                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
                             )
                         } else {
-                            YunGetLoading(modifier = Modifier.fillMaxWidth())
+                            ShiyunLoading(modifier = Modifier.fillMaxWidth())
                         }
                         Text(
                             text = buildString {
@@ -1335,7 +1335,7 @@ private fun KernelProgressDialog(
                         )
                     }
                     merging != null -> {
-                        YunGetWavyProgress(
+                        ShiyunWavyProgress(
                             progress = { (merging.percent / 100f).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth(),
                             color = MaterialTheme.colorScheme.primary,
@@ -1348,10 +1348,10 @@ private fun KernelProgressDialog(
                         )
                     }
                     phase is KernelProvisioner.Phase.Importing -> {
-                        YunGetLoading(modifier = Modifier.fillMaxWidth())
+                        ShiyunLoading(modifier = Modifier.fillMaxWidth())
                     }
                     !finished -> {
-                        YunGetLoading(modifier = Modifier.fillMaxWidth())
+                        ShiyunLoading(modifier = Modifier.fillMaxWidth())
                     }
                 }
 

@@ -13,7 +13,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarHost
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import androidx.annotation.RequiresApi
@@ -211,7 +211,7 @@ fun C139LoginScreen(
                         enabled = !isSaving && !isSavingManual
                     ) {
                         if (isSaving) {
-                            YunGetLoading(modifier = Modifier.size(18.dp)
+                            ShiyunLoading(modifier = Modifier.size(18.dp)
                             )
                         } else {
                             Text("保存")
@@ -336,7 +336,7 @@ fun C139LoginScreen(
                     enabled = cookieInput.isNotBlank() && !isSavingManual
                 ) {
                     if (isSavingManual) {
-                        YunGetLoading(modifier = Modifier.size(18.dp)
+                        ShiyunLoading(modifier = Modifier.size(18.dp)
                         )
                     } else {
                         Text("保存")

@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -115,7 +115,7 @@ import com.yunget.app.ui.resolve.CrumbBar
 import com.yunget.app.ui.resolve.ShareFileRow
 import com.yunget.app.ui.viewmodel.QuarkCloudUiState
 import com.yunget.app.ui.viewmodel.QuarkCloudViewModel
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.theme.ListGroupGap
@@ -576,7 +576,7 @@ internal fun QuarkMoveStep(
                         .fillMaxWidth()
                         .height(200.dp),
                     contentAlignment = Alignment.Center
-                ) { YunGetLoading() }
+                ) { ShiyunLoading() }
 
                 is QuarkCloudUiState.Error -> Box(
                     modifier = Modifier

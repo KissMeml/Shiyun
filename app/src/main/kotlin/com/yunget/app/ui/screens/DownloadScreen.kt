@@ -140,7 +140,7 @@ import com.yunget.app.data.update.UpdateChecker
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.components.FileNameText
 import com.yunget.app.ui.components.SpeedChart
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.items.DownloadLiveStatistics
 import com.yunget.app.ui.items.DownloadTaskActions
 import com.yunget.app.ui.items.DownloadTaskItem
@@ -1566,7 +1566,7 @@ internal fun FileHashCheckDialog(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.padding(vertical = 8.dp),
                         ) {
-                            YunGetLoading(modifier = Modifier.size(24.dp))
+                            ShiyunLoading(modifier = Modifier.size(24.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text("正在计算 MD5 / SHA-1 / SHA-256…", style = MaterialTheme.typography.bodyMedium)
                                 if (bytesRead > 0L) {

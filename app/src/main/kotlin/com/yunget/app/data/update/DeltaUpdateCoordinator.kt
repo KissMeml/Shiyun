@@ -153,7 +153,7 @@ object DeltaUpdateCoordinator {
                 needsUnknownSourcesPermission = false,
             )
             UpdateChecker.InstallLaunchResult.NeedsUnknownSourcesPermission -> current.copy(
-                launchError = "请先允许云取「安装未知来源应用」，开启后返回点击「立即安装」",
+                launchError = "请先允许拾云「安装未知来源应用」，开启后返回点击「立即安装」",
                 needsUnknownSourcesPermission = true,
             )
             is UpdateChecker.InstallLaunchResult.Failed -> current.copy(

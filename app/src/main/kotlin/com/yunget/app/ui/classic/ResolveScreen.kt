@@ -51,7 +51,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import com.yunget.app.ui.components.HomeShortcutGrid
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.theme.spatialDefault
@@ -272,7 +272,7 @@ fun ResolveScreen(
                     ) {
                         Text(s.title, style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给云取。",
+                            "该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给拾云。",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 10.dp, bottom = 20.dp),
@@ -403,7 +403,7 @@ fun ResolveScreen(
             title = { Text("获取下载链接") },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunGetLoading(modifier = Modifier.size(24.dp))
+                    ShiyunLoading(modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "正在获取下载链接，请稍候…",
@@ -669,7 +669,7 @@ internal fun ResolveInputContent(
             enabled = link.isNotBlank() && !isLoading
         ) {
             if (isLoading) {
-                YunGetLoading(modifier = Modifier.size(18.dp))
+                ShiyunLoading(modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("解析中…")
             } else {
@@ -718,7 +718,7 @@ private fun LoadingContent() {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            YunGetLoading(modifier = Modifier.size(28.dp))
+            ShiyunLoading(modifier = Modifier.size(28.dp))
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "加载中…",

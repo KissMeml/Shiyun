@@ -81,7 +81,7 @@ data class DownloadStats(
     }
 }
 
-private const val TAG = "YunGet-DL"
+private const val TAG = "Shiyun-DL"
 
 /**
  * 诊断最多探活多少个候选任务。
@@ -106,7 +106,7 @@ private const val AUTO_DOH_SENTINEL = "auto://best"
  * （enqueue / start / pause / remove / stats / tasks / storagePermissionProvider），
  * 但把「协议层多线程下载」整体委托给 TurboDL 引擎（[TurboBootstrap] + [dev.turbodl.core.TurboClient]）。
  *
- * YunGet 侧仍自持：
+ * Shiyun 侧仍自持：
  *  - Room 任务持久化与断点续传状态；
  *  - [DownloadService] 前台服务 + 通知节流 + 锁屏 WakeLock；
  *  - [DownloadSaver] 保存到 MediaStore / SAF（含存储权限动态申请）；
@@ -787,7 +787,7 @@ class TurboDownloadManager(
         trustAllCerts = ignoreSslProvider(),
         tailAssist = tailAssistProvider(),
         adaptiveConcurrency = adaptiveConcurrencyProvider(),
-        // 云取的主要负载是网盘/直链大文件：自适应保持开启，但必须先从
+        // 拾云的主要负载是网盘/直链大文件：自适应保持开启，但必须先从
         // 用户设定的线程数起跑，再在聚合限速时向下收敛。
         adaptiveConcurrencyMode = AdaptiveConcurrencyMode.DOWNWARD,
         overlapMerge = overlapMergeProvider(),
@@ -981,7 +981,7 @@ class TurboDownloadManager(
         Log.i(TAG, "并发任务诊断判读: $verdict")
 
         val text = buildString {
-            appendLine("云取 · 并发任务诊断（每任务 $connectionsPerTask 连接）")
+            appendLine("拾云 · 并发任务诊断（每任务 $connectionsPerTask 连接）")
             appendLine("时间：${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA).format(java.util.Date())}")
             appendLine("任务：${target.fileName.ifBlank { target.url.take(60) }}")
             appendLine("文件大小：${if (target.knownSize > 0) "${target.knownSize / 1048576} MB" else "未知"}")
@@ -1082,7 +1082,7 @@ class TurboDownloadManager(
         Log.i(TAG, "连接数诊断判读: $verdict")
 
         val text = buildString {
-            appendLine("云取 · 连接数诊断")
+            appendLine("拾云 · 连接数诊断")
             appendLine("时间：${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA).format(java.util.Date())}")
             appendLine("任务：${target.fileName.ifBlank { target.url.take(60) }}")
             appendLine("文件大小：${if (target.knownSize > 0) "${target.knownSize / 1048576} MB" else "未知"}")
@@ -1949,7 +1949,7 @@ class TurboDownloadManager(
     /**
      * 是否把任务交给 Gopeed 引擎：设置里选了引擎 + 内核已导入。
      *
-     * 内核不存在时这里**不静默改设置**（自愈在应用启动时做一次，见 `YunGetApp.autoStartGopeedIfSelected`），
+     * 内核不存在时这里**不静默改设置**（自愈在应用启动时做一次，见 `ShiyunApp.autoStartGopeedIfSelected`），
      * 只让这条任务按内置路径走 —— 「内核被删了」不该让下载功能整个失效。
      */
     private fun shouldUseEngine(): Boolean =

@@ -113,9 +113,9 @@ class VersionPolicyClientTest {
 
             val req = server.takeRequest()
             assertEquals("/api/version-policy?platform=android&version=2.7.50&seed=seed123", req.path)
-            assertEquals("android", req.getHeader("X-YunGet-Platform"))
-            assertEquals("2.7.50", req.getHeader("X-YunGet-Version"))
-            assertEquals("seed123", req.getHeader("X-YunGet-Seed"))
+            assertEquals("android", req.getHeader("X-Shiyun-Platform"))
+            assertEquals("2.7.50", req.getHeader("X-Shiyun-Version"))
+            assertEquals("seed123", req.getHeader("X-Shiyun-Seed"))
 
             server.enqueue(MockResponse().setResponseCode(503).setBody("unavailable"))
             val degraded = VersionPolicyClient.fetchFromEndpoint(

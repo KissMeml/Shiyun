@@ -1,67 +1,69 @@
-# 从源码构建
+# 从源码与 GitHub Actions 构建
 
-云取（YunGet）包含 **Android 客户端（Kotlin / Jetpack Compose）**、**Windows 桌面端（Go / MyGo）** 与 **社区服务（Cloudflare Workers）**，双端下载核心均集成同级仓库 **TurboDL {{引擎版本}}** 的 C++20 原生引擎。
+三端构建统一由 [`.github/workflows/build.yml`](../.github/workflows/build.yml) 完成，不要求本地安装 Android SDK 或 Xcode。
 
-## 准备环境
+## 触发方式
 
-| 端 | 需要的工具 |
+- 推送到 `main`
+- 提交 Pull Request
+- 在 GitHub 仓库 **Actions → build → Run workflow** 手动触发
+
+工作流产出三个 artifact：
+
+| Job | Artifact |
 |---|---|
-| Android | JDK 17+（推荐 21）、Android SDK（在 `local.properties` 配置 `sdk.dir` 或设置 `ANDROID_HOME`）、仓库自带 Gradle Wrapper（`gradle-9.0.0`，国内镜像已配置） |
-| Windows | Go 1.24+、CGO/MinGW-w64 工具链（若编译原生 UI）、NSIS 3.x（可选，用于打安装版 `Setup.exe`） |
-| 社区服务 | Node.js 20+、Wrangler CLI |
+| Android APK | `shiyun-android-0.1.0`（4 个 APK：universal / arm64-v8a / armeabi-v7a / x86_64） |
+| Windows Portable | `shiyun-windows-x64-0.1.0`（便携 ZIP） |
+| iOS Unsigned IPA | `shiyun-ios-ipa-0.1.0`（未签名 IPA） |
 
-## 第一步：准备 TurboDL 依赖与共享原生库
+## Android Job
 
-云取依赖本地 Maven 中的 `dev.turbodl` 坐标以及预编译好的 TurboDL {{引擎版本}} 原生库：
+1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.6.3`；
+2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（`dev.turbodl:*:0.6.3`）；
+3. 下载 TurboDL Release 的 `TurboDL-v0.6.3-native-windows-android.zip`，取
+   `android-jniLibs/` 作为 `-PshiyunNativePreviewLibraries`；
+4. 生成临时 CI 签名证书（仅用于测试安装，**不是正式发布签名**，每次构建都会变化）；
+5. 运行 `:core:test :app:testReleaseUnitTest :app:verifyApkVersion`。
 
-1. 在同级 `TurboDL` 仓库执行 `./gradlew publishToMavenLocal`（或从 TurboDL Release 下载 `mavenLocal.zip` 解压到 `~/.m2/repository`）。
-2. 准备共享原生引擎文件（可从 `TurboDL` 仓库自行编译，或从 `TurboDL-v{{引擎版本}}-polyglot-local.zip` 的 `shared/` 目录提取）：
-   - Android 四架构目录（含 `arm64-v8a`、`armeabi-v7a`、`x86`、`x86_64` 下的 `libturbodl_engine.so`）
-   - Windows x64 目录（含 `turbodl_engine.dll` 及其运行时依赖 DLL）
+> 正式发布签名请配置仓库 Secrets 与 `keystore.properties` 步骤，不要提交 keystore。
 
-## 构建 Android 客户端
+## Windows Job
 
-```bash
-git clone https://github.com/jiayuxuan123/YunGet.git
-cd YunGet
-# 配置 local.properties: sdk.dir=/path/to/Android/sdk
-./gradlew :app:assembleRelease :app:verifyApkVersion -PyungetNativePreviewLibraries=/path/to/android-jniLibs
-# 产物位于 app/build/outputs/apk/release/
-```
+1. checkout 本仓库，`actions/setup-go` 读取 `shiyun-mygo/go.mod`；
+2. 下载同一 TurboDL 原生包，取 `windows-x64/*.dll`；
+3. 运行 `CGO_ENABLED=0 go test ./...`；
+4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=0.1.0`），复制 DLL 与
+   `resources/`，打包便携 ZIP。
 
-- 正式签名需要在仓库根目录提供 `keystore.properties`（`storeFile`、`storePassword`、`keyAlias`、`keyPassword`）；缺失时退回调试签名，不可用于正式发布。
-- `:app:verifyApkVersion` 会自动校验四个 APK 的 `versionCode` / `versionName` 以及随包打包的 `libturbodl_engine.so`。
+Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参考 TurboDL 仓库
+`native/engine/build-windows.ps1`。
 
-运行 Android 单元测试（纯 JVM，无需模拟器）：
+## iOS Job
 
-```bash
-./gradlew :app:testReleaseUnitTest :core:test
-```
+1. `go install golang.org/x/mobile/cmd/{gomobile,gobind}@latest`，`brew install xcodegen`；
+2. 在 `shiyun-mygo/` 执行：
 
-## 构建 Windows 桌面端与浏览器扩展
+   ```bash
+   gomobile bind -target=ios -prefix Shiyun \
+     -o ../ios/Frameworks/ShiyunCore.xcframework ./mobilebridge
+   ```
 
-在 `yunget-mygo/` 目录下可使用打包脚本生成便携包、NSIS 安装包、浏览器扩展 ZIP 与校验文件：
+   生成模块 `ShiyunCore`、前缀 `Shiyun` 的静态 XCFramework（Swift 侧调用
+   `ShiyunCoreCore`，JSON 与 Go 解析核心交换数据）；
+3. `cd ios && xcodegen generate` 生成 `Shiyun.xcodeproj`（`project.yml` 是唯一工程源）；
+4. `xcodebuild archive ... CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO`；
+5. 将 `Shiyun.app` 放入 `Payload/` 压缩为未签名 IPA。
 
-```powershell
-cd yunget-mygo
-pwsh -NoProfile -File .\scripts\build-all.ps1 -Version {{应用版本}} -WinNativeDir C:\path\to\windows-x64-bin
-```
-
-运行 Windows 端单元测试：
-
-```bash
-cd yunget-mygo
-go test ./...
-```
-
-## 社区服务测试
+## 本地开发
 
 ```bash
-cd community
-npm run check
-npm test
+# Go 后端 + 解析核心测试（Windows/Linux/macOS 均可）
+cd shiyun-mygo
+CGO_ENABLED=0 go test ./...
+
+# 仅 iOS 解析桥编译检查（Windows 上可做纯编译检查）
+CGO_ENABLED=0 go build ./mobilebridge
 ```
 
-## 国内网络镜像
-
-`settings.gradle.kts` 已内置阿里云 Maven 镜像兜底，Gradle Wrapper 指向腾讯云镜像；一般情况无需手动改源。
+Android 端本地构建需要 JDK 17、Android SDK 36、TurboDL 的 Maven 依赖与原生库，
+步骤与上游一致，详见 `app/build.gradle.kts` 与工作流。

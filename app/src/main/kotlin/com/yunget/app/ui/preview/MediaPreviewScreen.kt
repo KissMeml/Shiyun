@@ -99,7 +99,7 @@ import com.mikepenz.markdown.m3.Markdown
 import com.yunget.app.data.network.video.VideoHttp
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.components.GitHubMarkdownImageTransformer
-import com.yunget.app.ui.components.YunGetLoading
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.components.compactMarkdownTypography
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import java.net.URI
@@ -349,7 +349,7 @@ private fun ZoomableImage(media: PreviewMedia, modifier: Modifier = Modifier) {
             }
         )
         if (loading) {
-            YunGetLoading(modifier = Modifier.size(48.dp))
+            ShiyunLoading(modifier = Modifier.size(48.dp))
         }
     }
 }
@@ -592,7 +592,7 @@ private fun TextPreviewPane(request: PreviewRequest, modifier: Modifier = Modifi
     when (val current = state) {
         TextPreviewState.Loading -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                YunGetLoading(modifier = Modifier.size(48.dp))
+                ShiyunLoading(modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.size(12.dp))
                 Text(
                     text = "正在读取前 512KB…",

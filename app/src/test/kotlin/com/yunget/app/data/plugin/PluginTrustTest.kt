@@ -204,9 +204,9 @@ class PluginTrustTest {
 
     @Test
     fun `内置指纹与源仓库 README 记录的一致`() {
-        // 仓库 YunGet-Plugins/keys/README.md 记的是同一个指纹。两处对不上意味着
+        // 仓库 Shiyun-Plugins/keys/README.md 记的是同一个指纹。两处对不上意味着
         // 有人只改了其中一边 —— 那正是"换掉公钥再换掉插件"这条攻击链的前半段。
-        val readme = File("../../YunGet-Plugins/keys/README.md").let { f ->
+        val readme = File("../../Shiyun-Plugins/keys/README.md").let { f ->
             if (f.isFile) f.readText() else null
         }
         if (readme == null) return // 单测在别的工程根目录下跑（如只拷了 app 模块），跳过

@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * Copyright (C) 2026 CYQawa
  *
  * This program is free software: you can redistribute it and/or modify

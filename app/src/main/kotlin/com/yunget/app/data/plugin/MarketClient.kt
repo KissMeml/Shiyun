@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -138,7 +138,7 @@ class MarketClient(private val context: Context) {
                 val host = hostVersionName(context)
                 if (UpdateChecker.compareVersions(host, version.minHostVersion) < 0) {
                     throw IllegalStateException(
-                        "需要云取 ${version.minHostVersion} 或更高版本（当前 $host）"
+                        "需要拾云 ${version.minHostVersion} 或更高版本（当前 $host）"
                     )
                 }
             }
@@ -353,7 +353,7 @@ class MarketClient(private val context: Context) {
         val client = HttpClients.apiClient()
         return PluginMirror.fetchFirst(candidates) { candidate ->
             val req = Request.Builder().url(candidate.url)
-                .header("User-Agent", "YunGet")
+                .header("User-Agent", "Shiyun")
                 .header("Accept", "application/json, text/plain, */*")
                 .build()
             client.newCall(req).execute().use { resp: Response ->

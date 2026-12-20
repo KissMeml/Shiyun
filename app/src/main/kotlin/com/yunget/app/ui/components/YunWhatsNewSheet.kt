@@ -63,12 +63,12 @@ internal fun buildV2815WhatsNewItems(
     WhatsNewEntry(
         icon = Icons.Outlined.Shield,
         title = "项目声明：正式拒绝 Claude 参与本项目",
-        description = "云取与 TurboDL 双仓均已新增 CLAUDE.md、PR 贡献保证与附加条款，正式拒绝 Claude 参与代码贡献；项目由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨。",
+        description = "拾云与 TurboDL 双仓均已新增 CLAUDE.md、PR 贡献保证与附加条款，正式拒绝 Claude 参与代码贡献；项目由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
         title = "支持作者继续打磨应用",
-        description = "如果云取对你有帮助，欢迎在赞赏页面支持维护，或前往 GitHub 点亮星标。",
+        description = "如果拾云对你有帮助，欢迎在赞赏页面支持维护，或前往 GitHub 点亮星标。",
         onClick = {
             onDismiss()
             onOpenSupport()
@@ -81,8 +81,8 @@ internal fun buildV2815WhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Tune,
-        title = "设置页收敛整合与全新「关于云取」",
-        description = "设置项从 9 组收拢为 5 大清晰分类，查找更省心；新增独立「关于云取」与完整 AI 协作致谢，赞赏页下方新增双仓「求星标」一键入口。",
+        title = "设置页收敛整合与全新「关于拾云」",
+        description = "设置项从 9 组收拢为 5 大清晰分类，查找更省心；新增独立「关于拾云」与完整 AI 协作致谢，赞赏页下方新增双仓「求星标」一键入口。",
         onClick = {
             onDismiss()
             onOpenAbout()

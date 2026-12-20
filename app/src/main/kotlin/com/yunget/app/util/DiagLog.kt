@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -58,7 +58,7 @@ import java.util.concurrent.atomic.AtomicLong
  */
 object DiagLog {
 
-    private const val TAG = "YunGet-Diag"
+    private const val TAG = "Shiyun-Diag"
 
     /** 单个分类文件的上限：超出后保留后半（丢弃最旧一半）。 */
     private const val MAX_BYTES_PER_CATEGORY = 512L * 1024

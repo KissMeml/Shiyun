@@ -329,7 +329,7 @@ object MigrationPrepManager {
         val previousBackup = settingsRepo.exportSafeSettingsMap()
         return try {
             val root = JSONObject(rawJson)
-            require(root.optString("app") == "yunget_local_snapshot") { "无法识别的云取快照格式" }
+            require(root.optString("app") == "yunget_local_snapshot") { "无法识别的拾云快照格式" }
             val schema = root.optInt("schemaVersion", 0)
             require(schema in 1..SCHEMA_VERSION) { "不支持的快照版本（v$schema）" }
             val payload = root.getJSONObject("payload")

@@ -12,7 +12,7 @@ import java.net.Proxy
 import java.util.concurrent.TimeUnit
 
 /**
- * 手机端推送任务到局域网 PC 云取（对应桌面端 `DesktopRelayServer`）。
+ * 手机端推送任务到局域网 PC 拾云（对应桌面端 `DesktopRelayServer`）。
  */
 internal object PcRelayClient {
     private val client = OkHttpClient.Builder()
@@ -51,7 +51,7 @@ internal object PcRelayClient {
             val req = Request.Builder()
                 .url(targetUrl)
                 .apply {
-                    if (token.isNotBlank()) header("X-YunGet-Token", token.trim())
+                    if (token.isNotBlank()) header("X-Shiyun-Token", token.trim())
                 }
                 .post(payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
                 .build()
@@ -59,7 +59,7 @@ internal object PcRelayClient {
                 if (resp.code == 401) error("配对令牌不匹配，请核对电脑端「设置 → 局域网推送」中的令牌")
                 check(resp.isSuccessful) { "电脑端返回 HTTP ${resp.code}" }
             }
-            "已推送到电脑端云取"
+            "已推送到电脑端拾云"
         }
     }
 }

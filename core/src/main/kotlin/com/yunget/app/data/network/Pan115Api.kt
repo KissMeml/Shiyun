@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX)
  * Copyright (C) 2026 CYQawa
  *
@@ -59,7 +59,7 @@ data class Pan115SharePage(
 /**
  * 115 网盘接口（个人盘 + 分享）。
  *
- * 抓包文档：`云取分析资料/网盘API文档/115/115_api.md`、`115_share_api.md`。
+ * 抓包文档：`拾云分析资料/网盘API文档/115/115_api.md`、`115_share_api.md`。
  * 全部接口共用同一套请求头：桌面 UA + `X-Requested-With` + 对应页面 Referer + Cookie。
  */
 class Pan115Api(

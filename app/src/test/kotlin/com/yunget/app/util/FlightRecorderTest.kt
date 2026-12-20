@@ -263,7 +263,7 @@ class FlightRecorderTest {
             "05-12 10:00:01.100 W/Choreographer(1234): Skipped 45 frames!",
             "05-12 10:00:02.100 W/OkHttp(1234): request failed https://pan.quark.cn/file?token=secret999 cookie=abcdef12345678",
             "05-12 10:00:03.200 W/OkHttp(1234): request failed https://pan.quark.cn/other?sign=xyz987 cookie=abcdef12345678",
-            "05-12 10:00:04.300 E/YunGet(1234): com.yunget.app.TurboDownloadManager failure",
+            "05-12 10:00:04.300 E/Shiyun(1234): com.yunget.app.TurboDownloadManager failure",
         )
         val result = FlightRecorder.filterAndFoldLogcatLines(raw, maxLines = 30)
         assertEquals(2, result.size)

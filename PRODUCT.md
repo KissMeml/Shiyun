@@ -12,11 +12,11 @@ Chinese-speaking Android users who receive or collect cloud-drive share links an
 
 ## Product Purpose
 
-YunGet resolves supported cloud-drive share links on the phone, lets the user inspect and select remote files, and hands the selected sources to its built-in TurboDL engine for resumable multi-connection download. The website should explain that workflow, provide a trustworthy APK download, and make privacy, platform support, plugins, and troubleshooting clear.
+Shiyun resolves supported cloud-drive share links on the phone, lets the user inspect and select remote files, and hands the selected sources to its built-in TurboDL engine for resumable multi-connection download. The website should explain that workflow, provide a trustworthy APK download, and make privacy, platform support, plugins, and troubleshooting clear.
 
 ## Positioning
 
-The parsing and download path runs through the user's device instead of a central YunGet transfer server. Parsers are updateable JavaScript plugins, while the download engine remains a reusable Kotlin/JVM SDK.
+The parsing and download path runs through the user's device instead of a central Shiyun transfer server. Parsers are updateable JavaScript plugins, while the download engine remains a reusable Kotlin/JVM SDK.
 
 ## Operating Context
 
@@ -34,14 +34,14 @@ Users paste a share link or share text, complete a platform login when the sourc
 
 ## Brand Commitments
 
-The product name is “云取 YunGet”. The project is open source under AGPL-3.0. The voice is direct, technical, and Chinese-first. The product boundary explicitly excludes a central transfer proxy and remote collection of account credentials.
+The product name is “拾云 Shiyun”. The project is open source under AGPL-3.0. The voice is direct, technical, and Chinese-first. The product boundary explicitly excludes a central transfer proxy and remote collection of account credentials.
 
 ## Evidence on Hand
 
 - Release data: `website/data/releases.json`.
 - Real app screenshots: `website/assets/parsing.webp`, `website/assets/setting.webp`.
 - Brand marks and social image: `website/assets/logo-mark.svg`, `website/assets/favicon.svg`, `website/assets/og.png`.
-- Official plugin index: sibling `YunGet-Plugins/plugins.json`.
+- Official plugin index: sibling `Shiyun-Plugins/plugins.json`.
 - Download edge mapping and GitHub fallbacks: `website/content.py`.
 - Legal and privacy source documents: `PRIVACY.md`, `TERMS.md`, `NOTICE.md`, `LICENSE`.
 
@@ -50,7 +50,7 @@ No customer testimonials, customer logos, speed claims, or reliability percentag
 ## Product Principles
 
 1. Explain the direct-download workflow before listing implementation details.
-2. Keep account and download data on the device; never imply a YunGet transfer server exists.
+2. Keep account and download data on the device; never imply a Shiyun transfer server exists.
 3. State platform support and login requirements precisely, even when the answer is conditional.
 4. Make download, checksum, and ABI choices obvious on small screens.
 5. Keep parser capabilities updateable without weakening trust or security communication.

@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -343,10 +343,10 @@ class LanzouShareParseTest {
         val mobileHtml = """
             <html>
             <head><title>文件 - 蓝奏云</title></head>
-            <body><div class="b">YunGet_2.8.6.1_arm64.apk</div></body>
+            <body><div class="b">Shiyun_2.8.6.1_arm64.apk</div></body>
             </html>
         """.trimIndent()
-        assertEquals("YunGet_2.8.6.1_arm64.apk", api.extractTitle(mobileHtml))
+        assertEquals("Shiyun_2.8.6.1_arm64.apk", api.extractTitle(mobileHtml))
 
         val genericOnlyHtml = """<html><head><title>文件 - 蓝奏云</title></head><body></body></html>"""
         assertEquals("", api.extractTitle(genericOnlyHtml))

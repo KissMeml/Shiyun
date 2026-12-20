@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * Copyright (C) 2026 CYQawa
  *
  * This program is free software: you can redistribute it and/or modify
@@ -38,7 +38,7 @@ import kotlin.concurrent.thread
  * ```
  * android.os.NetworkOnMainThreadException
  *   at HttpClients.evictIdleConnections(HttpClients.kt:75)
- *   at YunGetApp.onTrimMemory(YunGetApp.kt:47)
+ *   at ShiyunApp.onTrimMemory(ShiyunApp.kt:47)
  * ```
  *
  * `onTrimMemory` 是**主线程**回调，而 `evictAll()` 会真的 close 每条空闲连接的 socket

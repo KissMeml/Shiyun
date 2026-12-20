@@ -40,15 +40,15 @@ import androidx.compose.ui.graphics.Color
  * 调用点统一走这里，将来升级 alpha 或退回稳定版只需要改本文件，不用动几十个调用点。
  *
  * 选型约定（避免同一页面里两种加载指示器风格混杂）：
- * - 独立加载态、或尺寸 ≥ 24dp 的行内加载 → [YunGetLoading]（MaterialShapes 形变动画）
+ * - 独立加载态、或尺寸 ≥ 24dp 的行内加载 → [ShiyunLoading]（MaterialShapes 形变动画）
  * - 尺寸 < 24dp 的行内小 spinner（通常与 18dp 图标并排）→ 继续用 `CircularProgressIndicator`：
  *   形变动画在该尺寸下读不出来，细描边转圈的观感反而更协调
- * - 确定进度（下载 / 容量占比等）→ [YunGetWavyProgress]；不确定进度 → [YunGetLoading]
+ * - 确定进度（下载 / 容量占比等）→ [ShiyunWavyProgress]；不确定进度 → [ShiyunLoading]
  */
 
 /** Expressive 加载指示器（MaterialShapes 形变）。尺寸由 [modifier] 决定，默认 48dp。 */
 @Composable
-fun YunGetLoading(modifier: Modifier = Modifier) {
+fun ShiyunLoading(modifier: Modifier = Modifier) {
     when (ThemeController.motionLevel) {
         2 -> Icon(Icons.Outlined.HourglassEmpty, contentDescription = "正在处理",
             modifier = modifier.semantics { stateDescription = "正在加载" })
@@ -68,7 +68,7 @@ fun YunGetLoading(modifier: Modifier = Modifier) {
  *   所以前几秒看不到起伏，属于组件本身的绘制逻辑，不是参数问题。
  */
 @Composable
-fun YunGetWavyProgress(
+fun ShiyunWavyProgress(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     color: Color,
@@ -86,7 +86,7 @@ fun YunGetWavyProgress(
 
 /** 波浪进度条（不确定进度）：用于"正在加载但无进度"的场景，如 WebView 页面加载。 */
 @Composable
-fun YunGetWavyLoading(modifier: Modifier = Modifier) {
+fun ShiyunWavyLoading(modifier: Modifier = Modifier) {
     if (ThemeController.motionLevel == 0) LinearWavyProgressIndicator(modifier = modifier)
     else if (ThemeController.motionLevel == 1) LinearProgressIndicator(modifier = modifier)
     else LinearProgressIndicator(progress = { 0.5f }, modifier = modifier.semantics {

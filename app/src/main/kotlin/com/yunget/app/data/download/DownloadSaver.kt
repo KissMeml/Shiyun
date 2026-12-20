@@ -36,7 +36,7 @@ import java.io.IOException
 import java.io.OutputStream
 import kotlinx.coroutines.CancellationException
 
-private const val TAG = "YunGet-DL"
+private const val TAG = "Shiyun-DL"
 
 /**
  * 同名文件冲突策略：`RENAME` 自动重命名（默认）、`SKIP` 跳过保留原文件、`OVERWRITE` 直接覆盖。

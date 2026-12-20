@@ -1,5 +1,5 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件取自上游 YunX (https://github.com/CYQawa/YunX) 的安全加固实现（PR #53）
  * 密钥失效自愈部分同步自上游 v1.2.9
  * Copyright (C) 2026 CYQawa
@@ -137,7 +137,7 @@ object CredentialStore {
     /**
      * 装配「密钥被重建 → 记一次性提示」的监听。
      *
-     * 必须在**任何**凭证读写之前调用（`YunGetApp.onCreate` 里就调一次），否则密钥在监听注册
+     * 必须在**任何**凭证读写之前调用（`ShiyunApp.onCreate` 里就调一次），否则密钥在监听注册
      * 之前就被重建，那一轮的提示就丢了。重复调用只是覆盖同一个回调，幂等。
      */
     fun installRecovery(context: Context) {
@@ -475,7 +475,7 @@ internal class AndroidKeystoreCredentialCipher : CredentialCipher {
      * 常量仍然是 private，只有 [shared] 公开给同模块。
      */
     companion object {
-        const val TAG = "YunGet"
+        const val TAG = "Shiyun"
         const val KEYSTORE = "AndroidKeyStore"
 
         /**

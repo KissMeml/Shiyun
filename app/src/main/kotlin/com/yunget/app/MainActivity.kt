@@ -95,8 +95,8 @@ class MainActivity : ComponentActivity() {
      *
      * 覆盖三类入口：
      *  - `VIEW`：浏览器点开网盘分享链接（12 个 activity-alias 各自过滤域名）；
-     *  - `SEND`：其它应用「分享 → 云取」；
-     *  - `PROCESS_TEXT`：选中文本后的系统菜单「云取」。
+     *  - `SEND`：其它应用「分享 → 拾云」；
+     *  - `PROCESS_TEXT`：选中文本后的系统菜单「拾云」。
      *
      * 磁力链接单独处理（见 [DeepLinks.textFrom] 的注释）：它只能交给下载引擎，
      * 走解析链路会被当成"无法识别"。

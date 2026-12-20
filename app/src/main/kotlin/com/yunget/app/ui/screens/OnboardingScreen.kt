@@ -1,7 +1,7 @@
 /*
- * YunGet - 网盘分享链接解析与高速下载的 Android 应用
+ * Shiyun - 网盘分享链接解析与高速下载的 Android 应用
  * 本文件源自上游 YunX (https://github.com/CYQawa/YunX) 并经大幅重构扩展
- * Copyright (C) 2026 CYQawa & YunGet Contributors
+ * Copyright (C) 2026 CYQawa & Shiyun Contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -110,7 +110,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.yunget.app.BuildConfig
 import com.yunget.app.R
-import com.yunget.app.ui.components.YunGetWavyProgress
+import com.yunget.app.ui.components.ShiyunWavyProgress
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.theme.spatialDefault
@@ -120,7 +120,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
- * 首次启动深度功能引导页（6 页式，保持云取自身视觉语言）：
+ * 首次启动深度功能引导页（6 页式，保持拾云自身视觉语言）：
  * - 第 1 页：品牌欢迎 + 4 项核心能力速览 + 开源仓库入口
  * - 第 2 页：17+ 主流网盘聚合解析（剪贴板自动识别、提取码填充、多账号切换可视化卡片）
  * - 第 3 页：TurboDL C++20 原生引擎（波浪进度条演示卡、动态分片、慢连接接管、局部坏块修复）
@@ -307,7 +307,7 @@ private fun WelcomePage(context: Context, previewVersionName: String? = null) {
         ) {
             Image(
                 painter = painterResource(R.drawable.yunget_mark_approved),
-                contentDescription = "云取图标",
+                contentDescription = "拾云图标",
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(26.dp)),
@@ -317,14 +317,14 @@ private fun WelcomePage(context: Context, previewVersionName: String? = null) {
 
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text = "欢迎使用云取",
+            text = "欢迎使用拾云",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "YunGet · v$versionName · 开源免费无广告",
+            text = "Shiyun · v$versionName · 开源免费无广告",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -423,7 +423,7 @@ private fun FeatureDrivesPage() {
     ) {
         OnboardingFeatureHeader(icon = Icons.Outlined.Cloud, badge = "多网盘聚合解析")
         Spacer(modifier = Modifier.height(18.dp))
-        // 可视化解析演示卡（云取原生视觉语言）
+        // 可视化解析演示卡（拾云原生视觉语言）
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
@@ -524,7 +524,7 @@ private fun FeatureDrivesPage() {
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = "不用反复安装十几个网盘客户端。复制分享链接或整段口令后打开云取，自动识别网盘与提取码，支持树形目录浏览与多账号自由切换。",
+            text = "不用反复安装十几个网盘客户端。复制分享链接或整段口令后打开拾云，自动识别网盘与提取码，支持树形目录浏览与多账号自由切换。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -547,7 +547,7 @@ private fun FeatureEnginePage() {
     ) {
         OnboardingFeatureHeader(icon = Icons.Outlined.Speed, badge = "TurboDL C++20 引擎")
         Spacer(modifier = Modifier.height(18.dp))
-        // 真实云取风格下载卡片 + M3E 波浪进度条演示
+        // 真实拾云风格下载卡片 + M3E 波浪进度条演示
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
@@ -611,7 +611,7 @@ private fun FeatureEnginePage() {
                                 )
                             }
                         }
-                        YunGetWavyProgress(
+                        ShiyunWavyProgress(
                             progress = { 0.74f },
                             modifier = Modifier.fillMaxWidth().height(10.dp),
                             color = MaterialTheme.colorScheme.primary,
@@ -720,7 +720,7 @@ private fun FeatureEcosystemPage() {
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = "云取不设任何文件中转服务器，账号与下载直链均由本机直接访问目标网盘；配合浏览器扩展、插件市场与无凭证快照，换机升级都省心。",
+            text = "拾云不设任何文件中转服务器，账号与下载直链均由本机直接访问目标网盘；配合浏览器扩展、插件市场与无凭证快照，换机升级都省心。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -836,7 +836,7 @@ private fun TermsPage() {
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "云取是开源工具，以下是使用条款与隐私边界说明",
+            text = "拾云是开源工具，以下是使用条款与隐私边界说明",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -848,7 +848,7 @@ private fun TermsPage() {
             paragraphs = listOf(
                 "本应用是开源的网盘分享链接解析与下载工具，仅供个人学习、技术交流使用，请勿用于任何商业用途。",
                 "请遵守你所使用网盘的服务条款及当地法律法规；不得利用本应用下载、传播侵权或违法内容。",
-                "网盘账号凭证（Cookie / Token）仅保存在本机并采用系统级加密，不会上传到任何云取服务器。",
+                "网盘账号凭证（Cookie / Token）仅保存在本机并采用系统级加密，不会上传到任何拾云服务器。",
                 "应用按「现状」提供，不保证解析成功率与下载速度，也不对你的使用结果作出任何承诺。"
             )
         )

@@ -3,7 +3,8 @@ package com.yunget.app.data.community
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 object CommunityApi {
-    const val BASE_URL = "https://community.yunget.yunl.us.ci"
+    // Shiyun: upstream community service is retired; use the project repository.
+    const val BASE_URL = "https://github.com/KissMeml/Shiyun"
 
     val announcementsUrl: String get() = "$BASE_URL/api/announcements"
     val developerUrl: String get() = "$BASE_URL/admin"

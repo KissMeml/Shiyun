@@ -23,7 +23,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "YunGet"
+rootProject.name = "Shiyun"
 
 include(":app")
 

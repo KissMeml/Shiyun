@@ -99,7 +99,7 @@ object BuiltInFaqCatalog {
             id = "speed-limit",
             category = FaqCategory.UNFIXABLE,
             badge = "平台限制",
-            question = "为什么用了云取，百度/夸克/115/123 等下载速度还是很慢？",
+            question = "为什么用了拾云，百度/夸克/115/123 等下载速度还是很慢？",
             answer = "限速发生在网盘服务器出口：百度非会员、123 流量受限后、夸克/UC 高峰期普通账号等均受服务端硬上限约束，客户端只能尽量跑满可用连接，无法突破平台硬限速。另外，把线程盲目拉到 512 并同时下多个大文件会打满本地 Socket 并触发 429/503 风控，反而变慢或让解析页一直转圈，日常建议单任务 16~64 线程。",
         ),
         FaqEntry(
@@ -114,7 +114,7 @@ object BuiltInFaqCatalog {
             category = FaqCategory.UNFIXABLE,
             badge = "平台限制",
             question = "123 云盘提示「流量包不足 / 超出每日流量限制」怎么办？",
-            answer = "该提示由 123 云盘服务端直接返回，表示当前账号或出口 IP 已用完免费下载流量额度，云取无法绕过或免费解除。可在「云盘 → 123云盘」开启「保存为新增账号」登录多个备用号一键切换，或等待次日额度刷新。",
+            answer = "该提示由 123 云盘服务端直接返回，表示当前账号或出口 IP 已用完免费下载流量额度，拾云无法绕过或免费解除。可在「云盘 → 123云盘」开启「保存为新增账号」登录多个备用号一键切换，或等待次日额度刷新。",
         ),
         FaqEntry(
             id = "package-name",
@@ -135,7 +135,7 @@ object BuiltInFaqCatalog {
             category = FaqCategory.UNFIXABLE,
             badge = "系统权限",
             question = "Android 11+ 修改自定义下载目录后保存失败？",
-            answer = "Android 11 及以上系统受分区存储限制：使用默认公共 Download 目录无需额外授权；若改到其他自定义公共目录，请在系统设置中授予云取「所有文件访问」权限。",
+            answer = "Android 11 及以上系统受分区存储限制：使用默认公共 Download 目录无需额外授权；若改到其他自定义公共目录，请在系统设置中授予拾云「所有文件访问」权限。",
         ),
         FaqEntry(
             id = "http-403-412",
@@ -149,7 +149,7 @@ object BuiltInFaqCatalog {
             category = FaqCategory.UNFIXABLE,
             badge = "系统拦截",
             question = "系统提示「未知来源应用」或拦截更新安装？",
-            answer = "云取未上架商业应用商店，首次安装和应用内更新都会触发系统安装确认或手机管家提醒，允许本来源安装即可。所有正式版均开源并提供 SHA-256 校验值。",
+            answer = "拾云未上架商业应用商店，首次安装和应用内更新都会触发系统安装确认或手机管家提醒，允许本来源安装即可。所有正式版均开源并提供 SHA-256 校验值。",
         ),
 
         // 二、近期已修复问题汇总
@@ -229,8 +229,8 @@ object BuiltInFaqCatalog {
             id = "login-17-drives",
             category = FaqCategory.LOGIN,
             badge = "平台支持",
-            question = "目前支持多少个网盘？解析会经过云取中转服务器吗？",
-            answer = "当前支持 17 大网盘（夸克、UC、迅雷、百度、139、123、115、光鸭、蓝奏、蓝奏优享、小飞机、阿里云盘、天翼、微云、联通沃盘、PikPak、城通）及 HTTP/FTP/SFTP/HLS/DASH/BT/Metalink。所有解析与传输均由你的设备直连网盘，不经云取服务器中转。",
+            question = "目前支持多少个网盘？解析会经过拾云中转服务器吗？",
+            answer = "当前支持 17 大网盘（夸克、UC、迅雷、百度、139、123、115、光鸭、蓝奏、蓝奏优享、小飞机、阿里云盘、天翼、微云、联通沃盘、PikPak、城通）及 HTTP/FTP/SFTP/HLS/DASH/BT/Metalink。所有解析与传输均由你的设备直连网盘，不经拾云服务器中转。",
         ),
 
         // 四、下载与更新
@@ -262,7 +262,7 @@ object BuiltInFaqCatalog {
             category = FaqCategory.BACKUP,
             badge = "数据迁移",
             question = "换手机/重装系统怎么迁移网盘登录态？",
-            answer = "在「设置 → 导出网盘认证」中设置密码导出加密 .yunget 文件，或启用 WebDAV 加密同步。加密口令云取服务端不会保存，请务必牢记。",
+            answer = "在「设置 → 导出网盘认证」中设置密码导出加密 .yunget 文件，或启用 WebDAV 加密同步。加密口令拾云服务端不会保存，请务必牢记。",
         ),
         FaqEntry(
             id = "feedback-quiz",
@@ -276,7 +276,7 @@ object BuiltInFaqCatalog {
             category = FaqCategory.BACKUP,
             badge = "高效反馈",
             question = "遇到新 Bug 怎么导出日志反馈最快解决？",
-            answer = "进入「设置 → 导出日志」导出脱敏诊断报告（已自动脱敏常见 Cookie/Token，提交前请再核对），在云取社区选择「反馈（可勾选私密仅开发者可见）」附上版本号、网盘与日志即可最快定位。",
+            answer = "进入「设置 → 导出日志」导出脱敏诊断报告（已自动脱敏常见 Cookie/Token，提交前请再核对），在拾云社区选择「反馈（可勾选私密仅开发者可见）」附上版本号、网盘与日志即可最快定位。",
         ),
     )
 }
