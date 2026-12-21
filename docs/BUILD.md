@@ -12,16 +12,17 @@
 
 | Job | Artifact |
 |---|---|
-| Android APK | `shiyun-android-1.0.7`（`Shiyun-1.0.7-Android-arm64-v8a.apk`） |
-| Windows | `shiyun-windows-x64-1.0.7`（`Shiyun-1.0.7-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.0.7-Windows-x64-portable.zip` 便携版） |
-| iOS Unsigned IPA | `shiyun-ios-ipa-1.0.7`（`Shiyun-1.0.7-iOS-unsigned.ipa`） |
+| Android APK | `shiyun-android-1.0.8`（`Shiyun-1.0.8-Android-arm64-v8a.apk`） |
+| Windows | `shiyun-windows-x64-1.0.8`（`Shiyun-1.0.8-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.0.8-Windows-x64-portable.zip` 便携版） |
+| iOS Unsigned IPA | `shiyun-ios-ipa-1.0.8`（`Shiyun-1.0.8-iOS-unsigned.ipa`） |
 
 ## Android Job
 
-1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.6.3`；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
-2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.6.2`，与原生 0.6.3 引擎配套使用）；
-3. 下载 TurboDL Release 的 `TurboDL-v0.6.3-native-windows-android.zip`，取
-   `android-jniLibs/` 作为 `-PshiyunNativePreviewLibraries`；
+1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.7.0`；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
+2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.7.0`，与原生 0.7.0 引擎配套使用）；
+3. 下载 TurboDL Release 的 `TurboDL-v0.7.0-polyglot-local.zip`，把
+   `shared-core/android/{arm64-v8a,armeabi-v7a,x86,x86_64}/libturbodl_engine.so`
+   整理为 `android-jniLibs/<abi>/libturbodl_engine.so`，作为 `-PshiyunNativePreviewLibraries`；
 4. 校验仓库内固定发布证书 `keystore/shiyun-release.jks`（SHA-256 指纹固定，旧测试签名包需卸载一次；当前 Release APK 已核对与仓库 keystore 一致）；
 5. 运行 `:core:test :app:testDebugUnitTest :app:verifyApkVersion`，随后用 `keytool -printcert -jarfile` 校验 APK 签名证书 SHA-256 与仓库固定 keystore 一致，再上传到 Release。
 
@@ -30,12 +31,12 @@
 ## Windows Job
 
 1. checkout 本仓库，`actions/setup-go` 读取 `shiyun-mygo/go.mod`；
-2. 下载同一 TurboDL 原生包，取 `windows-x64/*.dll`；
+2. 下载同一 TurboDL 原生包，取 `platforms/windows-x86_64/*.dll`；
 3. 运行 `CGO_ENABLED=0 go test ./...`；
 4. 通过 `go install github.com/tc-hib/go-winres@v0.3.3` 调用 `go-winres make`，从
    `resources/winres.json` 生成 `yunget_windows_amd64.syso`，嵌入图标（`RT_GROUP_ICON #1`）、
    `resources/shiyun.manifest` 与版本信息资源；
-5. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.0.7`，自动嵌入上述 `.syso`），
+5. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.0.8`，自动嵌入上述 `.syso`），
    校验 PE 版本号与图标资源，复制 DLL 与 `resources/`，打包便携 ZIP；
 6. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-Windows-x64-Setup.exe`：
    现代简体中文单窗口安装器（同一窗口内完成安装位置选择 → 立即安装 → 进度 → 完成并启动），

@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.7 正式版更新条目列表（修复 Windows 安装器图标资源目录与三端版本同步）。
+ * 构建 1.0.8 正式版更新条目列表（升级 TurboDL 0.7.0 内核与三端版本同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -70,14 +70,14 @@ internal fun buildCurrentWhatsNewItems(
         description = "iOS 暂不支持磁力与 BT 下载时会明确提示前往 Android 或 Windows，不再静默失败或产生模糊报错。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.SystemUpdate,
-        title = "修复 Windows 快捷方式图标",
-        description = "Windows 安装器现在把图标与界面资源释放到 resources 目录，桌面和开始菜单快捷方式、卸载项与托盘图标不再显示空白。",
+        icon = Icons.Outlined.Bolt,
+        title = "TurboDL 0.7.0 内核升级",
+        description = "Android 与 Windows 下载内核从 0.6.3 升级到 0.7.0：修复尾段掉速，重做高并发内存与写入路径，大文件下载更快更稳。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.7 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.7；Windows 可执行文件继续内嵌图标、清单与版本资源。",
+        title = "三端 1.0.8 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.8；Windows 保持图标、清单与版本资源嵌入，安装器资源目录修复保留。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

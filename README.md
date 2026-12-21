@@ -18,8 +18,8 @@
 
 | 平台 | 技术栈 | GitHub Actions 产物 |
 |---|---|---|
-| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL 0.6.3 | `Shiyun-<版本>-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名） |
-| Windows 10/11 x64 | Go / MyGo / TurboDL 0.6.3 | `Shiyun-<版本>-Windows-x64-Setup.exe` 安装版 + `Shiyun-<版本>-Windows-x64-portable.zip` 便携版 |
+| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL 0.7.0 | `Shiyun-<版本>-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名） |
+| Windows 10/11 x64 | Go / MyGo / TurboDL 0.7.0 | `Shiyun-<版本>-Windows-x64-Setup.exe` 安装版 + `Shiyun-<版本>-Windows-x64-portable.zip` 便携版 |
 | iOS 15+ | SwiftUI + Go 解析核心（gomobile） | `Shiyun-<版本>-iOS-unsigned.ipa`（**未签名**，用个人证书自签安装） |
 
 三端构建统一在 `.github/workflows/build.yml` 完成，推送 `main`、Pull Request 或手动 `workflow_dispatch` 均可触发。本地没有 Android SDK / macOS 也不影响出包。
@@ -30,7 +30,7 @@
 - **下载加速**：Android 默认全局并发提升到 32 线程（夸克/123/139/天翼/微云/沃盘等默认吃满 32；百度/迅雷等风控严格网盘保留安全封顶并支持在「分网盘并发」中手动调节）；iOS 大文件（≥8MB）自动按 4MB 分片，最多 8 个后台 Range 连接并发下载后合并，不支持 Range 时自动回退单连接。
 - **Android UI**：基于 MiuiX 0.9.5（HyperOS 风格组件 + 默认浅/深配色）、KSU 同款液态玻璃悬浮底部栏与拾云开屏动画。
 - **iOS 网盘**：新增「网盘」Tab，登录后可直接进入个人网盘根目录、逐级浏览文件夹、搜索文件并点击下载（支持夸克、UC、迅雷、百度、123、139、115、阿里、天翼、微云、沃盘、城通、光鸭、蓝奏、PikPak）。
-- **Android / Windows 下载**：内置 TurboDL 0.6.3 C++20 原生引擎（HTTP/1.1/2/3、FTP/SFTP、HLS/DASH、BT/磁力），按偏移直写、断点续传与 SHA-256 校验；Android 可选 Gopeed 内核。
+- **Android / Windows 下载**：内置 TurboDL 0.7.0 C++20 原生引擎（HTTP/1.1/2/3、FTP/SFTP、HLS/DASH、BT/磁力），按偏移直写、断点续传与 SHA-256 校验；Android 可选 Gopeed 内核。
 - **iOS 下载**：解析后通过系统 `URLSession` 后台下载到「文件」App（`我的 iPhone › 拾云 › Downloads`），大文件自动多连接分片并发，支持进度、暂停/继续、重试与分享；无 DRM 的 HLS（m3u8）由原生 `HlsDownloader` 并发下载分片并合并/导出 MP4。DASH、BT/磁力、FTP/SFTP 尚未接入，会在界面明确提示。
 - **中英双语**：应用名 `拾云 / Shiyun`；iOS 全量界面支持中英切换，Android/Windows 先覆盖核心流程与设置，长尾文案保留中文并持续补齐。
 - **本地优先**：iOS 凭证保存到 Keychain；Android 使用 Keystore AES-256-GCM；Windows 使用本机凭据保护与加密备份。
@@ -45,7 +45,7 @@
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.7-iOS-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.8-iOS-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

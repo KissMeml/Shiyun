@@ -10,8 +10,8 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.0.7"
-  TURBODL_VERSION: "0.6.3"
+  APP_VERSION: "1.0.8"
+  TURBODL_VERSION: "0.7.0"
   MAVEN_LOCAL: ${{ github.workspace }}/.m2/repository
 
 jobs:
@@ -53,9 +53,17 @@ jobs:
             :turbo-plugin-parser:publishToMavenLocal
       - name: Download TurboDL native engine
         run: |
-          mkdir -p "$RUNNER_TEMP/turbodl-native"
-          curl -fL "https://github.com/jiayuxuan123/TurboDL/releases/download/v${TURBODL_VERSION}/TurboDL-v${TURBODL_VERSION}-native-windows-android.zip" -o "$RUNNER_TEMP/turbodl-native.zip"
-          python -m zipfile -e "$RUNNER_TEMP/turbodl-native.zip" "$RUNNER_TEMP/turbodl-native"
+          curl -fL "https://github.com/jiayuxuan123/TurboDL/releases/download/v${TURBODL_VERSION}/TurboDL-v${TURBODL_VERSION}-polyglot-local.zip" -o "$RUNNER_TEMP/turbodl-polyglot.zip"
+          rm -rf "$RUNNER_TEMP/turbodl-polyglot" "$RUNNER_TEMP/turbodl-native"
+          python -m zipfile -e "$RUNNER_TEMP/turbodl-polyglot.zip" "$RUNNER_TEMP/turbodl-polyglot"
+          mkdir -p "$RUNNER_TEMP/turbodl-native/android-jniLibs"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            src="$RUNNER_TEMP/turbodl-polyglot/shared-core/android/$abi/libturbodl_engine.so"
+            test -f "$src"
+            mkdir -p "$RUNNER_TEMP/turbodl-native/android-jniLibs/$abi"
+            cp "$src" "$RUNNER_TEMP/turbodl-native/android-jniLibs/$abi/libturbodl_engine.so"
+          done
+          ls -lh "$RUNNER_TEMP/turbodl-native/android-jniLibs/arm64-v8a/libturbodl_engine.so"
       - name: Verify fixed signing key
         run: |
           test -f keystore.properties
@@ -108,10 +116,11 @@ jobs:
       - name: Download TurboDL native engine
         shell: pwsh
         run: |
-          $dst = Join-Path $env:RUNNER_TEMP "turbodl-native"
+          $dst = Join-Path $env:RUNNER_TEMP "turbodl-polyglot"
+          if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
           New-Item -ItemType Directory -Force -Path $dst | Out-Null
-          $zip = Join-Path $env:RUNNER_TEMP "turbodl-native.zip"
-          Invoke-WebRequest -Uri "https://github.com/jiayuxuan123/TurboDL/releases/download/v$env:TURBODL_VERSION/TurboDL-v$env:TURBODL_VERSION-native-windows-android.zip" -OutFile $zip
+          $zip = Join-Path $env:RUNNER_TEMP "turbodl-polyglot.zip"
+          Invoke-WebRequest -Uri "https://github.com/jiayuxuan123/TurboDL/releases/download/v$env:TURBODL_VERSION/TurboDL-v$env:TURBODL_VERSION-polyglot-local.zip" -OutFile $zip
           Expand-Archive -Path $zip -DestinationPath $dst -Force
       - name: Install NSIS
         shell: pwsh
@@ -171,7 +180,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $res | Out-Null
           Copy-Item (Join-Path $root "resources/icon.png") $res -Force
           Copy-Item (Join-Path $root "resources/icon.ico") $res -Force
-          $native = Join-Path $env:RUNNER_TEMP "turbodl-native/windows-x64"
+          $native = Join-Path $env:RUNNER_TEMP "turbodl-polyglot/platforms/windows-x86_64"
           Copy-Item (Join-Path $native "*.dll") $dist -Force
           if (-not (Test-Path (Join-Path $dist "turbodl_engine.dll"))) { throw "missing turbodl_engine.dll" }
           $zipOut = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-Windows-x64-portable.zip"
