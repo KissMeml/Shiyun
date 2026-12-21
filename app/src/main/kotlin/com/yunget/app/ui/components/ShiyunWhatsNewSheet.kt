@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.4 正式版更新条目列表（iOS 现代界面重设计、CI/测试稳定性与文档命名整理）。
+ * 构建 1.0.5 正式版更新条目列表（iOS 原生 HLS 下载引擎与三端版本同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,24 +60,24 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.SystemUpdate,
-        title = "Android 自动更新已打通",
-        description = "启动或每日自动检查 GitHub 正式版，下载后校验并自动调起系统安装器；固定发布证书支持原地覆盖安装。",
+        icon = Icons.Outlined.Bolt,
+        title = "iOS 原生 HLS 下载引擎",
+        description = "新增 HlsDownloader：解析 m3u8 主/媒体列表并选择最高带宽，4 并发下载分片，支持 AES-128 解密、fMP4/TS 合并与 MP4 重封装。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Shield,
-        title = "移除在线插件市场，保留本地 JS 插件",
-        description = "Android 端不再提供在线插件市场与插件源管理，仅保留本地文件导入、粘贴脚本与内置编辑器，界面更清爽、信任面更小。",
+        title = "磁力 / BT 明确提示",
+        description = "iOS 暂不支持磁力与 BT 下载时会明确提示前往 Android 或 Windows，不再静默失败或产生模糊报错。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Bolt,
-        title = "MiuiX 界面、液态玻璃底栏与开屏动画",
-        description = "MiuiX 主题与组件覆盖主要页面，底部导航采用 KSU 同款液态玻璃悬浮胶囊；统一白瓷云 3D 图标，支持中英双语。",
+        icon = Icons.Outlined.SystemUpdate,
+        title = "三端 1.0.5 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.5；iOS 下载页支持 HLS 进度与状态展示，保留后台多连接直链下载。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.4 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.4；iOS 界面全面现代化，CI 固定 SDK 并校验 APK 签名，文档与旧文件命名整理。",
+        title = "三端持续同步",
+        description = "Android 自动更新、固定发布签名、Windows 安装器与 iOS 未签名 IPA 继续保持一致发布。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

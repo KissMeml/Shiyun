@@ -20,6 +20,8 @@ struct DownloadRecord: Codable, Identifiable {
     var taskIdentifier: Int?
     /// 多连接分片数；旧记录没有该字段时按 1（单连接）处理。
     var segmentCount: Int? = nil
+    /// 是否走 HLS 分片下载器；旧记录没有该字段时视为普通直链。
+    var isHls: Bool? = nil
 
     var progress: Double {
         guard totalBytes > 0 else { return state == .completed ? 1 : 0 }
@@ -49,6 +51,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     private var taskInfos: [Int: TaskInfo] = [:]
     private var segmentProgress: [UUID: [Int: Int64]] = [:]
     private var merging: Set<UUID> = []
+    private var hlsJobs: [UUID: Task<Void, Never>] = [:]
     private let fileManager = FileManager.default
 
     var downloadsDirectory: URL {
@@ -85,6 +88,10 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         segmentDirectory(for: id).appendingPathComponent("seg-\(index).part")
     }
 
+    private func hlsDirectory(for id: UUID) -> URL {
+        segmentsRoot.appendingPathComponent("hls-\(id.uuidString)", isDirectory: true)
+    }
+
     override init() {
         super.init()
         load()
@@ -109,20 +116,27 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         platform: String,
         directURL: String,
         headers: [String: String]?,
-        expectedSize: Int64 = 0
+        expectedSize: Int64 = 0,
+        isHls: Bool = false
     ) -> UUID? {
         guard let url = URL(string: directURL), !directURL.isEmpty else { return nil }
         let safe = uniqueFileName(sanitize(name))
         var record = DownloadRecord(name: safe, platform: platform, directURL: url.absoluteString, headers: headers)
         record.state = .queued
-        if expectedSize > 0 {
-            record.totalBytes = expectedSize
-        }
-        if expectedSize >= minSegmentSize * 2 {
-            let suggested = Int(expectedSize / minSegmentSize)
-            record.segmentCount = max(2, min(maxSegmentConnections, suggested))
-        } else {
+        record.isHls = isHls
+        if isHls {
+            // HLS 总大小在合并前未知，由下载器按实际完成分片汇报已接收字节。
             record.segmentCount = 1
+        } else {
+            if expectedSize > 0 {
+                record.totalBytes = expectedSize
+            }
+            if expectedSize >= minSegmentSize * 2 {
+                let suggested = Int(expectedSize / minSegmentSize)
+                record.segmentCount = max(2, min(maxSegmentConnections, suggested))
+            } else {
+                record.segmentCount = 1
+            }
         }
         records.insert(record, at: 0)
         persist()
@@ -132,6 +146,13 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
 
     func pause(_ id: UUID) {
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
+        if hlsJobs[id] != nil {
+            hlsJobs.removeValue(forKey: id)?.cancel()
+            try? fileManager.removeItem(at: hlsDirectory(for: id))
+            records[index].state = .paused
+            persist()
+            return
+        }
         for task in downloadTasks(for: id) {
             task.suspend()
         }
@@ -155,6 +176,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             records[index].state = .queued
             records[index].error = nil
             records[index].receivedBytes = 0
+            if records[index].isHls == true {
+                records[index].totalBytes = 0
+            }
             records[index].taskIdentifier = nil
             persist()
             startTask(id: id)
@@ -167,6 +191,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         records[index].state = .queued
         records[index].error = nil
         records[index].receivedBytes = 0
+        if records[index].isHls == true {
+            records[index].totalBytes = 0
+        }
         records[index].taskIdentifier = nil
         persist()
         startTask(id: id)
@@ -237,15 +264,38 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         }
         segmentProgress.removeValue(forKey: id)
         merging.remove(id)
+        hlsJobs.removeValue(forKey: id)?.cancel()
         if removeSegments {
             try? fileManager.removeItem(at: segmentDirectory(for: id))
+            try? fileManager.removeItem(at: hlsDirectory(for: id))
         }
+    }
+
+    private func failTask(id: UUID, message: String) {
+        guard let index = records.firstIndex(where: { $0.id == id }) else { return }
+        records[index].state = .failed
+        records[index].error = message
+        persist()
     }
 
     private func startTask(id: UUID) {
         guard let index = records.firstIndex(where: { $0.id == id }),
-              let url = URL(string: records[index].directURL) else { return }
+              let url = URL(string: records[index].directURL) else {
+            failTask(id: id, message: L10n.t("下载链接无效", "The download link is invalid"))
+            return
+        }
         let record = records[index]
+        if url.scheme?.lowercased() == "magnet" || record.platform.lowercased() == "magnet" {
+            failTask(id: id, message: L10n.t(
+                "iOS 暂不支持磁力 / BT 下载，请在 Android 或 Windows 端下载",
+                "Magnet / BT downloads aren't supported on iOS yet. Use Android or Windows."
+            ))
+            return
+        }
+        if record.isHls == true || url.pathExtension.lowercased() == "m3u8" {
+            startHls(id: id)
+            return
+        }
         let segmentCount = max(1, record.segmentCount ?? 1)
         let base = makeRequest(url: url, headers: record.headers)
 
@@ -288,6 +338,83 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         segmentProgress.removeValue(forKey: id)
         persist()
         task.resume()
+    }
+
+    private func startHls(id: UUID) {
+        guard let index = records.firstIndex(where: { $0.id == id }),
+              let url = URL(string: records[index].directURL) else {
+            failTask(id: id, message: L10n.t("HLS 链接无效", "The HLS URL is invalid"))
+            return
+        }
+        hlsJobs.removeValue(forKey: id)?.cancel()
+        records[index].state = .running
+        records[index].isHls = true
+        records[index].error = nil
+        records[index].receivedBytes = 0
+        records[index].totalBytes = 0
+        records[index].taskIdentifier = nil
+        let headers = records[index].headers ?? [:]
+        let preferredName = records[index].name
+        let workDir = hlsDirectory(for: id)
+        persist()
+
+        let job = Task.detached(priority: .userInitiated) { [weak self] in
+            do {
+                let result = try await HlsDownloader.download(
+                    playlistURL: url,
+                    headers: headers,
+                    workDir: workDir,
+                    preferredName: preferredName
+                ) { received in
+                    DispatchQueue.main.async {
+                        guard let self,
+                              let idx = self.records.firstIndex(where: { $0.id == id }),
+                              self.records[idx].state == .running else { return }
+                        self.records[idx].receivedBytes = received
+                        self.persist()
+                    }
+                }
+                if Task.isCancelled { return }
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.hlsJobs.removeValue(forKey: id)
+                    guard let idx = self.records.firstIndex(where: { $0.id == id }) else { return }
+                    guard self.records[idx].state == .running else { return }
+                    let finalName = self.uniqueFileName(self.sanitize(result.suggestedName))
+                    let destination = self.downloadsDirectory.appendingPathComponent(finalName)
+                    do {
+                        if self.fileManager.fileExists(atPath: destination.path) {
+                            try self.fileManager.removeItem(at: destination)
+                        }
+                        try self.fileManager.moveItem(at: result.fileURL, to: destination)
+                        let size = self.fileSize(at: destination)
+                        self.records[idx].destinationName = finalName
+                        self.records[idx].state = .completed
+                        self.records[idx].receivedBytes = size
+                        self.records[idx].totalBytes = size
+                        self.records[idx].error = nil
+                        try? self.fileManager.removeItem(at: workDir)
+                        self.persist()
+                    } catch {
+                        self.records[idx].state = .failed
+                        self.records[idx].error = error.localizedDescription
+                        self.persist()
+                    }
+                }
+            } catch {
+                if Task.isCancelled { return }
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.hlsJobs.removeValue(forKey: id)
+                    guard let idx = self.records.firstIndex(where: { $0.id == id }),
+                          self.records[idx].state == .running else { return }
+                    self.records[idx].state = .failed
+                    self.records[idx].error = error.localizedDescription
+                    self.persist()
+                }
+            }
+        }
+        hlsJobs[id] = job
     }
 
     private func reconnect() {

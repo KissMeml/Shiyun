@@ -156,7 +156,13 @@ private struct DownloadsContent: View {
             }
 
             if record.state == .running || record.state == .paused || record.state == .queued {
-                progressBar(record.progress)
+                if record.isHls == true && record.totalBytes == 0 && record.state == .running {
+                    ProgressView()
+                        .progressViewStyle(.linear)
+                        .tint(ShiyunPalette.blue)
+                } else {
+                    progressBar(record.progress)
+                }
                 HStack {
                     Text(record.totalBytes > 0
                          ? "\(formatBytes(record.receivedBytes)) / \(formatBytes(record.totalBytes))"
@@ -168,6 +174,10 @@ private struct DownloadsContent: View {
                         Text("\(Int(record.progress * 100))%")
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundColor(statusColor(record))
+                    } else if record.isHls == true {
+                        Text(L10n.t("HLS 分片", "HLS segments"))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
                 }
             }
@@ -269,7 +279,10 @@ private struct DownloadsContent: View {
     private func statusText(_ record: DownloadRecord) -> String {
         switch record.state {
         case .queued: return L10n.t("排队中", "Queued")
-        case .running: return L10n.t("下载中", "Downloading")
+        case .running:
+            return record.isHls == true
+                ? L10n.t("HLS 下载中", "Downloading HLS")
+                : L10n.t("下载中", "Downloading")
         case .paused: return L10n.t("已暂停", "Paused")
         case .completed: return L10n.t("已完成", "Completed")
         case .failed: return L10n.t("失败", "Failed")

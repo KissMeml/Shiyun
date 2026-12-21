@@ -140,6 +140,13 @@ final class AppModel: ObservableObject {
     }
 
     func download(_ item: ResolvedItem) {
+        if item.provider.lowercased() == "magnet" || (item.url ?? "").lowercased().hasPrefix("magnet:") {
+            errorMessage = L10n.t(
+                "iOS 暂不支持磁力 / BT 下载，请在 Android 或 Windows 端下载",
+                "Magnet / BT downloads aren't supported on iOS yet. Use Android or Windows."
+            )
+            return
+        }
         guard !preparingItemIDs.contains(item.id) else { return }
         preparingItemIDs.insert(item.id)
         errorMessage = nil
@@ -154,7 +161,14 @@ final class AppModel: ObservableObject {
             do {
                 let link = try client.resolveDownloadLink(item: item, cookies: cookies)
                 await MainActor.run {
-                    if downloads.enqueue(name: item.safeName, platform: item.provider, directURL: link.url, headers: link.headers, expectedSize: item.byteSize) == nil {
+                    if downloads.enqueue(
+                        name: item.safeName,
+                        platform: item.provider,
+                        directURL: link.url,
+                        headers: link.headers,
+                        expectedSize: item.byteSize,
+                        isHls: item.isHls == true
+                    ) == nil {
                         self.errorMessage = L10n.t("下载链接无效", "The download link is invalid")
                     }
                     self.preparingItemIDs.remove(item.id)

@@ -11,13 +11,19 @@
   - 已知大小 ≥8MB 的大文件自动拆分为最多 8 个后台 Range 任务并发下载，完成后本地合并；不支持 Range 时回退单连接；
   - 进度、暂停/继续、失败重试、后台完成回调、分享到「文件」；
   - 下载到 `文件 › 我的 iPhone › 拾云 › Downloads`。
+- `HlsDownloader`（1.0.5 起）原生支持无 DRM 的 HLS：
+  - 解析 master / media m3u8，自动选择最高带宽子流；
+  - 4 并发下载分片，支持相对 URL、`#EXT-X-BYTERANGE`、`#EXT-X-MAP`（fMP4）与 `#EXT-X-KEY: AES-128`（CBC/PKCS7，支持显式 IV 或按序号推导 IV）；
+  - 分片按索引有序合并；TS 流尝试用 `AVAssetExportSession` 重封装为 MP4，失败时保留原始 `.ts`；
+  - 支持暂停/继续（重新开始）、失败重试、移除与进度展示；下载完成后保存在 Downloads。
+- 磁力/BT、DASH、FTP/SFTP 尚未接入原生数据面。
 
 **尚未支持**：
 
 | 类型 | 当前表现 | 原因 |
 |---|---|---|
-| HLS（m3u8）/ DASH | 解析出条目，但 `URLSession` 只能下到索引/分片，无法自动合并和播放 | 没有媒体解复用/合流能力 |
-| 磁力 / BT | 解析出条目，但 `URLSession` 不支持 `magnet:` | 没有 BitTorrent 协议栈 |
+| DASH（mpd） | 解析出条目后按普通直链下载，不能自动合流 | 没有 MPEG-DASH 合流能力 |
+| 磁力 / BT | 在 iOS 上明确提示暂不支持，不会伪造进度 | 没有 BitTorrent 协议栈 |
 | SFTP / FTP / ED2K | 部分条目不能下载 | `URLSession` 只支持 HTTP(S) |
 
 iOS 的解析核心不是瓶颈；瓶颈只在**数据面下载引擎**。
@@ -52,14 +58,14 @@ TurboDL 仓库本身是 C++20 共享内核（`native/engine/include/turbodl/engi
 
 ## 3. 推荐路线（分阶段）
 
-### Phase 1：HLS/DASH 可用（低风险，快速交付）
+### Phase 1：HLS/DASH 可用（HLS 已完成，DASH 待办）
 
-1. 在 `downloads.resolveDownloadLink` 结果里保留 `isHls` 与 `quality` 字段（Go 解析已经给出）；
-2. iOS 增加 `MediaDownloadBackend`：
-   - 对无 DRM HLS：使用 `AVAssetDownloadURLSession`，`AVAssetDownloadTask` 配置 `AVAssetDownloadConfiguration`（iOS 16+），下载到 App 沙盒后导出 MP4 到 Downloads；
-   - 对 DASH：先通过 `URLSession` 拉 manifest，使用 `AVAssetWriter` 按分片合流（或先标注“暂不支持 DASH”，避免误下载到一堆分片）；
-3. 下载记录增加 `kind: direct | hls | dash | magnet`，UI 明确显示状态；暂停/继续逻辑不改；
-4. 增加「HLS 下载」开关，默认开启；失败回退为仅保存 m3u8 链接提示。
+1. ~~在 `downloads.resolveDownloadLink` 结果里保留 `isHls` 与 `quality` 字段~~（已完成，`ResolvedItem.isHls` 由 Go 桥传入 `DownloadManager.enqueue`）；
+2. iOS 原生 HLS：
+   - 已实现 `HlsDownloader`：HTTP 拉取 m3u8/分片、AES-128 解密、fMP4/TS 合并、`AVAssetExportSession` 重封装 MP4；失败回退 `.ts`；
+   - iOS 15 兼容，未依赖 `AVAssetDownloadConfiguration`（iOS 16+），也不需要 DRM/FairPlay；
+3. 下载记录增加 `isHls` 字段，UI 对 HLS 显示「HLS 下载中 / HLS segments」；暂停/继续/重试/移除沿用现有逻辑；
+4. DASH：暂未支持，后续可通过 manifest 解析 + 分片合流实现；后续可增加「HLS 下载」开关。
 
 ### Phase 2：磁力/BT 单文件下载（中等风险）
 
@@ -105,9 +111,10 @@ ios/Shiyun/
 
 ## 6. 验收清单
 
-- [ ] Phase 1：一个公开 HLS 链接解析后能离线播放并导出 MP4；
-- [ ] Phase 1：暂停/继续/失败重试/后台完成回调可用；
+- [x] Phase 1：HLS 链接经 `HlsDownloader` 下载分片并合并/导出 MP4（TS 无法重封装时保留 `.ts`）；
+- [x] Phase 1：HLS 暂停/继续/失败重试/移除可用；直链后台完成回调沿用现有 URLSession；
+- [ ] Phase 1：DASH（mpd）支持；
 - [ ] Phase 2：公开磁力链接能只下载选中文件到 Downloads，下载完成不继续做种；
 - [ ] Phase 2：App 被杀后重启能继续/恢复任务或安全标记中断；
-- [ ] CI：模拟器构建 + 真机 arm64 archive 成功，IPA 仍可由个人证书签名安装；
-- [ ] 设置页对暂不支持的类型给出明确提示，而不是静默失败。
+- [ ] CI：模拟器构建 + 真机 arm64 archive 成功，IPA 仍可由个人证书签名安装（Actions 已构建未签名 IPA）；
+- [x] 对暂不支持的类型（磁力/BT）给出明确提示，而不是静默失败。
