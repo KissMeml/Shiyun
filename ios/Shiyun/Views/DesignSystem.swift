@@ -33,18 +33,18 @@ struct ShiyunBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // 只用一层静态渐变模拟环境光：不再对大圆做实时高斯模糊，滚动和切换页面时 GPU 开销明显更低。
         ZStack {
             Color(UIColor.systemGroupedBackground)
-            Circle()
-                .fill(ShiyunPalette.blue.opacity(colorScheme == .dark ? 0.22 : 0.13))
-                .frame(width: 380, height: 380)
-                .blur(radius: 90)
-                .offset(x: -150, y: -310)
-            Circle()
-                .fill(ShiyunPalette.mint.opacity(colorScheme == .dark ? 0.16 : 0.11))
-                .frame(width: 340, height: 340)
-                .blur(radius: 95)
-                .offset(x: 170, y: -90)
+            LinearGradient(
+                colors: [
+                    ShiyunPalette.blue.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                    Color.clear,
+                    ShiyunPalette.mint.opacity(colorScheme == .dark ? 0.13 : 0.08),
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
         }
         .ignoresSafeArea()
     }
@@ -67,10 +67,10 @@ private struct ShiyunCardModifier: ViewModifier {
                     .stroke(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.055), lineWidth: 1)
             )
             .shadow(
-                color: Color.black.opacity(colorScheme == .dark ? 0.26 : 0.07),
-                radius: 20,
+                color: Color.black.opacity(colorScheme == .dark ? 0.16 : 0.045),
+                radius: 7,
                 x: 0,
-                y: 9
+                y: 3
             )
     }
 }
@@ -91,7 +91,10 @@ struct IconTile: View {
             RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
                 .fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(width: size, height: size)
-                .shadow(color: (colors.first ?? ShiyunPalette.blue).opacity(0.28), radius: 8, x: 0, y: 4)
+                .overlay(
+                    RoundedRectangle(cornerRadius: size * 0.31, style: .continuous)
+                        .stroke(Color.white.opacity(0.16), lineWidth: 1)
+                )
             Image(systemName: systemName)
                 .font(.system(size: size * 0.43, weight: .semibold))
                 .foregroundColor(.white)
@@ -116,7 +119,7 @@ struct ShiyunPrimaryButtonStyle: ButtonStyle {
                 .frame(minHeight: 46)
                 .background(ShiyunPalette.primaryGradient)
                 .clipShape(Capsule())
-                .shadow(color: ShiyunPalette.blue.opacity(isEnabled ? 0.30 : 0), radius: 10, x: 0, y: 5)
+                .shadow(color: ShiyunPalette.blue.opacity(isEnabled ? 0.22 : 0), radius: 5, x: 0, y: 2)
                 .opacity(isEnabled ? (configuration.isPressed ? 0.86 : 1) : 0.42)
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
                 .animation(.easeOut(duration: 0.16), value: configuration.isPressed)

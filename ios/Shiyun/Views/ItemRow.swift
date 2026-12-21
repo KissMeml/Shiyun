@@ -81,7 +81,6 @@ struct ItemRow: View {
                     .frame(width: 38, height: 38)
                     .background(ShiyunPalette.primaryGradient)
                     .clipShape(Circle())
-                    .shadow(color: ShiyunPalette.blue.opacity(0.26), radius: 7, x: 0, y: 3)
                 }
                 .buttonStyle(.plain)
                 .disabled(isPreparing)

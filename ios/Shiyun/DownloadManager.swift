@@ -50,6 +50,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     private var tasks: [Int: URLSessionDownloadTask] = [:]
     private var taskInfos: [Int: TaskInfo] = [:]
     private var segmentProgress: [UUID: [Int: Int64]] = [:]
+    private var lastProgressPublish: [UUID: CFAbsoluteTime] = [:]
     private var merging: Set<UUID> = []
     private var hlsJobs: [UUID: Task<Void, Never>] = [:]
     private let fileManager = FileManager.default
@@ -263,6 +264,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             taskInfos.removeValue(forKey: key)
         }
         segmentProgress.removeValue(forKey: id)
+        lastProgressPublish.removeValue(forKey: id)
         merging.remove(id)
         hlsJobs.removeValue(forKey: id)?.cancel()
         if removeSegments {
@@ -559,6 +561,13 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         guard let info = info(for: downloadTask), let index = records.firstIndex(where: { $0.id == info.id }) else { return }
         if let seg = info.segment {
             segmentProgress[info.id, default: [:]][seg] = totalBytesWritten
+        }
+        // URLSession 的进度回调非常密集；合并为约 10fps 再刷新 @Published 数组，
+        // 避免下载时整页反复重排造成界面卡顿。
+        let now = CFAbsoluteTimeGetCurrent()
+        if let last = lastProgressPublish[info.id], now - last < 0.1 { return }
+        lastProgressPublish[info.id] = now
+        if info.segment != nil {
             let done = segmentProgress[info.id]?.values.reduce(0, +) ?? totalBytesWritten
             records[index].receivedBytes = min(records[index].totalBytes, done)
         } else {

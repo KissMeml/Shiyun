@@ -1,6 +1,6 @@
 import SwiftUI
 
-private enum MainTab: Int, CaseIterable {
+private enum MainTab: Int, CaseIterable, Hashable {
     case resolve
     case drive
     case downloads
@@ -28,26 +28,41 @@ private enum MainTab: Int, CaseIterable {
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @State private var selectedTab: MainTab = .resolve
+    @State private var visitedTabs: Set<MainTab> = [.resolve]
 
     var body: some View {
         ZStack {
-            ShiyunBackground()
-            Group {
-                switch selectedTab {
-                case .resolve:
-                    ResolveView()
-                case .drive:
-                    DriveView()
-                case .downloads:
-                    DownloadsView()
-                case .settings:
-                    SettingsView()
+            // 每个 Tab 自己带有轻量渐变背景，根节点只保留纯色，避免多层全屏渐变叠加。
+            Color(UIColor.systemGroupedBackground)
+                .ignoresSafeArea()
+            ForEach(MainTab.allCases, id: \.self) { tab in
+                if visitedTabs.contains(tab) {
+                    tabContent(tab)
+                        .opacity(selectedTab == tab ? 1 : 0)
+                        .allowsHitTesting(selectedTab == tab)
+                        .accessibilityHidden(selectedTab != tab)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ShiyunTabBar(selection: $selectedTab)
+        }
+        .onChange(of: selectedTab) { tab in
+            visitedTabs.insert(tab)
+        }
+    }
+
+    @ViewBuilder
+    private func tabContent(_ tab: MainTab) -> some View {
+        switch tab {
+        case .resolve:
+            ResolveView()
+        case .drive:
+            DriveView()
+        case .downloads:
+            DownloadsView()
+        case .settings:
+            SettingsView()
         }
     }
 }
@@ -57,12 +72,11 @@ private struct ShiyunTabBar: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(MainTab.allCases, id: \.rawValue) { tab in
+            ForEach(MainTab.allCases, id: \.self) { tab in
                 let active = tab == selection
                 Button {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
-                        selection = tab
-                    }
+                    // 直接切换，不再用 spring 动画驱动整棵页面树（旧实现会在切换时重建并动画整页，造成掉帧）。
+                    selection = tab
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: tab.icon)
@@ -91,12 +105,15 @@ private struct ShiyunTabBar: View {
             }
         }
         .padding(5)
-        .background(.ultraThinMaterial)
+        // 用不透明卡片底色代替实时 ultraThinMaterial 模糊，滚动列表时不再每帧重算背景模糊。
+        .background(
+            Capsule().fill(Color(UIColor.secondarySystemGroupedBackground).opacity(0.98))
+        )
         .clipShape(Capsule())
         .overlay(
-            Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1)
+            Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.16), radius: 18, x: 0, y: 8)
+        .shadow(color: Color.black.opacity(0.10), radius: 7, x: 0, y: 3)
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 6)

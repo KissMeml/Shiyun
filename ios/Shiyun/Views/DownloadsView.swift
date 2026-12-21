@@ -218,7 +218,6 @@ private struct DownloadsContent: View {
                 Capsule()
                     .fill(ShiyunPalette.primaryGradient)
                     .frame(width: max(8, geo.size.width * CGFloat(min(1, max(0, progress)))))
-                    .animation(.easeOut(duration: 0.25), value: progress)
             }
         }
         .frame(height: 9)

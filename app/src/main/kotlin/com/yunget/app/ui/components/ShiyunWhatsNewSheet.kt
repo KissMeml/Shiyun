@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.8 正式版更新条目列表（升级 TurboDL 0.7.0 内核与三端版本同步）。
+ * 构建 1.0.9 正式版更新条目列表（iOS 界面流畅度优化与三端版本同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -71,13 +71,13 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "TurboDL 0.7.0 内核升级",
-        description = "Android 与 Windows 下载内核从 0.6.3 升级到 0.7.0：修复尾段掉速，重做高并发内存与写入路径，大文件下载更快更稳。",
+        title = "iOS 界面流畅度优化",
+        description = "移除实时高斯模糊背景、悬浮栏材质模糊与整页转场动画，降低列表卡片阴影和下载进度刷新频率，滚动与切页更跟手。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.8 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.8；Windows 保持图标、清单与版本资源嵌入，安装器资源目录修复保留。",
+        title = "三端 1.0.9 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.9；Windows 与 Android 继续使用 TurboDL 0.7.0 内核。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
