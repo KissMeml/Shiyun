@@ -407,6 +407,11 @@ fun SettingsScreen(
         }
     }
 
+    // 通知外层 MainScreen 隐藏自身顶栏/底栏，让独立子页占满全屏（否则出现双标题和大空白）
+    val fullscreenChild = showDownloadEngine || showEngineAdvanced || showPlugins || showMarket
+    LaunchedEffect(fullscreenChild) { onFullscreenPageChanged(fullscreenChild) }
+    DisposableEffect(Unit) { onDispose { onFullscreenPageChanged(false) } }
+
     // 引擎页是独立全屏页面。这里直接返回，避免设置页列表、弹窗和引擎页同时组合
     // 在同一个页面容器里；部分机型会把后绘制的 Scaffold 裁掉或停在上一页动画中。
     if (showDownloadEngine) {
@@ -438,10 +443,6 @@ fun SettingsScreen(
         PluginMarketScreen(onBack = { showMarket = false }, modifier = modifier)
         return
     }
-
-    val fullscreenChild = showDownloadEngine || showEngineAdvanced || showPlugins || showMarket
-    LaunchedEffect(fullscreenChild) { onFullscreenPageChanged(fullscreenChild) }
-    DisposableEffect(Unit) { onDispose { onFullscreenPageChanged(false) } }
 
     val activeConns = activeConnectionsProvider()
     val supports512 = ThreadCountAdvice.supports512(settingsRepo)
