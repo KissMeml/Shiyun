@@ -24,12 +24,12 @@ class ThreadCountAdviceTest {
     @Test
     fun `默认值与低档位在保守区`() {
         assertEquals(
-            "默认 16 应当是保守区",
+            "默认 32 应当是保守区",
             ThreadCountAdvice.Level.NORMAL,
-            ThreadCountAdvice.levelFor(16),
+            ThreadCountAdvice.levelFor(32),
         )
         assertEquals(ThreadCountAdvice.Level.NORMAL, ThreadCountAdvice.levelFor(1))
-        assertEquals(ThreadCountAdvice.Level.NORMAL, ThreadCountAdvice.levelFor(31))
+        assertEquals(ThreadCountAdvice.Level.NORMAL, ThreadCountAdvice.levelFor(63))
     }
 
     @Test

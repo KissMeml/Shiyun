@@ -219,6 +219,15 @@ class UpdateVersionTest {
     }
 
     @Test
+    fun projectNamedAndroidApkIsSelectable() {
+        val release = release("Shiyun-1.0.2-Android-arm64-v8a.apk")
+        assertEquals(
+            "Shiyun-1.0.2-Android-arm64-v8a.apk",
+            UpdateChecker.selectApk(release, listOf("arm64-v8a"))?.name,
+        )
+    }
+
+    @Test
     fun noPickableAssetReturnsNull() {
         val release = release("notes.txt", "checksums.txt")
         assertNull(UpdateChecker.selectApk(release, listOf("arm64-v8a")))

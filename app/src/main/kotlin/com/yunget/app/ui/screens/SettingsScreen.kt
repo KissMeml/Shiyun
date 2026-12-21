@@ -2267,7 +2267,7 @@ internal fun SettingsPreviewContent() {
         contentPadding = PaddingValues(ui.space(14.dp)),
         verticalArrangement = Arrangement.spacedBy(ui.space(14.dp))
     ) {
-        item { SettingsOverview(threads = 16, concurrent = 3, engineName = "TurboDL", onEngine = {}) }
+        item { SettingsOverview(threads = 32, concurrent = 3, engineName = "TurboDL", onEngine = {}) }
         item {
             SettingsQuickActions(
                 onTheme = {},
@@ -2278,7 +2278,7 @@ internal fun SettingsPreviewContent() {
             SettingsGroup(tr("下载与引擎", "Downloads & Engine"), tr("保存位置、并发限速、引擎参数与自动安装", "Save location, concurrency, speed limits, engine options and auto-install")) {
                 SettingsItem(Icons.Outlined.FolderOpen, tr("下载保存目录", "Download folder"), tr("系统默认 Download（点击自定义）", "System default Download (tap to customize)"), {}, valueText = "Download")
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.Layers, tr("并发与速度限制", "Concurrency & speed limits"), tr("3 并发 · 16 线程 · 不限速 · 自动重试 3 次", "3 concurrent · 16 threads · Unlimited · Auto-retry 3 times"), {}, valueText = tr("3 并发 · 16 线程", "3 concurrent · 16 threads"))
+                SettingsItem(Icons.Outlined.Layers, tr("并发与速度限制", "Concurrency & speed limits"), tr("3 并发 · 32 线程 · 不限速 · 自动重试 3 次", "3 concurrent · 32 threads · Unlimited · Auto-retry 3 times"), {}, valueText = tr("3 并发 · 32 线程", "3 concurrent · 32 threads"))
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.Memory, tr("TurboDL 下载引擎与高级参数", "TurboDL engine & advanced options"), tr("自适应分片、慢启动、连接预热与分网盘安全并发", "Adaptive chunking, slow start, connection warm-up and per-drive safe concurrency"), {}, valueText = "TurboDL")
                 SettingsDivider()
@@ -2315,16 +2315,16 @@ internal fun SettingsPreviewContent() {
         }
         item {
             SettingsGroup(tr("备份、迁移与更新", "Backup, Migration & Updates"), tr("大版本升级准备、WebDAV 加密同步与低打扰更新", "Major upgrade prep, WebDAV encrypted sync and quiet updates")) {
-                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照 (1.0.1)", "Upgrade check & local snapshot (1.0.1)"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
+                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照 (1.0.2)", "Upgrade check & local snapshot (1.0.2)"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.Restore, tr("网盘认证与 WebDAV 加密备份", "Drive credentials & WebDAV encrypted backup"), tr("使用口令加密备份与跨设备恢复登录态", "Passphrase-encrypted backup and cross-device sign-in restore"), {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {}, valueText = "v1.0.1")
+                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {}, valueText = "v1.0.2")
             }
         }
         item {
             SettingsGroup(tr("关于拾云", "About Shiyun"), tr("更新内容、赞助与求星标、AI 协作致谢", "What's new, support & star, AI collaboration credits")) {
-                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v1.0.1 更新亮点、项目声明与修复清单", "View v1.0.1 highlights, project statement and fix list"), {}, valueText = "v1.0.1")
+                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v1.0.2 更新亮点、项目声明与修复清单", "View v1.0.2 highlights, project statement and fix list"), {}, valueText = "v1.0.2")
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.VolunteerActivism, tr("支持开发与求星标", "Support development & star"), tr("微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", "Tip via WeChat / Alipay QR code, or star on GitHub"), {})
                 SettingsDivider()

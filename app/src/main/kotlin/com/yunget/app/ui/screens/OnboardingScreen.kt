@@ -605,7 +605,7 @@ private fun FeatureEnginePage() {
                                     )
                                 }
                                 Text(
-                                    text = "2.96 GB / 4.00 GB · 16 线程 · 剩余 17 秒",
+                                    text = "2.96 GB / 4.00 GB · 32 线程 · 剩余 17 秒",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

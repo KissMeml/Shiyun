@@ -9,15 +9,16 @@
 
 | 平台 | 技术栈 | GitHub Actions 产物 |
 |---|---|---|
-| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL 0.6.3 | arm64-v8a 单包（固定发布签名） |
-| Windows 10/11 x64 | Go / MyGo / TurboDL 0.6.3 | `Shiyun-<版本>-x64-Setup.exe` 安装版 + `Shiyun-<版本>-windows-x64-portable.zip` 便携版 |
-| iOS 15+ | SwiftUI + Go 解析核心（gomobile） | `Shiyun-<版本>-unsigned.ipa`（**未签名**，用个人证书自签安装） |
+| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL 0.6.3 | `Shiyun-<版本>-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名） |
+| Windows 10/11 x64 | Go / MyGo / TurboDL 0.6.3 | `Shiyun-<版本>-Windows-x64-Setup.exe` 安装版 + `Shiyun-<版本>-Windows-x64-portable.zip` 便携版 |
+| iOS 15+ | SwiftUI + Go 解析核心（gomobile） | `Shiyun-<版本>-iOS-unsigned.ipa`（**未签名**，用个人证书自签安装） |
 
 三端构建统一在 `.github/workflows/build.yml` 完成，推送 `main`、Pull Request 或手动 `workflow_dispatch` 均可触发。本地没有 Android SDK / macOS 也不影响出包。
 
 ## 支持能力
 
 - **解析核心**：Windows 与 iOS 共用 Go 解析器（17 个网盘、视频平台、GitHub、直链、磁力/口令识别），Android 使用 Kotlin `core` 模块；各端都支持粘贴分享文本、提取码、目录浏览与多账号/多 Cookie。iOS 支持 WKWebView 网页登录自动提取 Cookie/Token（夸克、UC、百度、139、115、123、阿里、天翼、微云、沃盘、城通、PikPak）、账号密码直登（小飞机、蓝奏优享、蓝奏云、光鸭、123、迅雷，迅雷可走短信验证码）以及解析页相机扫码 / 相册图片识别二维码填入链接并自动开始解析。
+- **下载加速**：Android 默认全局并发提升到 32 线程（夸克/123/139/天翼/微云/沃盘等默认吃满 32；百度/迅雷等风控严格网盘保留安全封顶并支持在「分网盘并发」中手动调节）。
 - **Android UI**：基于 MiuiX 0.9.5（HyperOS 风格组件 + 默认浅/深配色）、KSU 同款液态玻璃悬浮底部栏与拾云开屏动画。
 - **iOS 网盘**：新增「网盘」Tab，登录后可直接进入个人网盘根目录、逐级浏览文件夹、搜索文件并点击下载（支持夸克、UC、迅雷、百度、123、139、115、阿里、天翼、微云、沃盘、城通、光鸭、蓝奏、PikPak）。
 - **Android / Windows 下载**：内置 TurboDL 0.6.3 C++20 原生引擎（HTTP/1.1/2/3、FTP/SFTP、HLS/DASH、BT/磁力），按偏移直写、断点续传与 SHA-256 校验；Android 可选 Gopeed 内核。
@@ -35,7 +36,7 @@
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.1-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.2-iOS-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

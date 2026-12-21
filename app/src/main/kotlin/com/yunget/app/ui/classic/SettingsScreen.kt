@@ -2155,7 +2155,7 @@ internal fun ClassicSettingsPreview() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SectionLabel(tr("下载", "Downloads"))
-        SettingsItem(Icons.Outlined.Tune, tr("最大下载线程数", "Max download threads"), tr("按实际吞吐自动调整", "Auto-adjust by measured throughput"), {}, valueText = tr("16 条连接", "16 connections"))
+        SettingsItem(Icons.Outlined.Tune, tr("最大下载线程数", "Max download threads"), tr("按实际吞吐自动调整", "Auto-adjust by measured throughput"), {}, valueText = tr("32 条连接", "32 connections"))
         SettingsItem(Icons.Outlined.FolderOpen, tr("下载保存目录", "Download folder"), tr("新任务的保存位置", "Save location for new tasks"), {}, valueText = "Download")
         SettingsItem(Icons.Outlined.Layers, tr("最大同时下载任务数", "Max concurrent downloads"), tr("限制同时运行的任务", "Limit tasks running at once"), {}, valueText = tr("3 个任务", "3 tasks"))
         SettingsItem(Icons.Outlined.Speed, tr("下载速度限制", "Download speed limit"), tr("所有任务的总速度上限", "Total speed limit for all tasks"), {}, valueText = tr("不限速", "Unlimited"))

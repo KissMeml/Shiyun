@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag to update
         required: false
-        default: v1.0.1
+        default: v1.0.2
 permissions:
   contents: write
   actions: read
@@ -28,9 +28,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK="$(find dist -name '*.apk' -print -quit)"
-          IPA="$(find dist -name '*-unsigned.ipa' -print -quit)"
-          ZIP="$(find dist -name '*-windows-x64-portable.zip' -print -quit)"
-          SETUP="$(find dist -name '*-x64-Setup.exe' -print -quit)"
+          IPA="$(find dist -name '*-iOS-unsigned.ipa' -print -quit)"
+          ZIP="$(find dist -name '*-Windows-x64-portable.zip' -print -quit)"
+          SETUP="$(find dist -name '*-Windows-x64-Setup.exe' -print -quit)"
           test -n "$APK" && test -n "$IPA" && test -n "$ZIP" && test -n "$SETUP"
           gh release view "${{ inputs.tag }}" -R "${{ github.repository }}" >/dev/null 2>&1 \
             || gh release create "${{ inputs.tag }}" --title "拾云 Shiyun ${{ inputs.tag }}" --notes "CI build" -R "${{ github.repository }}"

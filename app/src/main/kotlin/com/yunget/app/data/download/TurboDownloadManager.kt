@@ -120,7 +120,7 @@ private const val AUTO_DOH_SENTINEL = "auto://best"
 class TurboDownloadManager(
     private val context: Context,
     private val dao: DownloadTaskDao,
-    /** 下载线程数提供者（设置页动态生效），默认 16 */
+    /** 下载线程数提供者（设置页动态生效），默认 32 */
     private val threadProvider: () -> Int = { 16 },
     /** 自定义下载保存目录提供者（SAF tree Uri，可空）；null 时保存到系统默认 Download */
     private val saveDirProvider: () -> String? = { null },

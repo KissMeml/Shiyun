@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.1 正式版更新条目列表（三端修复、二维码、iOS 网盘浏览与 Android 自动更新说明）。
+ * 构建 1.0.2 正式版更新条目列表（下载并发优化、统一三端附件命名与 1.0.1 修复汇总）。
  */
 internal fun buildV100WhatsNewItems(
     onDismiss: () -> Unit,
@@ -76,8 +76,8 @@ internal fun buildV100WhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.1 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.1；iOS 新增网盘 Tab 浏览与支持开发页，三端替换新的微信/支付宝赞赏码。",
+        title = "三端 1.0.2 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.2；Android 默认并发提升到 32 线程，Release 附件统一使用 Shiyun-版本-平台 命名。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

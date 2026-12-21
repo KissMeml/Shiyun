@@ -14,7 +14,7 @@ class SettingsRepository(context: Context) {
         .getSharedPreferences("yunget_settings", Context.MODE_PRIVATE)
 
     /**
-     * 下载线程数（分片并发上限；引擎慢启动在 [4, 该值] 间动态爬升）。默认 16。
+     * 下载线程数（分片并发上限；引擎慢启动在 [4, 该值] 间动态爬升）。默认 32。
      *
      * 原生 HTTP 支持 512，兼容下载器保留 256 上限。
      * 以前这里卡在 128，白白少用一半（上游 YunX 也早已开放到更高）。
@@ -597,7 +597,7 @@ class SettingsRepository(context: Context) {
         }
 
     companion object {
-        const val DEFAULT_DOWNLOAD_THREADS = 16
+        const val DEFAULT_DOWNLOAD_THREADS = 32
 
         /**
          * 512 档只用于原生 HTTP。兼容下载器保留 256 上限。
