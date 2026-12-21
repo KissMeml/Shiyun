@@ -62,12 +62,12 @@ import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.yunget.app.ui.miuix.Surface
+import com.yunget.app.ui.miuix.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -95,13 +95,13 @@ import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.theme.spatialDefault
 import com.yunget.app.ui.theme.spatialFast
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.yunget.app.ui.miuix.AlertDialog
+import com.yunget.app.ui.miuix.Button
+import com.yunget.app.ui.miuix.Card
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.IconButton
+import com.yunget.app.ui.miuix.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
+import com.yunget.app.ui.miuix.TextButton
 import androidx.compose.material3.TopAppBar
 
 /** 「自定义分类」虚拟选项标识（不参与持久化，仅用于弹窗交互） */

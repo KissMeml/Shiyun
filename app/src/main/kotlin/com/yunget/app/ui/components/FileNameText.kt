@@ -23,7 +23,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.focusable
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
+import com.yunget.app.ui.miuix.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

@@ -45,10 +45,10 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.yunget.app.ui.miuix.Surface
+import com.yunget.app.ui.miuix.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,7 +66,7 @@ import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.items.CustomFabMenu
 import com.yunget.app.ui.items.FabMenuItem
 import com.yunget.app.ui.theme.ComposeEmptyActivityTheme
-import androidx.compose.material3.Card
+import com.yunget.app.ui.miuix.Card
 
 /**
  * 崩溃界面（运行在独立进程 :crash）：

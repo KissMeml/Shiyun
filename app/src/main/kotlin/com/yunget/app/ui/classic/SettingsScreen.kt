@@ -69,10 +69,10 @@ import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import com.yunget.app.ui.miuix.HorizontalDivider
+import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.yunget.app.ui.miuix.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -110,13 +110,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.yunget.app.ui.miuix.AlertDialog
+import com.yunget.app.ui.miuix.Button
+import com.yunget.app.ui.miuix.Card
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.TextButton
+import com.yunget.app.ui.miuix.RadioButton
+import com.yunget.app.ui.miuix.Switch
+import com.yunget.app.ui.miuix.TextButton
 
 /**
  * 「自动 DNS」在设置里的哨兵值。

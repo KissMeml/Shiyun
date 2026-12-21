@@ -33,12 +33,12 @@ import com.yunget.app.data.db.XunleiAccountEntity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.yunget.app.ui.miuix.AlertDialog
+import com.yunget.app.ui.miuix.Button
+import com.yunget.app.ui.miuix.Card
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
+import com.yunget.app.ui.miuix.Surface
+import com.yunget.app.ui.miuix.TextButton
 
 /**
  * 已登录迅雷账号的底部弹窗：昵称、设备号、登录时间 + 退出登录（二次确认）。

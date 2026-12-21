@@ -38,9 +38,9 @@ import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.yunget.app.ui.miuix.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -56,9 +56,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yunget.app.data.db.BookmarkEntity
 import com.yunget.app.ui.viewmodel.BookmarkViewModel
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.TextButton
+import com.yunget.app.ui.miuix.AlertDialog
+import com.yunget.app.ui.miuix.Card
+import com.yunget.app.ui.miuix.TextButton
 
 /**
  * 主页快捷方式区块：展示已「添加到主页」的收藏链接，点击直接解析，长按确认后从主页移除。

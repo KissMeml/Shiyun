@@ -18,10 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.Icon
+import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.yunget.app.ui.miuix.Surface
+import com.yunget.app.ui.miuix.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,8 +34,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.yunget.app.data.update.UpdateChecker
 import com.yunget.app.ui.components.ShiyunLoading
-import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
+import com.yunget.app.ui.miuix.Button
+import com.yunget.app.ui.miuix.TextButton
 
 /**
  * 发现新版本弹窗。
