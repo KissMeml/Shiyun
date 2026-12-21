@@ -32,6 +32,10 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Tune
 import com.yunget.app.ui.miuix.LargeTopAppBar
 import com.yunget.app.ui.miuix.TopAppBar
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -1422,10 +1426,8 @@ fun MainScreen(
                 // 竖屏由 Scaffold 提供主题背景；横屏手动布局需显式设置，否则露出窗口默认白色
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            if (settingsFullscreen) {
-                Box(modifier = Modifier.fillMaxSize()) { tabContent() }
-            } else {
-                Row(modifier = Modifier.fillMaxSize()) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (!settingsFullscreen) {
                     MainNavigationRail(
                         currentTab = currentTab,
                         onTabSelected = {
@@ -1433,20 +1435,20 @@ fun MainScreen(
                             currentTab = it
                         }
                     )
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxSize()
-                    ) {
+                }
+                Column(
+                    modifier = if (settingsFullscreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxSize()
+                ) {
+                    if (!settingsFullscreen) {
                         topBarContent()
                         policyBannerContent()
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                        ) {
-                            tabContent()
-                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        tabContent()
                     }
                 }
             }
@@ -1457,25 +1459,13 @@ fun MainScreen(
             )
         }
     } else {
-        // 竖屏：Scaffold + 底部导航栏；设置页进入独立子页时隐藏外壳，让子页自己的顶栏/内容占满全屏
-        if (settingsFullscreen) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-            ) {
-                tabContent()
-                SnackbarHost(
-                    hostState = snackbarHostState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-            }
-        } else {
-            Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                topBar = { topBarContent() },
-                bottomBar = {
+        // 竖屏：Scaffold + 底部导航栏。始终保持同一组合结构，避免切换全屏子页时重置设置页内部状态。
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = { if (!settingsFullscreen) topBarContent() },
+            bottomBar = {
+                if (!settingsFullscreen) {
                     MainBottomBar(
                         currentTab = currentTab,
                         onTabSelected = {
@@ -1485,26 +1475,31 @@ fun MainScreen(
                         backdrop = liquidBottomBackdrop,
                     )
                 }
-            ) { innerPadding ->
-                Box(
+            },
+            contentWindowInsets = if (settingsFullscreen) {
+                WindowInsets(0, 0, 0, 0)
+            } else {
+                WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(liquidBottomBackdrop)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .layerBackdrop(liquidBottomBackdrop)
-                        .background(MaterialTheme.colorScheme.background)
+                        .padding(innerPadding)
                 ) {
-                    Column(
+                    if (!settingsFullscreen) policyBannerContent()
+                    Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
+                            .weight(1f)
+                            .fillMaxWidth()
                     ) {
-                        policyBannerContent()
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                        ) {
-                            tabContent()
-                        }
+                        tabContent()
                     }
                 }
             }
