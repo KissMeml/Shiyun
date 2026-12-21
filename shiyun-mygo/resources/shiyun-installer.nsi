@@ -61,7 +61,8 @@ Section "Shiyun (required)" SecMain
   SetOverwrite on
   File "${DIST_DIR}\${APP_EXE}"
   File "${DIST_DIR}\*.dll"
-  File /r "${DIST_DIR}\resources\*.*"
+  SetOutPath "$INSTDIR\resources"
+  File "${DIST_DIR}\resources\*.*"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
 

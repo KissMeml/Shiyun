@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.6 正式版更新条目列表（修复 Windows 图标嵌入与三端版本同步）。
+ * 构建 1.0.7 正式版更新条目列表（修复 Windows 安装器图标资源目录与三端版本同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -71,13 +71,13 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "修复 Windows 版图标",
-        description = "Windows 可执行文件现已嵌入应用图标、清单与版本资源，资源管理器、标题栏和任务栏不再显示空白默认图标。",
+        title = "修复 Windows 快捷方式图标",
+        description = "Windows 安装器现在把图标与界面资源释放到 resources 目录，桌面和开始菜单快捷方式、卸载项与托盘图标不再显示空白。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.6 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.6；Windows 构建增加 PE 图标与版本资源校验。",
+        title = "三端 1.0.7 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.7；Windows 可执行文件继续内嵌图标、清单与版本资源。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
