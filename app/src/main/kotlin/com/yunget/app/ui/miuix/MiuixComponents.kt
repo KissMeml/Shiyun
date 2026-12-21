@@ -537,28 +537,34 @@ fun OutlinedTextField(
         borderColor = if (isError) scheme.error else scheme.primary,
     )
     val hintColor = if (isError) scheme.error else scheme.onBackgroundVariant
+    val inputColor = if (enabled) scheme.onSurfaceContainer else scheme.disabledOnSurface
     val hint = placeholder ?: label
     val fieldBody: @Composable () -> Unit = {
         Box(modifier = Modifier.fillMaxWidth()) {
-            MiuTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                colors = fieldColors,
-                label = "",
-                enabled = enabled,
-                readOnly = readOnly,
-                textStyle = textStyle,
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                leadingIcon = leadingIcon,
-                trailingIcon = trailingIcon,
-                singleLine = singleLine,
-                maxLines = maxLines,
-                minLines = minLines,
-                visualTransformation = visualTransformation,
-                interactionSource = source,
-            )
+            CompositionLocalProvider(
+                LocalContentColor provides inputColor,
+                MiuixLocalContentColor provides inputColor,
+            ) {
+                MiuTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors,
+                    label = "",
+                    enabled = enabled,
+                    readOnly = readOnly,
+                    textStyle = textStyle,
+                    keyboardOptions = keyboardOptions,
+                    keyboardActions = keyboardActions,
+                    leadingIcon = leadingIcon,
+                    trailingIcon = trailingIcon,
+                    singleLine = singleLine,
+                    maxLines = maxLines,
+                    minLines = minLines,
+                    visualTransformation = visualTransformation,
+                    interactionSource = source,
+                )
+            }
             if (value.isEmpty() && hint != null) {
                 val startPad = 16.dp + if (leadingIcon != null) 48.dp else 0.dp
                 val endPad = 16.dp + if (trailingIcon != null) 48.dp else 0.dp
