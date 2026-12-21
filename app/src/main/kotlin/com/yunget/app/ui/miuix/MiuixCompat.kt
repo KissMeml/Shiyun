@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yunget.app.ui.i18n.ShiyunI18n
 import top.yukonga.miuix.kmp.basic.Badge as MiuBadge
+import top.yukonga.miuix.kmp.basic.NavigationBar as MiuNavigationBar
 import top.yukonga.miuix.kmp.basic.BadgedBox as MiuBadgedBox
 import top.yukonga.miuix.kmp.basic.Button as MiuButton
 import top.yukonga.miuix.kmp.basic.ButtonColors as MiuButtonColors
@@ -310,7 +313,6 @@ object ButtonDefaults {
     val TextButtonContentPadding: PaddingValues get() = M3ButtonDefaults.TextButtonContentPadding
     val shape: Shape @Composable get() = M3ButtonDefaults.shape
     val textShape: Shape @Composable get() = M3ButtonDefaults.textShape
-    val filledShape: Shape @Composable get() = M3ButtonDefaults.filledShape
     val outlinedShape: Shape @Composable get() = M3ButtonDefaults.outlinedShape
     val filledTonalShape: Shape @Composable get() = M3ButtonDefaults.filledTonalShape
 
@@ -1020,3 +1022,68 @@ fun PullToRefreshBox(
 
 @Composable
 fun rememberPullToRefreshState(): Any = remember { Any() }
+
+
+// ---------------------------------------------------------------------------
+// Navigation bar (developer page etc.)
+// ---------------------------------------------------------------------------
+
+@Composable
+fun NavigationBar(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.background,
+    contentColor: Color = MaterialTheme.colorScheme.onBackground,
+    tonalElevation: Dp = 0.dp,
+    content: @Composable RowScope.() -> Unit,
+) {
+    MiuNavigationBar(
+        modifier = modifier,
+        color = containerColor,
+        showDivider = false,
+        defaultWindowInsetsPadding = true,
+        content = content,
+    )
+}
+
+@Composable
+fun RowScope.NavigationBarItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: @Composable (() -> Unit)? = null,
+    alwaysShowLabel: Boolean = true,
+    colors: Any? = null,
+) {
+    val fg = if (selected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onBackgroundVariant
+    Column(
+        modifier = modifier
+            .weight(1f)
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                enabled = enabled,
+                role = Role.Tab,
+            )
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CompositionLocalProvider(
+            M3LocalContentColor provides fg,
+            MiuixLocalContentColor provides fg,
+        ) {
+            Box(
+                modifier = Modifier
+                    .defaultMinSize(minWidth = 56.dp, minHeight = 30.dp)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) { icon() }
+            if (label != null && (alwaysShowLabel || selected)) {
+                Spacer(Modifier.height(2.dp))
+                label()
+            }
+        }
+    }
+}
