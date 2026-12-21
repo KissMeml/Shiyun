@@ -29,10 +29,10 @@ import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.yunget.app.ui.miuix.Scaffold
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect

@@ -62,17 +62,17 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.DropdownMenu
 import com.yunget.app.ui.miuix.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import com.yunget.app.ui.miuix.Scaffold
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -124,7 +124,7 @@ import com.yunget.app.ui.miuix.ModalBottomSheet
 import com.yunget.app.ui.miuix.OutlinedButton
 import com.yunget.app.ui.miuix.RadioButton
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 
 /**
  * 下载引擎页（设置 → 下载引擎）：一张卡片里上下两段，对应两套下载器（圆角图标块 + 标题 + 小标签 +

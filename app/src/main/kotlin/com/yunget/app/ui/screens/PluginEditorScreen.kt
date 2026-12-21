@@ -46,7 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.FilledTonalButton
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.yunget.app.ui.miuix.Scaffold
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -78,7 +78,7 @@ import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.ModalBottomSheet
 import com.yunget.app.ui.miuix.OutlinedButton
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 
 /**
  * 插件编辑器：写脚本、**装之前先校验**、保存/安装、以及怎么把它发布出去。

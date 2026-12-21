@@ -32,7 +32,7 @@ import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

@@ -34,12 +34,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChipDefaults
+import com.yunget.app.ui.miuix.FilterChipDefaults
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.yunget.app.ui.miuix.Scaffold
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -65,9 +65,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.FilterChip
+import com.yunget.app.ui.miuix.FilterChip
 import com.yunget.app.ui.miuix.IconButton
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 
 /**
  * 实时日志（本次日志系统升级的核心）。

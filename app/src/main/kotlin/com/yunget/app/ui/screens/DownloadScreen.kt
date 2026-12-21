@@ -82,7 +82,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.VerifiedUser
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
-import androidx.compose.material3.ButtonDefaults
+import com.yunget.app.ui.miuix.ButtonDefaults
 import com.yunget.app.ui.miuix.Checkbox
 import com.yunget.app.ui.miuix.DropdownMenu
 import com.yunget.app.ui.miuix.DropdownMenuItem
@@ -100,7 +100,7 @@ import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1319,7 +1319,7 @@ internal fun DownloadTaskDetails(
                         Spacer(Modifier.width(6.dp))
                         Text(tr("原位换链", "Replace link"))
                     }
-                    androidx.compose.material3.OutlinedButton(
+                    com.yunget.app.ui.miuix.OutlinedButton(
                         onClick = {
                             val sanitized = com.yunget.app.data.download.DownloadFailureClassifier.sanitizedReason(
                                 task = current,

@@ -47,11 +47,11 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import com.yunget.app.ui.miuix.Button
-import androidx.compose.material3.ButtonDefaults
+import com.yunget.app.ui.miuix.ButtonDefaults
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import com.yunget.app.ui.miuix.FilterChip
 import com.yunget.app.ui.components.HomeShortcutGrid
 import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
@@ -66,7 +66,7 @@ import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -283,7 +283,7 @@ fun ResolveScreen(
                             Button(onClick = { onOpenExternalWeb(s.platform, s.url) }) {
                                 Text(tr("打开应用内网页", "Open in-app page"))
                             }
-                            androidx.compose.material3.OutlinedButton(onClick = { viewModel.backToInput() }) {
+                            com.yunget.app.ui.miuix.OutlinedButton(onClick = { viewModel.backToInput() }) {
                                 Text(tr("返回解析输入", "Back to resolver"))
                             }
                         }
@@ -818,7 +818,7 @@ private fun ClipboardSuggestCard(
                 Spacer(modifier = Modifier.width(4.dp))
                 Button(
                     onClick = onPaste,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    colors = com.yunget.app.ui.miuix.ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
@@ -834,7 +834,7 @@ private fun ClipboardSuggestCard(
 @Composable
 internal fun ClassicResolvePreview() {
     ResolveInputContent(
-        onResolve = { _, _ -> }, scrollBehavior = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior(),
+        onResolve = { _, _ -> }, scrollBehavior = com.yunget.app.ui.miuix.TopAppBarDefaults.pinnedScrollBehavior(),
         state = ResolveUiState.Idle, link = "https://pan.quark.cn/s/preview", onLinkChange = {},
         pwd = "", onPwdChange = {}, onClearLink = {}, onClearPwd = {},
     )

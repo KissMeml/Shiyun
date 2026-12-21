@@ -18,8 +18,8 @@
 
 package com.yunget.app.ui.components
 
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.LoadingIndicator
+import com.yunget.app.ui.miuix.LinearWavyProgressIndicator
+import com.yunget.app.ui.miuix.LoadingIndicator
 import com.yunget.app.ui.miuix.CircularProgressIndicator
 import com.yunget.app.ui.miuix.LinearProgressIndicator
 import com.yunget.app.ui.miuix.Icon

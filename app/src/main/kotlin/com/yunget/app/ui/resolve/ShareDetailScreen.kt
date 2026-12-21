@@ -54,7 +54,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
@@ -65,7 +65,7 @@ import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

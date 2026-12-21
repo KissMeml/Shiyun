@@ -100,7 +100,7 @@ import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

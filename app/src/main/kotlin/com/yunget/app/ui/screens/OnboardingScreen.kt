@@ -76,7 +76,7 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.VerifiedUser
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme

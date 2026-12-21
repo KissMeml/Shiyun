@@ -66,7 +66,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.FilledTonalButton
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.Checkbox
 import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.IconButton

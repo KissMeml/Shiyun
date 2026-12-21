@@ -60,15 +60,15 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import com.yunget.app.ui.miuix.Scaffold
+import com.yunget.app.ui.miuix.SnackbarHost
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -98,11 +98,11 @@ import com.yunget.app.ui.theme.spatialFast
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.FilterChip
+import com.yunget.app.ui.miuix.FilterChip
 import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 
 /** 「自定义分类」虚拟选项标识（不参与持久化，仅用于弹窗交互） */
 private const val CUSTOM_CATEGORY = "__custom__"

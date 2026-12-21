@@ -27,7 +27,7 @@ import com.yunget.app.ui.miuix.ModalBottomSheet
 import com.yunget.app.ui.miuix.ModalBottomSheetProperties
 import com.yunget.app.ui.miuix.SheetState
 import com.yunget.app.ui.miuix.SheetValue
-import androidx.compose.material3.SnackbarHost
+import com.yunget.app.ui.miuix.SnackbarHost
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

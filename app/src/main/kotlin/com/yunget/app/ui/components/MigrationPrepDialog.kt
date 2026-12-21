@@ -34,13 +34,13 @@ import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.OutlinedButton
-import androidx.compose.material3.Scaffold
+import com.yunget.app.ui.miuix.Scaffold
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

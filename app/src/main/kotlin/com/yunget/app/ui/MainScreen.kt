@@ -30,16 +30,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.LargeTopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import com.yunget.app.ui.miuix.Scaffold
+import com.yunget.app.ui.miuix.SnackbarHost
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
+import com.yunget.app.ui.miuix.TopAppBarDefaults
+import com.yunget.app.ui.miuix.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -2498,7 +2498,7 @@ private fun VersionPolicyBlockingScreen(
     verdict: VersionPolicyVerdict,
     checkingUpgrade: Boolean,
     rechecking: Boolean,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onUpgrade: () -> Unit,
     onOpenDownloadPage: () -> Unit,
     onBackupExport: () -> Unit,
@@ -2661,7 +2661,7 @@ private fun PolicyExportAuthDialog(
 @Composable
 internal fun MainAppBar(
     tab: MainTab,
-    scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior? = null,
+    scrollBehavior: com.yunget.app.ui.miuix.TopAppBarScrollBehavior? = null,
     onBookmarks: () -> Unit = {},
     onProviderConcurrency: () -> Unit = {},
 ) {

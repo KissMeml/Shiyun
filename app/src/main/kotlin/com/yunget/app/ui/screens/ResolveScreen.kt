@@ -58,8 +58,8 @@ import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ArrowForward
 import com.yunget.app.ui.miuix.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import com.yunget.app.ui.miuix.ButtonDefaults
+import com.yunget.app.ui.miuix.FilterChip
 import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.components.HomeShortcutGrid
 import com.yunget.app.ui.components.ShiyunLoading
@@ -79,7 +79,7 @@ import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.Surface
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -382,7 +382,7 @@ fun ResolveScreen(
                             Button(onClick = { onOpenExternalWeb(s.platform, s.url) }) {
                                 Text(tr("打开应用内网页", "Open in-app web page"))
                             }
-                            androidx.compose.material3.OutlinedButton(onClick = { viewModel.backToInput() }) {
+                            com.yunget.app.ui.miuix.OutlinedButton(onClick = { viewModel.backToInput() }) {
                                 Text(tr("返回解析输入", "Back to resolver"))
                             }
                         }

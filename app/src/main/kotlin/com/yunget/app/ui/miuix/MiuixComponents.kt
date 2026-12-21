@@ -48,7 +48,6 @@ import androidx.compose.material3.IconButtonColors as M3IconButtonColors
 import androidx.compose.material3.IconButtonDefaults as M3IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButtonColors as M3RadioButtonColors
 import androidx.compose.material3.RadioButtonDefaults as M3RadioButtonDefaults
@@ -125,6 +124,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixIndication
 import androidx.compose.ui.state.ToggleableState
 
+val LocalMiuixTextStyle = staticCompositionLocalOf<TextStyle?> { null }
+
 @Composable
 fun Text(
     text: String,
@@ -143,7 +144,7 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
-    style: TextStyle = MiuixTheme.textStyles.main,
+    style: TextStyle = LocalMiuixTextStyle.current ?: MiuixTheme.textStyles.main,
 ) {
     MiuText(
         text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
@@ -172,7 +173,7 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
-    style: TextStyle = MiuixTheme.textStyles.main,
+    style: TextStyle = LocalMiuixTextStyle.current ?: MiuixTheme.textStyles.main,
 ) {
     MiuText(
         text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,

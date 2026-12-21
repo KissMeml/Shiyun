@@ -62,35 +62,35 @@ import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.yunget.app.ui.miuix.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
+import com.yunget.app.ui.miuix.AssistChip
+import com.yunget.app.ui.miuix.Badge
+import com.yunget.app.ui.miuix.BadgedBox
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.CircularProgressIndicator
 import com.yunget.app.ui.miuix.DropdownMenu
 import com.yunget.app.ui.miuix.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
+import com.yunget.app.ui.miuix.FilterChip
+import com.yunget.app.ui.miuix.FloatingActionButton
 import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import com.yunget.app.ui.miuix.NavigationBar
+import com.yunget.app.ui.miuix.NavigationBarItem
 import com.yunget.app.ui.miuix.OutlinedButton
 import com.yunget.app.ui.miuix.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import com.yunget.app.ui.miuix.Scaffold
+import com.yunget.app.ui.miuix.SnackbarHost
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -1002,7 +1002,7 @@ fun NativeDeveloperScreen(
 @Composable
 private fun DeveloperCloudflareAuthGate(
     api: NativeCommunityClient,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onBack: () -> Unit,
     onOpenWebFallback: () -> Unit,
     onAuthenticated: () -> Unit,
@@ -1626,7 +1626,7 @@ private fun DeveloperChatTab(
 @Composable
 private fun DeveloperPostComposerPage(
     api: NativeCommunityClient,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onClose: () -> Unit,
     onPublished: () -> Unit,
     onError: (Throwable) -> Unit,
@@ -1866,7 +1866,7 @@ private fun DeveloperPostDetailPage(
     comments: List<CommunityComment>,
     loadingComments: Boolean,
     voting: Boolean,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onBack: () -> Unit,
     onRefreshComments: () -> Unit,
     onVote: (String) -> Unit,
@@ -2154,7 +2154,7 @@ private fun DeveloperPostDetailPage(
 private fun DeveloperFeedbackDetailPage(
     item: CommunityFeedbackItem,
     replies: List<CommunityFeedbackReply>,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onBack: () -> Unit,
     onUpdate: (status: String?, hidden: Boolean?) -> Unit,
     onReply: (String) -> Unit,
@@ -2259,7 +2259,7 @@ private fun DeveloperFeedbackDetailPage(
 @Composable
 private fun DeveloperAnnouncementEditorPage(
     initial: AdminAnnouncementItem?,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onClose: () -> Unit,
     onSave: (id: String?, title: String, body: String, date: String, pinned: Boolean, important: Boolean, published: Boolean) -> Unit,
 ) {
@@ -2319,7 +2319,7 @@ private fun DeveloperAnnouncementEditorPage(
 @Composable
 private fun DeveloperInboxPage(
     inbox: CommunityInbox?,
-    snackbarHostState: androidx.compose.material3.SnackbarHostState,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onMarkAllRead: () -> Unit,

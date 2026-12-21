@@ -23,7 +23,7 @@ import androidx.compose.material.icons.outlined.Warning
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.CircularProgressIndicator
 import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.miuix.Icon

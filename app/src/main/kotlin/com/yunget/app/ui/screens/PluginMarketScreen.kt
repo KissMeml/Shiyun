@@ -59,16 +59,16 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material3.CardDefaults
+import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.DropdownMenu
 import com.yunget.app.ui.miuix.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.yunget.app.ui.miuix.Scaffold
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -114,14 +114,14 @@ import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
 import com.yunget.app.ui.miuix.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import com.yunget.app.ui.miuix.FilterChip
 import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.ModalBottomSheet
 import com.yunget.app.ui.miuix.OutlinedButton
 import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.TextButton
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 
 /**
  * 插件市场页（设置 → 插件市场）：管源、查更新、看源里有什么、装进来。

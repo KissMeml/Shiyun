@@ -19,10 +19,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import com.yunget.app.ui.miuix.Scaffold
+import com.yunget.app.ui.miuix.SnackbarHost
 import com.yunget.app.ui.miuix.Text
-import androidx.compose.material3.TopAppBarDefaults
+import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +37,7 @@ import com.yunget.app.data.network.XunleiConstants
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.LinearProgressIndicator
-import androidx.compose.material3.TopAppBar
+import com.yunget.app.ui.miuix.TopAppBar
 
 /**
  * 迅雷验证页应用内承载（V3 · 实测修复）。

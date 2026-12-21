@@ -12,7 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
-import androidx.compose.material3.FilterChip
+import com.yunget.app.ui.miuix.FilterChip
 import com.yunget.app.ui.miuix.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Switch
