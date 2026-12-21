@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.12 正式版更新条目列表（三端打开应用自动检测更新、Android 拼块式开屏与界面优化）。
+ * 构建 1.0.13 正式版更新条目列表（Android 四拼块慢速开屏动画与自动更新提示）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -76,8 +76,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "Android KSU 风格拼接式开屏",
-        description = "启动时图标拆成 3×3 拼块从不同方向旋转滑入、依次拼合完整，随后停留并淡入主界面。",
+        title = "Android 四拼块慢速开屏",
+        description = "图标按 2×2 拆成 4 块，从四角带旋转与缩放依次滑入拼合；动画放慢到约 2.2 秒，拼接过程清晰可见。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
@@ -86,8 +86,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.12 正式版",
-        description = "iOS 保留模糊/阴影/进度刷新流畅度优化，Android 与 Windows 继续使用 TurboDL 0.7.0 内核。",
+        title = "三端 1.0.13 正式版",
+        description = "三端打开应用自动检测更新并弹窗提示；Android 与 Windows 继续使用 TurboDL 0.7.0 内核。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

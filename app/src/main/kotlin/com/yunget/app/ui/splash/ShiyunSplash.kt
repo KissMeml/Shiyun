@@ -30,12 +30,12 @@ import com.yunget.app.R
 import com.yunget.app.ui.theme.ThemeController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * KSU 风格冷启动开屏：中性底色上，把品牌图标拆成 3×3 拼块，
- * 各拼块从不同方向带着轻微旋转滑入并拼合完整，随后短暂停留并淡入主界面。
+ * KSU 风格冷启动开屏：中性底色上，把品牌图标按 2×2 分成 4 块，
+ * 4 块从四个角带着旋转与缩放依次滑入、拼成完整图标；动画刻意放慢，
+ * 让“分成 4 块 → 拼合 → 完整”过程清晰可见，随后停留并淡入主界面。
  */
 @Composable
 fun ShiyunSplashHost(
@@ -48,14 +48,17 @@ fun ShiyunSplashHost(
         AnimatedVisibility(
             visible = visible,
             enter = fadeIn(tween(80)),
-            exit = fadeOut(tween(240, easing = FastOutSlowInEasing)),
+            exit = fadeOut(tween(300, easing = FastOutSlowInEasing)),
         ) {
             ShiyunSplashScreen(onFinished = onFinished)
         }
     }
 }
 
-private val tileEase = CubicBezierEasing(0.16f, 0.9f, 0.24f, 1f)
+/** 拼块滑入曲线：全程平滑移动，避免 Too fast 的强 ease-out 让拼块瞬间到位。 */
+private val pieceEase = CubicBezierEasing(0.35f, 0.0f, 0.20f, 1f)
+
+private const val SPLASH_ASSEMBLE_MS = 1600
 
 @Composable
 private fun ShiyunSplashScreen(onFinished: () -> Unit) {
@@ -72,10 +75,14 @@ private fun ShiyunSplashScreen(onFinished: () -> Unit) {
         launch {
             assemble.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 680, easing = FastOutSlowInEasing),
+                animationSpec = tween(
+                    durationMillis = SPLASH_ASSEMBLE_MS,
+                    easing = FastOutSlowInEasing,
+                ),
             )
         }
-        delay(820)
+        // 拼合完成后留出停留时间，再淡入主界面（总时长约 2.2 秒）。
+        delay(1900)
         onFinished()
     }
 
@@ -85,71 +92,66 @@ private fun ShiyunSplashScreen(onFinished: () -> Unit) {
             .background(background),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(200.dp)) {
+        Canvas(modifier = Modifier.size(340.dp)) {
             val p = assemble.value.coerceIn(0f, 1f)
-            val grid = 3
-            val inset = 44.dp.toPx()
+            val inset = 114.dp.toPx()
             val iconSize = (size.width - inset * 2f).coerceAtLeast(1f)
-            val tileW = iconSize / grid
-            val tileH = iconSize / grid
+            val tileW = iconSize / 2f
+            val tileH = iconSize / 2f
             val dstSize = IntSize(iconSize.roundToInt(), iconSize.roundToInt())
             val dst = IntOffset(inset.roundToInt(), inset.roundToInt())
-            val maxTravel = 34.dp.toPx()
+            val maxTravel = 68.dp.toPx()
 
-            for (row in 0 until grid) {
-                for (col in 0 until grid) {
-                    val dx = col - 1
-                    val dy = row - 1
-                    val isCenter = dx == 0 && dy == 0
-                    // 外圈拼块先出发、中心块最后补上，形成明显的“拼接合拢”节奏。
-                    val ring = abs(dx) + abs(dy) // 0..2
-                    val jitter = ((row * 5 + col * 3) % 3) * 0.035f
-                    val start = (1f - ring / 2f) * 0.16f + jitter
-                    val duration = 0.68f
-                    val local = ((p - start) / duration).coerceIn(0f, 1f)
-                    val eased = tileEase.transform(local)
-                    val remain = 1f - eased
+            // 左上 → 右上 → 左下 → 右下依次出发，错峰滑入。
+            val startDelays = floatArrayOf(0.00f, 0.14f, 0.10f, 0.26f)
+            val startRotations = floatArrayOf(-28f, 28f, 24f, -24f)
+            val moveDuration = 0.62f
 
-                    val offsetX = if (isCenter) 0f else dx * maxTravel * (0.80f + 0.18f * ring)
-                    val offsetY = if (isCenter) 0f else dy * maxTravel * (0.80f + 0.18f * ring)
-                    val rotation = when {
-                        isCenter -> 22f * remain
-                        else -> ((dx * 9f) + (dy * -7f)) * remain
-                    }
-                    val scale = if (isCenter) 0.55f + 0.45f * eased else 0.78f + 0.22f * eased
-                    val alpha = (local / 0.28f).coerceIn(0f, 1f)
+            for (index in 0 until 4) {
+                val row = index / 2
+                val col = index % 2
+                val dx = if (col == 0) -1f else 1f
+                val dy = if (row == 0) -1f else 1f
 
-                    val left = inset + col * tileW
-                    val top = inset + row * tileH
-                    val center = androidx.compose.ui.geometry.Offset(
-                        x = left + tileW / 2f,
-                        y = top + tileH / 2f,
-                    )
+                val local = ((p - startDelays[index]) / moveDuration).coerceIn(0f, 1f)
+                val eased = pieceEase.transform(local)
+                val remain = 1f - eased
 
-                    withTransform({
-                        translate(left = offsetX * remain, top = offsetY * remain)
-                        rotate(degrees = rotation, pivot = center)
-                        scale(scaleX = scale, scaleY = scale, pivot = center)
-                    }) {
-                        clipRect(
-                            left = left,
-                            top = top,
-                            right = left + tileW + 0.5f,
-                            bottom = top + tileH + 0.5f,
-                        ) {
-                            drawImage(
-                                image = mark,
-                                dstOffset = dst,
-                                dstSize = dstSize,
-                                alpha = alpha,
-                            )
-                        }
+                val offsetX = dx * maxTravel * remain
+                val offsetY = dy * maxTravel * remain
+                val rotation = startRotations[index] * remain
+                val scale = 0.58f + 0.42f * eased
+
+                val left = inset + col * tileW
+                val top = inset + row * tileH
+                val center = androidx.compose.ui.geometry.Offset(
+                    x = left + tileW / 2f,
+                    y = top + tileH / 2f,
+                )
+
+                withTransform({
+                    translate(left = offsetX, top = offsetY)
+                    rotate(degrees = rotation, pivot = center)
+                    scale(scaleX = scale, scaleY = scale, pivot = center)
+                }) {
+                    clipRect(
+                        left = left,
+                        top = top,
+                        right = left + tileW + 0.5f,
+                        bottom = top + tileH + 0.5f,
+                    ) {
+                        drawImage(
+                            image = mark,
+                            dstOffset = dst,
+                            dstSize = dstSize,
+                            alpha = 1f,
+                        )
                     }
                 }
             }
 
-            // 拼合完成后叠加完整图标，盖住拼块边界可能出现的 1px 接缝。
-            val settled = ((p - 0.80f) / 0.20f).coerceIn(0f, 1f)
+            // 拼合完成后叠加完整图标，盖住 4 块之间的接缝。
+            val settled = ((p - 0.86f) / 0.14f).coerceIn(0f, 1f)
             if (settled > 0f) {
                 drawImage(
                     image = mark,
