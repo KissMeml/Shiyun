@@ -154,7 +154,7 @@ final class AppModel: ObservableObject {
             do {
                 let link = try client.resolveDownloadLink(item: item, cookies: cookies)
                 await MainActor.run {
-                    if downloads.enqueue(name: item.safeName, platform: item.provider, directURL: link.url, headers: link.headers) == nil {
+                    if downloads.enqueue(name: item.safeName, platform: item.provider, directURL: link.url, headers: link.headers, expectedSize: item.byteSize) == nil {
                         self.errorMessage = L10n.t("下载链接无效", "The download link is invalid")
                     }
                     self.preparingItemIDs.remove(item.id)

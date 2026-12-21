@@ -18,6 +18,8 @@ struct DownloadRecord: Codable, Identifiable {
     var error: String?
     var createdAt = Date()
     var taskIdentifier: Int?
+    /// 多连接分片数；旧记录没有该字段时按 1（单连接）处理。
+    var segmentCount: Int? = nil
 
     var progress: Double {
         guard totalBytes > 0 else { return state == .completed ? 1 : 0 }
@@ -28,13 +30,25 @@ struct DownloadRecord: Codable, Identifiable {
 /// URLSession based downloader for the SwiftUI client.
 /// The Go resolver supplies direct URLs and required headers; iOS handles the
 /// actual transfers with background URLSession support.
+/// Large files with known size use multiple background Range tasks in parallel.
 final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDelegate {
     static var backgroundCompletionHandler: (() -> Void)?
 
     @Published var records: [DownloadRecord] = []
 
+    private let maxSegmentConnections = 8
+    private let minSegmentSize: Int64 = 4 * 1024 * 1024
+
+    private struct TaskInfo {
+        let id: UUID
+        let segment: Int?
+    }
+
     private var session: URLSession!
     private var tasks: [Int: URLSessionDownloadTask] = [:]
+    private var taskInfos: [Int: TaskInfo] = [:]
+    private var segmentProgress: [UUID: [Int: Int64]] = [:]
+    private var merging: Set<UUID> = []
     private let fileManager = FileManager.default
 
     var downloadsDirectory: URL {
@@ -46,13 +60,29 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         return dir
     }
 
-    private var stateURL: URL {
+    private var supportDirectory: URL {
         let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let dir = support.appendingPathComponent("Shiyun", isDirectory: true)
         if !fileManager.fileExists(atPath: dir.path) {
             try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
         }
-        return dir.appendingPathComponent("downloads.json")
+        return dir
+    }
+
+    private var stateURL: URL {
+        supportDirectory.appendingPathComponent("downloads.json")
+    }
+
+    private var segmentsRoot: URL {
+        supportDirectory.appendingPathComponent("segments", isDirectory: true)
+    }
+
+    private func segmentDirectory(for id: UUID) -> URL {
+        segmentsRoot.appendingPathComponent(id.uuidString, isDirectory: true)
+    }
+
+    private func segmentURL(for id: UUID, index: Int) -> URL {
+        segmentDirectory(for: id).appendingPathComponent("seg-\(index).part")
     }
 
     override init() {
@@ -74,11 +104,26 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     }
 
     @discardableResult
-    func enqueue(name: String, platform: String, directURL: String, headers: [String: String]?) -> UUID? {
+    func enqueue(
+        name: String,
+        platform: String,
+        directURL: String,
+        headers: [String: String]?,
+        expectedSize: Int64 = 0
+    ) -> UUID? {
         guard let url = URL(string: directURL), !directURL.isEmpty else { return nil }
         let safe = uniqueFileName(sanitize(name))
         var record = DownloadRecord(name: safe, platform: platform, directURL: url.absoluteString, headers: headers)
         record.state = .queued
+        if expectedSize > 0 {
+            record.totalBytes = expectedSize
+        }
+        if expectedSize >= minSegmentSize * 2 {
+            let suggested = Int(expectedSize / minSegmentSize)
+            record.segmentCount = max(2, min(maxSegmentConnections, suggested))
+        } else {
+            record.segmentCount = 1
+        }
         records.insert(record, at: 0)
         persist()
         startTask(id: record.id)
@@ -87,28 +132,30 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
 
     func pause(_ id: UUID) {
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
-        if let task = tasks[records[index].taskIdentifier ?? -1] {
+        for task in downloadTasks(for: id) {
             task.suspend()
-            records[index].state = .paused
-            persist()
         }
+        records[index].state = .paused
+        persist()
     }
 
     func resume(_ id: UUID) {
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
-        let record = records[index]
-        if record.state == .completed { return }
-        if record.state == .paused, let task = tasks[record.taskIdentifier ?? -1] {
-            task.resume()
+        if records[index].state == .completed { return }
+        if records[index].state == .paused, !downloadTasks(for: id).isEmpty {
+            for task in downloadTasks(for: id) {
+                task.resume()
+            }
             records[index].state = .running
             persist()
             return
         }
-        if record.state == .failed || record.state == .queued || record.state == .paused {
+        if records[index].state == .failed || records[index].state == .queued || records[index].state == .paused {
+            cancelTasks(for: id, removeSegments: true)
             records[index].state = .queued
             records[index].error = nil
             records[index].receivedBytes = 0
-            records[index].totalBytes = 0
+            records[index].taskIdentifier = nil
             persist()
             startTask(id: id)
         }
@@ -116,25 +163,18 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
 
     func retry(_ id: UUID) {
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
-        if let task = tasks[records[index].taskIdentifier ?? -1] {
-            task.cancel()
-            tasks.removeValue(forKey: records[index].taskIdentifier ?? -1)
-        }
+        cancelTasks(for: id, removeSegments: true)
         records[index].state = .queued
         records[index].error = nil
         records[index].receivedBytes = 0
-        records[index].totalBytes = 0
         records[index].taskIdentifier = nil
         persist()
         startTask(id: id)
     }
 
     func remove(_ id: UUID) {
+        cancelTasks(for: id, removeSegments: true)
         if let index = records.firstIndex(where: { $0.id == id }) {
-            if let task = tasks[records[index].taskIdentifier ?? -1] {
-                task.cancel()
-                tasks.removeValue(forKey: records[index].taskIdentifier ?? -1)
-            }
             records.remove(at: index)
             persist()
         }
@@ -142,19 +182,110 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
 
     // MARK: - Private
 
-    private func startTask(id: UUID) {
-        guard let index = records.firstIndex(where: { $0.id == id }),
-              let url = URL(string: records[index].directURL) else { return }
+    private func makeRequest(url: URL, headers: [String: String]?) -> URLRequest {
         var request = URLRequest(url: url)
-        records[index].headers?.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        headers?.forEach { request.setValue($1, forHTTPHeaderField: $0) }
         if request.value(forHTTPHeaderField: "User-Agent") == nil {
             request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
         }
+        return request
+    }
+
+    private func taskDescription(for id: UUID, segment: Int?) -> String {
+        if let segment {
+            return "\(id.uuidString)|seg:\(segment)"
+        }
+        return id.uuidString
+    }
+
+    private func taskInfo(from description: String?) -> TaskInfo? {
+        guard let description, !description.isEmpty else { return nil }
+        let parts = description.split(separator: "|", maxSplits: 1).map(String.init)
+        guard let uuid = UUID(uuidString: parts[0]) else { return nil }
+        var segment: Int?
+        if parts.count > 1, parts[1].hasPrefix("seg:"), let value = Int(parts[1].dropFirst(4)) {
+            segment = value
+        }
+        return TaskInfo(id: uuid, segment: segment)
+    }
+
+    private func info(for task: URLSessionTask) -> TaskInfo? {
+        taskInfo(from: task.taskDescription) ?? taskInfos[task.taskIdentifier]
+    }
+
+    private func downloadTasks(for id: UUID) -> [URLSessionDownloadTask] {
+        tasks.compactMap { key, task in
+            let taskId = info(for: task)?.id ?? taskInfo(from: task.taskDescription)?.id
+            return taskId == id ? task : nil
+        }
+    }
+
+    private func fileSize(at url: URL) -> Int64 {
+        guard let attrs = try? fileManager.attributesOfItem(atPath: url.path) else { return 0 }
+        return (attrs[.size] as? NSNumber)?.int64Value ?? 0
+    }
+
+    private func cancelTasks(for id: UUID, removeSegments: Bool) {
+        let matches = tasks.filter { key, task in
+            let taskId = info(for: task)?.id ?? taskInfo(from: task.taskDescription)?.id
+            return taskId == id
+        }
+        for (key, task) in matches {
+            task.cancel()
+            tasks.removeValue(forKey: key)
+            taskInfos.removeValue(forKey: key)
+        }
+        segmentProgress.removeValue(forKey: id)
+        merging.remove(id)
+        if removeSegments {
+            try? fileManager.removeItem(at: segmentDirectory(for: id))
+        }
+    }
+
+    private func startTask(id: UUID) {
+        guard let index = records.firstIndex(where: { $0.id == id }),
+              let url = URL(string: records[index].directURL) else { return }
+        let record = records[index]
+        let segmentCount = max(1, record.segmentCount ?? 1)
+        let base = makeRequest(url: url, headers: record.headers)
+
+        if segmentCount > 1 && record.totalBytes >= minSegmentSize * 2 {
+            let dir = segmentDirectory(for: id)
+            try? fileManager.removeItem(at: dir)
+            try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+            segmentProgress[id] = [:]
+            records[index].receivedBytes = 0
+            records[index].state = .running
+            let total = record.totalBytes
+            let chunk = total / Int64(segmentCount)
+            for seg in 0..<segmentCount {
+                let start = Int64(seg) * chunk
+                let end = seg == segmentCount - 1 ? total - 1 : start + chunk - 1
+                var request = base
+                request.setValue("bytes=\(start)-\(end)", forHTTPHeaderField: "Range")
+                let task = session.downloadTask(with: request)
+                task.taskDescription = taskDescription(for: id, segment: seg)
+                tasks[task.taskIdentifier] = task
+                taskInfos[task.taskIdentifier] = TaskInfo(id: id, segment: seg)
+                segmentProgress[id, default: [:]][seg] = 0
+                if records[index].taskIdentifier == nil {
+                    records[index].taskIdentifier = task.taskIdentifier
+                }
+                task.resume()
+            }
+            persist()
+            return
+        }
+
+        var request = base
+        request.setValue(nil, forHTTPHeaderField: "Range")
         let task = session.downloadTask(with: request)
-        task.taskDescription = id.uuidString
+        task.taskDescription = taskDescription(for: id, segment: nil)
         tasks[task.taskIdentifier] = task
+        taskInfos[task.taskIdentifier] = TaskInfo(id: id, segment: nil)
         records[index].taskIdentifier = task.taskIdentifier
         records[index].state = .running
+        segmentProgress.removeValue(forKey: id)
         persist()
         task.resume()
     }
@@ -163,21 +294,36 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         session.getAllTasks { [weak self] active in
             DispatchQueue.main.async {
                 guard let self else { return }
-                var alive = Set<Int>()
                 for task in active {
-                    alive.insert(task.taskIdentifier)
-                    if let desc = task.taskDescription, let uuid = UUID(uuidString: desc),
-                       let index = self.records.firstIndex(where: { $0.id == uuid }),
-                       let downloadTask = task as? URLSessionDownloadTask {
-                        self.tasks[task.taskIdentifier] = downloadTask
-                        self.records[index].taskIdentifier = task.taskIdentifier
-                        self.records[index].state = .running
+                    guard let info = self.taskInfo(from: task.taskDescription),
+                          let downloadTask = task as? URLSessionDownloadTask,
+                          let index = self.records.firstIndex(where: { $0.id == info.id }) else { continue }
+                    self.tasks[task.taskIdentifier] = downloadTask
+                    self.taskInfos[task.taskIdentifier] = info
+                    self.records[index].state = .running
+                    if let seg = info.segment {
+                        let existing = self.fileSize(at: self.segmentURL(for: info.id, index: seg))
+                        self.segmentProgress[info.id, default: [:]][seg] = existing
                     }
                 }
                 for index in self.records.indices where self.records[index].state == .running || self.records[index].state == .queued {
-                    if let tid = self.records[index].taskIdentifier, alive.contains(tid) { continue }
-                    self.records[index].state = .failed
-                    self.records[index].error = L10n.t("应用重启后任务中断，可点击重试", "Interrupted after app restart; tap Retry")
+                    let id = self.records[index].id
+                    let expected = max(1, self.records[index].segmentCount ?? 1)
+                    let activeTasks = self.downloadTasks(for: id)
+                    if activeTasks.isEmpty || (expected > 1 && activeTasks.count < expected) {
+                        if expected > 1 {
+                            let finished = (0..<expected).filter {
+                                self.fileManager.fileExists(atPath: self.segmentURL(for: id, index: $0).path)
+                            }.count
+                            if finished == expected {
+                                let snapshot = index
+                                self.finishSegmented(id: id, index: snapshot)
+                                continue
+                            }
+                        }
+                        self.records[index].state = .failed
+                        self.records[index].error = L10n.t("应用重启后任务中断，可点击重试", "Interrupted after app restart; tap Retry")
+                    }
                 }
                 self.persist()
             }
@@ -185,10 +331,8 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     }
 
     private func index(for task: URLSessionTask) -> Int? {
-        if let desc = task.taskDescription, let uuid = UUID(uuidString: desc) {
-            return records.firstIndex { $0.id == uuid }
-        }
-        return records.firstIndex { $0.taskIdentifier == task.taskIdentifier }
+        guard let info = info(for: task) else { return nil }
+        return records.firstIndex { $0.id == info.id }
     }
 
     private func sanitize(_ name: String) -> String {
@@ -228,24 +372,127 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         records = list
     }
 
+    private func finishSegmented(id: UUID, index: Int) {
+        guard !merging.contains(id) else { return }
+        merging.insert(id)
+        let expectedSegments = max(1, records[index].segmentCount ?? 1)
+        let destinationName = uniqueFileName(records[index].destinationName ?? records[index].name)
+        let destination = downloadsDirectory.appendingPathComponent(destinationName)
+        let snapshotTotal = records[index].totalBytes
+        let dir = segmentDirectory(for: id)
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                if self.fileManager.fileExists(atPath: destination.path) {
+                    try self.fileManager.removeItem(at: destination)
+                }
+                guard self.fileManager.createFile(atPath: destination.path, contents: nil) else {
+                    throw NSError(domain: "Shiyun.Download", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法创建目标文件"])
+                }
+                let output = try FileHandle(forWritingTo: destination)
+                defer { try? output.close() }
+                for seg in 0..<expectedSegments {
+                    let input = try FileHandle(forReadingFrom: self.segmentURL(for: id, index: seg))
+                    defer { try? input.close() }
+                    while true {
+                        let data = try input.read(upToCount: 256 * 1024) ?? Data()
+                        if data.isEmpty { break }
+                        try output.write(contentsOf: data)
+                    }
+                }
+                let size = self.fileSize(at: destination)
+                if size <= 0 && snapshotTotal > 0 { throw NSError(domain: "Shiyun.Download", code: 2, userInfo: [NSLocalizedDescriptionKey: "合并后文件为空"]) }
+                try? self.fileManager.removeItem(at: dir)
+                DispatchQueue.main.async {
+                    self.merging.remove(id)
+                    if let idx = self.records.firstIndex(where: { $0.id == id }) {
+                        self.records[idx].destinationName = destinationName
+                        self.records[idx].state = .completed
+                        self.records[idx].receivedBytes = size
+                        self.records[idx].totalBytes = size > 0 ? size : snapshotTotal
+                        self.records[idx].error = nil
+                        self.persist()
+                    }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.merging.remove(id)
+                    if let idx = self.records.firstIndex(where: { $0.id == id }) {
+                        self.records[idx].state = .failed
+                        self.records[idx].error = error.localizedDescription
+                        self.persist()
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - URLSessionDownloadDelegate
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        guard let index = index(for: downloadTask) else { return }
-        records[index].receivedBytes = totalBytesWritten
-        if totalBytesExpectedToWrite > 0 {
-            records[index].totalBytes = totalBytesExpectedToWrite
+        guard let info = info(for: downloadTask), let index = records.firstIndex(where: { $0.id == info.id }) else { return }
+        if let seg = info.segment {
+            segmentProgress[info.id, default: [:]][seg] = totalBytesWritten
+            let done = segmentProgress[info.id]?.values.reduce(0, +) ?? totalBytesWritten
+            records[index].receivedBytes = min(records[index].totalBytes, done)
+        } else {
+            records[index].receivedBytes = totalBytesWritten
+            if totalBytesExpectedToWrite > 0 {
+                records[index].totalBytes = totalBytesExpectedToWrite
+            }
         }
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        guard let index = index(for: downloadTask) else { return }
+        guard let info = info(for: downloadTask), let index = records.firstIndex(where: { $0.id == info.id }) else { return }
         if let http = downloadTask.response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             records[index].state = .failed
             records[index].error = "HTTP \(http.statusCode)"
             persist()
             return
         }
+        if let seg = info.segment {
+            let expectedSegments = max(1, records[index].segmentCount ?? 1)
+            if let http = downloadTask.response as? HTTPURLResponse, http.statusCode == 200, expectedSegments > 1 {
+                // 服务器忽略 Range 返回了完整文件：回退单连接重新下载，避免拼接出损坏文件。
+                let id = info.id
+                cancelTasks(for: id, removeSegments: true)
+                records[index].segmentCount = 1
+                records[index].receivedBytes = 0
+                records[index].totalBytes = 0
+                records[index].state = .queued
+                records[index].taskIdentifier = nil
+                persist()
+                startTask(id: id)
+                return
+            }
+            let dir = segmentDirectory(for: info.id)
+            do {
+                try fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+                let destination = segmentURL(for: info.id, index: seg)
+                if fileManager.fileExists(atPath: destination.path) {
+                    try fileManager.removeItem(at: destination)
+                }
+                try fileManager.moveItem(at: location, to: destination)
+                let size = fileSize(at: destination)
+                segmentProgress[info.id, default: [:]][seg] = size
+                let done = segmentProgress[info.id]?.values.reduce(0, +) ?? size
+                records[index].receivedBytes = min(records[index].totalBytes, done)
+                let completed = (0..<expectedSegments).filter {
+                    fileManager.fileExists(atPath: segmentURL(for: info.id, index: $0).path)
+                }.count
+                if completed == expectedSegments {
+                    finishSegmented(id: info.id, index: index)
+                } else {
+                    persist()
+                }
+            } catch {
+                records[index].state = .failed
+                records[index].error = error.localizedDescription
+                persist()
+            }
+            return
+        }
+
         let name = uniqueFileName(records[index].destinationName ?? records[index].name)
         let destination = downloadsDirectory.appendingPathComponent(name)
         do {
@@ -266,13 +513,15 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard let index = index(for: task) else { return }
+        guard let info = info(for: task), let index = records.firstIndex(where: { $0.id == info.id }) else { return }
         if let error {
             let nsError = error as NSError
             if records[index].state == .paused && nsError.code == NSURLErrorCancelled {
                 return
             }
-            if records[index].state == .completed { return }
+            if records[index].state == .completed || records[index].state == .failed {
+                return
+            }
             records[index].state = .failed
             records[index].error = error.localizedDescription
             persist()

@@ -77,7 +77,7 @@ internal fun buildV100WhatsNewItems(
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
         title = "三端 1.0.2 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.2；Android 默认并发提升到 32 线程，Release 附件统一使用 Shiyun-版本-平台 命名。",
+        description = "Android、iOS、Windows 同步升级到 1.0.2；Android 默认并发提升到 32 线程，iOS 新增最多 8 路分片并发下载，Release 附件统一使用 Shiyun-版本-平台 命名。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
