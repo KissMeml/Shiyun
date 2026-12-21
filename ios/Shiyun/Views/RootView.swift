@@ -27,6 +27,7 @@ private enum MainTab: Int, CaseIterable, Hashable {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: MainTab = .resolve
     @State private var visitedTabs: Set<MainTab> = [.resolve]
 
@@ -49,6 +50,30 @@ struct RootView: View {
         }
         .onChange(of: selectedTab) { tab in
             visitedTabs.insert(tab)
+        }
+        .task {
+            model.checkForUpdateIfNeeded()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                model.checkForUpdateIfNeeded()
+            }
+        }
+        .alert(item: $model.availableUpdate) { update in
+            Alert(
+                title: Text(L10n.t("发现新版本 v\(update.version)", "Update v\(update.version) available")),
+                message: Text(update.notes.isEmpty
+                              ? L10n.t("检测到新的拾云版本，前往 GitHub Release 下载更新。",
+                                       "A newer Shiyun release is available on GitHub.")
+                              : update.notes),
+                primaryButton: .default(Text(L10n.t("前往更新", "Update"))) {
+                    ShiyunUpdateChecker.open(update.pageURL)
+                    model.availableUpdate = nil
+                },
+                secondaryButton: .cancel(Text(L10n.t("稍后", "Later"))) {
+                    model.availableUpdate = nil
+                }
+            )
         }
     }
 

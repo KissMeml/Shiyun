@@ -386,12 +386,12 @@ func defaultSettings(dataDir string) Settings {
 		AnonymousAnalyticsEnabled: true,
 		InstallID:                 randomHex16() + randomHex16(),
 		AutoCheckUpdate:           true,
-		UpdateCheckFrequency:      "daily",
+		UpdateCheckFrequency:      "startup",
 		UpdateRemindWindow:        "anytime",
 		QuickThrottleMB:           2.0,
 		ScheduleStartHour:         0,
 		ScheduleEndHour:           7,
-		SettingsSchemaVer:         5,
+		SettingsSchemaVer:         6,
 	}
 }
 
@@ -2280,6 +2280,13 @@ func (s *Store) normalizeLoadedState(loaded *StateFile) {
 			loaded.Settings.BlockSizeMB = 16
 		}
 		loaded.Settings.SettingsSchemaVer = 5
+	}
+	if loaded.Settings.SettingsSchemaVer < 6 {
+		// 打开应用自动检查更新：旧版默认的 daily 迁移为 startup，手动检查设置予以保留。
+		if loaded.Settings.UpdateCheckFrequency != "manual" {
+			loaded.Settings.UpdateCheckFrequency = "startup"
+		}
+		loaded.Settings.SettingsSchemaVer = 6
 	}
 	if loaded.Settings.BlockSizeMB < 1 || loaded.Settings.BlockSizeMB > 64 {
 		loaded.Settings.BlockSizeMB = 16

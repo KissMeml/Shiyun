@@ -76,6 +76,8 @@ func (a *App) checkUpdateInternalLocked(manual bool) {
 			} else if manual {
 				a.showUpdateDialog = true
 			} else if res.Latest.Version != a.store.Settings().IgnoredUpdateVersion {
+				// 自动检查发现新版本时直接弹窗提示用户更新，而不是只留一个容易被忽略的 toast。
+				a.showUpdateDialog = true
 				a.setToastLocked(fmt.Sprintf("发现拾云新版本 v%s，可点击顶部横幅或设置页一键更新", res.Latest.Version))
 			}
 		} else {

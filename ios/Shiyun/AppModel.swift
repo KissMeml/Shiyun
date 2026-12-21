@@ -9,6 +9,7 @@ final class AppModel: ObservableObject {
     @Published var items: [ResolvedItem] = []
     @Published var note = ""
     @Published var errorMessage: String?
+    @Published var availableUpdate: ShiyunUpdate?
     @Published var preparingItemIDs: Set<String> = []
     @Published var accounts: [String: String] = [:]
     @Published var language: AppLanguage {
@@ -46,6 +47,23 @@ final class AppModel: ObservableObject {
 
     func clearError() {
         errorMessage = nil
+    }
+
+    private var lastUpdateCheckAt: Date = .distantPast
+    private var promptedUpdateVersion: String?
+
+    func checkForUpdateIfNeeded() {
+        let now = Date()
+        guard now.timeIntervalSince(lastUpdateCheckAt) > 120 else { return }
+        lastUpdateCheckAt = now
+        Task.detached(priority: .utility) {
+            guard let update = await ShiyunUpdateChecker.check() else { return }
+            await MainActor.run {
+                guard self.promptedUpdateVersion != update.version else { return }
+                self.promptedUpdateVersion = update.version
+                self.availableUpdate = update
+            }
+        }
     }
 
     func resolve() {

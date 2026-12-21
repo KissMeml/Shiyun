@@ -227,10 +227,10 @@ func normalizeUpdateCheckFrequency(v string) string {
 		return "weekly"
 	case "manual":
 		return "manual"
-	case "daily", "":
+	case "daily":
 		return "daily"
 	default:
-		return "daily"
+		return "startup"
 	}
 }
 

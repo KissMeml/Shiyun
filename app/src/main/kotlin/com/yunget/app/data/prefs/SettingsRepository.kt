@@ -749,11 +749,11 @@ class SettingsRepository(context: Context) {
         get() = prefs.getBoolean("auto_install_apk", false)
         set(value) { prefs.edit().putBoolean("auto_install_apk", value).apply() }
 
-    /** 更新提醒频率：startup / daily / weekly / manual（YG-2.8.15-004）。 */
+    /** 更新提醒频率：startup / daily / weekly / manual（默认每次打开应用检查）。 */
     var updateCheckFrequency: String
-        get() = prefs.getString("update_check_frequency", "daily") ?: "daily"
+        get() = prefs.getString("update_check_frequency", "startup") ?: "startup"
         set(value) {
-            val safe = value.takeIf { it in setOf("startup", "daily", "weekly", "manual") } ?: "daily"
+            val safe = value.takeIf { it in setOf("startup", "daily", "weekly", "manual") } ?: "startup"
             prefs.edit().putString("update_check_frequency", safe).apply()
         }
 
@@ -862,7 +862,7 @@ class SettingsRepository(context: Context) {
         adaptiveConcurrency = false
         providerSafeCapEnabled = true
         engineHttpVersionPolicy = 0
-        updateCheckFrequency = "daily"
+        updateCheckFrequency = "startup"
         updateRemindWindow = "anytime"
         skippedUpdateVersion = ""
     }

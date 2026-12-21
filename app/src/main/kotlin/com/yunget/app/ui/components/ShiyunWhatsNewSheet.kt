@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.11 正式版更新条目列表（Android 拼块式开屏、去翻页动画与底部玻璃栏透明度优化）。
+ * 构建 1.0.12 正式版更新条目列表（三端打开应用自动检测更新、Android 拼块式开屏与界面优化）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -70,6 +70,11 @@ internal fun buildCurrentWhatsNewItems(
         description = "iOS 暂不支持磁力与 BT 下载时会明确提示前往 Android 或 Windows，不再静默失败或产生模糊报错。",
     ),
     WhatsNewEntry(
+        icon = Icons.Outlined.SystemUpdate,
+        title = "打开应用自动检测更新",
+        description = "Android、Windows 与 iOS 启动（或回到前台）时自动检查 GitHub 最新正式版，发现新版本直接弹窗提示更新。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
         title = "Android KSU 风格拼接式开屏",
         description = "启动时图标拆成 3×3 拼块从不同方向旋转滑入、依次拼合完整，随后停留并淡入主界面。",
@@ -81,7 +86,7 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.11 正式版",
+        title = "三端 1.0.12 正式版",
         description = "iOS 保留模糊/阴影/进度刷新流畅度优化，Android 与 Windows 继续使用 TurboDL 0.7.0 内核。",
     ),
     WhatsNewEntry(

@@ -79,8 +79,8 @@ func TestUpgradeSelfCheckAcrossLegacyVersions(t *testing.T) {
 				t.Fatalf("Open(%s) failed: %v", ver, err)
 			}
 			cfg := s.Settings()
-			if cfg.UpdateCheckFrequency != "daily" || cfg.UpdateRemindWindow != "anytime" {
-				t.Fatalf("expected default update freq/window (daily/anytime), got (%q/%q)", cfg.UpdateCheckFrequency, cfg.UpdateRemindWindow)
+			if cfg.UpdateCheckFrequency != "startup" || cfg.UpdateRemindWindow != "anytime" {
+				t.Fatalf("expected default update freq/window (startup/anytime), got (%q/%q)", cfg.UpdateCheckFrequency, cfg.UpdateRemindWindow)
 			}
 
 			rep := s.RunUpgradeSelfCheck(ver)
@@ -300,7 +300,7 @@ func TestRestoreSnapshotRollbackResetAndReassociate(t *testing.T) {
 	if err := s.ResetSafeSettingsToDefault(); err != nil {
 		t.Fatal(err)
 	}
-	if cfg := s.Settings(); cfg.GlobalThreads != 16 || cfg.UpdateCheckFrequency != "daily" || cfg.UpdateRemindWindow != "anytime" {
+	if cfg := s.Settings(); cfg.GlobalThreads != 16 || cfg.UpdateCheckFrequency != "startup" || cfg.UpdateRemindWindow != "anytime" {
 		t.Fatalf("expected default safe settings after reset, got %+v", cfg)
 	}
 	if _, sec, ok := s.AccountSecret("baidu"); !ok || sec != "baidu-secret-abc" {

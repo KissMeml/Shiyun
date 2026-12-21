@@ -328,20 +328,30 @@ fun MainScreen(
         refreshVersionPolicy(force = true)
     }
 
+    var autoUpdateCheckNonce by remember { mutableStateOf(0) }
+    var lastAutoUpdateAttemptAt by remember { mutableStateOf(0L) }
+    var lastPromptedUpdateTag by remember { mutableStateOf("") }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 refreshVersionPolicy(force = false)
+                autoUpdateCheckNonce++
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(Unit) {
+    // 打开应用（含从后台回到前台）自动检测更新；发现新版本直接弹窗提示。
+    LaunchedEffect(autoUpdateCheckNonce) {
         val repo = SettingsRepository(context)
         val now = System.currentTimeMillis()
+        if (lastAutoUpdateAttemptAt > 0L && now - lastAutoUpdateAttemptAt < 60_000L) {
+            return@LaunchedEffect
+        }
+        lastAutoUpdateAttemptAt = now
         if (!com.yunget.app.data.backup.MigrationPrepManager.shouldAutoCheckUpdate(
                 frequency = repo.updateCheckFrequency,
                 remindWindow = repo.updateRemindWindow,
@@ -363,7 +373,11 @@ fun MainScreen(
             !com.yunget.app.data.backup.MigrationPrepManager.isVersionSkipped(release.tagName, ignored)
         ) {
             pendingRelease = release
-            showUpdateDialog = true
+            val normalizedTag = release.tagName.trim().removePrefix("v").removePrefix("V").lowercase()
+            if (lastPromptedUpdateTag != normalizedTag) {
+                lastPromptedUpdateTag = normalizedTag
+                showUpdateDialog = true
+            }
         }
     }
     val api = remember { QuarkApi() }
