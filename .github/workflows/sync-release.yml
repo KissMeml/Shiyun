@@ -1,0 +1,31 @@
+name: sync-release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Actions run id containing the shiyun-android-0.1.0 artifact
+        required: true
+      tag:
+        description: Release tag to update
+        required: false
+        default: v0.1.0
+permissions:
+  contents: write
+  actions: read
+jobs:
+  sync-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Actions-built Android APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n shiyun-android-0.1.0 -D dist
+          ls -l dist
+      - name: Upload APK to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="$(find dist -name '*.apk' | head -1)"
+          test -n "$APK"
+          gh release upload "${{ inputs.tag }}" "$APK" --clobber
