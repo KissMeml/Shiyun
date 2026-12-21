@@ -63,15 +63,14 @@ android {
     }
 
     /**
-     * Shiyun 只打两个常用包：arm64-v8a（绝大多数现代手机）与 universal 通用降级包。
-     * 不再单独产出 armeabi-v7a / x86_64 分架构包，减少构建产物和 Release 干扰项。
+     * Shiyun 只发一个常用包：arm64-v8a（覆盖绝大多数现代 Android 手机）。
      */
     splits {
         abi {
             isEnable = true
             reset()
             include("arm64-v8a")
-            isUniversalApk = true
+            isUniversalApk = false
         }
     }
 
@@ -231,7 +230,6 @@ tasks.register("verifyApkVersion") {
         val releaseDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
         val abiApkNames = setOf(
             "app-arm64-v8a-release.apk",
-            "app-universal-release.apk",
         )
         val apks = releaseDir.listFiles { file ->
             file.isFile && file.name in abiApkNames
