@@ -28,4 +28,4 @@ jobs:
         run: |
           APK="$(find dist -name '*.apk' | head -1)"
           test -n "$APK"
-          gh release upload "${{ inputs.tag }}" "$APK" --clobber
+          gh release upload "${{ inputs.tag }}" "$APK" --clobber -R "${{ github.repository }}"
