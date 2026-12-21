@@ -47,7 +47,9 @@ fun rememberMiuixMaterialColorScheme(dark: Boolean): ColorScheme {
             onError = c.onError,
             errorContainer = c.errorContainer,
             onErrorContainer = c.onErrorContainer,
-            background = c.background,
+            // MiuiX page ground is #F7F7F7 (c.surface) while cards use white c.surfaceContainer;
+            // using c.background (white) here would make cards invisible on the page.
+            background = c.surface,
             onBackground = c.onBackground,
             surface = c.surface,
             onSurface = c.onSurface,
