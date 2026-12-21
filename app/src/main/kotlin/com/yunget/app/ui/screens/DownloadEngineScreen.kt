@@ -374,15 +374,19 @@ fun DownloadEngineScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        // This page is hosted inside the main Scaffold; zero insets avoid a duplicated
+        // status-bar gap above the page's own compact MiuiX header.
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text("下载引擎", style = MaterialTheme.typography.titleLarge) },
+            top.yukonga.miuix.kmp.basic.SmallTopAppBar(
+                title = "下载引擎",
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    top.yukonga.miuix.kmp.basic.IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+                color = MaterialTheme.colorScheme.surface,
+                defaultWindowInsetsPadding = false,
             )
         }
     ) { innerPadding ->
