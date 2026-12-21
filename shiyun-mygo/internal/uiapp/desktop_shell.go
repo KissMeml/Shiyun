@@ -208,12 +208,6 @@ func (a *App) renderNavRail(c *ui.Context, p Palette, useGlass, vibrant bool, ac
 			if nav("rail-bookmarks", deskBookmark, "书签", "管理书签", false, "") {
 				a.showBookmarks = true
 			}
-			if nav("rail-community", deskSpeech, "社区", "拾云社区", false, "") {
-				a.showCommunity = true
-				if len(a.communityPosts) == 0 {
-					a.fetchCommunityPostsLocked()
-				}
-			}
 			if nav("rail-announcements", deskNotice, "公告", "查看公告", false, "") {
 				a.showAnnouncements = true
 				if len(a.announcements) == 0 {

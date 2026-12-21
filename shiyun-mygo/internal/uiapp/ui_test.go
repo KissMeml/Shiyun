@@ -106,12 +106,6 @@ func TestDesktopAndMobileLayoutsAllTabsAndModals(t *testing.T) {
 
 	a.mu.Lock()
 	a.showAnnouncements = false
-	a.showCommunity = true
-	a.mu.Unlock()
-	desktop.ClickAt(2, 2)
-
-	a.mu.Lock()
-	a.showCommunity = false
 	a.showPluginMarket = true
 	a.mu.Unlock()
 	desktop.ClickAt(2, 2)
@@ -134,7 +128,7 @@ func TestDesktopAndMobileLayoutsAllTabsAndModals(t *testing.T) {
 		"resolve_result", "theme", "engine", "engine_advanced",
 		"network_config", "provider_concurrency", "add_download",
 		"account_manager", "drive_order", "bookmarks", "history",
-		"announcements", "community", "plugins", "plugin_editor",
+		"announcements", "plugins", "plugin_editor",
 		"webdav", "auth_backup", "logs", "about", "support",
 		"onboarding", "update_page",
 	}

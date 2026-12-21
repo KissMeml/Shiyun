@@ -94,8 +94,6 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AnnouncementScreen(
     onBack: () -> Unit,
-    onOpenCommunity: () -> Unit,
-    onOpenDeveloper: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler { onBack() }
@@ -123,7 +121,7 @@ fun AnnouncementScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("公告与社区") },
+                title = { Text("公告") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -152,60 +150,6 @@ fun AnnouncementScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // ---------- 社区入口 ----------
-            //
-            // 这是"交流/反馈"的唯一入口。不内嵌发帖：写 issue/discussion 需要
-            // GitHub token，而让国内用户去建 token 不现实。跳到网页版即可 ——
-            // 已经登录 GitHub 的浏览器用户点两下就能发。
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Outlined.Forum,
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "拾云社区",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                )
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = "提交问题与建议、查看处理进度，或进入闲聊",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            FilledTonalButton(
-                                onClick = onOpenCommunity,
-                                modifier = Modifier.weight(1f),
-                            ) { Text("进入社区") }
-                            TextButton(onClick = onOpenDeveloper) {
-                                Text("开发者后台")
-                            }
-                        }
-                    }
-                }
-            }
-
             // ---------- 状态 ----------
             when {
                 loading && items.isNullOrEmpty() -> item {

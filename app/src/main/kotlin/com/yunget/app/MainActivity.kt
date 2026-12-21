@@ -1,6 +1,7 @@
 package com.yunget.app
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -65,8 +66,13 @@ class MainActivity : ComponentActivity() {
         // 屏幕旋转 / 深色模式切换 / 进程重建都会重新走 onCreate，
         // 那时 savedInstanceState 非空，再解析一次会让用户莫名其妙被弹回解析页。
         if (savedInstanceState == null) handleDeepLink(intent)
-        // Deep-green window background prevents a white flash before the first Compose frame.
-        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#0A2B24")))
+        // Neutral splash ground (matches KSU-style overlay) prevents a flash before the first Compose frame.
+        val splashDark = when (ThemeController.darkMode) {
+            2 -> true
+            1 -> false
+            else -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        }
+        window.setBackgroundDrawable(ColorDrawable(Color.parseColor(if (splashDark) "#121212" else "#FAFAFA")))
         val recomposer = window.decorView.createLifecycleAwareWindowRecomposer(
             coroutineContext = motionScale,
             lifecycle = lifecycle,

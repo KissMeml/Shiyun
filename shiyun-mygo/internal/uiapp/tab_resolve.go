@@ -458,12 +458,6 @@ func (a *App) renderResolveTab(c *ui.Context, p Palette, cfg store.Settings) {
 							a.fetchAnnouncementsLocked()
 						}
 					}
-					if OutlinedBtn(c.Key("res-com"), p, "社区").Padding(5, 10).Clicked() {
-						a.showCommunity = true
-						if len(a.communityPosts) == 0 {
-							a.fetchCommunityPostsLocked()
-						}
-					}
 				})
 			}
 			resolveCardBg := p.SurfaceContainerLow

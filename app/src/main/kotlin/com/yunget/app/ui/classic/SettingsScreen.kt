@@ -823,12 +823,11 @@ fun SettingsScreen(
         // 入口拆成两个（日志系统升级）：实时查看与导出是两件不同的事 ——
         // 前者回答"刚才那步有没有报错"，后者用于把证据交给别人。
         // 旧版只有导出，为了看一眼错误也得走完整流程。
-        // 公告与社区：放在"通用"组最前 —— 用户遇到问题时第一个该看的是
-        // "是不是已知问题、有没有人讨论过"，而不是先去看日志。
+        // 官方公告：放在"通用"组最前，便于快速查看维护与已知问题说明。
         SettingsItem(
             icon = Icons.Outlined.Campaign,
-            title = tr("公告与社区", "Announcements & Community"),
-            description = tr("维护公告、已知问题说明，以及交流反馈入口", "Maintenance notices, known issues and feedback entry"),
+            title = tr("官方公告", "Announcements"),
+            description = tr("维护公告与已知问题说明", "Maintenance notices and known issue notes"),
             onClick = onAnnouncementClick
         )
         Spacer(modifier = Modifier.height(8.dp))

@@ -17,7 +17,6 @@ import (
 	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/community"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/policy"
@@ -152,10 +151,6 @@ func (a *App) renderMobileSupportPage(c *ui.Context, p Palette, dark bool) {
 					M3Divider(c, s, 0, 0)
 					if MobileNavRow(c, p, "msup-star-tdl", MatMemory, "GitHub 点亮 Star · TurboDL 引擎", "jiayuxuan123/TurboDL") {
 						_ = platform.OpenURL("https://github.com/jiayuxuan123/TurboDL")
-					}
-					M3Divider(c, s, 0, 0)
-					if MobileNavRow(c, p, "msup-comm", MatPublic, "加入拾云官方社区", "反馈问题与建议") {
-						a.pushMobilePage("community")
 					}
 					M3Divider(c, s, 0, 0)
 					if MobileNavRow(c, p, "msup-cp", MatContentCopy, "复制官网分享链接", "github.com/KissMeml/Shiyun") {
@@ -869,12 +864,6 @@ func (a *App) renderMobileUpdatePage(c *ui.Context, p Palette, dark bool) {
 							_ = platform.OpenURL("https://github.com/KissMeml/Shiyun/releases")
 						}
 					})
-				})
-				MobileTonalCard(c, p, dark, 20, 14, func() {
-					ui.Text(c, "官方公告与社区动态").FontSize(14).Bold().TextColor(p.OnSurface)
-					if MobileNavRow(c, p, "mupd-comm", IconLink, "访问拾云社区查看更新说明", community.BaseURL) {
-						a.pushMobilePage("community")
-					}
 				})
 			})
 		})

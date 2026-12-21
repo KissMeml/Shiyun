@@ -7,12 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/community"
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/diagnostics"
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/plugin"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
 )
@@ -243,98 +240,6 @@ func (a *App) renderPhase2Modals(c *ui.Context, p Palette, cfg store.Settings) b
 					}
 				})
 			})
-		})
-		return true
-	}
-
-	// C. 拾云社区应用内 WebView2 直览弹窗（正式域名 https://github.com/KissMeml/Shiyun/issues?embed=app）
-	if a.showCommunity {
-		targetURL := strings.TrimSpace(a.communityURL)
-		if targetURL == "" {
-			targetURL = community.BaseURL + "/?embed=app"
-		}
-		a.renderModalShell(c, p, "community", 860, "拾云官方社区", func() {
-			a.showCommunity = false
-			if a.communityWebView != nil {
-				a.communityWebView.Destroy()
-				a.communityWebView = nil
-			}
-		}, func() {
-			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-				ui.Text(c, "官方社区："+community.BaseURL).FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
-				if OutlinedBtn(c.Key("com-back"), p, "后退").Clicked() {
-					if a.communityWebView != nil && !a.communityWebView.IsDestroyed() && a.communityWebView.Page().CanGoBack() {
-						a.communityWebView.Page().GoBack()
-					}
-				}
-				if OutlinedBtn(c.Key("com-ref"), p, "刷新").Clicked() {
-					if a.communityWebView != nil && !a.communityWebView.IsDestroyed() {
-						a.communityWebView.Page().Reload()
-					}
-				}
-				if OutlinedBtn(c.Key("com-copy-diag"), p, "复制脱敏诊断摘要").Clicked() {
-					summary := diagnostics.BuildCommunitySummaryWithRecorder(a.store, a.engine, a.blackbox)
-					mygo.Clipboard.WriteText(summary)
-					a.setToastLocked("已复制脱敏诊断摘要，可直接粘贴到社区反馈")
-				}
-				if PrimaryBtn(c.Key("com-open"), p, "外部浏览器打开").Clicked() {
-					_ = platform.OpenURL(community.BaseURL + "/")
-				}
-				if OutlinedBtn(c.Key("com-admin"), p, "开发者后台").Clicked() {
-					if a.communityWebView != nil && !a.communityWebView.IsDestroyed() {
-						a.communityWebView.Page().LoadURL(community.DeveloperURL)
-					} else {
-						_ = platform.OpenURL(community.DeveloperURL)
-					}
-				}
-			})
-			if a.win != nil {
-				if a.communityWebView == nil || a.communityWebView.IsDestroyed() {
-					if a.webViewInitCooldown == nil || !time.Now().Before(a.webViewInitCooldown["community"]) {
-						a.suppressFreezeThisFrame = true
-						sess := mygo.NewSession("yunget-community")
-						if wv, err := a.win.NewWebView(mygo.WebViewOptions{
-							URL:  targetURL,
-							Page: mygo.PageOptions{Session: sess},
-						}); err == nil {
-							wv.Page().SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
-								if strings.TrimSpace(req.URL) == "" {
-									return nil
-								}
-								return &mygo.WindowOptions{
-									Title:  "拾云社区 · 授权登录",
-									Width:  640,
-									Height: 720,
-									Page:   mygo.PageOptions{Session: sess},
-								}
-							})
-							a.communityWebView = wv
-						} else {
-							if a.webViewInitCooldown == nil {
-								a.webViewInitCooldown = map[string]time.Time{}
-							}
-							a.webViewInitCooldown["community"] = time.Now().Add(5 * time.Second)
-						}
-					}
-				}
-				if a.communityWebView != nil && !a.communityWebView.IsDestroyed() {
-					wvH := float32(430)
-					if vh > 0 && vh-230 < wvH {
-						wvH = max(220, vh-230)
-					}
-					ui.Box(c.Key("dcom-wv-box")).FillWidth().Height(wvH).Radius(12).Border(1, p.OutlineVariant).Clip().Children(func() {
-						ui.WebView(c.Key("dcom-wv"), a.communityWebView).Fill()
-					})
-				} else {
-					ui.Column(c).FillWidth().Height(200).Center().Gap(8).Children(func() {
-						ui.Text(c, "内置 WebView2 社区视图初始化失败，请点击右上角「外部浏览器打开」。").FontSize(13).TextColor(p.OnSurfaceVariant)
-					})
-				}
-			} else {
-				ui.Column(c).FillWidth().Height(200).Center().Gap(8).Children(func() {
-					ui.Text(c, "社区地址："+targetURL).FontSize(13).TextColor(p.OnSurfaceVariant)
-				})
-			}
 		})
 		return true
 	}

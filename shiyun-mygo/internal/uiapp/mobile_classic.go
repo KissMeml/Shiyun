@@ -792,7 +792,7 @@ func (a *App) renderMobileClassicSettings(c *ui.Context, s M3Scheme, cfg store.S
 			ui.Box(c).Height(10)
 			// 分区 7：关于（3 项，含长按「关于拾云」打开隐藏开发调试菜单）
 			secLabel("关于")
-			if ok, _ := clsItem("mc-ann", MatCampaign, "公告与社区", "维护公告、版本更新与交流社区", ""); ok {
+			if ok, _ := clsItem("mc-ann", MatCampaign, "公告", "维护公告与已知问题说明", ""); ok {
 				a.pushMobilePage("announcements")
 				if len(a.announcements) == 0 {
 					a.fetchAnnouncementsLocked()

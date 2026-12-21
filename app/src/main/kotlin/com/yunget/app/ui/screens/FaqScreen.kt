@@ -265,18 +265,11 @@ object BuiltInFaqCatalog {
             answer = "在「设置 → 导出网盘认证」中设置密码导出加密 .yunget 文件，或启用 WebDAV 加密同步。加密口令拾云服务端不会保存，请务必牢记。",
         ),
         FaqEntry(
-            id = "feedback-quiz",
-            category = FaqCategory.BACKUP,
-            badge = "社区规则",
-            question = "为什么发帖/提反馈前会有 5 秒弹窗？怎么永久免弹窗？",
-            answer = "为减少大量重复提问（如平台限速、123 流量包、已修复的老问题），未通过常见问题答题认证的用户在发帖和反馈前会弹出 5 秒速查提示。点击「参加常见问题答题」从 180+ 题库随机作答 18 题并通过后，即可永久免弹窗！",
-        ),
-        FaqEntry(
             id = "feedback-logs",
             category = FaqCategory.BACKUP,
             badge = "高效反馈",
             question = "遇到新 Bug 怎么导出日志反馈最快解决？",
-            answer = "进入「设置 → 导出日志」导出脱敏诊断报告（已自动脱敏常见 Cookie/Token，提交前请再核对），在拾云社区选择「反馈（可勾选私密仅开发者可见）」附上版本号、网盘与日志即可最快定位。",
+            answer = "进入「设置 → 导出日志」导出脱敏诊断报告（已自动脱敏常见 Cookie/Token，提交前请再核对），在 GitHub 仓库 github.com/KissMeml/Shiyun 提交 Issue 并附上版本号、网盘与日志即可最快定位。",
         ),
     )
 }
@@ -356,83 +349,6 @@ fun FaqScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // 顶部认证 / 答题快捷卡
-                item(key = "quiz_banner") {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (quizPassed) {
-                                MaterialTheme.colorScheme.tertiaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            },
-                        ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Icon(
-                                    imageVector = if (quizPassed) Icons.Outlined.Verified else Icons.Outlined.School,
-                                    contentDescription = null,
-                                    tint = if (quizPassed) {
-                                        MaterialTheme.colorScheme.onTertiaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    },
-                                )
-                                Text(
-                                    text = if (quizPassed) "已通过常见问题答题认证" else "常见问题答题认证（通过后永久免弹窗）",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (quizPassed) {
-                                        MaterialTheme.colorScheme.onTertiaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    },
-                                )
-                            }
-                            Text(
-                                text = if (quizPassed) {
-                                    "你在社区发帖和提交反馈时已享永久免 5 秒提示弹窗特权。下方汇总了全部平台硬限制与各版本已修复问题，方便随时检索。"
-                                } else {
-                                    "未通过答题认证前，每次发帖或提交反馈都会先弹出 5 秒常见问题提醒。通读下方汇总后参加随机 18 题挑战，通过即可永久免弹窗！"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (quizPassed) {
-                                    MaterialTheme.colorScheme.onTertiaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                },
-                            )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (onStartQuiz != null) {
-                                    Button(onClick = onStartQuiz) {
-                                        Icon(
-                                            imageVector = if (quizPassed) Icons.Outlined.CheckCircle else Icons.Outlined.School,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                        )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(if (quizPassed) "再次刷题练习" else "去答题免弹窗")
-                                    }
-                                }
-                                OutlinedButton(onClick = openOnlineFaq) {
-                                    Text("官网在线版")
-                                }
-                            }
-                        }
-                    }
-                }
-
                 // 搜索框
                 item(key = "search_bar") {
                     OutlinedTextField(

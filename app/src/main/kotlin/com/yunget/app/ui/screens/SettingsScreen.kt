@@ -866,7 +866,7 @@ fun SettingsScreen(
                 }
             }
             item(key = "settings_group_4") {
-                SettingsGroup(title = tr("关于拾云", "About Shiyun"), description = tr("更新内容、赞助与求星标、社区与项目致谢", "What is new, support the project and acknowledgements")) {
+                SettingsGroup(title = tr("关于拾云", "About Shiyun"), description = tr("更新内容、赞助与求星标、项目致谢", "What is new, support the project and acknowledgements")) {
                     SettingsItem(
                         icon = Icons.Outlined.Campaign,
                         title = tr("本版更新内容", "What's new in this version"),
@@ -884,14 +884,9 @@ fun SettingsScreen(
                     SettingsDivider()
                     SettingsItem(
                         icon = Icons.Outlined.HelpOutline,
-                        title = tr("常见问题与公告社区", "FAQ & announcements/community"),
-                        description = tr("平台限制说明、已修复问题与社区反馈（点击看 FAQ，右侧进社区）", "Platform limits, fixed issues and community feedback (tap for FAQ, right side for community)"),
+                        title = tr("常见问题与使用说明", "FAQ & guides"),
+                        description = tr("平台限制说明与常见问题解答", "Platform limits and answers to common questions"),
                         onClick = onFaqClick,
-                        trailing = {
-                            TextButton(onClick = onAnnouncementClick) {
-                                Text(tr("社区", "Community"), style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
                     )
                     SettingsDivider()
                     SettingsItem(
@@ -2104,7 +2099,7 @@ private fun SettingsOverview(threads: Int, concurrent: Int, engineName: String, 
                         Icons.Outlined.Memory,
                         contentDescription = null,
                         modifier = Modifier.size(19.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -2369,7 +2364,7 @@ internal fun SettingsPreviewContent() {
             }
         }
         item {
-            SettingsGroup(tr("关于拾云", "About Shiyun"), tr("更新内容、赞助与求星标、社区与 AI 协作致谢", "What's new, support & star, community and AI collaboration credits")) {
+            SettingsGroup(tr("关于拾云", "About Shiyun"), tr("更新内容、赞助与求星标、AI 协作致谢", "What's new, support & star, AI collaboration credits")) {
                 SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v2.8.15 更新亮点、项目声明与修复清单", "View v2.8.15 highlights, project statement and fix list"), {}, valueText = "v2.8.15")
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.VolunteerActivism, tr("支持开发与求星标", "Support development & star"), tr("微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", "Tip via WeChat / Alipay QR code, or star on GitHub"), {})

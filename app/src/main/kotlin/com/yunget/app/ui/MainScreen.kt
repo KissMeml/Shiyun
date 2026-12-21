@@ -100,7 +100,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.yunget.app.data.backup.AndroidWebDavSync
 import com.yunget.app.data.security.CredentialStore
-import com.yunget.app.data.community.CommunityApi
 import com.yunget.app.data.update.VersionPolicyClient
 import com.yunget.app.data.update.VersionPolicyStatus
 import com.yunget.app.data.update.VersionPolicyVerdict
@@ -180,7 +179,6 @@ import com.yunget.app.ui.screens.DownloadEngineScreen
 import com.yunget.app.ui.screens.PluginsScreen
 import com.yunget.app.ui.screens.PluginMarketScreen
 import com.yunget.app.ui.screens.SettingsScreen
-import com.yunget.app.ui.screens.CommunityWebScreen
 import com.yunget.app.ui.screens.SupportScreen
 import com.yunget.app.ui.screens.ThemeScreen
 import com.yunget.app.ui.screens.UpdateDialog
@@ -261,8 +259,6 @@ fun MainScreen(
     var loginAddNew by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showFaq by rememberSaveable { mutableStateOf(false) }
-    var communityOpenQuiz by rememberSaveable { mutableStateOf(false) }
-    var communityUseWeb by rememberSaveable { mutableStateOf(false) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
     var showTheme by rememberSaveable { mutableStateOf(false) }
     var showWhatsNew by rememberSaveable { mutableStateOf(false) }
@@ -813,14 +809,6 @@ fun MainScreen(
 
     // 首次下载引导：锁屏保持下载默认开启，但新用户未加入「忽略电池优化」白名单 →引导一次
     var showAnnouncement by rememberSaveable { mutableStateOf(false) }
-    var showCommunity by rememberSaveable { mutableStateOf(false) }
-    var communityFromAnnouncement by rememberSaveable { mutableStateOf(false) }
-    var communityUrl by rememberSaveable { mutableStateOf(CommunityApi.BASE_URL) }
-    var communityUnreadRefresh by remember { mutableStateOf(0) }
-    val communityUnread = com.yunget.app.ui.screens.rememberCommunityUnread(
-        active = !showCommunity,
-        refreshKey = communityUnreadRefresh,
-    )
     var showBatteryGuide by remember { mutableStateOf(false) }
     var batteryGuideShown by remember { mutableStateOf(false) }
     // Shiyun removed upstream analytics entirely; never show the analytics consent dialog.
@@ -1157,16 +1145,6 @@ fun MainScreen(
                 providerThreadOverrides = settings.providerThreadOverrides
                 showProviderConcurrencyDialog = true
             },
-            onNotifications = {
-                if (policyVerdict.status == VersionPolicyStatus.RESTRICT) {
-                    showRestrictNoticeDialog = true
-                } else {
-                    communityUrl = CommunityApi.notificationsUrl
-                    communityFromAnnouncement = false
-                    showCommunity = true
-                }
-            },
-            unreadNotifications = communityUnread,
         )
     }
     // Tab 内容区（竖屏 / 横屏共用）：每个页面独立保存状态，切换 Tab 再切回来不丢失；
@@ -1560,14 +1538,6 @@ fun MainScreen(
             com.yunget.app.ui.screens.FaqScreen(
                 onBack = { showFaq = false },
                 quizPassed = settings.faqQuizPassed,
-                onStartQuiz = {
-                    showFaq = false
-                    communityFromAnnouncement = false
-                    communityUseWeb = false
-                    communityOpenQuiz = true
-                    communityUrl = CommunityApi.BASE_URL
-                    showCommunity = true
-                },
             )
         }
     }
@@ -1930,81 +1900,7 @@ fun MainScreen(
         ) {
             com.yunget.app.ui.screens.AnnouncementScreen(
                 onBack = { showAnnouncement = false },
-                onOpenCommunity = {
-                    if (policyVerdict.status == VersionPolicyStatus.RESTRICT) {
-                        showRestrictNoticeDialog = true
-                    } else {
-                        communityUrl = CommunityApi.BASE_URL
-                        communityFromAnnouncement = true
-                        showAnnouncement = false
-                        showCommunity = true
-                    }
-                },
-                onOpenDeveloper = {
-                    communityUrl = CommunityApi.developerUrl
-                    communityFromAnnouncement = true
-                    showAnnouncement = false
-                    showCommunity = true
-                },
             )
-        }
-    }
-
-    var communityNativeRefreshKey by remember { mutableStateOf(0) }
-
-    AnimatedVisibility(
-        visible = showCommunity,
-        enter = fadeIn(effectsDefault()) + scaleIn(motionTween(220), initialScale = 0.96f),
-        exit = fadeOut(effectsFast()) + scaleOut(motionTween(160), targetScale = 0.96f),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        val isDeveloperRoute = communityUrl.startsWith(CommunityApi.developerUrl)
-        if (communityUseWeb) {
-            CommunityWebScreen(
-                initialUrl = communityUrl,
-                onBack = {
-                    communityUseWeb = false
-                    communityNativeRefreshKey++
-                    communityUnreadRefresh++
-                },
-            )
-        } else {
-            key(communityNativeRefreshKey) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    if (isDeveloperRoute) {
-                        com.yunget.app.ui.screens.NativeDeveloperScreen(
-                            onBack = {
-                                communityUnreadRefresh++
-                                showCommunity = false
-                                showAnnouncement = communityFromAnnouncement
-                            },
-                            onOpenWebFallback = { communityUseWeb = true },
-                            onUnreadChanged = { communityUnreadRefresh++ },
-                        )
-                    } else {
-                        com.yunget.app.ui.screens.NativeCommunityScreen(
-                            openNotificationsInitially = communityUrl == CommunityApi.notificationsUrl,
-                            openQuizInitially = communityOpenQuiz,
-                            onOpenFaq = {
-                                showCommunity = false
-                                communityOpenQuiz = false
-                                showFaq = true
-                            },
-                            onBack = {
-                                communityUnreadRefresh++
-                                communityOpenQuiz = false
-                                showCommunity = false
-                                showAnnouncement = communityFromAnnouncement
-                            },
-                            onOpenWebFallback = { communityUseWeb = true },
-                            onUnreadChanged = { communityUnreadRefresh++ },
-                        )
-                    }
-                }
-            }
         }
     }
 
@@ -2422,7 +2318,7 @@ fun MainScreen(
             title = { Text(policyVerdict.displayTitle()) },
             text = {
                 Text(
-                    tr("当前版本已暂停社区互动等非核心在线入口，请升级至最新版本恢复完整体验；核心下载、网盘浏览与备份导出仍可正常使用。", "This version has paused community and other non-core online features. Update to the latest version to restore them; core downloads, drive browsing and backup export still work."),
+                    tr("当前版本已暂停部分非核心在线入口，请升级至最新版本恢复完整体验；核心下载、网盘浏览与备份导出仍可正常使用。", "This version has paused community and other non-core online features. Update to the latest version to restore them; core downloads, drive browsing and backup export still work."),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -2768,8 +2664,6 @@ internal fun MainAppBar(
     scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior? = null,
     onBookmarks: () -> Unit = {},
     onProviderConcurrency: () -> Unit = {},
-    onNotifications: () -> Unit = {},
-    unreadNotifications: Int = 0,
 ) {
     val title = if (tab == MainTab.Resolve) tr("拾云", "Shiyun") else tab.title
     val haptic = LocalHapticFeedback.current
@@ -2809,30 +2703,6 @@ internal fun MainAppBar(
                 Icon(
                     Icons.Outlined.Tune,
                     contentDescription = tr("分网盘并发快捷调节", "Per-provider concurrency"),
-                    tint = actionTint,
-                )
-            }
-        }
-        top.yukonga.miuix.kmp.basic.IconButton(onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onNotifications()
-        }) {
-            top.yukonga.miuix.kmp.basic.BadgedBox(
-                badge = {
-                    if (unreadNotifications > 0) {
-                        top.yukonga.miuix.kmp.basic.Badge {
-                            Text(
-                                text = if (unreadNotifications > 99) "99+" else unreadNotifications.toString(),
-                                color = androidx.compose.ui.graphics.Color.White,
-                                fontSize = 10.sp,
-                            )
-                        }
-                    }
-                }
-            ) {
-                Icon(
-                    androidx.compose.material.icons.Icons.Outlined.Notifications,
-                    contentDescription = tr("通知", "Notifications"),
                     tint = actionTint,
                 )
             }

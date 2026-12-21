@@ -8,7 +8,6 @@ import (
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 	mobile "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygomobile"
 
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/community"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
 )
 
@@ -399,27 +398,11 @@ func MobileNavRow(c *ui.Context, p Palette, key string, icon *ui.SVG, title, val
 // MainAppBar 1:1 对齐 2.7.48 MainScreen.kt:1646-1739（顶栏 background 无割裂感 + 标题动效 + 书签/分盘并发/社区通知铃铛）
 // =========================================================================
 
-func (a *App) openCommunityWebLocked(targetURL string, fromAnnouncement bool) {
-	if strings.TrimSpace(targetURL) == "" {
-		targetURL = community.BaseURL + "/?embed=app"
-	}
-	a.communityURL = targetURL
-	a.communityFromAnnounce = fromAnnouncement
-	if a.communityWebView != nil && !a.communityWebView.IsDestroyed() {
-		a.communityWebView.Page().LoadURL(targetURL)
-	}
-	a.pushMobilePage("community")
-}
-
 func (a *App) renderMobileMainAppBar(c *ui.Context, s M3Scheme, tab int) {
 	titles := []string{"拾云", "网盘", "下载", "设置"}
 	title := titles[0]
 	if tab >= 0 && tab < len(titles) {
 		title = titles[tab]
-	}
-	unread := a.communityUnread
-	if unread == 0 {
-		unread = a.unreadAnnouncementCountLocked()
 	}
 	barH := float32(56)
 	titleSize := float32(22)
@@ -454,23 +437,7 @@ func (a *App) renderMobileMainAppBar(c *ui.Context, s M3Scheme, tab int) {
 			}
 		}
 
-		bell := mobile.Ink(ui.ButtonBase(c.Key(fmt.Sprintf("mbar-bell-%d", tab))).Width(40).Height(40).Radius(20).Background(s.SecondaryContainer).Clip().Center()).Children(func() {
-			ui.Box(c).Center().Children(func() {
-				ui.Icon(c, MatNotifications).Size(20, 20).TextColor(s.OnSecondaryContainer)
-				if unread > 0 {
-					ui.Box(c).Absolute().Top(-4).Right(-6).Padding(1, 4).Radius(8).Background(s.Error).Center().Children(func() {
-						badge := fmt.Sprintf("%d", unread)
-						if unread > 99 {
-							badge = "99+"
-						}
-						ui.Text(c, badge).FontSize(9).Bold().TextColor(s.OnError)
-					})
-				}
-			})
-		})
-		if bell.Clicked() {
-			a.openCommunityWebLocked(community.BaseURL+"/notifications?embed=app", false)
-		}
+
 	})
 }
 

@@ -265,9 +265,9 @@ func (a *App) renderMobileSettingsTab(c *ui.Context, s M3Scheme, cfg store.Setti
 				}
 			})
 
-			// 10. 分组 8：帮助与反馈（SettingsScreen.kt:728-750：精确 3 项，含「导出日志」）
+			// 10. 分组 8：帮助与反馈
 			renderGroup("帮助与反馈", "查看公告、定位问题与导出记录", func() {
-				if M3SettingsItem(c, s, "ms-ann", MatCampaign, "公告与社区", "维护公告、已知问题与交流反馈", "", showDesc) {
+				if M3SettingsItem(c, s, "ms-ann", MatCampaign, "公告", "维护公告与已知问题说明", "", showDesc) {
 					a.pushMobilePage("announcements")
 					if len(a.announcements) == 0 {
 						a.fetchAnnouncementsLocked()

@@ -11,9 +11,7 @@ import (
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/cdp"
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/community"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/plugin"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/version"
@@ -50,8 +48,6 @@ func (a *App) renderMobileSubPage(c *ui.Context, p Palette, cfg store.Settings, 
 		a.renderMobileHistoryPage(c, p, dark)
 	case "announcements":
 		a.renderMobileAnnouncementsPage(c, p, dark)
-	case "community":
-		a.renderMobileCommunityPage(c, p, dark)
 	case "plugins":
 		a.renderMobilePluginsPage(c, p, cfg, dark)
 	case "webdav":
@@ -1069,32 +1065,13 @@ func (a *App) renderMobileHistoryPage(c *ui.Context, p Palette, dark bool) {
 func (a *App) renderMobileAnnouncementsPage(c *ui.Context, p Palette, dark bool) {
 	s := ResolveMobileSchemeWithDynamic(a.store.Settings(), c.Theme().Dark, a.dynamicColorsCache)
 	ui.Column(c).Fill().Children(func() {
-		a.renderMobileSubTopBar(c, p, "公告与社区", nil, func() {
+		a.renderMobileSubTopBar(c, p, "公告", nil, func() {
 			if M3TextBtn(c.Key("mann-ref"), s, MatRefresh, "刷新", nil).Disabled(a.announceBusy).Clicked() {
 				a.fetchAnnouncementsLocked()
 			}
 		})
 		ui.Scroll(c).Grow(1).FillWidth().Padding(8, 16, 24, 16).Children(func() {
 			ui.Column(c).FillWidth().Gap(12).Children(func() {
-				// 顶部拾云社区入口卡片（1:1 对齐 AnnouncementScreen.kt:160-207）
-				ui.Column(c).FillWidth().Padding(16).Gap(12).Radius(16).Background(s.PrimaryContainer).Children(func() {
-					ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, MatPublic).Size(22, 22).TextColor(s.OnPrimaryContainer)
-						ui.Column(c).Grow(1).Gap(2).Children(func() {
-							ui.Text(c, "拾云社区").FontSize(15).Bold().TextColor(s.OnPrimaryContainer)
-							ui.Text(c, "提交问题与建议、查看处理进度，或进入闲聊").FontSize(12).TextColor(s.OnPrimaryContainer)
-						})
-					})
-					ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-						if M3FilledTonalBtn(c.Key("mann-com"), s, nil, "进入社区").Grow(1).Clicked() {
-							a.openCommunityWebLocked(community.BaseURL+"/?embed=app", true)
-						}
-						if M3TextBtn(c.Key("mann-dev"), s, nil, "开发者后台", nil).Clicked() {
-							a.openCommunityWebLocked(community.BaseURL+"/admin", true)
-						}
-					})
-				})
-
 				if a.announceBusy {
 					ui.Progress(c, -1).Label("正在获取公告…")
 				}
@@ -1131,64 +1108,6 @@ func (a *App) renderMobileAnnouncementsPage(c *ui.Context, p Palette, dark bool)
 					})
 				}
 			})
-		})
-	})
-}
-
-// renderMobileCommunityPage 1:1 对齐 2.7.48 CommunityWebScreen.kt：纯原生内嵌 Android/Windows WebView，无任何假 Go 社区列表。
-func (a *App) renderMobileCommunityPage(c *ui.Context, p Palette, dark bool) {
-	s := ResolveMobileSchemeWithDynamic(a.store.Settings(), c.Theme().Dark, a.dynamicColorsCache)
-	targetURL := strings.TrimSpace(a.communityURL)
-	if targetURL == "" {
-		targetURL = community.BaseURL + "/?embed=app"
-	}
-	onBack := func() {
-		if a.communityWebView != nil && !a.communityWebView.IsDestroyed() && a.communityWebView.Page().CanGoBack() {
-			a.communityWebView.Page().GoBack()
-			return
-		}
-		a.popMobilePage()
-	}
-	ui.Column(c).Fill().Children(func() {
-		a.renderMobileSubTopBar(c, p, "交流社区", onBack, func() {
-			if a.communityWebView != nil && !a.communityWebView.IsDestroyed() {
-				if M3TextBtn(c.Key("mcom-wvref"), s, MatRefresh, "", nil).Clicked() {
-					a.communityWebView.Page().Reload()
-				}
-			}
-		})
-		if a.win != nil {
-			if a.communityWebView == nil || a.communityWebView.IsDestroyed() {
-				if a.webViewInitCooldown == nil || !time.Now().Before(a.webViewInitCooldown["community"]) {
-					a.suppressFreezeThisFrame = true
-					sess := mygo.NewSession("yunget-community")
-					if wv, err := a.win.NewWebView(mygo.WebViewOptions{
-						URL:  targetURL,
-						Page: mygo.PageOptions{Session: sess},
-					}); err == nil {
-						a.communityWebView = wv
-					} else {
-						if a.webViewInitCooldown == nil {
-							a.webViewInitCooldown = map[string]time.Time{}
-						}
-						a.webViewInitCooldown["community"] = time.Now().Add(5 * time.Second)
-					}
-				}
-			}
-			if a.communityWebView != nil && !a.communityWebView.IsDestroyed() {
-				ui.Box(c).FillWidth().Grow(1).Children(func() {
-					ui.WebView(c.Key("mcom-wv"), a.communityWebView).Fill()
-				})
-				return
-			}
-		}
-		// 仅无头单元测试（a.win == nil）回退占位，真机与桌面始终渲染原生 WebView
-		ui.Column(c).Grow(1).FillWidth().Padding(20).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "拾云交流社区").FontSize(16).Bold().TextColor(s.OnSurface)
-			ui.Text(c, targetURL).FontSize(12).TextColor(s.OnSurfaceVariant)
-			if M3PrimaryBtn(c.Key("mcom-ext"), s, MatOpenInNew, "在浏览器中打开").Clicked() {
-				_ = platform.OpenURL(targetURL)
-			}
 		})
 	})
 }

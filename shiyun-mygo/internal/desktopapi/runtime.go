@@ -69,13 +69,6 @@ func RunDesktop(distFS fs.FS) {
 				},
 				mygo.Separator(),
 				{
-					Label: i18n.T("打开官方社区"),
-					Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
-						svc.OpenCommunityWindow("")
-					},
-				},
-				mygo.Separator(),
-				{
 					Label: i18n.T("退出拾云"),
 					Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
 						mygo.App.Quit()
