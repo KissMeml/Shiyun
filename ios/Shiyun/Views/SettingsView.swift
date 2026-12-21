@@ -7,6 +7,12 @@ struct SettingsView: View {
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
 
+    private var appVersion: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return build.isEmpty || build == short ? short : "\(short) (\(build))"
+    }
+
     var body: some View {
         NavigationView {
             Form {
@@ -22,8 +28,8 @@ struct SettingsView: View {
 
                 accountSection(
                     title: L10n.t("网盘账号", "Cloud Drives"),
-                    footer: L10n.t("凭证使用 iOS 钥匙串加密保存，仅在本机解析与下载时使用。",
-                                   "Credentials are stored in the iOS Keychain and only used on-device."),
+                    footer: L10n.t("凭证使用 iOS 钥匙串加密保存，仅在本机解析与下载时使用；登录后可在「网盘」页浏览文件。",
+                                   "Credentials are stored in the iOS Keychain and only used on-device. Open the Drives tab to browse files after signing in."),
                     providers: driveProviders
                 )
 
@@ -43,7 +49,7 @@ struct SettingsView: View {
 
                 Section {
                     infoRow(L10n.t("应用", "App"), value: "Shiyun 拾云")
-                    infoRow(L10n.t("版本", "Version"), value: "0.1.0")
+                    infoRow(L10n.t("版本", "Version"), value: appVersion)
                     Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
                         infoRow(L10n.t("项目仓库", "Repository"), value: "KissMeml/Shiyun")
                     }

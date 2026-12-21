@@ -78,6 +78,13 @@ final class CoreClient {
         return try decode(LinkPayload.self, from: try unwrap(raw, err))
     }
 
+    func listDriveDir(platform: String, cookie: String, parentID: String, keyword: String) throws -> [ResolvedItem] {
+        var err: NSError?
+        let raw = core.listDriveDir(platform, cookie: cookie, parentID: parentID, keyword: keyword, error: &err)
+        let valid = try unwrap(raw, err)
+        return try decode(ItemsPayload.self, from: valid).items
+    }
+
     func verifyCookie(platform: String, cookie: String) throws -> VerifyPayload {
         var err: NSError?
         let raw = core.verifyLoginCookie(platform, cookie: cookie, error: &err)

@@ -97,6 +97,13 @@ final class AppModel: ObservableObject {
         }.value
     }
 
+    func listDriveDir(platform: String, cookie: String, parentID: String, keyword: String) async throws -> [ResolvedItem] {
+        guard let client = core else { throw CoreError.unavailable }
+        return try await Task.detached(priority: .userInitiated) {
+            try client.listDriveDir(platform: platform, cookie: cookie, parentID: parentID, keyword: keyword)
+        }.value
+    }
+
     func verifyCookie(platform: String, value: String) async throws -> VerifyPayload {
         guard let client = core else { throw CoreError.unavailable }
         return try await Task.detached(priority: .userInitiated) {
