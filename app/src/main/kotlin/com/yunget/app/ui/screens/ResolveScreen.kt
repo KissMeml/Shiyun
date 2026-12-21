@@ -719,7 +719,7 @@ internal fun ResolveLandingContent(
                             val codeTint = if (hasPwd) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                             MiuixButton(
                                 onClick = onTogglePassword,
-                                modifier = Modifier.widthIn(max = 112.dp),
+                                modifier = Modifier.widthIn(max = 144.dp),
                                 cornerRadius = 12.dp,
                                 minHeight = 44.dp,
                                 insideMargin = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
