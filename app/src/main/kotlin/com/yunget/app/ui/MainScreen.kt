@@ -1141,53 +1141,11 @@ fun MainScreen(
             },
         )
     }
-    // Tab 内容区（竖屏 / 横屏共用）：每个页面独立保存状态，切换 Tab 再切回来不丢失；
-    // 使用 M3 Expressive 弹簧驱动翻页，并在快速连续点击被打断时保证精确落位，杜绝卡在两页中间。
-    val tabPager = rememberPagerState(initialPage = currentTab.ordinal) { MainTab.entries.size }
-    var programmaticTargetTab by remember { mutableStateOf<Int?>(null) }
-    val tabSpatialSpec = spatialFast<Float>()
-    LaunchedEffect(currentTab) {
-        val target = currentTab.ordinal
-        val misaligned = tabPager.currentPage != target ||
-            tabPager.settledPage != target ||
-            kotlin.math.abs(tabPager.currentPageOffsetFraction) > 0.001f
-        if (misaligned) {
-            programmaticTargetTab = target
-            try {
-                tabPager.animateScrollToPage(
-                    page = target,
-                    animationSpec = tabSpatialSpec,
-                )
-            } finally {
-                if (currentTab.ordinal == target &&
-                    (tabPager.currentPage != target || kotlin.math.abs(tabPager.currentPageOffsetFraction) > 0.001f)
-                ) {
-                    tabPager.scrollToPage(target)
-                }
-                if (programmaticTargetTab == target) {
-                    programmaticTargetTab = null
-                }
-            }
-        }
-    }
-    LaunchedEffect(tabPager) {
-        // 仅在用户手势自由滑动并停稳时回写 currentTab，避免程序化快速连点时被中间页抢占或卡滞。
-        snapshotFlow { Triple(tabPager.settledPage, tabPager.isScrollInProgress, tabPager.currentPageOffsetFraction) }
-            .collect { (settled, scrolling, offset) ->
-                if (!scrolling && programmaticTargetTab == null && kotlin.math.abs(offset) < 0.001f) {
-                    val pageTab = MainTab.entries[settled]
-                    if (currentTab != pageTab) currentTab = pageTab
-                }
-            }
-    }
+    // Tab 内容区（竖屏 / 横屏共用）：每个页面独立保存状态；切换 Tab 直接替换内容，
+    // 不再播放横向翻页/弹簧动画，避免快速切换时出现拖尾与掉帧。
     val tabContent: @Composable () -> Unit = {
-        HorizontalPager(
-            state = tabPager,
-            modifier = Modifier.fillMaxSize(),
-            key = { page -> MainTab.entries[page] },
-        ) { page ->
-            val tab = MainTab.entries[page]
-            saveableStateHolder.SaveableStateProvider(tab) {
+        val tab = currentTab
+        saveableStateHolder.SaveableStateProvider(tab) {
                 when (tab) {
                     MainTab.Resolve -> ResolveScreen(
                         scrollBehavior,
@@ -1388,10 +1346,8 @@ fun MainScreen(
                         }
                     )
                 }
-            }
         }
     }
-
     val policyBannerContent: @Composable () -> Unit = {
         val showBanner = policyVerdict.status == VersionPolicyStatus.RESTRICT ||
             (policyVerdict.status == VersionPolicyStatus.WARN && !warnDismissedInSession)
@@ -2650,24 +2606,6 @@ internal fun MainAppBar(
 ) {
     val title = if (tab == MainTab.Resolve) tr("拾云", "Shiyun") else tab.title
     val haptic = LocalHapticFeedback.current
-    val animatedTitle: @Composable () -> Unit = {
-        AnimatedContent(
-            targetState = title,
-            transitionSpec = {
-                (fadeIn(effectsFast()) + slideInHorizontally(effectsFast()) { it / 10 })
-                    .togetherWith(
-                        fadeOut(effectsFast()) + slideOutHorizontally(effectsFast()) { -it / 10 }
-                    )
-            },
-            label = "mainAppBarTitle",
-        ) { text ->
-            Text(
-                text = text,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
     val actions: @Composable RowScope.() -> Unit = {
         val actionTint = MaterialTheme.colorScheme.onSurface
         if (tab == MainTab.Resolve) {

@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.9 正式版更新条目列表（iOS 界面流畅度优化与三端版本同步）。
+ * 构建 1.0.10 正式版更新条目列表（Android 去翻页动画与底部玻璃栏透明度优化、iOS 流畅度优化）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -71,13 +71,18 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "iOS 界面流畅度优化",
-        description = "移除实时高斯模糊背景、悬浮栏材质模糊与整页转场动画，降低列表卡片阴影和下载进度刷新频率，滚动与切页更跟手。",
+        title = "Android 页面切换改为直接切换",
+        description = "移除底部 Tab 切换的弹簧翻页动画与标题滑入动画，点击即切换，不再出现突兀拖尾和掉帧。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "Android 底部玻璃栏更通透",
+        description = "降低悬浮胶囊底色透明度并加强背景模糊，透出更多页面内容，保留细描边与柔和阴影。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.9 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.9；Windows 与 Android 继续使用 TurboDL 0.7.0 内核。",
+        title = "iOS 流畅度优化 · 三端 1.0.10",
+        description = "iOS 同时保留 1.0.9 的模糊/阴影与进度刷新优化，三端版本同步升级到 1.0.10。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
