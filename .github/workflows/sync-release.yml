@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Actions run id containing the shiyun-android-0.1.0 artifact
+        description: Actions run id containing the shiyun artifacts
         required: true
       tag:
         description: Release tag to update
@@ -13,19 +13,24 @@ permissions:
   contents: write
   actions: read
 jobs:
-  sync-android:
+  sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Download Actions-built Android APK
+      - name: Download Actions-built artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n shiyun-android-0.1.0 -D dist
-          ls -l dist
-      - name: Upload APK to Release
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -D dist
+          find dist -maxdepth 2 -type f -printf '%p %s bytes\n'
+      - name: Upload artifacts to Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="$(find dist -name '*.apk' | head -1)"
-          test -n "$APK"
-          gh release upload "${{ inputs.tag }}" "$APK" --clobber -R "${{ github.repository }}"
+          APK="$(find dist -name '*.apk' -print -quit)"
+          IPA="$(find dist -name '*-unsigned.ipa' -print -quit)"
+          ZIP="$(find dist -name '*-windows-x64-portable.zip' -print -quit)"
+          SETUP="$(find dist -name '*-x64-Setup.exe' -print -quit)"
+          test -n "$APK" && test -n "$IPA" && test -n "$ZIP" && test -n "$SETUP"
+          gh release view "${{ inputs.tag }}" -R "${{ github.repository }}" >/dev/null 2>&1 \
+            || gh release create "${{ inputs.tag }}" --title "拾云 Shiyun ${{ inputs.tag }}" --notes "CI build" -R "${{ github.repository }}"
+          gh release upload "${{ inputs.tag }}" "$APK" "$IPA" "$ZIP" "$SETUP" --clobber -R "${{ github.repository }}"

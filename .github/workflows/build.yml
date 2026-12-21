@@ -151,6 +151,21 @@ jobs:
             ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-windows-x64-portable.zip
             ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-x64-Setup.exe
           if-no-files-found: error
+      - name: Publish Windows packages to Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v$env:APP_VERSION"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "拾云 Shiyun $env:APP_VERSION" --notes "CI build"
+          }
+          $portable = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-windows-x64-portable.zip"
+          $setup = Join-Path $env:RUNNER_TEMP "Shiyun-$env:APP_VERSION-x64-Setup.exe"
+          gh release upload $tag $portable $setup --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Release upload failed" }
 
   ios:
     name: iOS Unsigned IPA
@@ -192,3 +207,10 @@ jobs:
           name: shiyun-ios-ipa-${{ env.APP_VERSION }}
           path: ${{ runner.temp }}/Shiyun-${{ env.APP_VERSION }}-unsigned.ipa
           if-no-files-found: error
+      - name: Publish unsigned IPA to Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "v${APP_VERSION}" >/dev/null 2>&1 || gh release create "v${APP_VERSION}" --title "拾云 Shiyun ${APP_VERSION}" --notes "CI build"
+          gh release upload "v${APP_VERSION}" "$RUNNER_TEMP/Shiyun-${APP_VERSION}-unsigned.ipa" --clobber
