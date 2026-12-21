@@ -86,7 +86,7 @@ final class CoreClient {
 
     func loginWithPassword(platform: String, username: String, password: String) throws -> LoginPayload {
         var err: NSError?
-        let raw = core.loginWithPassword(platform, username: username, password: password, error: &err)
+        let raw = core.login(withPassword: platform, username: username, password: password, error: &err)
         return try decode(LoginPayload.self, from: try unwrap(raw, err))
     }
 
@@ -104,7 +104,7 @@ final class CoreClient {
 
     func loginWithSms(platform: String, code: String) throws -> LoginPayload {
         var err: NSError?
-        let raw = core.loginWithSms(platform, code: code, error: &err)
+        let raw = core.login(withSms: platform, code: code, error: &err)
         return try decode(LoginPayload.self, from: try unwrap(raw, err))
     }
 }
