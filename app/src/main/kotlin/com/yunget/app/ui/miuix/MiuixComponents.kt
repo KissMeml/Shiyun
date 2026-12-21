@@ -187,7 +187,7 @@ fun Icon(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = LocalContentColor.current,
+    tint: Color = MiuixLocalContentColor.current,
 ) = MiuIcon(imageVector, contentDescription, modifier, tint)
 
 @Composable
@@ -195,7 +195,7 @@ fun Icon(
     painter: Painter,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = LocalContentColor.current,
+    tint: Color = MiuixLocalContentColor.current,
 ) = MiuIcon(painter, contentDescription, modifier, tint)
 
 @Composable
@@ -462,17 +462,26 @@ fun AlertDialog(
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 if (icon != null) {
-                    CompositionLocalProvider(LocalContentColor provides iconContentColor) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides iconContentColor,
+                        MiuixLocalContentColor provides iconContentColor,
+                    ) {
                         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { icon() }
                     }
                     Spacer(Modifier.height(12.dp))
                 }
                 if (title != null) {
-                    CompositionLocalProvider(LocalContentColor provides titleContentColor) { title() }
+                    CompositionLocalProvider(
+                        LocalContentColor provides titleContentColor,
+                        MiuixLocalContentColor provides titleContentColor,
+                    ) { title() }
                     Spacer(Modifier.height(10.dp))
                 }
                 if (text != null) {
-                    CompositionLocalProvider(LocalContentColor provides textContentColor) { text() }
+                    CompositionLocalProvider(
+                        LocalContentColor provides textContentColor,
+                        MiuixLocalContentColor provides textContentColor,
+                    ) { text() }
                     Spacer(Modifier.height(18.dp))
                 }
                 Row(
