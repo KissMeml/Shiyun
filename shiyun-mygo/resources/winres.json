@@ -1,0 +1,33 @@
+{
+  "RT_GROUP_ICON": {
+    "#1": {
+      "0409": "icon.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": "shiyun.manifest"
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "1.0.6.0",
+          "product_version": "1.0.6.0"
+        },
+        "info": {
+          "0409": {
+            "CompanyName": "Shiyun",
+            "FileDescription": "Shiyun",
+            "FileVersion": "1.0.6.0",
+            "InternalName": "Shiyun",
+            "OriginalFilename": "Shiyun.exe",
+            "ProductName": "Shiyun",
+            "ProductVersion": "1.0.6.0"
+          }
+        }
+      }
+    }
+  }
+}

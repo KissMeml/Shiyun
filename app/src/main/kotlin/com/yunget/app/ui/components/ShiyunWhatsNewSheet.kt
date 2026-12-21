@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.5 正式版更新条目列表（iOS 原生 HLS 下载引擎与三端版本同步）。
+ * 构建 1.0.6 正式版更新条目列表（修复 Windows 图标嵌入与三端版本同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -71,13 +71,13 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.5 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.5；iOS 下载页支持 HLS 进度与状态展示，保留后台多连接直链下载。",
+        title = "修复 Windows 版图标",
+        description = "Windows 可执行文件现已嵌入应用图标、清单与版本资源，资源管理器、标题栏和任务栏不再显示空白默认图标。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端持续同步",
-        description = "Android 自动更新、固定发布签名、Windows 安装器与 iOS 未签名 IPA 继续保持一致发布。",
+        title = "三端 1.0.6 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.6；Windows 构建增加 PE 图标与版本资源校验。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

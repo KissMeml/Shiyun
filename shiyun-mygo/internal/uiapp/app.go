@@ -1894,6 +1894,10 @@ func Run() {
 					}
 				}
 			}
+			if len(iconBytes) > 0 {
+				// 窗口标题栏 / 任务栏图标显式设置；即使 PE 资源缺失也不会显示默认空白图标。
+				_ = app.win.SetIcon(iconBytes)
+			}
 			trayMenu := mygo.NewMenu([]*mygo.MenuItem{
 				{
 					Label: "显示拾云主窗口",

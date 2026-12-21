@@ -1,17 +1,16 @@
-# 拾云 Shiyun 1.0.5 正式版
+# 拾云 Shiyun 1.0.6 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
 
-- **iOS 新增原生 HLS 下载引擎**：`HlsDownloader` 解析 m3u8（master / media），自动选择最高带宽子流，4 并发下载分片；支持相对地址、`EXT-X-MAP`（fMP4）、`EXT-X-BYTERANGE` 与 `EXT-X-KEY: AES-128`（显式或按序号推导 IV）；
-- **HLS 合并与播放**：分片按顺序合并；TS 流尝试用 `AVAssetExportSession` 重封装为 MP4，无法重封装时保留原始 `.ts`；下载完成保存在「文件」App 的 Downloads 目录；
-- **HLS 任务交互**：下载页新增 HLS 状态与不确定进度条，支持暂停/继续、失败重试、移除与分享；
-- **暂不支持类型明确提示**：iOS 上遇到磁力 / BT 链接会直接提示前往 Android / Windows 下载，不再出现 `URLSession` 下载失败的模糊报错；DASH / FTP / SFTP 仍待后续接入；
-- 三端版本同步升级到 1.0.5（Android versionCode 7，iOS build 7）。
+- **修复 Windows 版无图标**：CI 构建 Windows 时通过 `go-winres` 生成并嵌入 `yunget_windows_amd64.syso`，将应用图标（`RT_GROUP_ICON #1`）、DPI/长路径清单与版本信息资源真正写入 `Shiyun.exe`；此前 CI 直接 `go build`，PE 中没有图标资源，Explorer、标题栏与任务栏只能显示空白默认图标；
+- **Windows 图标兜底**：启动时同时调用 `Window.SetIcon` 显式设置标题栏 / 任务栏图标，并继续把 `resources/icon.ico` + `icon.png` 随包分发，安装器快捷方式与卸载项使用同一图标；
+- **构建校验**：Windows CI 新增 PE 版本号校验与 `go-winres extract` 图标资源校验，防止后续改动再次丢失图标；
+- 三端版本同步升级到 1.0.6（Android versionCode 8，iOS build 8）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.0.5-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.0.5-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.0.5-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.0.5-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.0.6-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.0.6-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.0.6-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.0.6-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
