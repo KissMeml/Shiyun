@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.10 正式版更新条目列表（Android 去翻页动画与底部玻璃栏透明度优化、iOS 流畅度优化）。
+ * 构建 1.0.11 正式版更新条目列表（Android 拼块式开屏、去翻页动画与底部玻璃栏透明度优化）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -71,18 +71,18 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "Android 页面切换改为直接切换",
-        description = "移除底部 Tab 切换的弹簧翻页动画与标题滑入动画，点击即切换，不再出现突兀拖尾和掉帧。",
+        title = "Android KSU 风格拼接式开屏",
+        description = "启动时图标拆成 3×3 拼块从不同方向旋转滑入、依次拼合完整，随后停留并淡入主界面。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
-        title = "Android 底部玻璃栏更通透",
-        description = "降低悬浮胶囊底色透明度并加强背景模糊，透出更多页面内容，保留细描边与柔和阴影。",
+        title = "Android 页面切换与玻璃栏优化",
+        description = "移除 Tab 切换的弹簧翻页与标题滑入动画，切换即时完成；底部悬浮栏更透明并加强背景模糊。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "iOS 流畅度优化 · 三端 1.0.10",
-        description = "iOS 同时保留 1.0.9 的模糊/阴影与进度刷新优化，三端版本同步升级到 1.0.10。",
+        title = "三端 1.0.11 正式版",
+        description = "iOS 保留模糊/阴影/进度刷新流畅度优化，Android 与 Windows 继续使用 TurboDL 0.7.0 内核。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
