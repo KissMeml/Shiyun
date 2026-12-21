@@ -374,9 +374,6 @@ fun DownloadEngineScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        // This page is hosted inside the main Scaffold; zero insets avoid a duplicated
-        // status-bar gap above the page's own compact MiuiX header.
-        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
             top.yukonga.miuix.kmp.basic.SmallTopAppBar(
                 title = "下载引擎",
@@ -386,7 +383,6 @@ fun DownloadEngineScreen(
                     }
                 },
                 color = MaterialTheme.colorScheme.surface,
-                defaultWindowInsetsPadding = false,
             )
         }
     ) { innerPadding ->

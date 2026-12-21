@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -107,6 +109,8 @@ fun BoxScope.CustomFabMenu(
     Column(
         modifier = modifier
             .align(Alignment.BottomEnd)
+            .navigationBarsPadding()
+            .imePadding()
             .padding(end = 16.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.Bottom

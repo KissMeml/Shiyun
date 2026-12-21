@@ -262,6 +262,7 @@ fun MainScreen(
     var showSupport by rememberSaveable { mutableStateOf(false) }
     var showTheme by rememberSaveable { mutableStateOf(false) }
     var showWhatsNew by rememberSaveable { mutableStateOf(false) }
+    var settingsFullscreen by remember { mutableStateOf(false) }
     var showMigrationPrep by rememberSaveable { mutableStateOf(false) }
     /** 网盘链接收藏（解析页标题栏入口，独立覆盖层）。 */
     var showBookmarks by rememberSaveable { mutableStateOf(false) }
@@ -1365,6 +1366,7 @@ fun MainScreen(
                         onWhatsNewClick = { showWhatsNew = true },
                         onLogViewClick = { showLogViewer = true },
                         onAnnouncementClick = { showAnnouncement = true },
+                        onFullscreenPageChanged = { settingsFullscreen = it },
                         onAccountsRestored = { externalAccountRefresh++ },
                         restrictOnlineFeatures = policyVerdict.status == VersionPolicyStatus.RESTRICT,
                         onRestrictedFeatureClick = { showRestrictNoticeDialog = true },
@@ -1420,27 +1422,31 @@ fun MainScreen(
                 // 竖屏由 Scaffold 提供主题背景；横屏手动布局需显式设置，否则露出窗口默认白色
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                MainNavigationRail(
-                    currentTab = currentTab,
-                    onTabSelected = {
-                        if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        currentTab = it
-                    }
-                )
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                ) {
-                    topBarContent()
-                    policyBannerContent()
-                    Box(
+            if (settingsFullscreen) {
+                Box(modifier = Modifier.fillMaxSize()) { tabContent() }
+            } else {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    MainNavigationRail(
+                        currentTab = currentTab,
+                        onTabSelected = {
+                            if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            currentTab = it
+                        }
+                    )
+                    Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth()
+                            .fillMaxSize()
                     ) {
-                        tabContent()
+                        topBarContent()
+                        policyBannerContent()
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            tabContent()
+                        }
                     }
                 }
             }
@@ -1451,40 +1457,54 @@ fun MainScreen(
             )
         }
     } else {
-        // 竖屏：Scaffold + 底部导航栏
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            topBar = { topBarContent() },
-            bottomBar = {
-                MainBottomBar(
-                    currentTab = currentTab,
-                    onTabSelected = {
-                        if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        currentTab = it
-                    },
-                    backdrop = liquidBottomBackdrop,
-                )
-            }
-        ) { innerPadding ->
+        // 竖屏：Scaffold + 底部导航栏；设置页进入独立子页时隐藏外壳，让子页自己的顶栏/内容占满全屏
+        if (settingsFullscreen) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(liquidBottomBackdrop)
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                Column(
+                tabContent()
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+        } else {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                topBar = { topBarContent() },
+                bottomBar = {
+                    MainBottomBar(
+                        currentTab = currentTab,
+                        onTabSelected = {
+                            if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            currentTab = it
+                        },
+                        backdrop = liquidBottomBackdrop,
+                    )
+                }
+            ) { innerPadding ->
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .layerBackdrop(liquidBottomBackdrop)
+                        .background(MaterialTheme.colorScheme.background)
                 ) {
-                    policyBannerContent()
-                    Box(
+                    Column(
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
+                            .fillMaxSize()
+                            .padding(innerPadding)
                     ) {
-                        tabContent()
+                        policyBannerContent()
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            tabContent()
+                        }
                     }
                 }
             }

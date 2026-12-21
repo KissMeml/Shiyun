@@ -254,7 +254,7 @@ fun Button(
     colors: M3ButtonColors = M3ButtonDefaults.buttonColors(),
     elevation: ButtonElevation? = M3ButtonDefaults.buttonElevation(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = M3ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -289,7 +289,7 @@ fun TextButton(
     colors: M3ButtonColors = M3ButtonDefaults.textButtonColors(),
     elevation: ButtonElevation? = null,
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = M3ButtonDefaults.TextButtonContentPadding,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -317,7 +317,7 @@ fun OutlinedButton(
     colors: M3ButtonColors = M3ButtonDefaults.outlinedButtonColors(),
     elevation: ButtonElevation? = null,
     border: BorderStroke? = M3ButtonDefaults.outlinedButtonBorder(enabled),
-    contentPadding: PaddingValues = M3ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) = Button(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
@@ -331,7 +331,7 @@ fun FilledTonalButton(
     colors: M3ButtonColors = M3ButtonDefaults.filledTonalButtonColors(),
     elevation: ButtonElevation? = M3ButtonDefaults.filledTonalButtonElevation(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = M3ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) = Button(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)

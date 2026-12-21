@@ -103,6 +103,7 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -221,6 +222,7 @@ fun SettingsScreen(
     onRestrictedFeatureClick: (() -> Unit)? = null,
     /** 打开本版 BiliPai 风格「更新内容」底部弹窗。 */
     onWhatsNewClick: () -> Unit = {},
+    onFullscreenPageChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (com.yunget.app.ui.theme.LocalAppUiStyle.current == com.yunget.app.ui.theme.AppUiStyle.CLASSIC) {
@@ -436,6 +438,10 @@ fun SettingsScreen(
         PluginMarketScreen(onBack = { showMarket = false }, modifier = modifier)
         return
     }
+
+    val fullscreenChild = showDownloadEngine || showEngineAdvanced || showPlugins || showMarket
+    LaunchedEffect(fullscreenChild) { onFullscreenPageChanged(fullscreenChild) }
+    DisposableEffect(Unit) { onDispose { onFullscreenPageChanged(false) } }
 
     val activeConns = activeConnectionsProvider()
     val supports512 = ThreadCountAdvice.supports512(settingsRepo)

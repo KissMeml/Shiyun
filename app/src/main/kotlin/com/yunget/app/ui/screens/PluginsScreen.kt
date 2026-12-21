@@ -389,12 +389,12 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 runCatching { filePicker.launch(arrayOf("*/*")) }
                                     .onFailure { SnackbarController.show("本机没有可用的文件选择器") }
                             },
-                            modifier = Modifier.weight(1f).height(44.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("从文件导入", style = MaterialTheme.typography.labelLarge)
+                            Text("导入文件", style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             // 编辑器是"从零写"的入口；粘贴是"别人给的脚本直接装"的入口。
@@ -403,16 +403,16 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             onClick = { editorFor = null; showEditor = true },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("写脚本", style = MaterialTheme.typography.labelLarge)
+                            Text("写脚本", style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { showPasteSheet = true },
-                            modifier = Modifier.weight(1f).height(44.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("粘贴脚本", style = MaterialTheme.typography.labelLarge)
+                            Text("粘贴", style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
                         }
                     }
                     // 引擎自检：结论走 Snackbar，逐项结果在上面那张卡里展开给用户看
