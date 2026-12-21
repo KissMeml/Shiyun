@@ -270,9 +270,11 @@ fun SnackbarHost(
     modifier: Modifier = Modifier,
     canSwipeToDismiss: Boolean = true,
 ) {
+    // MiuiX SnackbarHost 内部使用 LazyColumn；放进 Dialog 的 verticalScroll 文案区时会被测成
+    // 无限最大高度而崩溃。给宿主一个有界高度，既保留手势/动画又避免无限约束。
     MiuSnackbarHost(
         state = hostState.miu,
-        modifier = modifier,
+        modifier = modifier.heightIn(max = 240.dp),
         canSwipeToDismiss = canSwipeToDismiss,
     )
 }
