@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.yunget.app.ui.miuix.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import androidx.compose.runtime.Composable

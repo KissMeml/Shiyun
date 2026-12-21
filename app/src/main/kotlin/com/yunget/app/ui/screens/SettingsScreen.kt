@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItem
 import com.yunget.app.ui.miuix.Surface
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -74,7 +73,6 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -96,7 +94,6 @@ import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VolunteerActivism
-import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.HorizontalDivider
@@ -104,7 +101,7 @@ import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.ripple
+import com.yunget.app.ui.miuix.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -152,7 +149,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.RadioButton
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.TextButton
@@ -986,7 +983,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    androidx.compose.material3.Surface(
+                    Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()

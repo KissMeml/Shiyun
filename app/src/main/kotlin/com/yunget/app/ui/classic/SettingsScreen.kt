@@ -74,7 +74,7 @@ import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.ripple
+import com.yunget.app.ui.miuix.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -113,7 +113,7 @@ import kotlinx.coroutines.withContext
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.RadioButton
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.TextButton

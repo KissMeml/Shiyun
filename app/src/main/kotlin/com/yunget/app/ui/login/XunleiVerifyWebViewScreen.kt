@@ -36,7 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.yunget.app.data.network.XunleiConstants
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.ui.miuix.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import com.yunget.app.ui.miuix.LinearProgressIndicator
 import androidx.compose.material3.TopAppBar
 
 /**

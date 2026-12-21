@@ -20,8 +20,8 @@ package com.yunget.app.ui.components
 
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import com.yunget.app.ui.miuix.CircularProgressIndicator
+import com.yunget.app.ui.miuix.LinearProgressIndicator
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty

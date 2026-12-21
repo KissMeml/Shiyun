@@ -99,7 +99,7 @@ import com.yunget.app.ui.theme.spatialFast
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.IconButton
 import com.yunget.app.ui.miuix.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.TextButton
 
 /**

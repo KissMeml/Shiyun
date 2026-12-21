@@ -27,7 +27,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import com.yunget.app.ui.miuix.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import com.yunget.app.ui.miuix.Text

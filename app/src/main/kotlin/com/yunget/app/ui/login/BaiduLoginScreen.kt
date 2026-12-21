@@ -30,7 +30,7 @@ import androidx.compose.material.icons.outlined.Info
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import com.yunget.app.ui.miuix.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,11 +53,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.yunget.app.data.network.BaiduConstants
 import com.yunget.app.ui.viewmodel.BaiduAccountViewModel
 import kotlinx.coroutines.launch
-import com.yunget.app.ui.miuix.AlertDialog
-import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.LinearProgressIndicator
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.TextButton

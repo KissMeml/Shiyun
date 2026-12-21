@@ -22,7 +22,7 @@ import androidx.compose.material3.FilterChip
 import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton

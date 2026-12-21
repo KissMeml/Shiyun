@@ -84,7 +84,7 @@ import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.miuix.Card
 import com.yunget.app.ui.miuix.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import com.yunget.app.ui.miuix.LinearProgressIndicator
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale

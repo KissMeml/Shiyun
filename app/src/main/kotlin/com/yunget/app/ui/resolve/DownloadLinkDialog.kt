@@ -24,7 +24,7 @@ import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text

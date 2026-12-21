@@ -606,7 +606,7 @@ fun EngineAdvancedScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    androidx.compose.material3.OutlinedTextField(
+                    com.yunget.app.ui.miuix.OutlinedTextField(
                         value = uaDraft,
                         onValueChange = { uaDraft = it },
                         modifier = Modifier.fillMaxWidth(),

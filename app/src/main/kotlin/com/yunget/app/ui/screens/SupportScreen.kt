@@ -80,7 +80,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
+import com.yunget.app.ui.miuix.CircularProgressIndicator
 import com.yunget.app.ui.miuix.Surface
 import androidx.compose.material.icons.outlined.ImageNotSupported
 import androidx.compose.ui.draw.clip

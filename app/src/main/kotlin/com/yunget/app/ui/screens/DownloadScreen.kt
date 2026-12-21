@@ -84,24 +84,24 @@ import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import androidx.compose.material3.ButtonDefaults
 import com.yunget.app.ui.miuix.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.yunget.app.ui.miuix.DropdownMenu
+import com.yunget.app.ui.miuix.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.FilledTonalButton
 import com.yunget.app.ui.miuix.FilledIconButton
 import com.yunget.app.ui.miuix.HorizontalDivider
 import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import com.yunget.app.ui.miuix.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.yunget.app.ui.miuix.ModalBottomSheet
 import com.yunget.app.ui.miuix.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.rememberModalBottomSheetState
+import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -494,15 +494,20 @@ private fun DownloadPageContent(
                         },
                         modifier = Modifier.weight(1f),
                     )
-                    FilledIconButton(
+                    top.yukonga.miuix.kmp.basic.FloatingActionButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             onAdd()
                         },
                         modifier = Modifier.size(48.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        minWidth = 48.dp,
+                        minHeight = 48.dp,
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = tr("添加下载任务", "Add download"))
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = tr("添加下载任务", "Add download"),
+                            tint = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onPrimary,
+                        )
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
@@ -926,49 +931,15 @@ private fun DownloadTabs(
     onSelect: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val large = LocalDensity.current.fontScale > 1.3f
-    Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (done in listOf(false, true)) {
-            val selected = completedTab == done
-            val count = if (done) completedCount else activeCount
-            val label = if (done) tr("已完成", "Completed") else tr("下载中", "Downloading")
-            val tint = if (selected) colors.primary else colors.onSurfaceVariant
-            Column(
-                modifier = Modifier.weight(1f)
-                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(done) })
-                    .heightIn(min = 48.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                ) {
-                    Text(
-                        label, color = tint, modifier = Modifier.align(Alignment.CenterVertically),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    )
-                    Surface(
-                        color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                    ) {
-                        Text(
-                            count.toString(), Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                            style = if (large) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-                            color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                        )
-                    }
-                }
-                Box(Modifier.width(32.dp).height(3.dp).background(
-                    if (selected) colors.primary else androidx.compose.ui.graphics.Color.Transparent,
-                    RoundedCornerShape(2.dp),
-                ))
-            }
-        }
-    }
+    top.yukonga.miuix.kmp.basic.TabRow(
+        tabs = listOf(
+            tr("下载中 $activeCount", "Downloading $activeCount"),
+            tr("已完成 $completedCount", "Completed $completedCount"),
+        ),
+        selectedTabIndex = if (completedTab) 1 else 0,
+        onTabSelected = { onSelect(it == 1) },
+        modifier = modifier,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -1265,8 +1236,6 @@ internal fun DownloadTaskDetails(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())

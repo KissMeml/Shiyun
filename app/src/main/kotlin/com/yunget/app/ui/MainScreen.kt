@@ -87,7 +87,7 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.FilledTonalButton
 import com.yunget.app.ui.miuix.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.RadioButton
 import com.yunget.app.ui.miuix.Surface
 import androidx.compose.runtime.DisposableEffect
@@ -2262,7 +2262,7 @@ fun MainScreen(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         if (pct >= 0f) {
-                            androidx.compose.material3.LinearProgressIndicator(
+                            com.yunget.app.ui.miuix.LinearProgressIndicator(
                                 progress = { pct },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -2272,7 +2272,7 @@ fun MainScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         } else {
-                            androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            com.yunget.app.ui.miuix.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             Text(
                                 text = tr("已下载 $dlText$speedText", "Downloaded $dlText$speedText"),
                                 style = MaterialTheme.typography.labelMedium,
@@ -2295,7 +2295,7 @@ fun MainScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(text = st.stageText, style = MaterialTheme.typography.bodyMedium)
-                        androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        com.yunget.app.ui.miuix.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 },
                 confirmButton = {
