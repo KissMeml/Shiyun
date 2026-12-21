@@ -25,7 +25,6 @@ internal fun ShareLinkField(
         modifier = modifier.fillMaxWidth(),
         label = ShiyunI18n.t("粘贴网盘分享链接或直链", "Paste a share link or direct URL"),
         useLabelAsPlaceholder = true,
-        leadingIcon = { Icon(SharedIcons.link, contentDescription = null) },
         trailingIcon = {
             if (link.isNotEmpty()) {
                 IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) {

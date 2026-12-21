@@ -91,6 +91,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -844,6 +845,9 @@ internal fun ResolveLandingContent(
             item(key = "resolve_shortcuts", contentType = "shortcuts") {
                 shortcutsContent()
             }
+            item(key = "resolve_tips", contentType = "tips") {
+                HomeTipsCard()
+            }
             item(key = "resolve_history", contentType = "history") {
                 historyContent()
             }
@@ -854,6 +858,74 @@ internal fun ResolveLandingContent(
             topPadding = 12.dp,
             bottomPadding = 12.dp
         )
+    }
+}
+
+@Composable
+private fun HomeTipsCard() {
+    MiuixCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 20.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = tr("使用提示", "Quick start"),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            HomeTipRow(
+                icon = Icons.Outlined.ContentPaste,
+                title = tr("粘贴链接或分享口令", "Paste a link or share text"),
+                caption = tr("自动识别网盘、提取码、视频与直链", "Detects drives, share codes, videos and direct URLs"),
+            )
+            HomeTipRow(
+                icon = Icons.Outlined.Download,
+                title = tr("选择文件并开始下载", "Pick files and start downloading"),
+                caption = tr("支持目录浏览、批量选择与断点续传", "Browse folders, batch select and resume downloads"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeTipRow(icon: ImageVector, title: String, caption: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+        ) {
+            Box(
+                modifier = Modifier.size(40.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
