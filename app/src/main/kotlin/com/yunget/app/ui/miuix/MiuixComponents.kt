@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ButtonColors as M3ButtonColors
@@ -79,7 +78,7 @@ import top.yukonga.miuix.kmp.basic.Switch as MiuSwitch
 import top.yukonga.miuix.kmp.basic.Text as MiuText
 import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuVerticalDivider
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import androidx.compose.foundation.selection.ToggleableState
+import androidx.compose.ui.state.ToggleableState
 
 @Composable
 fun Text(
@@ -106,7 +105,7 @@ fun Text(
         fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight,
         overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines,
-        onTextLayout = onTextLayout, style = style,
+        onTextLayout = onTextLayout ?: {}, style = style,
     )
 }
 
@@ -135,7 +134,7 @@ fun Text(
         fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight,
         overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines,
-        onTextLayout = onTextLayout, style = style,
+        onTextLayout = onTextLayout ?: {}, style = style,
     )
 }
 
@@ -193,7 +192,7 @@ fun Surface(
     )
 }
 
-private fun buttonCorner(shape: Shape): Dp = if (shape is CircleShape) 28.dp else 16.dp
+private fun buttonCorner(shape: Shape): Dp = 16.dp
 
 @Composable
 fun Button(
@@ -357,11 +356,7 @@ fun VerticalDivider(
     color: Color = MaterialTheme.colorScheme.outlineVariant,
 ) = MiuVerticalDivider(modifier = modifier, thickness = thickness, color = color)
 
-private fun cardCorner(shape: Shape): Dp = when (shape) {
-    is CircleShape -> 28.dp
-    is RoundedCornerShape -> 16.dp
-    else -> 16.dp
-}
+private fun cardCorner(shape: Shape): Dp = 16.dp
 
 @Composable
 fun Card(
