@@ -6,11 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 主界面翻页和设置子页面的结构回归。
+ * 主界面 Tab 切换与设置子页面的结构回归。
  *
- * 这里读源码而不是做界面测试，是因为问题本身来自 Compose 的页面同步顺序：
- * 跨两个 Tab 切换时，中间页会短暂成为 currentPage；如果此时回写状态，
- * 正在执行的翻页动画会被截断。引擎页则必须在设置列表之前直接返回，
+ * 主 Tab 现在采用直接切换（不再使用 HorizontalPager 的弹簧翻页动画），
+ * 通过 SaveableStateProvider 保留各页状态；引擎页必须在设置列表之前直接返回，
  * 不能作为同层 Scaffold 叠在设置页后面。
  */
 class MainNavigationContractTest {
@@ -18,22 +17,18 @@ class MainNavigationContractTest {
     private val settingsScreen = File("src/main/kotlin/com/yunget/app/ui/screens/SettingsScreen.kt").readText()
 
     @Test
-    fun tabStateIsSynchronizedOnlyAfterPagerSettles() {
+    fun tabContentSwitchesDirectlyWithoutPagerAnimation() {
         assertTrue(
-            "主 Tab 应在翻页停稳后从 settledPage 同步",
-            mainScreen.contains("tabPager.settledPage") && mainScreen.contains("snapshotFlow {"),
-        )
-        assertTrue(
-            "快速连点被打断时必须有落位兜底，防止页面卡在两页中间",
-            mainScreen.contains("currentPageOffsetFraction") && mainScreen.contains("tabPager.scrollToPage(target)"),
+            "主 Tab 应直接按 currentTab 渲染并保留各页状态",
+            mainScreen.contains("val tab = currentTab") && mainScreen.contains("SaveableStateProvider(tab)"),
         )
         assertFalse(
-            "不能用 currentPage 回写 Tab，否则跨页会被中间页截断",
-            mainScreen.contains("LaunchedEffect(tabPager.currentPage)"),
+            "主 Tab 切换不应再使用 HorizontalPager 翻页动画",
+            mainScreen.contains("HorizontalPager(") || mainScreen.contains("tabPager.animateScrollToPage"),
         )
         assertFalse(
-            "外部 Tab 请求不能因为 pager 正在滚动而被忽略",
-            mainScreen.contains("!tabPager.isScrollInProgress"),
+            "主 Tab 切换不应再保留旧的 pager 同步逻辑",
+            mainScreen.contains("tabPager.settledPage") || mainScreen.contains("LaunchedEffect(tabPager.currentPage)"),
         )
     }
 
