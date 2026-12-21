@@ -485,13 +485,13 @@ private fun BuiltinSupport(initialPage: Int = 0) {
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "这个赞赏码用于支持本二次开发版本（多线程下载改造）的维护。",
+                        text = "这个赞赏码用于支持拾云（Shiyun）的维护与后续更新。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "如果想支持上游原项目，请前往 CYQawa/YunX 仓库的捐赠渠道，两者互不相关。",
+                        text = "本页赞赏码仅用于支持拾云；如果想支持上游原项目，请前往 CYQawa/YunX 仓库的捐赠渠道。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

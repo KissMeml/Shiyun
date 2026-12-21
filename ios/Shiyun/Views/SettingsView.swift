@@ -48,6 +48,17 @@ struct SettingsView: View {
                 )
 
                 Section {
+                    NavigationLink(destination: SupportView()) {
+                        Label(L10n.t("支持开发与求星标", "Support development & star"), systemImage: "heart.fill")
+                    }
+                } header: {
+                    Text(L10n.t("支持", "Support"))
+                } footer: {
+                    Text(L10n.t("可通过微信或支付宝赞赏支持维护，或到 GitHub 点亮 Star。",
+                                "Support maintenance via WeChat or Alipay, or star the repository on GitHub."))
+                }
+
+                Section {
                     infoRow(L10n.t("应用", "App"), value: "Shiyun 拾云")
                     infoRow(L10n.t("版本", "Version"), value: appVersion)
                     Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
