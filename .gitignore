@@ -21,9 +21,7 @@ gradle-app.setting
 local.properties
 
 
-# --- 签名密钥（二次开发本地固定签名，切勿提交到公开仓库）---
-/keystore/
-/keystore.properties
+# 签名密钥固定存放于 keystore/shiyun-release.jks 与根目录 keystore.properties，已随仓库提交
 local.properties
 
 # 安全钩子运行时状态（非源码）

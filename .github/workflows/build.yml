@@ -56,15 +56,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/turbodl-native"
           curl -fL "https://github.com/jiayuxuan123/TurboDL/releases/download/v${TURBODL_VERSION}/TurboDL-v${TURBODL_VERSION}-native-windows-android.zip" -o "$RUNNER_TEMP/turbodl-native.zip"
           python -m zipfile -e "$RUNNER_TEMP/turbodl-native.zip" "$RUNNER_TEMP/turbodl-native"
-      - name: Create CI signing key
+      - name: Verify fixed signing key
         run: |
-          keytool -genkeypair -keystore ci-release.jks -alias shiyun -keyalg RSA -keysize 2048 -validity 10000 -storepass shiyunci -keypass shiyunci -dname "CN=Shiyun CI, O=Shiyun"
-          cat > keystore.properties <<EOF
-          storeFile=ci-release.jks
-          storePassword=shiyunci
-          keyAlias=shiyun
-          keyPassword=shiyunci
-          EOF
+          test -f keystore.properties
+          test -f keystore/shiyun-release.jks
+          STORE_PASS="$(sed -n 's/^storePassword=//p' keystore.properties | tr -d '\r')"
+          keytool -list -v -keystore keystore/shiyun-release.jks -storepass "$STORE_PASS" -alias shiyun | grep -E "Alias name:|SHA256:" | head -4
       - name: Test and build Android
         run: |
           find "$MAVEN_LOCAL" -maxdepth 5 -type f | head -20

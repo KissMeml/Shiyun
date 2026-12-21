@@ -10,8 +10,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// 固定发布签名：从根目录 keystore.properties 读取（该文件与 keystore 均已 gitignore，不进公开仓库）。
-// 只要 keystore 文件不变，签名（SHA-256 指纹）就永久固定，升级可原地覆盖安装。
+// 固定发布签名：从根目录 keystore.properties 读取，密钥位于 keystore/shiyun-release.jks。
+// 这两个文件随仓库提交，CI 与本地共用同一张证书；只要不替换 keystore，签名指紋就永久固定，升级可原地覆盖安装。
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties()
 val gaMeasurementId = providers.gradleProperty("shiyunGaMeasurementId")
