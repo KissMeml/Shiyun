@@ -618,6 +618,9 @@ func (r *Resolver) LoginWithPassword(ctx context.Context, platform, username, pa
 	case "pan123":
 		return r.loginPan123Password(ctx, u, password)
 
+	case "lanzou":
+		return r.LoginLanzouPassword(ctx, u, password)
+
 	default:
 		return "", "", fmt.Errorf("该平台请使用「内嵌网页登录 / 浏览器自动登录」或粘贴 Cookie/Token")
 	}

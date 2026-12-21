@@ -9,16 +9,20 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
 )
 
 // Core is the gomobile-bound facade. It is safe to keep one instance per app.
-type Core struct{}
+type Core struct {
+	mu  sync.Mutex
+	sms map[string]*parser.SmsChallenge
+}
 
 // NewCore creates a resolver facade. gomobile exposes this as NewCore().
-func NewCore() *Core { return &Core{} }
+func NewCore() *Core { return &Core{sms: map[string]*parser.SmsChallenge{}} }
 
 type parsedDTO struct {
 	Kind       string `json:"kind"`
@@ -66,6 +70,20 @@ type verifyPayload struct {
 type loginPayload struct {
 	Security string `json:"security"`
 	Nickname string `json:"nickname"`
+}
+
+type xunleiLoginPayload struct {
+	NeedSms   bool   `json:"needSms"`
+	Security  string `json:"security"`
+	Nickname  string `json:"nickname"`
+	Message   string `json:"message"`
+	ReviewURL string `json:"reviewUrl"`
+	DeviceID  string `json:"deviceId"`
+}
+
+type smsSendPayload struct {
+	NeedSms bool   `json:"needSms"`
+	Message string `json:"message"`
 }
 
 type providersPayload struct {
@@ -209,6 +227,73 @@ func (c *Core) LoginWithPassword(platform, username, password string) (string, e
 	if err != nil {
 		return "", err
 	}
+	return encode(loginPayload{Security: sec, Nickname: nick})
+}
+
+// LoginXunleiPassword runs the Xunlei password login. When NeedSms is true,
+// the caller should continue with SendSmsCode + LoginWithSms for the same platform.
+func (c *Core) LoginXunleiPassword(username, password string) (string, error) {
+	ctx, cancel := withTimeout(30)
+	defer cancel()
+	r := parser.NewResolver()
+	res, err := r.LoginXunleiPassword(ctx, username, password)
+	if err != nil {
+		return "", err
+	}
+	return encode(xunleiLoginPayload{
+		NeedSms:   res.NeedSms,
+		Security:  res.Security,
+		Nickname:  res.Nickname,
+		Message:   res.Message,
+		ReviewURL: res.ReviewURL,
+		DeviceID:  res.DeviceID,
+	})
+}
+
+// SendSmsCode sends an SMS verification code and remembers the challenge for LoginWithSms.
+func (c *Core) SendSmsCode(platform, phone string) (string, error) {
+	platform = strings.ToLower(strings.TrimSpace(platform))
+	ctx, cancel := withTimeout(25)
+	defer cancel()
+	r := parser.NewResolver()
+	ch, err := r.SendSmsCode(ctx, platform, strings.TrimSpace(phone))
+	if err != nil {
+		return "", err
+	}
+	c.mu.Lock()
+	if c.sms == nil {
+		c.sms = map[string]*parser.SmsChallenge{}
+	}
+	c.sms[platform] = ch
+	c.mu.Unlock()
+	msg := strings.TrimSpace(ch.Message)
+	if msg == "" {
+		msg = "验证码已发送"
+	}
+	return encode(smsSendPayload{NeedSms: true, Message: msg})
+}
+
+// LoginWithSms completes SMS login using the challenge stored by SendSmsCode.
+func (c *Core) LoginWithSms(platform, code string) (string, error) {
+	platform = strings.ToLower(strings.TrimSpace(platform))
+	c.mu.Lock()
+	ch := c.sms[platform]
+	c.mu.Unlock()
+	if ch == nil {
+		return "", errors.New("请先发送短信验证码")
+	}
+	ctx, cancel := withTimeout(30)
+	defer cancel()
+	r := parser.NewResolver()
+	sec, nick, err := r.LoginWithSms(ctx, ch, strings.TrimSpace(code))
+	if err != nil {
+		return "", err
+	}
+	c.mu.Lock()
+	if c.sms[platform] == ch {
+		delete(c.sms, platform)
+	}
+	c.mu.Unlock()
 	return encode(loginPayload{Security: sec, Nickname: nick})
 }
 

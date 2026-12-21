@@ -104,6 +104,34 @@ final class AppModel: ObservableObject {
         }.value
     }
 
+    func loginWithPassword(platform: String, username: String, password: String) async throws -> LoginPayload {
+        guard let client = core else { throw CoreError.unavailable }
+        return try await Task.detached(priority: .userInitiated) {
+            try client.loginWithPassword(platform: platform, username: username, password: password)
+        }.value
+    }
+
+    func loginXunleiPassword(username: String, password: String) async throws -> XunleiLoginPayload {
+        guard let client = core else { throw CoreError.unavailable }
+        return try await Task.detached(priority: .userInitiated) {
+            try client.loginXunleiPassword(username: username, password: password)
+        }.value
+    }
+
+    func sendSmsCode(platform: String, phone: String) async throws -> SmsSendPayload {
+        guard let client = core else { throw CoreError.unavailable }
+        return try await Task.detached(priority: .userInitiated) {
+            try client.sendSmsCode(platform: platform, phone: phone)
+        }.value
+    }
+
+    func loginWithSms(platform: String, code: String) async throws -> LoginPayload {
+        guard let client = core else { throw CoreError.unavailable }
+        return try await Task.detached(priority: .userInitiated) {
+            try client.loginWithSms(platform: platform, code: code)
+        }.value
+    }
+
     func download(_ item: ResolvedItem) {
         guard !preparingItemIDs.contains(item.id) else { return }
         preparingItemIDs.insert(item.id)

@@ -3,6 +3,7 @@ import UIKit
 
 struct ResolveView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var showScanner = false
 
     var body: some View {
         NavigationView {
@@ -36,6 +37,12 @@ struct ResolveView: View {
                             }
                         } label: {
                             Label(L10n.t("粘贴", "Paste"), systemImage: "doc.on.clipboard")
+                        }
+                        .buttonStyle(.bordered)
+                        Button {
+                            showScanner = true
+                        } label: {
+                            Label(L10n.t("扫码", "Scan"), systemImage: "qrcode.viewfinder")
                         }
                         .buttonStyle(.bordered)
                         Spacer()
@@ -104,6 +111,25 @@ struct ResolveView: View {
             }
         }
         .navigationViewStyle(.stack)
+        .sheet(isPresented: $showScanner) {
+            NavigationView {
+                QrScannerView { code in
+                    model.linkText = code
+                    showScanner = false
+                    model.resolve()
+                }
+                .navigationTitle(L10n.t("扫描二维码", "Scan QR Code"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button(L10n.t("关闭", "Close")) {
+                            showScanner = false
+                        }
+                    }
+                }
+            }
+            .navigationViewStyle(.stack)
+        }
     }
 
     @ViewBuilder

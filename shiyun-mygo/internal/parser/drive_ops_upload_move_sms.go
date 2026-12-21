@@ -1390,6 +1390,7 @@ func (r *Resolver) LoginWithSms(ctx context.Context, ch *SmsChallenge, smsCode s
 		var loginOut struct {
 			SessionID string `json:"sessionID"`
 			NickName  string `json:"nickName"`
+			UserID    string `json:"userID"`
 			ErrorDesc string `json:"errorDesc"`
 		}
 		_ = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&loginOut)
@@ -1397,7 +1398,7 @@ func (r *Resolver) LoginWithSms(ctx context.Context, ch *SmsChallenge, smsCode s
 			return "", "", fmt.Errorf("迅雷短信登录失败：%s", loginOut.ErrorDesc)
 		}
 		// Step 2: exchange sessionID for access_token
-		capTok := r.initXunleiCaptcha(ctx, ch.DeviceID, "POST:/auth/signin/token")
+		capTok := r.initXunleiCaptchaForSignin(ctx, ch.DeviceID, ch.Phone, loginOut.UserID, "POST:/auth/signin/token")
 		exBody, _ := json.Marshal(map[string]any{
 			"client_id":     "Xp6vsxz_7IYVw2BB",
 			"client_secret": "Xp6vsy4tN9toTVdMSpomVdXpRmES",

@@ -76,3 +76,17 @@ struct LoginPayload: Codable {
     let security: String
     let nickname: String
 }
+
+struct XunleiLoginPayload: Codable {
+    let needSms: Bool?
+    let security: String?
+    let nickname: String?
+    let message: String?
+    let reviewUrl: String?
+    let deviceId: String?
+}
+
+struct SmsSendPayload: Codable {
+    let needSms: Bool?
+    let message: String?
+}

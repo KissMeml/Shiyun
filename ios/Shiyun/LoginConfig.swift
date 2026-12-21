@@ -1,0 +1,301 @@
+import Foundation
+
+/// 网页登录配置：登录页地址、Cookie 域、保留字段，以及需要从 localStorage 读取 Token 的脚本。
+struct WebLoginSite {
+    let loginURL: URL
+    let cookieHosts: [String]
+    let keepCookieKeys: Set<String>?
+    let tokenScript: String?
+    let tokenOnly: Bool
+    let userAgent: String?
+}
+
+enum LoginConfig {
+    /// 与 Go 桥 LoginWithPassword / LoginXunleiPassword 对齐的账号密码直登平台。
+    static let passwordPlatforms: Set<String> = ["feijipan", "ilanzou", "guangya", "pan123", "lanzou", "xunlei"]
+
+    private static let quarkUserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 QuarkPC/6.0.8.649"
+    private static let ucUserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    private static let chrome124 =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    private static let chrome127 =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36"
+    private static let chrome131 =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+    private static let pan115KeepKeys: Set<String> = [
+        "UID", "CID", "SEID", "KID", "PHPSESSID", "GST", "USERSESSIONID",
+    ]
+
+    private static let c139KeepKeys: Set<String> = [
+        "Os_SSo_Sid", "RMKEY", "UserData", "Login_UserNumber",
+        "_139_index_isLoginType", "UUIDToken", "JSESSIONID",
+        "areaCode8011", "provCode8011",
+        "authorization", "auth_token", "token", "ud_id",
+        "ORCHES-I-ACCOUNT-SIMPLIFY", "ORCHES-I-ACCOUNT-ENCRYPT", "nation_code",
+        "account", "userNumber", "mobile",
+        "platform", "cutover_status", "isUserDomainError", "a_k", "skey", "WT_FPC",
+        "hecaiyun_stay_url", "hecaiyun_stay_time",
+        "hecaiyundata2021jssdkcross", "sajssdk_2015_cross_new_user",
+    ]
+
+    private static let pan123TokenScript =
+        "(function(){try{return localStorage.getItem('authorToken')||'';}catch(e){return '';}})()"
+
+    private static let aliyunTokenScript =
+        "(function(){try{return localStorage.getItem('token')||'';}catch(e){return '';}})()"
+
+    private static let pikpakTokenScript = #"""
+(function(){try{var cid='YUMx5nI8ZU8Ap8pm';var storages=[window.localStorage,window.sessionStorage];function getAny(k){for(var s=0;s<storages.length;s++){var st=storages[s];if(!st)continue;var v=st.getItem(k);if(v)return v;}return '';}var sub=(getAny('current_sub')||'').trim();var device=(getAny('deviceid')||getAny('_deviceid')||'').trim();if(device.length>32)device=device.slice(-32);var cap='';var rawCap=getAny('captcha_'+cid);if(rawCap){try{var co=JSON.parse(rawCap);if(co&&co.captcha_token&&(!co.expires_at||co.expires_at>Date.now()+30000))cap=co.captcha_token;}catch(e){}}var cand=null;if(sub){var r1=getAny('credentials_'+cid+'@'+sub);if(r1){try{cand=JSON.parse(r1);}catch(e){}}}if(!cand){var r2=getAny('credentials_'+cid);if(r2){try{cand=JSON.parse(r2);}catch(e){}}}if(!cand){for(var s=0;s<storages.length&&!cand;s++){var st=storages[s];if(!st)continue;for(var i=0;i<st.length;i++){var k=st.key(i)||'';var v=st.getItem(k)||'';if(k.indexOf('credentials')===0&&(v.indexOf('access_token')>=0||v.indexOf('refresh_token')>=0)){try{cand=JSON.parse(v);break;}catch(e){}}}}}if(!cand){for(var s2=0;s2<storages.length&&!cand;s2++){var st2=storages[s2];if(!st2)continue;for(var j=0;j<st2.length;j++){var v2=st2.getItem(st2.key(j))||'';if(v2.indexOf('access_token')>=0&&v2.indexOf('refresh_token')>=0){try{cand=JSON.parse(v2);break;}catch(e){}}}}}if(cand){if(device&&!cand.device_id)cand.device_id=device;if(cap&&!cand.captcha_token)cand.captcha_token=cap;if(!cand.client_id)cand.client_id=cid;if(sub&&!cand.sub)cand.sub=sub;return JSON.stringify(cand);}var direct=getAny('token')||getAny('access_token')||'';return direct.length>20?direct:'';}catch(e){return '';}})()
+"""#
+
+    private static let wopanTokenScript = #"""
+(function(){try{var out={};var ak=['accessToken','access_token','psToken','ps_token','wo_token','token','Authorization'];var rk=['refreshToken','refresh_token'];var st=[window.localStorage,window.sessionStorage];for(var s=0;s<st.length;s++){var m=st[s];if(!m)continue;for(var i=0;i<ak.length&&!out.accessToken;i++){var v=(m.getItem(ak[i])||'').replace(/^Bearer\s+/i,'').trim();if(v.length>=16&&v.indexOf(' ')<0)out.accessToken=v;}for(var j=0;j<rk.length&&!out.refreshToken;j++){var r=(m.getItem(rk[j])||'').trim();if(r.length>=16&&r.indexOf(' ')<0)out.refreshToken=r;}}if(out.accessToken||out.refreshToken){out.clientId='1001000035';return JSON.stringify(out);}return '';}catch(e){return '';}})()
+"""#
+
+    static func supportsPassword(_ platform: String) -> Bool {
+        passwordPlatforms.contains(platform)
+    }
+
+    private static func url(_ raw: String) -> URL {
+        if let parsed = URL(string: raw) { return parsed }
+        preconditionFailure("Invalid login URL: \(raw)")
+    }
+
+    static func webSite(for platform: String) -> WebLoginSite? {
+        switch platform {
+        case "quark":
+            return WebLoginSite(
+                loginURL: url("https://pan.quark.cn/?fr=pc&platform=pc"),
+                cookieHosts: ["pan.quark.cn"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: quarkUserAgent
+            )
+        case "uc":
+            return WebLoginSite(
+                loginURL: url("https://drive.uc.cn/"),
+                cookieHosts: ["drive.uc.cn"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: ucUserAgent
+            )
+        case "baidu":
+            return WebLoginSite(
+                loginURL: url("https://pan.baidu.com/"),
+                cookieHosts: ["pan.baidu.com"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: chrome124
+            )
+        case "c139":
+            return WebLoginSite(
+                loginURL: url("https://yun.139.com/m/#/login"),
+                cookieHosts: ["mail.10086.cn", "yun.139.com"],
+                keepCookieKeys: c139KeepKeys,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: nil
+            )
+        case "pan115":
+            return WebLoginSite(
+                loginURL: url("https://115.com/"),
+                cookieHosts: ["115.com", "webapi.115.com"],
+                keepCookieKeys: pan115KeepKeys,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: chrome127
+            )
+        case "pan123":
+            return WebLoginSite(
+                loginURL: url("https://yun.123pan.cn/"),
+                cookieHosts: [],
+                keepCookieKeys: nil,
+                tokenScript: pan123TokenScript,
+                tokenOnly: true,
+                userAgent: chrome127
+            )
+        case "aliyun":
+            return WebLoginSite(
+                loginURL: url("https://www.alipan.com/drive"),
+                cookieHosts: ["alipan.com", "aliyundrive.com"],
+                keepCookieKeys: nil,
+                tokenScript: aliyunTokenScript,
+                tokenOnly: false,
+                userAgent: chrome131
+            )
+        case "tianyi":
+            return WebLoginSite(
+                loginURL: url("https://cloud.189.cn/web/login.html"),
+                cookieHosts: ["cloud.189.cn", "189.cn", "dlife.cn"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: chrome131
+            )
+        case "weiyun":
+            return WebLoginSite(
+                loginURL: url("https://www.weiyun.com/disk"),
+                cookieHosts: ["weiyun.com", "qq.com", "open.weixin.qq.com"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: nil
+            )
+        case "wopan":
+            return WebLoginSite(
+                loginURL: url("https://panservice.mail.wo.cn/h5/wocloud_ai/login"),
+                cookieHosts: ["pan.wo.cn", "panservice.mail.wo.cn", "mail.wo.cn", "wo.cn"],
+                keepCookieKeys: nil,
+                tokenScript: wopanTokenScript,
+                tokenOnly: false,
+                userAgent: chrome131
+            )
+        case "ctfile":
+            return WebLoginSite(
+                loginURL: url("https://my.ctfile.com/login"),
+                cookieHosts: ["ctfile.com", "ctfile.net", "ctfile.cc", "ctfile.cn", "545c.com", "400gb.com", "pipipan.com"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: nil
+            )
+        case "pikpak":
+            return WebLoginSite(
+                loginURL: url("https://mypikpak.com/drive/all"),
+                cookieHosts: ["mypikpak.com", "mypikpak.net", "pikpak.com"],
+                keepCookieKeys: nil,
+                tokenScript: pikpakTokenScript,
+                tokenOnly: false,
+                userAgent: chrome131
+            )
+        default:
+            return nil
+        }
+    }
+
+    /// 把 WKWebView Cookie 仓库里的 Cookie 按域合并成请求头（与安卓 CookieManager.getCookie(domain) 等价）。
+    static func buildCookieHeader(cookies: [HTTPCookie], hosts: [String], keepKeys: Set<String>?) -> String {
+        guard !hosts.isEmpty else { return "" }
+        let now = Date()
+        var seen = Set<String>()
+        var pairs: [(String, String)] = []
+        for host in hosts {
+            let h = host.lowercased()
+            for cookie in cookies {
+                if let expires = cookie.expiresDate, expires < now { continue }
+                let rawDomain = cookie.domain.lowercased()
+                let domain = rawDomain.hasPrefix(".") ? String(rawDomain.dropFirst()) : rawDomain
+                let matched = domain == h || domain.hasSuffix("." + h) || h.hasSuffix("." + domain)
+                guard matched else { continue }
+                let name = cookie.name
+                let value = cookie.value
+                guard !name.isEmpty, !value.isEmpty else { continue }
+                if let keys = keepKeys, !keys.contains(name) { continue }
+                guard !seen.contains(name) else { continue }
+                seen.insert(name)
+                pairs.append((name, value))
+            }
+        }
+        return pairs.map { "\($0.0)=\($0.1)" }.joined(separator: "; ")
+    }
+
+    /// 廉价预检：挡掉登录前的游客/中间态凭证，避免自动检测高频打验证接口。
+    /// 判据与 Go 侧 HasPlausibleLoginCookies 对齐（最终仍由 VerifyLoginCookie 做真实校验）。
+    static func isPlausible(platform: String, credential: String) -> Bool {
+        let trimmed = credential.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        let entries = cookieEntries(trimmed)
+        func has(_ name: String, _ minLength: Int = 1) -> Bool {
+            let target = name.lowercased()
+            return entries.contains { $0.0 == target && $0.1.count >= minLength }
+        }
+        switch platform {
+        case "quark", "uc":
+            return has("__pus", 8) && has("__puus", 8)
+        case "baidu":
+            return has("BDUSS", 16)
+        case "pan115":
+            return has("UID", 4) && has("CID", 8) && has("SEID", 8)
+        case "c139":
+            if has("authorization", 12) { return true }
+            if has("Os_SSo_Sid", 8) && has("RMKEY", 4) { return true }
+            return has("auth_token", 8) &&
+                (has("ORCHES-I-ACCOUNT-ENCRYPT", 6) || has("Login_UserNumber", 6))
+        case "pan123", "xunlei":
+            let token = trimmed.hasPrefix("Bearer ")
+                ? String(trimmed.dropFirst("Bearer ".count)).trimmingCharacters(in: .whitespaces)
+                : trimmed
+            if token.hasPrefix("{") {
+                let extracted = jsonString(token, keys: ["access_token", "accessToken", "token", "refresh_token", "refreshToken"])
+                return extracted.count > 20
+            }
+            if token.contains(";") || token.contains("=") { return false }
+            return token.split(separator: ".").count == 3 && token.count > 40
+        case "aliyun", "pikpak":
+            if trimmed.hasPrefix("{") {
+                let extracted = jsonString(trimmed, keys: ["access_token", "accessToken", "token", "refresh_token", "refreshToken"])
+                return extracted.count >= 24
+            }
+            return trimmed.count >= 24 && !trimmed.contains("=")
+        case "tianyi":
+            return has("COOKIE_LOGIN_USER", 10) || has("LOGIN_USER", 10) || has("SESSIONID", 10) ||
+                has("SKEY", 8) || has("SSON", 10)
+        case "weiyun":
+            return has("wyctoken", 6) || has("weiyun_qq_openid", 6) || has("weiyun_wx_openid", 6) ||
+                (has("openid", 6) && has("access_token", 8)) ||
+                (has("p_skey", 8) && (has("uin", 4) || has("p_uin", 4))) ||
+                (has("skey", 6) && (has("uin", 4) || has("p_uin", 4)))
+        case "wopan":
+            if trimmed.hasPrefix("{") {
+                let extracted = jsonString(trimmed, keys: ["accessToken", "access_token", "psToken", "wo_token", "token"])
+                if extracted.count >= 12 { return true }
+            }
+            return has("accesstoken", 12) || has("pstoken", 12) || has("wo_token", 12) ||
+                has("token", 12) || has("sid", 12) || has("userid", 12) || has("jsessionid", 12)
+        case "ctfile":
+            return has("ctfile_session", 12) || has("pubcookie", 12) || has("phpdisk_info", 12) || has("ct_session", 12)
+        case "lanzou":
+            return has("phpdisk_info", 16)
+        case "ilanzou", "feijipan", "guangya":
+            if trimmed.hasPrefix("{") { return trimmed.count >= 20 }
+            return trimmed.count >= 20 && !trimmed.contains(";") && !trimmed.contains(" ")
+        default:
+            return trimmed.count >= 8
+        }
+    }
+
+    private static func cookieEntries(_ raw: String) -> [(String, String)] {
+        var out: [(String, String)] = []
+        for part in raw.split(separator: ";") {
+            let kv = String(part).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let eq = kv.firstIndex(of: "=") else { continue }
+            let key = String(kv[..<eq]).trimmingCharacters(in: .whitespacesAndNewlines)
+            let value = String(kv[kv.index(after: eq)...]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !key.isEmpty {
+                out.append((key.lowercased(), value))
+            }
+        }
+        return out
+    }
+
+    private static func jsonString(_ raw: String, keys: [String]) -> String {
+        guard let data = raw.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data, options: []),
+              let map = object as? [String: Any] else {
+            return ""
+        }
+        for key in keys {
+            if let value = map[key] as? String {
+                let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty { return trimmed }
+            }
+        }
+        return ""
+    }
+}

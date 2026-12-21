@@ -83,4 +83,28 @@ final class CoreClient {
         let raw = core.verifyLoginCookie(platform, cookie: cookie, error: &err)
         return try decode(VerifyPayload.self, from: try unwrap(raw, err))
     }
+
+    func loginWithPassword(platform: String, username: String, password: String) throws -> LoginPayload {
+        var err: NSError?
+        let raw = core.loginWithPassword(platform, username: username, password: password, error: &err)
+        return try decode(LoginPayload.self, from: try unwrap(raw, err))
+    }
+
+    func loginXunleiPassword(username: String, password: String) throws -> XunleiLoginPayload {
+        var err: NSError?
+        let raw = core.loginXunleiPassword(username, password: password, error: &err)
+        return try decode(XunleiLoginPayload.self, from: try unwrap(raw, err))
+    }
+
+    func sendSmsCode(platform: String, phone: String) throws -> SmsSendPayload {
+        var err: NSError?
+        let raw = core.sendSmsCode(platform, phone: phone, error: &err)
+        return try decode(SmsSendPayload.self, from: try unwrap(raw, err))
+    }
+
+    func loginWithSms(platform: String, code: String) throws -> LoginPayload {
+        var err: NSError?
+        let raw = core.loginWithSms(platform, code: code, error: &err)
+        return try decode(LoginPayload.self, from: try unwrap(raw, err))
+    }
 }
