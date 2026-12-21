@@ -54,6 +54,13 @@ class DatabaseMigrationContractTest {
         return out
     }
 
+    /** 被后续迁移整表删除的表（例如已移除的 plugin_source），不再要求有对应实体。 */
+    private fun tablesDroppedByMigrations(): Set<String> =
+        Regex("""DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?`?(\w+)`?""", RegexOption.IGNORE_CASE)
+            .findAll(appDatabaseSrc)
+            .map { it.groupValues[1] }
+            .toSet()
+
     /** 从迁移源码里抽出「表 → 建表语句」。 */
     private fun tablesCreatedByMigrations(): Map<String, String> {
         // 形如 "CREATE TABLE IF NOT EXISTS `bookmark` (" + "..." + "..."
@@ -155,8 +162,10 @@ class DatabaseMigrationContractTest {
             "没有解析到任何 ALTER TABLE —— 说明本测试的正则与 AppDatabase 的写法已脱节，测试形同虚设",
             added.isNotEmpty(),
         )
+        val dropped = tablesDroppedByMigrations()
         val problems = mutableListOf<String>()
         for ((table, cols) in added) {
+            if (table in dropped) continue
             val fields = entityFieldsOf(table)
             if (fields == null) {
                 problems += "表 `$table`：迁移给它加了列，但找不到对应 Entity 数据类"
@@ -186,8 +195,10 @@ class DatabaseMigrationContractTest {
         // 建表只是起点：后续迁移会继续 ALTER 加列，所以要比对的是**最终形态**
         // （建表列 ∪ 该表被 ALTER 加过的列）。否则「迁移分两步加列」会被误判为不一致。
         val altered = columnsAddedByMigrations()
+        val dropped = tablesDroppedByMigrations()
         val problems = mutableListOf<String>()
         for ((table, sql) in created) {
+            if (table in dropped) continue
             val fields = entityFieldsOf(table)
             if (fields == null) {
                 problems += "表 `$table`：迁移建了表，但找不到对应 Entity"
@@ -325,5 +336,12 @@ class DatabaseMigrationContractTest {
         assertEquals("''", addedColumnDefaults(migration)[column])
         assertEquals(entityColumnDefaultsOf(column.first)[column.second], addedColumnDefaults(migration)[column])
         assertTrue(migration.contains("!db.hasColumn(\"xunlei_account\", \"authType\")"))
+    }
+
+    @Test
+    fun v27To28DropsRemovedPluginMarketSourceTable() {
+        val migration = migrationBody("MIGRATION_27_28")
+        assertTrue(migration.contains("DROP TABLE IF EXISTS `plugin_source`"))
+        assertTrue("plugin_source" in tablesDroppedByMigrations())
     }
 }

@@ -217,9 +217,6 @@ fun SettingsScreen(
     onFaqClick: () -> Unit = {},
     /** 备份或 WebDAV 恢复后回调（刷新外置网盘账号等主屏缓存）。 */
     onAccountsRestored: () -> Unit = {},
-    /** 版本策略处于 RESTRICT 受限模式时拦截插件市场等在线功能入口。 */
-    restrictOnlineFeatures: Boolean = false,
-    onRestrictedFeatureClick: (() -> Unit)? = null,
     /** 打开本版 BiliPai 风格「更新内容」底部弹窗。 */
     onWhatsNewClick: () -> Unit = {},
     onFullscreenPageChanged: (Boolean) -> Unit = {},
@@ -244,8 +241,6 @@ fun SettingsScreen(
             onAnnouncementClick = onAnnouncementClick,
             onFaqClick = onFaqClick,
             onAccountsRestored = onAccountsRestored,
-            restrictOnlineFeatures = restrictOnlineFeatures,
-            onRestrictedFeatureClick = onRestrictedFeatureClick,
             modifier = modifier,
         )
         return
@@ -288,10 +283,7 @@ fun SettingsScreen(
     var engineChoice by remember { mutableStateOf(settingsRepo.downloadEngine) }
     // 插件页（JS 脚本导入/启停/详情）：独立全屏页，入口紧挨着「下载引擎」
     var showPlugins by remember { mutableStateOf(false) }
-    // 插件市场页（插件源管理 / 检查更新 / 从源安装）：与插件页并列的独立全屏页
-    var showMarket by remember { mutableStateOf(false) }
-    var showRestrictMarketDialog by remember { mutableStateOf(false) }
-    // GitHub 镜像前缀：市场里插件源、更新检查与远程图片（支持页赞赏码等）共用。
+    // GitHub 镜像前缀：更新检查与远程图片（支持页赞赏码等）共用。
     // 存草稿而不是直接读设置，是为了让"编辑中"与"已保存"分离 —— 取消不该已经改掉。
     var mirrorDraft by remember { mutableStateOf(settingsRepo.githubMirrorPrefix.orEmpty()) }
     var showMirrorDialog by remember { mutableStateOf(false) }
@@ -408,7 +400,7 @@ fun SettingsScreen(
     }
 
     // 通知外层 MainScreen 隐藏自身顶栏/底栏，让独立子页占满全屏（否则出现双标题和大空白）
-    val fullscreenChild = showDownloadEngine || showEngineAdvanced || showPlugins || showMarket
+    val fullscreenChild = showDownloadEngine || showEngineAdvanced || showPlugins
     LaunchedEffect(fullscreenChild) { onFullscreenPageChanged(fullscreenChild) }
     DisposableEffect(Unit) { onDispose { onFullscreenPageChanged(false) } }
 
@@ -433,14 +425,9 @@ fun SettingsScreen(
         return
     }
 
-    // 插件页与插件市场页均为独立全屏页，必须提前 return 避免被下方的全屏列表盖住/裁掉
+    // 插件页为独立全屏页，必须提前 return 避免被下方的全屏列表盖住/裁掉
     if (showPlugins) {
         PluginsScreen(onBack = { showPlugins = false }, modifier = modifier)
-        return
-    }
-
-    if (showMarket) {
-        PluginMarketScreen(onBack = { showMarket = false }, modifier = modifier)
         return
     }
 
@@ -651,29 +638,10 @@ fun SettingsScreen(
                 SettingsGroup(title = tr("解析、插件与网络", "Resolver, Plugins & Network"), description = tr("插件扩展、剪贴板识别、镜像加速与 DoH", "Plugins, clipboard detection, mirrors and DoH")) {
                     SettingsItem(
                         icon = Icons.Outlined.Extension,
-                        title = tr("插件与插件市场", "Plugins & marketplace"),
+                        title = tr("插件", "Plugins"),
                         valueText = tr("已安装 $pluginTotal · 启用 $pluginEnabled", "$pluginTotal installed · $pluginEnabled enabled"),
-                        description = if (restrictOnlineFeatures) {
-                            tr("当前版本存在已知安全风险，插件市场暂受限", "This version has known security risks; plugin marketplace is limited")
-                        } else {
-                            tr("管理已安装的 JS 解析插件，或从插件市场浏览安装", "Manage installed JS resolver plugins or browse & install from the marketplace")
-                        },
-                        onClick = { showPlugins = true },
-                        trailing = {
-                            TextButton(onClick = {
-                                if (restrictOnlineFeatures) {
-                                    if (onRestrictedFeatureClick != null) {
-                                        onRestrictedFeatureClick()
-                                    } else {
-                                        showRestrictMarketDialog = true
-                                    }
-                                } else {
-                                    showMarket = true
-                                }
-                            }) {
-                                Text(tr("市场", "Market"), style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
+                        description = tr("管理已安装的本地 JS 解析插件", "Manage installed local JS resolver plugins"),
+                        onClick = { showPlugins = true }
                     )
                     SettingsDivider()
                     SettingsItem(
@@ -1879,14 +1847,13 @@ fun SettingsScreen(
         )
     }
 
-    // GitHub 镜像前缀编辑。与市场里的"按源配镜像"是两件事：这一项是**全局**的，
-    // 作用于插件源、更新检查与远程图片（支持页赞赏码、README 图片）。
+    // GitHub 镜像前缀编辑：作用于更新检查与远程图片（支持页赞赏码、README 图片）。
     if (showMirrorDialog) {
         GitHubMirrorDialog(
             initial = mirrorDraft,
             onDismiss = { showMirrorDialog = false },
             onSave = { value ->
-                // 与 PluginRepository.setSourceMirror 同一套校验：镜像前缀必须是 http/https。
+                // 镜像前缀必须是 http/https。
                 // 这里**只校验不猜**：非法就退回原值并告知，不做静默修正。
                 val trimmed = value.trim()
                 if (trimmed.isNotEmpty()) {
@@ -1904,21 +1871,6 @@ fun SettingsScreen(
                 SnackbarController.show(
                     if (trimmed.isEmpty()) tr("已取消镜像（直连）", "Mirror cleared (direct)") else tr("镜像已设为：$trimmed", "Mirror set to: $trimmed")
                 )
-            },
-        )
-    }
-
-    if (showRestrictMarketDialog) {
-        AlertDialog(
-            onDismissRequest = { showRestrictMarketDialog = false },
-            title = { Text(tr("需要安全修复升级", "Security update required")) },
-            text = {
-                Text(
-                    tr("当前版本存在已知安全风险，已暂缓开放插件市场等在线入口。请先通过「检查更新」或官网下载升级至最新版本。", "This version has known security risks, so plugin marketplace and other online features are paused. Update to the latest version via Check for updates or the official site first."),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showRestrictMarketDialog = false }) { Text(tr("知道了", "Got it")) }
             },
         )
     }
@@ -2336,7 +2288,7 @@ internal fun SettingsPreviewContent() {
         }
         item {
             SettingsGroup(tr("解析与网络", "Resolver & network"), tr("插件扩展、剪贴板识别、镜像与域名解析", "Plugin extensions, clipboard detection, mirrors and DNS")) {
-                SettingsItem(Icons.Outlined.Extension, tr("插件与插件市场", "Plugins & marketplace"), tr("已安装 3 · 已启用 3，支持自定义解析脚本", "3 installed · 3 enabled, supports custom resolver scripts"), {}, valueText = tr("已启用 3", "3 enabled"))
+                SettingsItem(Icons.Outlined.Extension, tr("插件", "Plugins"), tr("已安装 3 · 已启用 3，支持自定义解析脚本", "3 installed · 3 enabled, supports custom resolver scripts"), {}, valueText = tr("已启用 3", "3 enabled"))
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.ContentPaste, tr("自动识别剪贴板", "Detect links in clipboard"), tr("复制分享链接后自动提示解析", "Prompt to resolve after copying a share link"), {},
                     checked = true, trailing = { Switch(checked = true, onCheckedChange = null) })
@@ -2363,16 +2315,16 @@ internal fun SettingsPreviewContent() {
         }
         item {
             SettingsGroup(tr("备份、迁移与更新", "Backup, Migration & Updates"), tr("大版本升级准备、WebDAV 加密同步与低打扰更新", "Major upgrade prep, WebDAV encrypted sync and quiet updates")) {
-                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照 (2.8.15)", "Upgrade check & local snapshot (2.8.15)"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
+                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照 (1.0.0)", "Upgrade check & local snapshot (1.0.0)"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.Restore, tr("网盘认证与 WebDAV 加密备份", "Drive credentials & WebDAV encrypted backup"), tr("使用口令加密备份与跨设备恢复登录态", "Passphrase-encrypted backup and cross-device sign-in restore"), {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {}, valueText = "v2.8.15")
+                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {}, valueText = "v1.0.0")
             }
         }
         item {
             SettingsGroup(tr("关于拾云", "About Shiyun"), tr("更新内容、赞助与求星标、AI 协作致谢", "What's new, support & star, AI collaboration credits")) {
-                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v2.8.15 更新亮点、项目声明与修复清单", "View v2.8.15 highlights, project statement and fix list"), {}, valueText = "v2.8.15")
+                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v1.0.0 更新亮点、项目声明与修复清单", "View v1.0.0 highlights, project statement and fix list"), {}, valueText = "v1.0.0")
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.VolunteerActivism, tr("支持开发与求星标", "Support development & star"), tr("微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", "Tip via WeChat / Alipay QR code, or star on GitHub"), {})
                 SettingsDivider()

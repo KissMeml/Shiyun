@@ -2664,8 +2664,10 @@ class TurboDownloadManager(
           rateLimitUntil.remove(roomId)
           rateLimitFailures.remove(roomId)
           dispatchToFileHandlers(task.copy(fileName = savedName), savedPath, actualSize)
+          val autoInstallApk = com.yunget.app.data.prefs.SettingsRepository(context).autoInstallApk
+          // 应用自身更新任务（platform=update）下载完成即拉起系统安装器；普通 APK 仍遵循用户开关。
           if (savedName.endsWith(".apk", ignoreCase = true) &&
-              com.yunget.app.data.prefs.SettingsRepository(context).autoInstallApk
+              (task.platform == "update" || autoInstallApk)
           ) {
               runCatching {
                   val uri = if (savedPath.startsWith("content://", ignoreCase = true)) {

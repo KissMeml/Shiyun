@@ -6,7 +6,7 @@ import android.content.Context
  * 进程内唯一的 JS 插件运行时。
  *
  * 为什么必须单例：每个 [PluginRuntime] 都会新建一个 TurboDL `PluginHost`。如果插件页、编辑器、
- * 市场、Application 启动检查各自 new 一个，同一脚本就会在多个 Host 里各跑一份 ——
+ * 插件页、Application 启动检查各自 new 一个，同一脚本就会在多个 Host 里各跑一份 ——
  * 带来重复请求、重复注册、难以解释的状态错乱；退出页面时旧 Host 里的脚本还会继续跑，
  * 却再没人持有它去 `shutdown()`。
  *

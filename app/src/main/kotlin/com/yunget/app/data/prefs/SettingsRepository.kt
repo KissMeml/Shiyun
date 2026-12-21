@@ -162,10 +162,7 @@ class SettingsRepository(context: Context) {
      * 这两个默认值**不一样**，不要在别处假设其中之一：
      *
      *  - `KernelProvisioner.mirrorUrl`（Gopeed 内核包）：空 → 用内置默认镜像
-     *    [UpdateChecker.MIRROR_PREFIX]（内核包几十 MB，走镜像是这轮移植的初衷）；
-     *  - `MarketClient`（插件索引与脚本）：空 → **直连**，不套任何镜像。
-     *    刻意不同：插件市场默认把所有流量过第三方 CDN 是一次信任面变化，
-     *    该由用户自己显式开启，而不是悄悄发生。
+     *    [UpdateChecker.MIRROR_PREFIX]（内核包几十 MB，走镜像是这轮移植的初衷）。
      *
      * ★ 本项目设置页目前没有暴露这一项，本字段为移植 Gopeed 内核包下载
      *   （`KernelProvisioner.mirrorUrl`）而补入。

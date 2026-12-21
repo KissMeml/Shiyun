@@ -19,7 +19,6 @@ package com.yunget.app.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,13 +36,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.yunget.app.ui.miuix.FilledTonalButton
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Scaffold
@@ -118,7 +113,6 @@ fun PluginEditorScreen(
     var validatedText by remember { mutableStateOf<String?>(null) }
     var validating by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var showPublishSheet by remember { mutableStateOf(false) }
     var showTemplateDialog by remember { mutableStateOf(false) }
 
     // 编辑已装插件：把脚本原文读进来
@@ -167,9 +161,6 @@ fun PluginEditorScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showPublishSheet = true }) {
-                        Icon(Icons.Outlined.Info, contentDescription = "如何发布")
-                    }
                 }
             )
         }
@@ -363,17 +354,6 @@ fun PluginEditorScreen(
         )
     }
 
-    // ---------- 发布引导 ----------
-    if (showPublishSheet) {
-        PublishGuideSheet(
-            pluginId = meta.id,
-            onCopy = { cmd ->
-                clipboard.setText(AnnotatedString(cmd))
-                SnackbarController.show("命令已复制")
-            },
-            onDismiss = { showPublishSheet = false }
-        )
-    }
 }
 
 /**
@@ -441,96 +421,6 @@ private fun ValidateReportCard(
                 }
             }
         }
-    }
-}
-
-/**
- * 发布引导：从"脚本写好了"到"别人能装到"的完整步骤。
- *
- * 内容与 `docs/PLUGIN-PUBLISH.md` 保持一致 —— 那个文件是给仓库读者看的，
- * 这里是给"正在用应用的人"看的，同一套步骤两处都要能照着做。
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PublishGuideSheet(
-    pluginId: String?,
-    onCopy: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val id = pluginId?.takeIf { PluginIds.isValid(it) } ?: "<你的插件 id>"
-    val signCommand =
-        "python tools/sign_plugin.py sign $id.js --key keys/<你的私钥>.key --key-id <keyId>"
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 560.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp)
-        ) {
-            Text("怎么把它发出去", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(10.dp))
-
-            Step(1, "确认脚本自报身份：defineMeta({ id, version }) 里的 version 必须是 semver，且每次改动都要递增 —— 别人是靠比版本号才知道该更新的。")
-            Step(2, "用签名工具签名（覆盖的是**脚本原始字节**，所以签完不要再动文件）：")
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp))
-                    .padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(signCommand, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-            }
-            Spacer(Modifier.height(4.dp))
-            Row {
-                IconButton(onClick = { onCopy(signCommand) }) {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = "复制命令")
-                }
-                Text("复制命令", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 14.dp))
-            }
-
-            Step(3, "把脚本放进 Shiyun-Plugins 仓库的 plugins/<id>/ 目录，跑 python tools/sign_plugin.py index 重新生成 plugins.json（手抄容易出错）。")
-            Step(4, "提 PR 到官方源；或者自建一个源：把 plugins.json、脚本、公钥放在你自己的仓库里，别人在「插件市场 → 添加源」填索引地址就能看到。")
-            Spacer(Modifier.height(10.dp))
-            Text(
-                "三件要记住的事",
-                style = MaterialTheme.typography.titleSmall
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "· 「添加源」和「安装插件」是两个独立动作 —— 加了源不会自动装任何东西。\n" +
-                    "· 自建源默认按**不受信**处理，用户会看到明确提示；这不是限制你，是让每个人都知道自己在装什么。\n" +
-                    "· 签名只能证明「脚本内容和某个密钥持有者发布的一致」，它证明不了脚本安全。",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Spacer(Modifier.height(12.dp))
-            FilledTonalButton(
-                onClick = { onCopy("https://github.com/KissMeml/Shiyun-Plugins") },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Outlined.Extension, contentDescription = null, modifier = Modifier.height(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("复制官方源仓库地址")
-            }
-        }
-    }
-}
-
-@Composable
-private fun Step(n: Int, body: String) {
-    Row(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text("$n.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(6.dp))
-        Text(body, style = MaterialTheme.typography.bodySmall)
     }
 }
 

@@ -54,7 +54,7 @@ object AppLinks {
     const val ENGINE_WEBSITE_DISPLAY = "github.com/jiayuxuan123/TurboDL"
     const val ENGINE_REPO = "https://github.com/jiayuxuan123/TurboDL"
 
-    /** No default upstream plugin marketplace: Shiyun starts without third-party plugin sources. */
+    /** Shiyun has no online plugin marketplace or default third-party plugin sources. */
     const val PLUGINS_REPO = GITHUB_REPO
 
     fun openRepo(context: Context): Boolean = open(context, GITHUB_REPO)

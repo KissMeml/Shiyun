@@ -46,10 +46,10 @@ data class PluginInstalledEntity(
     /** 插件自报版本（`defineMeta({version})`）；脚本没写就是空串 */
     @ColumnInfo(defaultValue = "''")
     val version: String = "",
-    /** 来源：SAF 文件路径 / `inline:<文件名>` / 市场条目 url */
+    /** 来源：SAF 文件路径 / `inline:<文件名>` */
     @ColumnInfo(defaultValue = "''")
     val sourceUri: String = "",
-    /** 来源类别：[SOURCE_FILE] / [SOURCE_PASTE] / [SOURCE_MARKET] */
+    /** 来源类别：[SOURCE_FILE] / [SOURCE_PASTE] */
     @ColumnInfo(defaultValue = "''")
     val sourceKind: String = "",
     /**
@@ -60,13 +60,13 @@ data class PluginInstalledEntity(
      */
     @ColumnInfo(defaultValue = "''")
     val level: String = "",
-    /** 清单原文（`turbodl-plugin.json`）。粘贴/文件导入通常为空串，市场安装时才有 */
+    /** 清单原文（`turbodl-plugin.json`）；本地导入通常为空串 */
     @ColumnInfo(defaultValue = "''")
     val manifestJson: String = "",
     /** 脚本文件在应用私有目录的**绝对路径** */
     @ColumnInfo(defaultValue = "''")
     val scriptPath: String = "",
-    /** 脚本内容摘要（sha256 全量十六进制）。市场更新时据此判断脚本是否真的变了 */
+    /** 脚本内容摘要（sha256 全量十六进制） */
     @ColumnInfo(defaultValue = "''")
     val scriptSha256: String = "",
     /** 用户是否启用（关掉 = 不加载，但保留脚本与配置） */
@@ -94,9 +94,6 @@ data class PluginInstalledEntity(
 
         /** 来源类别：粘贴脚本文本导入 */
         const val SOURCE_PASTE = "paste"
-
-        /** 来源类别：从插件源（市场）安装 */
-        const val SOURCE_MARKET = "market"
 
         /** 信任级别：官方内置 */
         const val TRUST_OFFICIAL = "official"

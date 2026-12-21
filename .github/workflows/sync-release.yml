@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag to update
         required: false
-        default: v0.1.0
+        default: v1.0.0
 permissions:
   contents: write
   actions: read
@@ -16,6 +16,7 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download Actions-built artifacts
         env:
           GH_TOKEN: ${{ github.token }}

@@ -683,8 +683,8 @@ private fun FeatureEcosystemPage() {
             ) {
                 WelcomeBulletRow(
                     icon = Icons.Outlined.Extension,
-                    title = "JS 插件市场与受限沙箱",
-                    desc = "随时安装官方与社区解析插件，权限与文件系统完全隔离，安全扩展更多站点。",
+                    title = "本地 JS 插件与受限沙箱",
+                    desc = "从本地文件、粘贴文本或内置编辑器导入解析插件，权限与文件系统完全隔离，安全扩展更多站点。",
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 WelcomeBulletRow(
@@ -720,7 +720,7 @@ private fun FeatureEcosystemPage() {
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = "拾云不设任何文件中转服务器，账号与下载直链均由本机直接访问目标网盘；配合浏览器扩展、插件市场与无凭证快照，换机升级都省心。",
+            text = "拾云不设任何文件中转服务器，账号与下载直链均由本机直接访问目标网盘；配合本地插件、自动更新与无凭证快照，换机升级都省心。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

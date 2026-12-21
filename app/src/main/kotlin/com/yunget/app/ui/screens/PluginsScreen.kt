@@ -50,7 +50,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -451,13 +450,6 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     detailPlugin?.let { plugin ->
-        // 【P4】回退入口只在真有备份时出现（常驻一个按不动的按钮会让人以为功能坏了）。
-        // 用状态 + LaunchedEffect 而不是在组合里直接调 hasRollback：后者要做文件 IO，
-        // 不该跑在主线程上。
-        var canRollback by remember(plugin.id, plugin.version) { mutableStateOf(false) }
-        LaunchedEffect(plugin.id, plugin.version) {
-            canRollback = withContext(Dispatchers.IO) { repo.hasRollback(plugin.id) }
-        }
         PluginDetailSheet(
             plugin = plugin,
             live = livePlugins.firstOrNull { it.id == plugin.id },
@@ -465,28 +457,6 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onToggle = { enabled -> togglePlugin(plugin, enabled) },
             onRequestUninstall = { pendingUninstall = plugin },
             onEdit = { id -> detailId = null; editorFor = id; showEditor = true },
-            canRollback = canRollback,
-            onRollback = {
-                val id = plugin.id
-                busyIds = busyIds + id
-                scope.launch {
-                    runtime.unload(id)
-                    val rolledBack = repo.rollbackToPrevious(id)
-                    if (rolledBack == null) {
-                        busyIds = busyIds - id
-                        SnackbarController.show("没有可回退的版本了")
-                        return@launch
-                    }
-                    // 回退后立刻重载：否则用户看到"已回退"但插件其实没生效。
-                    val loadError = runtime.load(id)
-                    busyIds = busyIds - id
-                    detailId = null
-                    SnackbarController.show(
-                        if (loadError == null) "已回退到 $rolledBack"
-                        else "已回退到 $rolledBack，但加载失败：$loadError"
-                    )
-                }
-            },
             onDismiss = { detailId = null }
         )
     }
@@ -1041,10 +1011,6 @@ private fun PluginDetailSheet(
     onRequestUninstall: () -> Unit,
     /** 打开编辑器改这个插件的脚本。 */
     onEdit: (String) -> Unit,
-    /** 是否有可回滚的上一版本（决定要不要显示回退按钮）。 */
-    canRollback: Boolean = false,
-    /** 回退到上一版本。 */
-    onRollback: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -1128,7 +1094,7 @@ private fun PluginDetailSheet(
             ) {
                 if (entity.manifestJson.isBlank()) {
                     Text(
-                        text = "没有清单原文（从文件或粘贴导入的脚本通常没有，市场安装的才有）。",
+                        text = "没有清单原文（从文件或粘贴导入的脚本通常没有）。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1152,32 +1118,6 @@ private fun PluginDetailSheet(
                 Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(if (plugin.scriptExists) "编辑脚本" else "脚本已丢失，无法编辑")
-            }
-            // 【P4】只有真的存在上一可用版本时才显示回退入口 ——
-            // 常驻一个按不动的按钮会让用户以为"这功能坏了"。
-            if (canRollback) {
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = onRollback,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    // AutoMirrored：RTL 语言下箭头方向要跟着镜像（本仓库其它图标同一约定）。
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.Undo,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("回退到上一版本")
-                }
-                Text(
-                    text = "上次更新前的版本还留着。新版本出问题时可以退回去。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-                )
             }
             Spacer(Modifier.height(8.dp))
             Button(
@@ -1239,7 +1179,6 @@ private fun DetailField(
 internal fun sourceKindLabel(kind: String): String = when (kind) {
     PluginInstalledEntity.SOURCE_FILE -> "本地文件"
     PluginInstalledEntity.SOURCE_PASTE -> "粘贴"
-    PluginInstalledEntity.SOURCE_MARKET -> "市场"
     else -> "来源未知"
 }
 
@@ -1249,7 +1188,6 @@ internal fun sourceKindLabel(kind: String): String = when (kind) {
  * 四级必须**一眼看出差别**（设计上的硬要求）：官方=主色实心、已验证=次色容器、社区=中性、
  * 未验证=错误色容器。判断一个第三方脚本能不能信，用户能用的就这一眼。
  *
- * 插件市场页（[PluginMarketScreen]）也用它：同一套等级在两页必须长得一模一样，
  * 各写一份配色迟早会走偏。
  */
 internal fun trustLabel(level: String): String = when (level) {

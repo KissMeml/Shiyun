@@ -10,8 +10,8 @@ import com.yunget.app.data.security.AndroidKeystoreCredentialCipher
 import com.yunget.app.data.security.CredentialCipher
 
 @Database(
-    entities = [QuarkAccountEntity::class, DownloadTaskEntity::class, UCAccountEntity::class, XunleiAccountEntity::class, BaiduAccountEntity::class, C139AccountEntity::class, Pan123AccountEntity::class, BookmarkEntity::class, Pan115AccountEntity::class, GuangYaAccountEntity::class, ILanzouAccountEntity::class, LanzouAccountEntity::class, PluginInstalledEntity::class, PluginSourceEntity::class],
-    version = 27,
+    entities = [QuarkAccountEntity::class, DownloadTaskEntity::class, UCAccountEntity::class, XunleiAccountEntity::class, BaiduAccountEntity::class, C139AccountEntity::class, Pan123AccountEntity::class, BookmarkEntity::class, Pan115AccountEntity::class, GuangYaAccountEntity::class, ILanzouAccountEntity::class, LanzouAccountEntity::class, PluginInstalledEntity::class],
+    version = 28,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -47,9 +47,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     /** 已安装的 JS 插件（无凭证内容，无需加密装饰器）。 */
     abstract fun pluginInstalledDao(): PluginInstalledDao
-
-    /** 插件源 / 市场索引源。 */
-    abstract fun pluginSourceDao(): PluginSourceDao
 
     /** 凭证加密器，由 [get] 在构造后注入。 */
     private lateinit var credentialCipher: CredentialCipher
@@ -111,6 +108,7 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_24_25,
                         MIGRATION_25_26,
                         MIGRATION_26_27,
+                        MIGRATION_27_28,
                     )
                     // 早期开发版（1-8）无可靠 schema；从 v9 起必须保留凭证和下载任务
                     .fallbackToDestructiveMigrationFrom(1, 2, 3, 4, 5, 6, 7, 8)
@@ -477,7 +475,7 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
-         * v20：插件管理两张表 —— 已安装插件 [PluginInstalledEntity] 与插件源 [PluginSourceEntity]。
+         * v20：插件管理两张表 —— 已安装插件 [PluginInstalledEntity] 与插件源（已于 v28 移除）。
          *
          * 都是**新建表**（不像 v18/v19 那样给老表加列），所以每列显式写 `NOT NULL` + 默认值：
          * 表一旦有历史行，加列缺默认值就会失败；这里的默认值同时要与实体上的
@@ -536,6 +534,13 @@ abstract class AppDatabase : RoomDatabase() {
                 if (!db.hasColumn("xunlei_account", "authType")) {
                     db.execSQL("ALTER TABLE `xunlei_account` ADD COLUMN `authType` TEXT NOT NULL DEFAULT ''")
                 }
+            }
+        }
+
+        /** v28：插件市场已移除，删除本地残留的插件源表（已安装插件记录保持不变）。 */
+        private val MIGRATION_27_28 = object : Migration(27, 28) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `plugin_source`")
             }
         }
 

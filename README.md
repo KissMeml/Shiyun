@@ -28,13 +28,13 @@
 
 - 不包含上游匿名统计（Android 匿名统计、Google Analytics 未配置即关闭；Windows 匿名统计固定关闭）。
 - 不请求上游社区、公告、版本策略、官网 releases 镜像与 `dl.yunl.us.ci` 下载 CDN。
-- 不预置 `jiayuxuan123/YunGet-Plugins` 默认插件源；插件市场默认为空，由用户自行添加来源。
-- 应用内更新指向本仓库 `KissMeml/Shiyun` 的 GitHub Releases。
+- Android 不提供在线插件市场与默认插件源，仅保留本地 JS 插件导入、粘贴与内置编辑器；Windows 端保留本地插件管理。
+- Android 应用内更新指向本仓库 `KissMeml/Shiyun` 的正式 GitHub Releases：启动/每日自动检查，下载后校验并调起系统安装器。
 - 上游协议解析与 TurboDL 引擎（独立 MIT 项目）仍按原许可使用，版权与来源见 `NOTICE` 与 `LICENSE`。
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-0.1.0-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.0-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

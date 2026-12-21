@@ -180,9 +180,6 @@ fun SettingsScreen(
     onFaqClick: () -> Unit = {},
     /** 备份或 WebDAV 恢复后回调（刷新外置网盘账号等主屏缓存）。 */
     onAccountsRestored: () -> Unit = {},
-    /** 版本策略处于 RESTRICT 受限模式时拦截插件市场等在线功能入口。 */
-    restrictOnlineFeatures: Boolean = false,
-    onRestrictedFeatureClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val settingsScrollState = rememberScrollState()
@@ -221,10 +218,7 @@ fun SettingsScreen(
     var engineChoice by remember { mutableStateOf(settingsRepo.downloadEngine) }
     // 插件页（JS 脚本导入/启停/详情）：独立全屏页，入口紧挨着「下载引擎」
     var showPlugins by remember { mutableStateOf(false) }
-    // 插件市场页（插件源管理 / 检查更新 / 从源安装）：与插件页并列的独立全屏页
-    var showMarket by remember { mutableStateOf(false) }
-    var showRestrictMarketDialog by remember { mutableStateOf(false) }
-    // GitHub 镜像前缀：市场里插件源、更新检查与远程图片（支持页赞赏码等）共用。
+    // GitHub 镜像前缀：更新检查与远程图片（支持页赞赏码等）共用。
     // 存草稿而不是直接读设置，是为了让"编辑中"与"已保存"分离 —— 取消不该已经改掉。
     var mirrorDraft by remember { mutableStateOf(settingsRepo.githubMirrorPrefix.orEmpty()) }
     var showMirrorDialog by remember { mutableStateOf(false) }
@@ -354,11 +348,6 @@ fun SettingsScreen(
 
     if (showPlugins) {
         PluginsScreen(onBack = { showPlugins = false }, modifier = modifier)
-        return
-    }
-
-    if (showMarket) {
-        PluginMarketScreen(onBack = { showMarket = false }, modifier = modifier)
         return
     }
 
@@ -557,32 +546,6 @@ fun SettingsScreen(
                 else -> tr("$pluginTotal 个已安装，$pluginEnabled 个启用", "$pluginTotal installed, $pluginEnabled enabled")
             },
             onClick = { showPlugins = true }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 插件市场：插件源管理与从源安装都在那一页。
-        // 与「插件」分开两行是有意的 —— 那一页管"本机装了什么"，这一页管"哪里能拿到插件"，
-        // 加源与装插件是两件独立的事（市场页里也是这么分开的）。
-        SettingsItem(
-            icon = Icons.Outlined.Storefront,
-            title = tr("插件市场", "Plugin Market"),
-            description = if (restrictOnlineFeatures) {
-                tr("当前版本存在已知安全风险，请先升级至最新版本", "This version has known security risks; update to the latest version first")
-            } else {
-                tr("从插件源浏览并安装 · 检查插件更新", "Browse and install from plugin sources · check plugin updates")
-            },
-            onClick = {
-                if (restrictOnlineFeatures) {
-                    if (onRestrictedFeatureClick != null) {
-                        onRestrictedFeatureClick()
-                    } else {
-                        showRestrictMarketDialog = true
-                    }
-                } else {
-                    showMarket = true
-                }
-            }
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -1811,14 +1774,13 @@ fun SettingsScreen(
         )
     }
 
-    // GitHub 镜像前缀编辑。与市场里的"按源配镜像"是两件事：这一项是**全局**的，
-    // 作用于插件源、更新检查与远程图片（支持页赞赏码、README 图片）。
+    // GitHub 镜像前缀编辑：作用于更新检查与远程图片（支持页赞赏码、README 图片）。
     if (showMirrorDialog) {
         GitHubMirrorDialog(
             initial = mirrorDraft,
             onDismiss = { showMirrorDialog = false },
             onSave = { value ->
-                // 与 PluginRepository.setSourceMirror 同一套校验：镜像前缀必须是 http/https。
+                // 镜像前缀必须是 http/https。
                 // 这里**只校验不猜**：非法就退回原值并告知，不做静默修正。
                 val trimmed = value.trim()
                 if (trimmed.isNotEmpty()) {
@@ -1836,21 +1798,6 @@ fun SettingsScreen(
                 SnackbarController.show(
                     if (trimmed.isEmpty()) tr("已取消镜像（直连）", "Mirror cleared (direct)") else tr("镜像已设为：$trimmed", "Mirror set to: $trimmed")
                 )
-            },
-        )
-    }
-
-    if (showRestrictMarketDialog) {
-        AlertDialog(
-            onDismissRequest = { showRestrictMarketDialog = false },
-            title = { Text(tr("需要安全修复升级", "Security update required")) },
-            text = {
-                Text(
-                    tr("当前版本存在已知安全风险，已暂缓开放插件市场等在线入口。请先通过「检查更新」或官网下载升级至最新版本。", "This version has known security risks, so plugin marketplace and other online features are paused. Update to the latest version via Check for updates or the official site first."),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showRestrictMarketDialog = false }) { Text(tr("知道了", "Got it")) }
             },
         )
     }

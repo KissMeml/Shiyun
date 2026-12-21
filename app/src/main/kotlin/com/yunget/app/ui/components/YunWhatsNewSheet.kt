@@ -51,37 +51,36 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 2.8.15 完整更新条目列表（共 9 项，涵盖声明、赞赏直达、新引导与动效、设置收敛、
- * 20 项迁移准备、低打扰更新、TurboDL 0.6.3 引擎加固、多网盘故障修复与 YunUI 升级）。
+ * 构建 1.0.0 正式版更新条目列表（Android 本地插件、自动更新、MiuiX 界面与 iOS 登录能力）。
  */
-internal fun buildV2815WhatsNewItems(
+internal fun buildV100WhatsNewItems(
     onDismiss: () -> Unit,
     onOpenSupport: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Bolt,
-        title = "全新 MiuiX 界面与液态玻璃悬浮底栏",
-        description = "接入 MiuiX 主题与组件，解析工作区改用 MiuiX 卡片、输入框与按钮；底部导航升级为 KSU 同款液态玻璃悬浮胶囊，支持拖拽切换、模糊、折射与高光。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "全新拾云开屏动画",
-        description = "冷启动展示品牌开屏动画，主界面在后台同步准备，动画结束后自然淡入，告别白屏闪烁。",
-    ),
-    WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "iOS 15+ 客户端上线",
-        description = "新增 SwiftUI 原生 iOS 端，复用 Go 解析核心，支持 17+ 网盘与视频链接、Cookie 管理、后台下载与中英双语；需使用个人证书签名安装。",
+        title = "Android 自动更新已打通",
+        description = "启动或每日自动检查 GitHub 正式版，下载后校验并自动调起系统安装器；固定发布证书支持原地覆盖安装。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Shield,
-        title = "去云取化与中英双语",
-        description = "移除上游匿名统计、社区与版本策略服务，Windows 可执行文件更名为 Shiyun.exe 并提供 Setup 安装版；Android/Windows 核心界面支持英文。",
+        title = "移除在线插件市场，保留本地 JS 插件",
+        description = "Android 端不再提供在线插件市场与插件源管理，仅保留本地文件导入、粘贴脚本与内置编辑器，界面更清爽、信任面更小。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Bolt,
+        title = "MiuiX 界面、液态玻璃底栏与开屏动画",
+        description = "MiuiX 主题与组件覆盖主要页面，底部导航采用 KSU 同款液态玻璃悬浮胶囊；统一白瓷云 3D 图标，支持中英双语。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
+        title = "三端 1.0.0 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.0；iOS 新增 12 个网盘网页登录、6 个网盘账号密码直登与 Cookie 手动验证。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
         title = "关于拾云与开源致谢",
         description = "查看版本、项目仓库、开源协议与第三方组件（TurboDL、MiuiX、Backdrop）致谢。",
         onClick = {
@@ -115,7 +114,7 @@ fun YunWhatsNewSheet(
     onOpenMigrationCenter: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val items = buildV2815WhatsNewItems(
+    val items = buildV100WhatsNewItems(
         onDismiss = onDismiss,
         onOpenSupport = onOpenSupport,
         onOpenAbout = onOpenAbout,

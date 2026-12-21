@@ -181,7 +181,6 @@ import com.yunget.app.ui.screens.ResolveScreen
 import com.yunget.app.ui.screens.LogViewerScreen
 import com.yunget.app.ui.screens.DownloadEngineScreen
 import com.yunget.app.ui.screens.PluginsScreen
-import com.yunget.app.ui.screens.PluginMarketScreen
 import com.yunget.app.ui.screens.SettingsScreen
 import com.yunget.app.ui.screens.SupportScreen
 import com.yunget.app.ui.screens.ThemeScreen
@@ -297,7 +296,6 @@ fun MainScreen(
     var showPolicyBackupMenu by remember { mutableStateOf(false) }
     var showPolicyWebDavDialog by remember { mutableStateOf(false) }
     var showPolicyLocalExportDialog by remember { mutableStateOf(false) }
-    var showRestrictNoticeDialog by remember { mutableStateOf(false) }
 
     fun refreshVersionPolicy(force: Boolean = false, showResultToast: Boolean = false) {
         val now = System.currentTimeMillis()
@@ -1372,8 +1370,6 @@ fun MainScreen(
                         onAnnouncementClick = { showAnnouncement = true },
                         onFullscreenPageChanged = { settingsFullscreen = it },
                         onAccountsRestored = { externalAccountRefresh++ },
-                        restrictOnlineFeatures = policyVerdict.status == VersionPolicyStatus.RESTRICT,
-                        onRestrictedFeatureClick = { showRestrictNoticeDialog = true },
                         backupManager = backupManager,
                         onConnectionDiagnose = { urlOverride -> downloadManager.diagnoseConnections(urlOverride = urlOverride) },
                         onConcurrentDiagnose = { downloadManager.diagnoseConcurrentTasks() },
@@ -1391,6 +1387,7 @@ fun MainScreen(
                                 downloadManager.enqueue(
                                     url = url,
                                     fileName = name,
+                                    platform = "update",
                                     fallbackUrl = fallbackUrl,
                                     altSources = altSources,
                                     submission = DownloadSubmissionContext(expectedSha256 = expectedSha256),
@@ -2069,6 +2066,7 @@ fun MainScreen(
                                 downloadManager.enqueue(
                                     url = plan.primaryUrl,
                                     fileName = apk.name,
+                                    platform = "update",
                                     fallbackUrl = plan.fallbackUrl,
                                     altSources = plan.altSources,
                                     submission = DownloadSubmissionContext(expectedSha256 = plan.expectedSha256),
@@ -2113,6 +2111,7 @@ fun MainScreen(
                                 downloadManager.enqueue(
                                     url = plan.primaryUrl,
                                     fileName = apk.name,
+                                    platform = "update",
                                     fallbackUrl = plan.fallbackUrl,
                                     altSources = plan.altSources,
                                     submission = DownloadSubmissionContext(expectedSha256 = plan.expectedSha256),
@@ -2324,28 +2323,6 @@ fun MainScreen(
                 SnackbarController.show(tr("已恢复全部分网盘默认安全并发", "All per-drive safe concurrency limits restored"))
             },
             onDismiss = { showProviderConcurrencyDialog = false },
-        )
-    }
-
-    if (showRestrictNoticeDialog) {
-        AlertDialog(
-            onDismissRequest = { showRestrictNoticeDialog = false },
-            title = { Text(policyVerdict.displayTitle()) },
-            text = {
-                Text(
-                    tr("当前版本已暂停部分非核心在线入口，请升级至最新版本恢复完整体验；核心下载、网盘浏览与备份导出仍可正常使用。", "This version has paused community and other non-core online features. Update to the latest version to restore them; core downloads, drive browsing and backup export still work."),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    showRestrictNoticeDialog = false
-                    triggerSecurityUpgrade()
-                }) { Text(tr("立即升级", "Upgrade now")) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRestrictNoticeDialog = false }) { Text(tr("知道了", "Got it")) }
-            },
         )
     }
 

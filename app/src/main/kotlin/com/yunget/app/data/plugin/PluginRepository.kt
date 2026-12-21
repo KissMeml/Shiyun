@@ -22,7 +22,6 @@ import android.content.Context
 import android.net.Uri
 import com.yunget.app.data.db.AppDatabase
 import com.yunget.app.data.db.PluginInstalledEntity
-import com.yunget.app.data.db.PluginSourceEntity
 import com.yunget.app.util.DiagLog
 import java.io.File
 import java.io.IOException
@@ -76,13 +75,14 @@ data class InstalledPlugin(
 }
 
 /**
- * 插件管理的内核层：安装 / 卸载 / 启停 / 枚举 / 插件源，全部落 Room + 应用私有文件。
+ * 插件管理的内核层：本地安装 / 卸载 / 启停 / 枚举，全部落 Room + 应用私有文件。
+ *
+ * Shiyun 不提供在线插件市场；只保留从文件、粘贴文本和编辑器导入本地 JS 插件。
  *
  * ## 落盘约定
  *
  * ```
  * filesDir/plugins/scripts/<id>_<sha8>.js   ← 可被加载的脚本（唯一允许写脚本的地方）
- * filesDir/plugins/sources/<source-id>.json ← 插件源索引的本地缓存（只拉不装）
  * ```
  *
  * ## 安全边界（三层，缺一不可）
@@ -109,7 +109,6 @@ class PluginRepository(context: Context) {
 
     private val db by lazy { AppDatabase.get(appContext) }
     private val installedDao by lazy { db.pluginInstalledDao() }
-    private val sourceDao by lazy { db.pluginSourceDao() }
 
     // ---------------------------------------------------------------- 已安装插件
 
@@ -242,134 +241,6 @@ class PluginRepository(context: Context) {
             }
         }
 
-    // ---------------------------------------------------------------- 从市场安装 / 更新
-
-    /**
-     * 从插件市场安装（或更新）一个插件。
-     *
-     * 与 [installFromText] 的关系：**落盘与入库只有一份实现**（下面复用了同一个写法），
-     * 区别只在于这里额外记下"来自哪个源、哪个版本、哪个 sha、什么信任等级"，以及
-     * `version` 以**索引为准**（索引的版本号已经过签名与自报身份双重校验，见 `MarketClient`）。
-     *
-     * 更新与安装走同一条路：id 已存在就是更新（REPLACE），版本号与来源被刷新，
-     * **启停状态保持用户原来的选择** —— 用户手动关掉的插件不该因为"更新了一次"被悄悄打开。
-     *
-     * （这里原先还有一个 [installNativePlugin] 走二进制 jar 落盘。Android 只保留 JS 插件后
-     * 它被移除：那份实现的价值只在"jar 不能被 UTF-8 解码"这一点上，而现在已经没有任何插件
-     * 内容是二进制。）
-     *
-     * @param sourceId 该插件来自哪个源（用于界面上显示"来自哪个源"）
-     * @param sourceUri 下载地址（可追溯：这个脚本是从哪一行 URL 拿到的）
-     * @param trustLevel 判定出的信任等级（见 `PluginTrust.gradeFor`）
-     */
-    suspend fun installMarketPlugin(
-        id: String,
-        name: String,
-        version: String,
-        script: String,
-        sha256: String,
-        sourceId: String,
-        sourceUri: String,
-        trustLevel: String,
-        declaredPermissions: String,
-        /** 插件自带清单的原文；拿不到就空串（见 `MarketClient.fetchAndCheckManifest`）。 */
-        manifestJson: String = "",
-        // 级别不再作为参数：Android 只剩 JS 一档（见 [PluginLevel]），
-        // 而"永远只可能是一个值"的参数只会让人以为还有别的形态。
-    ): Result<InstalledPlugin> = withContext(Dispatchers.IO) {
-        runCatching {
-            val validId = PluginIds.validate(id)
-                ?: throw IllegalArgumentException("索引里的插件 id 不合法：$id")
-
-            val scriptsDir = scriptsDir().apply { mkdirs() }
-            val target = resolveInDir(scriptsDir, PluginIds.fileNameFor(validId, sha256.take(8)))
-            writeText(target, script)
-
-            val previous = installedDao.getById(validId)
-            // 【P4】更新前给旧版本留快照 —— 必须在改库之前，否则拿不到旧版本信息。
-            // 留了快照就不再删旧脚本（回滚要用它），见 snapshotBeforeUpdate。
-            val hadSnapshotBefore = rollbackStore.load(validId) != null
-            snapshotBeforeUpdate(previous)
-            val keepOldScript = previous != null &&
-                previous.scriptKindEligibleForRollback() &&
-                rollbackStore.load(validId) != null
-
-            val now = System.currentTimeMillis()
-            installedDao.upsert(
-                PluginInstalledEntity(
-                    id = validId,
-                    name = name.ifBlank { validId },
-                    version = version,
-                    sourceUri = sourceUri,
-                    sourceKind = PluginInstalledEntity.SOURCE_MARKET,
-                    level = PluginLevel.DEFAULT.id,
-                    manifestJson = manifestJson,
-                    scriptPath = target.absolutePath,
-                    scriptSha256 = sha256,
-                    enabled = previous?.enabled ?: true,
-                    declaredPermissions = declaredPermissions,
-                    trustLevel = trustLevel,
-                    installedAt = previous?.installedAt ?: now,
-                    updatedAt = now,
-                    lastError = "",
-                )
-            )
-            // 旧脚本只在"没有为它留快照"时才删：留了快照说明它是回滚目标，必须保留。
-            previous?.scriptPath?.takeIf {
-                it.isNotBlank() && it != target.absolutePath && !keepOldScript
-            }?.let { deletePluginFileQuietly(it) }
-            if (keepOldScript) {
-                DiagLog.i(appContext, TAG, "已为 $validId 保留上一版本脚本以备回滚")
-            } else if (hadSnapshotBefore) {
-                DiagLog.i(appContext, TAG, "$validId 的旧回滚快照已被本次更新取代")
-            }
-
-            val action = if (previous == null) "安装" else "更新"
-            DiagLog.i(
-                appContext, TAG,
-                "$action 插件 $validId → $version（源=$sourceId，信任=$trustLevel，sha=${sha256.take(12)}…）"
-            )
-            InstalledPlugin(
-                entity = installedDao.getById(validId)!!,
-                scriptExists = target.isFile,
-            )
-        }.onFailure {
-            DiagLog.i(appContext, TAG, "市场安装失败（$id $version）：${it.message.orEmpty()}")
-        }
-    }
-
-    // ---------------------------------------------------------------- 插件源索引缓存
-
-    /**
-     * 把源索引原文缓存到私有目录（`filesDir/plugins/sources/<sourceId>.json`）。
-     *
-     * 为什么要存：拉不到索引时（离线 / 源挂了）市场不该只剩一句网络错误 ——
-     * 上次拉到的列表仍然可看、已装插件的"有没有更新"仍可判断（只是可能过期）。
-     */
-    suspend fun cacheSourceIndex(sourceId: String, json: String) = withContext(Dispatchers.IO) {
-        runCatching {
-            val dir = sourcesDir().apply { mkdirs() }
-            val safe = PluginIds.sanitizeForFileName(sourceId)
-            writeText(resolveInDir(dir, "$safe.json"), json)
-        }
-        Unit
-    }
-
-    /** 读回缓存的源索引原文；没有缓存返回 null。 */
-    suspend fun cachedSourceIndex(sourceId: String): String? = withContext(Dispatchers.IO) {
-        runCatching {
-            val safe = PluginIds.sanitizeForFileName(sourceId)
-            val f = resolveInDir(sourcesDir(), "$safe.json")
-            if (f.isFile) f.readText() else null
-        }.getOrNull()
-    }
-
-    /** 标记"这个源刚成功拉取过"（供界面显示"上次更新于…"）。 */
-    suspend fun markSourceFetched(sourceId: String) = withContext(Dispatchers.IO) {
-        runCatching { sourceDao.updateFetchedAt(sourceId, System.currentTimeMillis()) }
-        Unit
-    }
-
     // ---------------------------------------------------------------- 启用 / 卸载 / 错误
 
     /** 启用 / 停用（不改脚本文件，只改加载开关）。 */
@@ -443,103 +314,6 @@ class PluginRepository(context: Context) {
         runCatching { installedDao.updateLastErrorBlocking(id, error, System.currentTimeMillis()) }
     }
 
-    /** 当前**启用**的插件源（同步快照，给检查更新用；调用方须已在 IO 线程）。 */
-    fun enabledSourcesNow(): List<PluginSourceEntity> = sourceDao.getEnabledBlocking()
-
-    // ---------------------------------------------------------------- 插件源（市场索引）
-
-    /** 全部插件源。 */
-    fun listSources(): Flow<List<PluginSourceEntity>> =
-        sourceDao.observeAll().flowOn(Dispatchers.IO)
-
-    /** 单个插件源。 */
-    suspend fun getSource(id: String): PluginSourceEntity? = withContext(Dispatchers.IO) {
-        sourceDao.getById(id)
-    }
-
-    /**
-     * 登记一个插件源。
-     *
-     * id 由索引地址摘要派生（同一个 url 重复添加 = 覆盖同一条，不会堆出重复项）。
-     *
-     * @return 成功时返回源 id
-     */
-    suspend fun addSource(
-        displayName: String,
-        indexUrl: String,
-        trustLevel: String = PluginInstalledEntity.TRUST_COMMUNITY,
-        enabled: Boolean = true,
-        mirrorUrl: String = "",
-    ): Result<String> = withContext(Dispatchers.IO) {
-        runCatching {
-            val url = indexUrl.trim()
-            val scheme = url.substringBefore(':', "").lowercase()
-            if (scheme != "http" && scheme != "https") {
-                throw IllegalArgumentException("索引地址必须是 http/https：$indexUrl")
-            }
-            val id = sourceIdFor(url)
-            val now = System.currentTimeMillis()
-            val previous = sourceDao.getById(id)
-            sourceDao.upsert(
-                PluginSourceEntity(
-                    id = id,
-                    displayName = displayName.trim().ifEmpty { url },
-                    indexUrl = url,
-                    // 重复添加同一地址时保留已配的镜像：用户是"再登记一个源"，不是"覆盖掉设置"
-                    mirrorUrl = mirrorUrl.trim().ifBlank { previous?.mirrorUrl.orEmpty() },
-                    trustLevel = normalizeTrust(trustLevel),
-                    addedAt = previous?.addedAt ?: now,
-                    lastFetchedAt = previous?.lastFetchedAt ?: 0L,
-                    enabled = enabled,
-                ),
-            )
-            DiagLog.i(appContext, TAG, "已添加插件源 $id（$url，信任级别=${normalizeTrust(trustLevel)}）")
-            id
-        }.onFailure { DiagLog.i(appContext, TAG, "添加插件源失败：${it.message.orEmpty()}") }
-    }
-
-    /** 移除插件源（只摘登记与索引缓存，**不动**已经从它装过的插件）。 */
-    suspend fun removeSource(id: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
-            sourceDao.delete(id)
-            sourceCacheFileOrNull(id)?.takeIf { it.isFile }?.delete()
-            DiagLog.i(appContext, TAG, "已移除插件源 $id")
-        }.onFailure { DiagLog.i(appContext, TAG, "移除插件源失败（$id）：${it.message.orEmpty()}") }
-    }
-
-    /** 启用 / 停用一个插件源。 */
-    suspend fun setSourceEnabled(id: String, enabled: Boolean): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
-            if (sourceDao.getById(id) == null) throw IllegalArgumentException("插件源不存在：$id")
-            sourceDao.updateEnabled(id, enabled)
-            DiagLog.i(appContext, TAG, "插件源 ${if (enabled) "启用" else "停用"}：$id")
-        }.onFailure { DiagLog.i(appContext, TAG, "切换插件源状态失败（$id）：${it.message.orEmpty()}") }
-    }
-
-    /**
-     * 改本源镜像前缀（P5）。空串 = 取消本源镜像。
-     *
-     * 只接受 http/https 前缀：镜像地址会被拼在原始地址**前面**（`前缀 + 原地址`），
-     * 套 file:// 之类的 scheme 等于让应用去读本地文件，那不是分发该干的事。
-     */
-    suspend fun setSourceMirror(id: String, mirror: String): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
-            if (sourceDao.getById(id) == null) throw IllegalArgumentException("插件源不存在：$id")
-            val value = mirror.trim()
-            if (value.isNotEmpty()) {
-                val scheme = value.substringBefore(':', "").lowercase()
-                if (scheme != "http" && scheme != "https") {
-                    throw IllegalArgumentException("镜像前缀必须是 http/https：$mirror")
-                }
-            }
-            sourceDao.updateMirror(id, value)
-            DiagLog.i(
-                appContext, TAG,
-                "插件源 $id 镜像已设为：${if (value.isEmpty()) "（空，回退到全局/直连）" else value}"
-            )
-        }.onFailure { DiagLog.i(appContext, TAG, "设置插件源镜像失败（$id）：${it.message.orEmpty()}") }
-    }
-
     // ---------------------------------------------------------------- 内部：id 与路径
 
     /**
@@ -569,129 +343,10 @@ class PluginRepository(context: Context) {
      */
     private fun legacyNativeDir(): File = File(appContext.filesDir, LEGACY_NATIVE_DIR)
 
-    private fun sourcesDir(): File = File(appContext.filesDir, PluginIds.SOURCES_DIR)
-
-    /** 回滚快照目录（P4）。用侧车文件而不是数据库字段，理由见 [PluginRollbackStore]。 */
-    private fun rollbackDir(): File = File(appContext.filesDir, PluginIds.ROLLBACK_DIR)
-
-    private val rollbackStore: PluginRollbackStore by lazy { PluginRollbackStore(rollbackDir()) }
-
-    // ---------------------------------------------------------------- P4：更新回滚
-
-    /**
-     * 为「即将被更新覆盖的当前版本」留一份快照。
-     *
-     * **更新前调用**。旧脚本文件**不删**（默认会删，见 [installMarketPlugin]）——
-     * 因为回滚需要它还在。返回的是被本次快照取代的旧备份，其脚本文件在这里顺手清理。
-     *
-     * 只对市场来源（`SOURCE_MARKET`）留快照：粘贴/文件导入的"上一版"没有可信来源，
-     * 回滚到它不如让用户重新导入。这也避免给手工导入的脚本留下难以解释的隐藏副本。
-     */
-    private fun snapshotBeforeUpdate(previous: PluginInstalledEntity?) {
-        val p = previous ?: return
-        if (!p.scriptKindEligibleForRollback()) return
-        if (p.scriptPath.isBlank() || p.version.isBlank()) return
-        val old = rollbackStore.save(
-            PluginRollbackStore.Snapshot(
-                id = p.id,
-                name = p.name,
-                version = p.version,
-                scriptPath = p.scriptPath,
-                scriptSha256 = p.scriptSha256,
-                sourceUri = p.sourceUri,
-                sourceKind = p.sourceKind,
-                manifestJson = p.manifestJson,
-                declaredPermissions = p.declaredPermissions,
-                trustLevel = p.trustLevel,
-                savedAt = System.currentTimeMillis(),
-            )
-        )
-        // 上一条备份的脚本文件已无用处（它比"上一可用版本"更旧），清掉避免堆积。
-        // 注意别删掉当前记录正在用的那个（版本回退后 scriptPath 可能等于它）。
-        old?.scriptPath?.takeIf { it.isNotBlank() && it != p.scriptPath }
-            ?.let { stale -> runCatching { deletePluginFileQuietly(stale) } }
-    }
-
-    /**
-     * 把插件回滚到上一可用版本（P4）。
-     *
-     * @return 回滚到的版本号；没有可用快照（或脚本文件已不在）时返回 null
-     */
-    suspend fun rollbackToPrevious(id: String): String? = withContext(Dispatchers.IO) {
-        val snap = rollbackStore.load(id) ?: return@withContext null
-        val scriptFile = File(snap.scriptPath)
-        if (!PluginRollbackStore.matchesDigest(scriptFile, snap.scriptSha256)) {
-            // 快照指向的文件存在，但内容已被篡改 / 路径被复用 —— 不能把它当作上一可用版本加载。
-            rollbackStore.clear(id)
-            DiagLog.i(appContext, TAG, "回滚失败：$id 的备份摘要不匹配（${scriptFile.name}）")
-            return@withContext null
-        }
-        val now = System.currentTimeMillis()
-        val current = installedDao.getById(id)
-        // 先写库、再删新脚本：库里记录指向的文件必须已存在（与本文件其它写点同一原则）
-        installedDao.upsert(
-            PluginInstalledEntity(
-                id = id,
-                name = snap.name.ifBlank { current?.name ?: id },
-                version = snap.version,
-                sourceUri = snap.sourceUri,
-                sourceKind = snap.sourceKind,
-                // 快照没记级别（快照格式是 P4 定的，加字段要动它的序列化）。
-                // 保留当前记录里的值即可：这一列现在只有"存量数据可能是 native"这一种
-                // 历史包袱，回滚不该顺手把它改成别的写法（改 schema 的风险见 MIGRATION_21_22）。
-                level = current?.level ?: "",
-                manifestJson = snap.manifestJson,
-                scriptPath = snap.scriptPath,
-                scriptSha256 = snap.scriptSha256,
-                // 回滚不该改变用户的启停意愿：坏版本被用户关掉了，回滚后仍保持关着
-                enabled = current?.enabled ?: true,
-                declaredPermissions = snap.declaredPermissions,
-                trustLevel = snap.trustLevel,
-                installedAt = current?.installedAt ?: now,
-                updatedAt = now,
-                lastError = "",
-            )
-        )
-        // 回滚成功后清掉快照：它已经被消费，再留着会让用户以为"还能再退一版"
-        rollbackStore.clear(id)
-        // 删掉那个加载失败的新脚本文件（copy 冲突时保留，交由 GC/清理自然处理）
-        val replaced = current?.scriptPath
-        if (!replaced.isNullOrBlank() && replaced != snap.scriptPath) {
-            runCatching { deletePluginFileQuietly(replaced) }
-        }
-        DiagLog.i(appContext, TAG, "已回滚插件 $id → ${snap.version}（${scriptFile.name}）")
-        snap.version
-    }
-
-    /** 某个插件是否有可回滚的上一版本（界面据此决定是否显示"回退"）。 */
-    fun hasRollback(id: String): Boolean {
-        val snap = rollbackStore.load(id) ?: return false
-        return File(snap.scriptPath).isFile
-    }
-
-    /**
-     * 这条记录是否值得为它留回滚快照。
-     *
-     * **只对市场来源**：粘贴/文件导入的"上一版"没有可信来源，
-     * 回滚到它不如让用户重新导入；而且给手工导入的脚本留隐藏副本会让人难以理解。
-     *
-     * 提成扩展函数是为了让 [snapshotBeforeUpdate] 与调用点用**同一个判据** ——
-     * 两处各写一遍迟早会不一致（一处留快照、另一处却把脚本删了，回滚就成了空指针）。
-     */
-    private fun PluginInstalledEntity.scriptKindEligibleForRollback(): Boolean =
-        sourceKind == PluginInstalledEntity.SOURCE_MARKET
-
     /** 脚本落盘路径：目录 + `PluginIds.fileNameFor` + canonicalPath 前缀校验。 */
     private fun scriptFileFor(id: String, sha8: String): File {
         val dir = scriptsDir()
         return resolveInDir(dir, PluginIds.fileNameFor(id, sha8))
-    }
-
-    /** 索引缓存路径；id 非法（例如有人直接往库里塞了脏数据）时返回 null，调用方据此拒绝写。 */
-    private fun sourceCacheFileOrNull(id: String): File? {
-        val safe = PluginIds.sanitizeForFileName(id).take(PluginIds.MAX_LENGTH).trimEnd('.', '-')
-        if (safe.isEmpty()) return null
-        return resolveInDir(sourcesDir(), "$safe.json")
     }
 
     /**
@@ -774,18 +429,9 @@ class PluginRepository(context: Context) {
         target.writeText(text, Charsets.UTF_8)
     }
 
-    /** 信任级别归一化：库里只允许存白名单取值，非法值按"社区来源"处理。 */
-    private fun normalizeTrust(raw: String): String =
-        raw.trim().lowercase().takeIf { it in PluginInstalledEntity.TRUST_LEVELS }
-            ?: PluginInstalledEntity.TRUST_COMMUNITY
-
     private fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
-
-    /** 插件源 id = `src.` + 索引地址摘要前 8 位（确定性：同一个 url 永远同一个 id）。 */
-    private fun sourceIdFor(indexUrl: String): String =
-        "src." + sha256Hex(indexUrl.lowercase().toByteArray(Charsets.UTF_8)).take(8)
 
     private companion object {
 
