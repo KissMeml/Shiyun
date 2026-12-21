@@ -271,7 +271,7 @@ fun Button(
         modifier = if (inDialog) modifier.fillMaxWidth().heightIn(min = 46.dp) else modifier,
         enabled = enabled,
         cornerRadius = if (inDialog) 23.dp else buttonCorner(shape),
-        insideMargin = if (inDialog) PaddingValues(horizontal = 12.dp, vertical = 10.dp) else contentPadding,
+        insideMargin = if (inDialog) PaddingValues(horizontal = 8.dp, vertical = 10.dp) else contentPadding,
         colors = MiuButtonColors(
             color = container, disabledColor = colors.disabledContainerColor,
             contentColor = contentColor, disabledContentColor = colors.disabledContentColor,
@@ -521,13 +521,19 @@ fun AlertDialog(
                 ) {
                     if (dismissButton != null) {
                         Box(modifier = Modifier.weight(1f)) {
-                            CompositionLocalProvider(LocalDialogActionSlot provides DialogActionSlot.Dismiss) {
+                            CompositionLocalProvider(
+                                LocalDialogActionSlot provides DialogActionSlot.Dismiss,
+                                LocalMiuixTextStyle provides MiuixTheme.textStyles.footnote1,
+                            ) {
                                 dismissButton()
                             }
                         }
                     }
                     Box(modifier = Modifier.weight(1f)) {
-                        CompositionLocalProvider(LocalDialogActionSlot provides DialogActionSlot.Confirm) {
+                        CompositionLocalProvider(
+                            LocalDialogActionSlot provides DialogActionSlot.Confirm,
+                            LocalMiuixTextStyle provides MiuixTheme.textStyles.footnote1,
+                        ) {
                             confirmButton()
                         }
                     }
