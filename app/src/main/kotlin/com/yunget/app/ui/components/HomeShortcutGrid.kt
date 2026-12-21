@@ -87,6 +87,9 @@ fun HomeShortcutGrid(
     // 待确认移除的快捷方式（长按触发，避免误触直接消失）
     var removing by remember { mutableStateOf<BookmarkEntity?>(null) }
 
+    // Shiyun: keep the home page clean when there are no pinned shortcuts yet.
+    if (bookmarks.isEmpty()) return
+
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),

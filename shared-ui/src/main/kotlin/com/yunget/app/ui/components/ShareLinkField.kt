@@ -3,15 +3,14 @@ package com.yunget.app.ui.components
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import top.yukonga.miuix.kmp.basic.TextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.yunget.app.ui.i18n.ShiyunI18n
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextField
 
 @Composable
 internal fun ShareLinkField(
@@ -24,21 +23,21 @@ internal fun ShareLinkField(
         value = link,
         onValueChange = onChange,
         modifier = modifier.fillMaxWidth(),
-        label = com.yunget.app.ui.i18n.ShiyunI18n.t("分享链接 / 直链", "Share link / direct URL"),
+        label = ShiyunI18n.t("粘贴网盘分享链接或直链", "Paste a share link or direct URL"),
+        useLabelAsPlaceholder = true,
         leadingIcon = { Icon(SharedIcons.link, contentDescription = null) },
         trailingIcon = {
             if (link.isNotEmpty()) {
-                IconButton(onClick = onClear, modifier = Modifier.size(44.dp)) {
+                IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) {
                     Icon(
                         SharedIcons.close,
-                        contentDescription = com.yunget.app.ui.i18n.ShiyunI18n.t("清空链接和提取码", "Clear link and code"),
+                        contentDescription = ShiyunI18n.t("清空链接和提取码", "Clear link and code"),
                     )
                 }
             }
         },
-        textStyle = MaterialTheme.typography.bodyLarge,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        minLines = 2,
+        minLines = 3,
         maxLines = 5,
     )
 }

@@ -689,11 +689,14 @@ internal fun ResolveLandingContent(
                                 cornerRadius = 12.dp,
                                 minHeight = 44.dp,
                                 insideMargin = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                colors = MiuixButtonDefaults.buttonColors(color = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                colors = MiuixButtonDefaults.buttonColors(
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
                             ) {
-                                Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(tr("粘贴", "Paste"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                Text(tr("粘贴", "Paste"), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                             }
                             MiuixButton(
                                 onClick = { onScanQr() },
@@ -701,14 +704,17 @@ internal fun ResolveLandingContent(
                                 cornerRadius = 12.dp,
                                 minHeight = 44.dp,
                                 insideMargin = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                colors = MiuixButtonDefaults.buttonColors(color = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                colors = MiuixButtonDefaults.buttonColors(
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
                             ) {
-                                Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(tr("扫码", "Scan"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                Text(tr("扫码", "Scan"), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                             }
                             val hasPwd = pwd.isNotBlank()
-                            val codeTint = if (hasPwd) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            val codeTint = if (hasPwd) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                             MiuixButton(
                                 onClick = onTogglePassword,
                                 modifier = Modifier.widthIn(max = 112.dp),
@@ -788,17 +794,26 @@ internal fun ResolveLandingContent(
                         }
 
                         // 输入工作区仅此一个主操作；分享/直链沿用原有 ViewModel 分流。
+                        val canResolve = link.isNotBlank()
+                        val primaryContent = if (canResolve) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        }
                         MiuixButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                 onResolve()
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = link.isNotBlank(),
+                            enabled = canResolve,
                             cornerRadius = 16.dp,
                             minHeight = maxOf(48f, ui.space(52.dp).value).dp,
                             insideMargin = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-                            colors = MiuixButtonDefaults.buttonColorsPrimary(),
+                            colors = MiuixButtonDefaults.buttonColorsPrimary(
+                                disabledColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                disabledContentColor = primaryContent,
+                            ),
                         ) {
                             AnimatedContent(
                                 targetState = isDirect,
@@ -811,13 +826,13 @@ internal fun ResolveLandingContent(
                                     Icon(
                                         imageVector = if (direct) Icons.Outlined.Download else Icons.Outlined.ArrowForward,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        tint = primaryContent,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         if (direct) tr("开始下载", "Start download") else tr("开始解析", "Start resolving"),
-                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        color = primaryContent,
                                         style = MaterialTheme.typography.labelLarge,
                                     )
                                 }

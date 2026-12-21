@@ -2791,42 +2791,52 @@ internal fun MainAppBar(
         }
     }
     val actions: @Composable RowScope.() -> Unit = {
+        val actionTint = MaterialTheme.colorScheme.onSurface
         if (tab == MainTab.Resolve) {
-            androidx.compose.material3.IconButton(onClick = {
+            top.yukonga.miuix.kmp.basic.IconButton(onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onBookmarks()
             }) {
-                Icon(Icons.Outlined.Bookmarks, contentDescription = tr("收藏网盘链接", "Saved links"))
+                Icon(Icons.Outlined.Bookmarks, contentDescription = tr("收藏网盘链接", "Saved links"), tint = actionTint)
             }
-            Spacer(Modifier.size(4.dp))
         }
         if (tab == MainTab.Download) {
-            androidx.compose.material3.IconButton(onClick = {
+            top.yukonga.miuix.kmp.basic.IconButton(onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onProviderConcurrency()
             }) {
                 Icon(
                     Icons.Outlined.Tune,
                     contentDescription = tr("分网盘并发快捷调节", "Per-provider concurrency"),
+                    tint = actionTint,
                 )
             }
-            Spacer(Modifier.size(4.dp))
         }
-        androidx.compose.material3.FilledTonalIconButton(onClick = {
+        top.yukonga.miuix.kmp.basic.IconButton(onClick = {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onNotifications()
         }) {
-            androidx.compose.material3.BadgedBox(
+            top.yukonga.miuix.kmp.basic.BadgedBox(
                 badge = {
-                    if (unreadNotifications > 0) androidx.compose.material3.Badge {
-                        Text(if (unreadNotifications > 99) "99+" else unreadNotifications.toString())
+                    if (unreadNotifications > 0) {
+                        top.yukonga.miuix.kmp.basic.Badge {
+                            Text(
+                                text = if (unreadNotifications > 99) "99+" else unreadNotifications.toString(),
+                                color = androidx.compose.ui.graphics.Color.White,
+                                fontSize = 10.sp,
+                            )
+                        }
                     }
                 }
             ) {
-                Icon(androidx.compose.material.icons.Icons.Outlined.Notifications, contentDescription = tr("社区通知", "Notifications"))
+                Icon(
+                    androidx.compose.material.icons.Icons.Outlined.Notifications,
+                    contentDescription = tr("通知", "Notifications"),
+                    tint = actionTint,
+                )
             }
         }
-        Spacer(Modifier.size(12.dp))
+        Spacer(Modifier.size(6.dp))
     }
     if (LocalAppUiStyle.current == AppUiStyle.CLASSIC) {
         LargeTopAppBar(
