@@ -366,15 +366,6 @@ fun MainScreen(
             showUpdateDialog = true
         }
     }
-    LaunchedEffect(showOnboarding) {
-        if (!showOnboarding) {
-            val repo = SettingsRepository(context)
-            val current = UpdateChecker.currentVersion(context)
-            if (current.isNotBlank() && repo.lastSeenWhatsNewVersion != current) {
-                showWhatsNew = true
-            }
-        }
-    }
     val api = remember { QuarkApi() }
     val ucApi = remember { UCApi() }
     val xunleiApi = remember { XunleiApi() }

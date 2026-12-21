@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.2 正式版更新条目列表（下载并发优化、统一三端附件命名与 1.0.1 修复汇总）。
+ * 构建 1.0.3 正式版更新条目列表（取消启动自动弹更新内容、下载并发优化与统一附件命名）。
  */
 internal fun buildV100WhatsNewItems(
     onDismiss: () -> Unit,
@@ -76,8 +76,8 @@ internal fun buildV100WhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.2 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.2；Android 默认并发提升到 32 线程，iOS 新增最多 8 路分片并发下载，Release 附件统一使用 Shiyun-版本-平台 命名。",
+        title = "三端 1.0.3 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.3；取消打开 App 时自动弹出更新内容，设置页仍可手动查看；附带 1.0.2 下载并发优化与统一附件命名。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

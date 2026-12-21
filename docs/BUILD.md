@@ -12,9 +12,9 @@
 
 | Job | Artifact |
 |---|---|
-| Android APK | `shiyun-android-1.0.2`（`Shiyun-1.0.2-Android-arm64-v8a.apk`） |
-| Windows | `shiyun-windows-x64-1.0.2`（`Shiyun-1.0.2-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.0.2-Windows-x64-portable.zip` 便携版） |
-| iOS Unsigned IPA | `shiyun-ios-ipa-1.0.2`（`Shiyun-1.0.2-iOS-unsigned.ipa`） |
+| Android APK | `shiyun-android-1.0.3`（`Shiyun-1.0.3-Android-arm64-v8a.apk`） |
+| Windows | `shiyun-windows-x64-1.0.3`（`Shiyun-1.0.3-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.0.3-Windows-x64-portable.zip` 便携版） |
+| iOS Unsigned IPA | `shiyun-ios-ipa-1.0.3`（`Shiyun-1.0.3-iOS-unsigned.ipa`） |
 
 ## Android Job
 
@@ -32,7 +32,7 @@
 1. checkout 本仓库，`actions/setup-go` 读取 `shiyun-mygo/go.mod`；
 2. 下载同一 TurboDL 原生包，取 `windows-x64/*.dll`；
 3. 运行 `CGO_ENABLED=0 go test ./...`；
-4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.0.2`），复制 DLL 与
+4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.0.3`），复制 DLL 与
    `resources/`，打包便携 ZIP；
 5. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-Windows-x64-Setup.exe`：
    现代简体中文单窗口安装器（同一窗口内完成安装位置选择 → 立即安装 → 进度 → 完成并启动），
