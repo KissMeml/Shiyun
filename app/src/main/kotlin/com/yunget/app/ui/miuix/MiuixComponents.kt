@@ -62,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -238,6 +239,11 @@ fun Surface(
 
 private fun buttonCorner(shape: Shape): Dp = 16.dp
 
+private enum class DialogActionSlot { None, Confirm, Dismiss }
+
+/** Marks which AlertDialog action slot is being rendered so both buttons share one MiuiX pill layout. */
+private val LocalDialogActionSlot = staticCompositionLocalOf { DialogActionSlot.None }
+
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -251,11 +257,20 @@ fun Button(
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val container = if (enabled) colors.containerColor else colors.disabledContainerColor
-    val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val slot = LocalDialogActionSlot.current
+    val inDialog = slot != DialogActionSlot.None
+    val dialogSecondaryContainer = MiuixTheme.colorScheme.secondaryContainer
+    val dialogSecondaryContent = MiuixTheme.colorScheme.onSecondaryContainer
+    val rawContainer = if (slot == DialogActionSlot.Dismiss) dialogSecondaryContainer else colors.containerColor
+    val rawContent = if (slot == DialogActionSlot.Dismiss) dialogSecondaryContent else colors.contentColor
+    val container = if (enabled) rawContainer else colors.disabledContainerColor
+    val contentColor = if (enabled) rawContent else colors.disabledContentColor
     MiuButton(
-        onClick = onClick, modifier = modifier, enabled = enabled, cornerRadius = buttonCorner(shape),
-        insideMargin = contentPadding,
+        onClick = onClick,
+        modifier = if (inDialog) modifier.fillMaxWidth().heightIn(min = 46.dp) else modifier,
+        enabled = enabled,
+        cornerRadius = if (inDialog) 23.dp else buttonCorner(shape),
+        insideMargin = if (inDialog) PaddingValues(horizontal = 12.dp, vertical = 10.dp) else contentPadding,
         colors = MiuButtonColors(
             color = container, disabledColor = colors.disabledContainerColor,
             contentColor = contentColor, disabledContentColor = colors.disabledContentColor,
@@ -276,7 +291,21 @@ fun TextButton(
     contentPadding: PaddingValues = M3ButtonDefaults.TextButtonContentPadding,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = Button(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    val slot = LocalDialogActionSlot.current
+    val effectiveColors = when (slot) {
+        DialogActionSlot.Confirm -> M3ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        )
+        DialogActionSlot.Dismiss -> M3ButtonDefaults.buttonColors(
+            containerColor = MiuixTheme.colorScheme.secondaryContainer,
+            contentColor = MiuixTheme.colorScheme.onSecondaryContainer,
+        )
+        DialogActionSlot.None -> colors
+    }
+    Button(onClick, modifier, enabled, shape, effectiveColors, elevation, border, contentPadding, interactionSource, content)
+}
 
 @Composable
 fun OutlinedButton(
@@ -486,14 +515,21 @@ fun AlertDialog(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (dismissButton != null) {
-                        dismissButton()
-                        Spacer(Modifier.width(8.dp))
+                        Box(modifier = Modifier.weight(1f)) {
+                            CompositionLocalProvider(LocalDialogActionSlot provides DialogActionSlot.Dismiss) {
+                                dismissButton()
+                            }
+                        }
                     }
-                    confirmButton()
+                    Box(modifier = Modifier.weight(1f)) {
+                        CompositionLocalProvider(LocalDialogActionSlot provides DialogActionSlot.Confirm) {
+                            confirmButton()
+                        }
+                    }
                 }
             }
         }

@@ -66,7 +66,7 @@ internal fun ProviderConcurrencyNoticeDialog(
             Button(onClick = onOpenQuickTune) { Text("去快捷调节") }
         },
         dismissButton = {
-            TextButton(onClick = onDismissForever) { Text("知道了，不再提示") }
+            TextButton(onClick = onDismissForever) { Text("知道了") }
         },
     )
 }
