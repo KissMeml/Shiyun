@@ -19,7 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
 import com.yunget.app.ui.components.MigrationPrepScreen
-import com.yunget.app.ui.components.YunWhatsNewSheetBody
+import com.yunget.app.ui.components.ShiyunWhatsNewSheetBody
 import com.yunget.app.ui.components.buildV2815WhatsNewItems
 import com.yunget.app.ui.navigation.MainTab
 import com.yunget.app.ui.screens.AboutScreen
@@ -69,7 +69,7 @@ private fun V2815WhatsNewFrame(dark: Boolean) {
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     BottomSheetDefaults.DragHandle()
-                    YunWhatsNewSheetBody(
+                    ShiyunWhatsNewSheetBody(
                         versionName = "2.8.15",
                         versionCode = 125,
                         items = buildV2815WhatsNewItems(

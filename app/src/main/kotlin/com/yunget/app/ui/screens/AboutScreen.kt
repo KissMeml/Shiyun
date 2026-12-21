@@ -206,7 +206,7 @@ private fun AppHeader(versionName: String, versionCode: Int) {
                     tonalElevation = 1.dp,
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.yunget_mark_approved),
+                        painter = painterResource(R.drawable.shiyun_mark_approved),
                         contentDescription = "拾云图标",
                         modifier = Modifier
                             .fillMaxSize()

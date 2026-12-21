@@ -34,7 +34,7 @@ func (a *App) renderMobileAboutPage(c *ui.Context, p Palette, dark bool) {
 		a.renderMobileSubTopBar(c, p, "关于拾云", nil, nil)
 		ui.Scroll(c).Grow(1).FillWidth().Padding(8, 16, 28, 16).Children(func() {
 			ui.Column(c).FillWidth().Gap(16).Children(func() {
-				// 1:1 复刻 AboutScreen.kt AppHeader（72dp 真实 yunget_mark_approved.png + primaryContainer）
+				// 1:1 复刻 AboutScreen.kt AppHeader（72dp 真实 shiyun_mark.png + primaryContainer）
 				ui.Column(c).FillWidth().Padding(20).Gap(16).Radius(24).Background(s.PrimaryContainer).Children(func() {
 					ui.Row(c).FillWidth().Gap(16).AlignItems(ui.Center).Children(func() {
 						RenderAppMark(c, s, 72)

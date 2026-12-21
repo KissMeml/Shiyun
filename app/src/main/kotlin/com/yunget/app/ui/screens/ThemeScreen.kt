@@ -295,7 +295,7 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 item(key = "launcher_icon") {
                     ThemePanel("桌面图标") {
                         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            AppIconOption(R.drawable.yunget_mark_approved, "拾云图标", true, { switchAppIcon(0) }, Modifier.weight(1f))
+                            AppIconOption(R.drawable.shiyun_mark_approved, "拾云图标", true, { switchAppIcon(0) }, Modifier.weight(1f))
                         }
                         Text(
                             "Android 12+ 立即生效；部分设备需回到桌面或重启启动器后查看。",

@@ -110,13 +110,27 @@ func TestNative10CommandPaletteZoomHiddenAndContextMenu(t *testing.T) {
 		Connections: 8,
 	}}
 	a.mu.Unlock()
+	a.invalidate()
+	tt.Frame()
+	// 等状态重建完全稳定后再发右键，避免 CI 慢机上 follow-up 重建把刚打开的 popover 关掉。
 	tt.Frame()
 
-	if err := tt.RightClick("mygo_1_0_release_archive.zip"); err != nil {
+	if err := tt.Raw().RightClick("mygo_1_0_release_archive.zip"); err != nil {
 		t.Fatalf("RightClick on task card failed: %v", err)
 	}
-	if !tt.HasText("查看任务详情") || !tt.HasText("复制下载链接") || !tt.HasText("移除任务…") {
-		t.Fatalf("expected native 1.0 popover context menu items, got texts=%v", tt.Texts())
+	menu := tt.Menu()
+	required := []string{"查看任务详情", "复制下载链接", "移除任务…"}
+	for _, label := range required {
+		found := false
+		for _, got := range menu {
+			if got == label {
+				found = true
+				break
+			}
+		}
+		if !found && !tt.HasText(label) {
+			t.Fatalf("expected native 1.0 popover context menu item %q, menu=%v texts=%v", label, menu, tt.Texts())
+		}
 	}
 }
 

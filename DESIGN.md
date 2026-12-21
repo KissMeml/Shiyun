@@ -1,168 +1,30 @@
----
-name: Shiyun Website
-description: Transit wayfinding for turning cloud-drive links into local files.
-colors:
-  paper: "#f4f0e6"
-  paper-raised: "#faf7ef"
-  paper-deep: "#e9e2d3"
-  ink: "#17201c"
-  ink-soft: "#34433b"
-  route: "#24745a"
-  route-deep: "#18523e"
-  route-soft: "#cfe3d8"
-  signal: "#e4623c"
-  water: "#dceff1"
-  yellow: "#f1c84b"
-  rule: "#b8b4a6"
-typography:
-  display:
-    fontFamily: "Schibsted Grotesk, Noto Serif SC, Songti SC, STSong, serif"
-    fontSize: "clamp(3rem, 7vw, 6.4rem)"
-    fontWeight: 400
-    lineHeight: 0.98
-    letterSpacing: "-0.03em"
-  body:
-    fontFamily: "Schibsted Grotesk, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"
-    fontSize: "17px"
-    fontWeight: 400
-    lineHeight: 1.65
-  label:
-    fontFamily: "Schibsted Grotesk, Microsoft YaHei, PingFang SC, sans-serif"
-    fontSize: "12px"
-    fontWeight: 650
-    lineHeight: 1.3
-    letterSpacing: "0.02em"
-rounded:
-  sm: "4px"
-  md: "8px"
-  lg: "16px"
-spacing:
-  sm: "8px"
-  md: "16px"
-  lg: "32px"
-  section: "clamp(64px, 8vw, 108px)"
-components:
-  button-primary:
-    backgroundColor: "{colors.route}"
-    textColor: "{colors.paper-raised}"
-    rounded: "{rounded.sm}"
-    padding: "12px 18px"
-    height: "44px"
-  button-secondary:
-    backgroundColor: "{colors.paper-raised}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "12px 18px"
-    height: "44px"
----
+# 设计规范（Shiyun）
 
-# Design System: Shiyun Website
+## 品牌
 
-## Overview
+- 名称：**拾云 / Shiyun**；图标：白瓷云 3D 徽标（瓷白底板、立体蓝云、薄荷小球）。
+- 气质：清爽、可靠、本地优先；界面不出现“云端中转”“官方认证”等误导性承诺。
+- 色彩：以瓷白/云蓝/薄荷绿为主，浅色柔和背景、深色中性底；状态色仅用于语义提示（成功、警示、错误）。
+- 文案：默认中文，核心界面提供英文；使用 `L10n.t("中文", "English")`（iOS）与等价 Android/Windows 文案对照。
 
-**Creative North Star: "The Download Line"**
+## 通用原则
 
-Shiyun is presented as one continuous route rather than a stack of feature cards. A share link enters at one station, passes through platform authorization and parsing, reaches a direct URL, and ends as a local file. The interface borrows the calm clarity of public transit wayfinding: named stops, route color, directional lines, timetable-like rows, and small operational labels.
+1. **内容优先**：主操作一眼可见，说明性文字降级为次级色，不堆叠多重边框/套娃卡片。
+2. **圆角与留白**：卡片 20–28dp 圆角，按钮胶囊化；页面左右留白 16–20dp。
+3. **玻璃与层次**：仅悬浮导航、弹层和关键容器使用材质/模糊；内容区保持高对比可读。
+4. **触控**：可点击目标至少 44–48dp，长标题允许换行或明确省略，不裁掉按钮文案。
+5. **动效**：短促、可中断；开屏动画与底部栏过渡保持一致，尊重系统减弱动态效果。
+6. **无障碍**：语义色 + 图标/文字双重表达，不只靠颜色传递状态；深色模式保持对比度。
 
-The world is friendly but not playful at the expense of trust. It stays mostly light and paper-like, with one strong green route and a restrained signal orange for interruptions. There is no central-server imagery, no cable-ship mythology, and no fake transfer telemetry.
+## 三端落地
 
-**Key Characteristics:**
+- **Android**：Jetpack Compose + MiuiX 0.9.5（HyperOS 风格组件与默认浅/深色板）；KSU 同款液态玻璃悬浮底部栏；拾云开屏动画；统一 MiuiX 兼容层包裹剩余的 Material3 控件。
+- **iOS**：SwiftUI 现代卡片式布局、柔和渐变背景、悬浮玻璃底部导航、胶囊按钮与圆角分组；保持 iOS 15+ 兼容。
+- **Windows**：Go / MyGo 原生窗口、亚克力材质与侧边导航栏；与 Android 对齐的信息层级与中英双语核心文案。
 
-- One visible route from link to file.
-- Flat surfaces and structural rules instead of floating cards.
-- Download and privacy information readable in the first viewport.
-- Dense data presented as routes and timetables, not nested panels.
-- Motion only reinforces travel through the route.
+## 组件约定
 
-## Colors
-
-The palette combines warm paper with transit green, water blue, and a small orange signal.
-
-### Primary
-
-- **Route Green** (`#24745a`): primary actions, active route segments, links, and successful state.
-- **Deep Route Green** (`#18523e`): hover and high-contrast route labels.
-
-### Secondary
-
-- **Signal Orange** (`#e4623c`): attention and interruption states only.
-- **Transit Yellow** (`#f1c84b`): short service notices and selected metadata.
-- **Water Blue** (`#dceff1`): explanatory route surfaces.
-
-### Neutral
-
-- **Wayfinding Ink** (`#17201c`): headings, body text, borders.
-- **Warm Paper** (`#f4f0e6`): page ground.
-- **Raised Paper** (`#faf7ef`): input surfaces and primary reading panels.
-- **Rule Stone** (`#b8b4a6`): dividers and structural rules.
-
-**The One Line Rule.** Green is used to show route and action, not as a decorative wash across every section.
-
-## Typography
-
-**Display Font:** Schibsted Grotesk with Noto Serif SC / Songti fallback  
-**Body Font:** Schibsted Grotesk with CJK sans fallback  
-**Label / Mono Font:** Cascadia Mono / Consolas for file names, versions, hashes, and commands
-
-Display type is large enough to act as station signage. Body copy remains compact and practical. Chinese text falls back intentionally to an editorial serif for display and a legible CJK sans for running copy.
-
-### Hierarchy
-
-- **Display** (400, `clamp(3rem, 7vw, 6.4rem)`, 0.98): homepage statement only.
-- **Headline** (400, `clamp(2.2rem, 5vw, 4.2rem)`, 1.02): section destinations.
-- **Title** (650, `1.1rem–1.5rem`, 1.25): station and row names.
-- **Body** (400, `17px`, 1.65, max 72ch): explanations.
-- **Label** (650, `12px`, 0.02em): route status, file facts, and controls.
-
-## Layout
-
-The content width is up to 1240px with fluid page gutters. The homepage uses a continuous vertical route with alternating information density, not equal card rows. The first viewport pairs the product promise with a five-stop route diagram. Desktop uses two-column station layouts where the route line remains continuous; mobile collapses to one route spine with labels above their descriptions. Download pages place the universal APK first, then architecture choices, checksum, installation, and history.
-
-## Elevation & Depth
-
-The system is flat by default. Depth comes from paper tone changes, route lines, and border rules. No glass, blur, hard offset shadows, or decorative halo is used. Focus and selection are communicated with outline and route-color inversion.
-
-## Shapes
-
-Most surfaces are rectangular with small 4–8px radii. Pills are limited to compact status chips and the floating theme control. Circles identify route stops and numbered steps. Rules and lines carry more hierarchy than rounded containers.
-
-## Components
-
-### Buttons
-
-- **Primary:** route green, raised-paper text, 44px minimum height, small radius.
-- **Secondary:** paper surface, ink text, 1px rule.
-- **Hover / Focus:** deep route green, visible 3px focus outline.
-
-### Route Station
-
-A numbered stop, route segment, label, and short explanation. It may contain a related control but never becomes a generic icon card.
-
-### Tables / Timetables
-
-Used for supported platforms, release files, and platform status. On mobile they become labelled rows, not one card per table row.
-
-### FAQ
-
-Native `details` and `summary`. Answers remain readable with JavaScript disabled.
-
-### Navigation
-
-The desktop header is a compact wayfinding strip with a persistent APK action. On mobile, the APK action remains visible and the menu opens as a focus-managed dialog.
-
-## Do's and Don'ts
-
-### Do
-
-- **Do** show the complete link-to-file route before explaining implementation details.
-- **Do** keep download, checksum, and platform limitations visible and precise.
-- **Do** use real release data and the official plugin index.
-- **Do** preserve reduced-motion content visibility.
-
-### Don't
-
-- **Don't** imply that a Shiyun server proxies or stores user downloads.
-- **Don't** use fake parser results, speed numbers, or file sizes.
-- **Don't** build arrays of identical icon cards.
-- **Don't** hide the mobile download action.
-- **Don't** use a thick colored side stripe as an accent.
+- 弹窗操作：主操作使用强调色胶囊，次操作使用中性胶囊；单按钮弹窗使用整行主操作。
+- 列表项：左侧图标/品牌色块 + 标题/次级说明 + 右侧操作或状态；危险操作使用错误色。
+- 空状态：说明当前为什么为空，并提供下一步可执行入口（登录、重试、去导入等）。
+- 设置页：按功能分组，入口行显示当前值/状态；更新内容等低频信息仅手动打开，不自动弹窗打断启动。

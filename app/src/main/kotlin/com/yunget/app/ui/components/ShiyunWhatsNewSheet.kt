@@ -51,9 +51,9 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.3 正式版更新条目列表（取消启动自动弹更新内容、下载并发优化与统一附件命名）。
+ * 构建 1.0.4 正式版更新条目列表（iOS 现代界面重设计、CI/测试稳定性与文档命名整理）。
  */
-internal fun buildV100WhatsNewItems(
+internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
     onOpenSupport: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -76,8 +76,8 @@ internal fun buildV100WhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.3 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.3；取消打开 App 时自动弹出更新内容，设置页仍可手动查看；附带 1.0.2 下载并发优化与统一附件命名。",
+        title = "三端 1.0.4 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.4；iOS 界面全面现代化，CI 固定 SDK 并校验 APK 签名，文档与旧文件命名整理。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
@@ -105,7 +105,7 @@ internal fun buildV100WhatsNewItems(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun YunWhatsNewSheet(
+fun ShiyunWhatsNewSheet(
     versionName: String,
     versionCode: Int,
     onDismiss: () -> Unit,
@@ -114,7 +114,7 @@ fun YunWhatsNewSheet(
     onOpenMigrationCenter: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val items = buildV100WhatsNewItems(
+    val items = buildCurrentWhatsNewItems(
         onDismiss = onDismiss,
         onOpenSupport = onOpenSupport,
         onOpenAbout = onOpenAbout,
@@ -128,7 +128,7 @@ fun YunWhatsNewSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {
-        YunWhatsNewSheetBody(
+        ShiyunWhatsNewSheetBody(
             versionName = versionName,
             versionCode = versionCode,
             items = items,
@@ -138,7 +138,7 @@ fun YunWhatsNewSheet(
 }
 
 @Composable
-internal fun YunWhatsNewSheetBody(
+internal fun ShiyunWhatsNewSheetBody(
     versionName: String,
     versionCode: Int,
     items: List<WhatsNewEntry>,

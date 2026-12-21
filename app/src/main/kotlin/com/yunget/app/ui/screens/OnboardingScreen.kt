@@ -306,7 +306,7 @@ private fun WelcomePage(context: Context, previewVersionName: String? = null) {
             tonalElevation = 2.dp,
         ) {
             Image(
-                painter = painterResource(R.drawable.yunget_mark_approved),
+                painter = painterResource(R.drawable.shiyun_mark_approved),
                 contentDescription = "拾云图标",
                 modifier = Modifier
                     .fillMaxSize()

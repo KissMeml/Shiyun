@@ -2005,7 +2005,7 @@ fun MainScreen(
         }
         val verName = pkgInfo?.versionName ?: UpdateChecker.currentVersion(context)
         val verCode = pkgInfo?.versionCode ?: 125
-        com.yunget.app.ui.components.YunWhatsNewSheet(
+        com.yunget.app.ui.components.ShiyunWhatsNewSheet(
             versionName = verName,
             versionCode = verCode,
             onDismiss = {

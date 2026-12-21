@@ -12,9 +12,9 @@
 
 | Job | Artifact |
 |---|---|
-| Android APK | `shiyun-android-1.0.3`（`Shiyun-1.0.3-Android-arm64-v8a.apk`） |
-| Windows | `shiyun-windows-x64-1.0.3`（`Shiyun-1.0.3-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.0.3-Windows-x64-portable.zip` 便携版） |
-| iOS Unsigned IPA | `shiyun-ios-ipa-1.0.3`（`Shiyun-1.0.3-iOS-unsigned.ipa`） |
+| Android APK | `shiyun-android-1.0.4`（`Shiyun-1.0.4-Android-arm64-v8a.apk`） |
+| Windows | `shiyun-windows-x64-1.0.4`（`Shiyun-1.0.4-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.0.4-Windows-x64-portable.zip` 便携版） |
+| iOS Unsigned IPA | `shiyun-ios-ipa-1.0.4`（`Shiyun-1.0.4-iOS-unsigned.ipa`） |
 
 ## Android Job
 
@@ -22,8 +22,8 @@
 2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.6.2`，与原生 0.6.3 引擎配套使用）；
 3. 下载 TurboDL Release 的 `TurboDL-v0.6.3-native-windows-android.zip`，取
    `android-jniLibs/` 作为 `-PshiyunNativePreviewLibraries`；
-4. 校验仓库内固定发布证书 `keystore/shiyun-release.jks`（SHA-256 指纹固定，旧测试签名包需卸载一次）；
-5. 运行 `:core:test :app:testReleaseUnitTest :app:verifyApkVersion`。
+4. 校验仓库内固定发布证书 `keystore/shiyun-release.jks`（SHA-256 指纹固定，旧测试签名包需卸载一次；当前 Release APK 已核对与仓库 keystore 一致）；
+5. 运行 `:core:test :app:testDebugUnitTest :app:verifyApkVersion`，随后用 `keytool -printcert -jarfile` 校验 APK 签名证书 SHA-256 与仓库固定 keystore 一致，再上传到 Release。
 
 > 发布证书与 `keystore.properties` 已随仓库固定提交，用于覆盖安装与自动更新；不要重新生成或替换 `keystore/shiyun-release.jks`。
 
@@ -32,7 +32,7 @@
 1. checkout 本仓库，`actions/setup-go` 读取 `shiyun-mygo/go.mod`；
 2. 下载同一 TurboDL 原生包，取 `windows-x64/*.dll`；
 3. 运行 `CGO_ENABLED=0 go test ./...`；
-4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.0.3`），复制 DLL 与
+4. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.0.4`），复制 DLL 与
    `resources/`，打包便携 ZIP；
 5. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-Windows-x64-Setup.exe`：
    现代简体中文单窗口安装器（同一窗口内完成安装位置选择 → 立即安装 → 进度 → 完成并启动），
@@ -55,9 +55,9 @@ Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参�
 
    生成模块 `ShiyunCore`、前缀 `Shiyun` 的静态 XCFramework（Swift 侧调用
    `ShiyunCoreCore`，JSON 与 Go 解析核心交换数据）；
-3. `cd ios && xcodegen generate` 生成 `Shiyun.xcodeproj`（`project.yml` 是唯一工程源）；
+3. `cd ios && xcodegen generate` 生成 `Shiyun.xcodeproj`（`project.yml` 是唯一工程源）；当前 iOS job 使用 `macos-15-intel` 以避开 arm64 公共 runner 排队，后续需迁移到受支持的 runner；
 4. `xcodebuild archive ... CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO`；
-5. 将 `Shiyun.app` 放入 `Payload/` 压缩为未签名 IPA。
+5. 将 `Shiyun.app` 放入 `Payload/` 压缩为 `Shiyun-<版本>-iOS-unsigned.ipa`（未签名 IPA）。
 
 ## 本地开发
 
@@ -77,5 +77,5 @@ powershell -ExecutionPolicy Bypass -File shiyun-mygo/scripts/test-installer-brow
 在 Downloads 下创建临时目标目录并走真实文件夹选择器，验证路径回填、安装落盘、
 注册表 `InstallLocation`、完成页路径与卸载清理，结束后自动清理临时目录。
 
-Android 端本地构建需要 JDK 17、Android SDK 36、TurboDL 的 Maven 依赖与原生库，
+Android 端本地构建需要 JDK 21、Android SDK 37.2 / build-tools 37.0.0、TurboDL 的 Maven 依赖与原生库，
 步骤与上游一致，详见 `app/build.gradle.kts` 与工作流。

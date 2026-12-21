@@ -24,45 +24,71 @@ struct ItemRow: View {
         return "doc.fill"
     }
 
+    private var tileColors: [Color] {
+        if item.isFolder { return [ShiyunPalette.amber, Color(red: 1.0, green: 0.79, blue: 0.30)] }
+        if item.isHls == true { return [ShiyunPalette.pink, ShiyunPalette.violet] }
+        let ext = URL(fileURLWithPath: item.safeName).pathExtension.lowercased()
+        if ["mp4", "mkv", "mov", "avi", "webm", "m4v", "ts", "flv"].contains(ext) {
+            return [ShiyunPalette.violet, ShiyunPalette.pink]
+        }
+        if ["mp3", "flac", "wav", "m4a", "aac", "ogg"].contains(ext) {
+            return [ShiyunPalette.pink, ShiyunPalette.amber]
+        }
+        if ["zip", "rar", "7z", "tar", "gz", "xz", "apk", "ipa", "exe", "dmg", "msi"].contains(ext) {
+            return [ShiyunPalette.mint, ShiyunPalette.sky]
+        }
+        return [ShiyunPalette.blue, ShiyunPalette.sky]
+    }
+
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(item.isFolder ? Color.orange : Color.accentColor)
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 3) {
+            IconTile(systemName: icon, colors: tileColors, size: 42)
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.safeName)
-                    .font(.subheadline)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundColor(.primary)
                     .lineLimit(2)
-                HStack(spacing: 8) {
+                HStack(spacing: 7) {
                     if !item.provider.isEmpty {
                         Text(Providers.name(for: item.provider))
                     }
                     if item.byteSize > 0 {
+                        if !item.provider.isEmpty { Text("·") }
                         Text(formatBytes(item.byteSize))
                     }
                     if let quality = item.quality, !quality.isEmpty {
+                        if !item.provider.isEmpty || item.byteSize > 0 { Text("·") }
                         Text(quality)
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
             }
             Spacer(minLength: 8)
             if !item.isFolder {
                 Button(action: onDownload) {
-                    if isPreparing {
-                        ProgressView()
-                    } else {
-                        Image(systemName: "arrow.down.circle.fill")
-                            .font(.title2)
+                    Group {
+                        if isPreparing {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Image(systemName: "arrow.down")
+                                .font(.system(size: 14, weight: .bold))
+                        }
                     }
+                    .foregroundColor(.white)
+                    .frame(width: 38, height: 38)
+                    .background(ShiyunPalette.primaryGradient)
+                    .clipShape(Circle())
+                    .shadow(color: ShiyunPalette.blue.opacity(0.26), radius: 7, x: 0, y: 3)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.plain)
                 .disabled(isPreparing)
                 .accessibilityLabel(L10n.t("下载", "Download"))
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 9)
+        .padding(.horizontal, 4)
     }
 }

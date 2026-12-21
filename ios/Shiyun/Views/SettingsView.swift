@@ -15,106 +15,214 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationView {
-            Form {
-                Section {
-                    Picker(L10n.t("界面语言", "Language"), selection: $model.language) {
-                        ForEach(AppLanguage.allCases) { lang in
-                            Text(lang.label).tag(lang)
-                        }
+            ZStack {
+                ShiyunBackground()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        hero
+                        languageCard
+                        providerCard(
+                            title: L10n.t("网盘账号", "Cloud Drives"),
+                            footer: L10n.t("凭证使用 iOS 钥匙串加密保存；登录后可在「网盘」页浏览文件。",
+                                           "Stored in the iOS Keychain. Open the Drives tab to browse files after signing in."),
+                            icon: "externaldrive.fill",
+                            colors: [ShiyunPalette.blue, ShiyunPalette.sky],
+                            providers: driveProviders
+                        )
+                        providerCard(
+                            title: L10n.t("视频与社交平台", "Video & Social"),
+                            footer: L10n.t("多数视频链接无需登录即可解析，填写 Cookie 可解锁更高清晰度。",
+                                           "Most video links resolve without login; cookies unlock higher quality."),
+                            icon: "play.rectangle.fill",
+                            colors: [ShiyunPalette.violet, ShiyunPalette.pink],
+                            providers: videoProviders
+                        )
+                        providerCard(
+                            title: "GitHub",
+                            footer: L10n.t("可选令牌用于提升 GitHub API 限额。", "Optional token raises the GitHub API rate limit."),
+                            icon: "chevron.left.forwardslash.chevron.right",
+                            colors: [ShiyunPalette.amber, ShiyunPalette.pink],
+                            providers: githubProviders
+                        )
+                        supportCard
+                        aboutCard
+                        privacyCard
                     }
-                } header: {
-                    Text(L10n.t("通用", "General"))
-                }
-
-                accountSection(
-                    title: L10n.t("网盘账号", "Cloud Drives"),
-                    footer: L10n.t("凭证使用 iOS 钥匙串加密保存，仅在本机解析与下载时使用；登录后可在「网盘」页浏览文件。",
-                                   "Credentials are stored in the iOS Keychain and only used on-device. Open the Drives tab to browse files after signing in."),
-                    providers: driveProviders
-                )
-
-                accountSection(
-                    title: L10n.t("视频与社交平台", "Video & Social"),
-                    footer: L10n.t("多数视频链接无需登录即可解析，填写 Cookie 可解锁更高清晰度。",
-                                   "Most video links resolve without login; cookies unlock higher quality."),
-                    providers: videoProviders
-                )
-
-                accountSection(
-                    title: "GitHub",
-                    footer: L10n.t("Optional token raises the GitHub API rate limit.",
-                                   "Optional token raises the GitHub API rate limit."),
-                    providers: githubProviders
-                )
-
-                Section {
-                    NavigationLink(destination: SupportView()) {
-                        Label(L10n.t("支持开发与求星标", "Support development & star"), systemImage: "heart.fill")
-                    }
-                } header: {
-                    Text(L10n.t("支持", "Support"))
-                } footer: {
-                    Text(L10n.t("可通过微信或支付宝赞赏支持维护，或到 GitHub 点亮 Star。",
-                                "Support maintenance via WeChat or Alipay, or star the repository on GitHub."))
-                }
-
-                Section {
-                    infoRow(L10n.t("应用", "App"), value: "Shiyun 拾云")
-                    infoRow(L10n.t("版本", "Version"), value: appVersion)
-                    Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
-                        infoRow(L10n.t("项目仓库", "Repository"), value: "KissMeml/Shiyun")
-                    }
-                } header: {
-                    Text(L10n.t("关于", "About"))
-                }
-
-                Section {
-                    Text(L10n.t(
-                        "解析与下载均在本机完成，不上传链接、文件名、Cookie 或账号信息；不含上游匿名统计、社区与版本策略服务。",
-                        "Parsing and downloading happen on-device. Links, filenames, cookies and accounts are never uploaded. No upstream analytics, community or version-policy services are included."
-                    ))
-                    Text(L10n.t(
-                        "下载核心：iOS 端使用系统 URLSession；Windows/Android 使用 TurboDL（MIT）。本项目基于 YunGet 二次开发，遵循 AGPL-3.0。",
-                        "Downloads use URLSession on iOS and TurboDL (MIT) on Windows/Android. Based on YunGet, licensed under AGPL-3.0."
-                    ))
-                } header: {
-                    Text(L10n.t("隐私与开源", "Privacy & Open Source"))
+                    .padding(.horizontal, 18)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
             }
-            .navigationTitle(L10n.t("设置", "Settings"))
+            .navigationBarHidden(true)
         }
         .navigationViewStyle(.stack)
     }
 
-    private func infoRow(_ title: String, value: String) -> some View {
-        HStack {
-            Text(title)
+    private var hero: some View {
+        HStack(spacing: 12) {
+            IconTile(systemName: "gearshape.fill", colors: [ShiyunPalette.blue, ShiyunPalette.violet], size: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("设置", "Settings"))
+                    .font(.system(size: 27, weight: .bold, design: .rounded))
+                Text(L10n.t("账号、支持与关于拾云", "Accounts, support and about Shiyun"))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
             Spacer()
-            Text(value)
-                .foregroundStyle(.secondary)
         }
+        .padding(.top, 4)
     }
 
-    @ViewBuilder
-    private func accountSection(title: String, footer: String, providers: [Provider]) -> some View {
-        Section {
-            ForEach(providers) { provider in
-                NavigationLink(destination: AccountEditor(provider: provider)) {
-                    HStack {
-                        Text(provider.displayName)
-                        Spacer()
-                        if !model.cookie(for: provider.key).isEmpty {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
+    private var languageCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.t("界面语言", "Language"))
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+            Picker(L10n.t("界面语言", "Language"), selection: $model.language) {
+                ForEach(AppLanguage.allCases) { lang in
+                    Text(lang.label).tag(lang)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(padding: 16, radius: 22)
+    }
+
+    private func providerCard(
+        title: String,
+        footer: String,
+        icon: String,
+        colors: [Color],
+        providers: [Provider]
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                IconTile(systemName: icon, colors: colors, size: 38)
+                Text(title)
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                Spacer()
+            }
+            .padding(.horizontal, 4)
+
+            VStack(spacing: 0) {
+                ForEach(Array(providers.enumerated()), id: \.offset) { index, provider in
+                    NavigationLink(destination: AccountEditor(provider: provider)) {
+                        HStack(spacing: 11) {
+                            IconTile(systemName: "externaldrive.fill", colors: providerColors(for: provider.key), size: 36)
+                            Text(provider.displayName)
+                                .font(.system(size: 14.5, weight: .medium, design: .rounded))
+                                .foregroundColor(.primary)
+                                .lineLimit(2)
+                            Spacer(minLength: 6)
+                            if !model.cookie(for: provider.key).isEmpty {
+                                StatusPill(text: L10n.t("已登录", "On"), color: ShiyunPalette.green, icon: "checkmark")
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(.secondary.opacity(0.5))
                         }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 4)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if index < providers.count - 1 {
+                        Divider().padding(.leading, 48)
                     }
                 }
             }
-        } header: {
-            Text(title)
-        } footer: {
+            .glassCard(padding: 8, radius: 22)
+
             Text(footer)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 6)
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var supportCard: some View {
+        NavigationLink(destination: SupportView()) {
+            HStack(spacing: 12) {
+                IconTile(systemName: "heart.fill", colors: [ShiyunPalette.pink, ShiyunPalette.violet], size: 42)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L10n.t("支持开发与求星标", "Support development & star"))
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(.primary)
+                    Text(L10n.t("微信 / 支付宝赞赏码与 GitHub Star", "WeChat / Alipay QR & GitHub star"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer(minLength: 6)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(.secondary.opacity(0.5))
+            }
+            .glassCard(padding: 14, radius: 22)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var aboutCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                IconTile(systemName: "cloud.fill", colors: [ShiyunPalette.blue, ShiyunPalette.sky], size: 46)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Shiyun 拾云")
+                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                    Text("v\(appVersion) · AGPL-3.0")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+            Divider()
+            Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
+                HStack(spacing: 10) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .foregroundColor(ShiyunPalette.blue)
+                    Text(L10n.t("项目仓库", "Repository"))
+                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                    Spacer()
+                    Text("KissMeml/Shiyun")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(.secondary)
+                }
+            }
+            .foregroundColor(.primary)
+        }
+        .glassCard(padding: 16, radius: 22)
+    }
+
+    private var privacyCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "lock.shield.fill")
+                    .foregroundColor(ShiyunPalette.green)
+                Text(L10n.t("隐私与开源", "Privacy & Open Source"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+            }
+            Text(L10n.t(
+                "解析与下载均在本机完成，不上传链接、文件名、Cookie 或账号信息；不含上游匿名统计、社区与版本策略服务。",
+                "Parsing and downloading happen on-device. Links, filenames, cookies and accounts are never uploaded. No upstream analytics, community or version-policy services are included."
+            ))
+            .font(.caption)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            Text(L10n.t(
+                "下载核心：iOS 端使用系统 URLSession；Windows/Android 使用 TurboDL（MIT）。本项目基于 YunGet 二次开发，遵循 AGPL-3.0。",
+                "Downloads use URLSession on iOS and TurboDL (MIT) on Windows/Android. Based on YunGet, licensed under AGPL-3.0."
+            ))
+            .font(.caption2)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(padding: 16, radius: 22)
     }
 }
 

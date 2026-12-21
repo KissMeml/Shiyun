@@ -1881,7 +1881,7 @@ func Run() {
 				resizeMu.Unlock()
 			})
 			var iconBytes []byte
-			if raw, err := mobileAssetFS.ReadFile("assets/yunget_mark_approved.png"); err == nil && len(raw) > 0 {
+			if raw, err := mobileAssetFS.ReadFile("assets/shiyun_mark.png"); err == nil && len(raw) > 0 {
 				iconBytes = raw
 			} else if exe, err := os.Executable(); err == nil {
 				for _, cand := range []string{

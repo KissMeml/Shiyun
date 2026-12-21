@@ -4,10 +4,11 @@
 
 当前 iOS 客户端（`ios/Shiyun`）已经具备：
 
-- SwiftUI 三页（解析 / 下载 / 设置），中英双语；
+- SwiftUI 四页（解析 / 网盘 / 下载 / 设置）与支持开发页，中英双语；
 - Go 解析核心经 `gomobile` 打成静态 `ShiyunCore.xcframework`，与 Windows 共用 17 个网盘、视频直链、GitHub、直链与磁力链接识别；
 - `DownloadManager` 基于系统 `URLSession` 后台会话（`com.shiyun.app.downloads`）：
   - HTTP/HTTPS 直链、普通网盘直链下载；
+  - 已知大小 ≥8MB 的大文件自动拆分为最多 8 个后台 Range 任务并发下载，完成后本地合并；不支持 Range 时回退单连接；
   - 进度、暂停/继续、失败重试、后台完成回调、分享到「文件」；
   - 下载到 `文件 › 我的 iPhone › 拾云 › Downloads`。
 
@@ -18,7 +19,6 @@
 | HLS（m3u8）/ DASH | 解析出条目，但 `URLSession` 只能下到索引/分片，无法自动合并和播放 | 没有媒体解复用/合流能力 |
 | 磁力 / BT | 解析出条目，但 `URLSession` 不支持 `magnet:` | 没有 BitTorrent 协议栈 |
 | SFTP / FTP / ED2K | 部分条目不能下载 | `URLSession` 只支持 HTTP(S) |
-| 高速多连接 HTTP | 单连接 URLSession 下载 | 未接原生 TurboDL 分片引擎 |
 
 iOS 的解析核心不是瓶颈；瓶颈只在**数据面下载引擎**。
 

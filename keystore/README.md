@@ -39,3 +39,8 @@ keytool -list -v -keystore keystore/shiyun-release.jks -alias shiyun \
 - **不要重新生成或替换 `shiyun-release.jks`**，否则新包无法覆盖安装旧包，用户必须卸载重装。
 - 仓库为公开仓库，密钥与口令按当前约定随仓库提交；请勿用该证书发布官方商店包以外的敏感内容。
 - 早期 CI 生成的测试签名包与固定签名不兼容：从旧测试包升级到本固定签名包需要卸载一次，之后即可原地覆盖升级。
+
+
+## CI 校验
+
+`build.yml` 在 Android 构建后会运行 `keytool -printcert -jarfile` 比对 APK 证书 SHA-256 与上面的指纹；不一致会直接阻断 Release 上传。

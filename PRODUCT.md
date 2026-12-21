@@ -1,60 +1,37 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
+## 项目定位
 
-## Platform
+**拾云 Shiyun** 是基于 YunGet（AGPL-3.0）二次开发的独立开源项目，面向需要把网盘分享链接、视频链接、GitHub Release 与直链变成本地文件的用户。三端均为本机解析、本机下载，不设中转服务器，不上传账号或文件内容。
 
-web
+## 平台
 
-## Users
+| 平台 | 实现 | 产物 |
+|---|---|---|
+| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL | arm64-v8a 单 APK，固定发布签名，支持应用内自动更新 |
+| Windows 10/11 x64 | Go / MyGo 原生界面 / TurboDL | NSIS 安装版与便携 ZIP |
+| iOS 15+ | SwiftUI / Go gomobile 解析桥 / URLSession | **未签名** IPA，用户用个人证书自签安装 |
 
-Chinese-speaking Android users who receive or collect cloud-drive share links and need to turn them into reliable local files. They often work with folders, large files, constrained mobile networks, and cloud-drive accounts that must stay on their own device. Plugin authors are a secondary audience.
+## 核心能力
 
-## Product Purpose
+- 网盘解析：夸克、UC、迅雷、百度、123、139、115、阿里、天翼、微云、沃盘、城通、光鸭、蓝奏、蓝奏优享、小飞机、PikPak；另含视频平台、GitHub 与磁力/直链识别。
+- 下载：Android/Windows 使用 TurboDL 0.6.3 原生引擎；iOS 使用后台 URLSession，大文件支持多连接 Range 分片下载并合并；HLS/BT 原生下载仍在路线图中。
+- iOS 登录与网盘：支持网页登录自动提取 Cookie、账号密码登录、迅雷短信验证与手动粘贴 Cookie/Token；「网盘」Tab 支持 15 个网盘目录浏览、搜索与下载。
+- 本地插件：Android 只保留从文件/粘贴/内置编辑器导入本地 JS 插件；Windows 保留本地插件管理与插件市场管理能力；无默认上游插件源。
+- 数据安全：Android 使用 Keystore AES-256-GCM，iOS 使用 Keychain，Windows 使用本机凭据保护；不包含上游匿名统计、社区、版本策略服务或官网下载 CDN。
 
-Shiyun resolves supported cloud-drive share links on the phone, lets the user inspect and select remote files, and hands the selected sources to its built-in TurboDL engine for resumable multi-connection download. The website should explain that workflow, provide a trustworthy APK download, and make privacy, platform support, plugins, and troubleshooting clear.
+## 边界与约束
 
-## Positioning
+- 所有构建由 GitHub Actions 完成，本地不要求 Android SDK 或 Xcode。
+- 版本号事实来源：`gradle.properties`、`ios/project.yml`、`shiyun-mygo/internal/version/version.go` 与 `.github/workflows/build.yml` 中的 `APP_VERSION`；每次发版必须同步递增 Android `versionCode`/`versionName` 与三端版本号，否则应用内更新检测不会触发。
+- Android 代码命名空间仍保留 `com.yunget.app`（历史兼容，应用 ID 为 `com.shiyun.app`）；用户可见品牌、协议 scheme 与导出文件名使用 Shiyun/拾云。
+- Android 固定发布证书随仓库提交以便 CI 与本地稳定签名；详细目录见 `keystore/README.md`。公开仓库场景下需认识到私钥暴露风险，后续若轮换需评估用户覆盖升级迁移。
+- iOS 交付物始终为未签名 IPA；工作流不会保存任何 Apple 证书或描述文件。
 
-The parsing and download path runs through the user's device instead of a central Shiyun transfer server. Parsers are updateable JavaScript plugins, while the download engine remains a reusable Kotlin/JVM SDK.
+## 证据来源
 
-## Operating Context
-
-Users paste a share link or share text, complete a platform login when the source requires it, browse a directory or select files, and start one or more downloads. Current releases are Android-only. The official plugin source and release metadata are maintained in separate GitHub repositories.
-
-## Capabilities and Constraints
-
-- Current release facts come from `website/data/releases.json`; the website must not hardcode a newer version.
-- Android 7.0/API 24 and newer is supported. Windows, macOS, and Linux are planned, not downloadable.
-- The current app declares ten platforms: Quark, UC, Xunlei, Baidu, 123, 139, 115, Guangya, Lanczos, and Lanczos Premium.
-- Full directory browsing and direct-link extraction can require a platform login. The existing website contains conflicting wording about which links work without login; future copy must use one approved behavioral statement rather than inventing a broader claim.
-- Official plugin support on Android is JavaScript-only; native plugins are disabled. The fetched official plugin index is authoritative for installed marketplace content.
-- Download artifacts include ABI-specific APKs and a universal compatibility bridge. The universal APK remains available for older updater compatibility.
-- Website build is an existing Python standard-library static generator writing to `docs/`; it must preserve real directory routes, relative links, release-driven downloads, sitemap, robots, and GitHub Pages compatibility.
-
-## Brand Commitments
-
-The product name is “拾云 Shiyun”. The project is open source under AGPL-3.0. The voice is direct, technical, and Chinese-first. The product boundary explicitly excludes a central transfer proxy and remote collection of account credentials.
-
-## Evidence on Hand
-
-- Release data: `website/data/releases.json`.
-- Real app screenshots: `website/assets/parsing.webp`, `website/assets/setting.webp`.
-- Brand marks and social image: `website/assets/logo-mark.svg`, `website/assets/favicon.svg`, `website/assets/og.png`.
-- Official plugin index: sibling `Shiyun-Plugins/plugins.json`.
-- Download edge mapping and GitHub fallbacks: `website/content.py`.
-- Legal and privacy source documents: `PRIVACY.md`, `TERMS.md`, `NOTICE.md`, `LICENSE`.
-
-No customer testimonials, customer logos, speed claims, or reliability percentages are approved evidence.
-
-## Product Principles
-
-1. Explain the direct-download workflow before listing implementation details.
-2. Keep account and download data on the device; never imply a Shiyun transfer server exists.
-3. State platform support and login requirements precisely, even when the answer is conditional.
-4. Make download, checksum, and ABI choices obvious on small screens.
-5. Keep parser capabilities updateable without weakening trust or security communication.
-
-## Accessibility & Inclusion
-
-The public site must meet WCAG AA for text contrast, keyboard focus, semantic headings, reduced-motion preferences, 44px touch targets, and readable mobile form controls. FAQ content must remain available without JavaScript.
+- 架构与模块：`docs/ARCHITECTURE.md`
+- 构建与产物：`docs/BUILD.md`
+- iOS 签名：`docs/IOS-SIGNING.md`
+- iOS 下载路线：`docs/IOS-DOWNLOAD-ROADMAP.md`
+- 分发与说明：`README.md`、`RELEASE_NOTES.md`

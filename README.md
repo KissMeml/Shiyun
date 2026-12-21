@@ -5,6 +5,15 @@
 
 **Shiyun (拾云)** turns cloud-drive share links, video links, GitHub releases and direct URLs into local downloads on Android, iOS and Windows. Parsing and downloads stay on-device; Shiyun ships no upstream analytics, community, version-policy or update-CDN services.
 
+## 项目文档
+
+- 架构与模块：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- 构建与发布：[docs/BUILD.md](docs/BUILD.md)
+- iOS 签名安装：[docs/IOS-SIGNING.md](docs/IOS-SIGNING.md)
+- iOS 下载路线：[docs/IOS-DOWNLOAD-ROADMAP.md](docs/IOS-DOWNLOAD-ROADMAP.md)
+
+> 兼容说明：Android 代码命名空间仍保留历史 `com.yunget.app`（应用 ID 为 `com.shiyun.app`），偏好键、数据库与 `yung://` 协议保留以支持覆盖升级；用户可见品牌、界面与发布附件均已统一为 Shiyun / 拾云。
+
 ## 平台与产物
 
 | 平台 | 技术栈 | GitHub Actions 产物 |
@@ -36,7 +45,7 @@
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.3-iOS-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.0.4-iOS-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

@@ -17,40 +17,58 @@ private struct DownloadsContent: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: ShareItem?
 
+    private var activeCount: Int {
+        downloads.records.filter { $0.state == .running || $0.state == .queued || $0.state == .paused }.count
+    }
+
+    private var completedCount: Int {
+        downloads.records.filter { $0.state == .completed }.count
+    }
+
     var body: some View {
         NavigationView {
-            Group {
-                if downloads.records.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "arrow.down.circle")
-                            .font(.system(size: 52))
-                            .foregroundStyle(.tertiary)
-                        Text(L10n.t("还没有下载任务", "No downloads yet"))
-                            .font(.headline)
-                        Text(L10n.t("在「解析」页粘贴链接并选择文件开始下载", "Paste a link on the Resolve tab and pick a file to download"))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(32)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    List {
-                        Section {
-                            ForEach(downloads.records) { record in
-                                row(record)
+            ZStack {
+                ShiyunBackground()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        hero
+                        if downloads.records.isEmpty {
+                            EmptyStateCard(
+                                icon: "arrow.down.circle.fill",
+                                title: L10n.t("还没有下载任务", "No downloads yet"),
+                                message: L10n.t(
+                                    "在「解析」或「网盘」页选择文件后，下载会出现在这里。",
+                                    "Pick a file from Resolve or Drives and it will appear here."
+                                )
+                            )
+                        } else {
+                            HStack(spacing: 12) {
+                                statTile(value: "\(activeCount)", title: L10n.t("进行中", "Active"), icon: "bolt.fill",
+                                         colors: [ShiyunPalette.blue, ShiyunPalette.sky])
+                                statTile(value: "\(completedCount)", title: L10n.t("已完成", "Completed"), icon: "checkmark.circle.fill",
+                                         colors: [ShiyunPalette.green, ShiyunPalette.mint])
                             }
-                        } footer: {
+                            LazyVStack(spacing: 12) {
+                                ForEach(downloads.records) { record in
+                                    recordCard(record)
+                                }
+                            }
                             Text(L10n.t(
                                 "下载保存在「文件」App 的 我的 iPhone › 拾云 › Downloads，可在该目录中查看或分享。",
                                 "Downloads are saved in Files › On My iPhone › Shiyun › Downloads."
                             ))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 6)
+                            .padding(.top, 2)
                         }
                     }
-                    .listStyle(.insetGrouped)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
             }
-            .navigationTitle(L10n.t("下载", "Downloads"))
+            .navigationBarHidden(true)
         }
         .navigationViewStyle(.stack)
         .sheet(item: $shareItem) { item in
@@ -58,109 +76,221 @@ private struct DownloadsContent: View {
         }
     }
 
+    private var hero: some View {
+        HStack(spacing: 12) {
+            IconTile(systemName: "arrow.down.circle.fill", colors: [ShiyunPalette.violet, ShiyunPalette.blue], size: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("下载", "Downloads"))
+                    .font(.system(size: 27, weight: .bold, design: .rounded))
+                Text(L10n.t("后台队列、断点续传与速度曲线", "Background queue, resume and live progress"))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.top, 4)
+    }
+
+    private func statTile(value: String, title: String, icon: String, colors: [Color]) -> some View {
+        HStack(spacing: 11) {
+            IconTile(systemName: icon, colors: colors, size: 38)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(value)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                Text(title)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .glassCard(padding: 12, radius: 20)
+    }
+
     @ViewBuilder
-    private func row(_ record: DownloadRecord) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
+    private func recordCard(_ record: DownloadRecord) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                IconTile(
+                    systemName: icon(for: record),
+                    colors: providerColors(for: record.platform),
+                    size: 42
+                )
+                VStack(alignment: .leading, spacing: 4) {
                     Text(record.name)
-                        .font(.subheadline)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
                         .lineLimit(2)
-                    Text(statusText(record))
-                        .font(.caption)
-                        .foregroundStyle(statusColor(record))
+                    HStack(spacing: 6) {
+                        StatusPill(text: statusText(record), color: statusColor(record), icon: statusIcon(record))
+                        if !record.platform.isEmpty {
+                            Text(Providers.name(for: record.platform))
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
                 }
-                Spacer(minLength: 8)
-                controls(record)
+                Spacer(minLength: 4)
+                Menu {
+                    if let url = downloads.localURL(for: record) {
+                        Button {
+                            shareItem = ShareItem(url: url)
+                        } label: {
+                            Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    Button(role: .destructive) {
+                        downloads.remove(record.id)
+                    } label: {
+                        Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.secondary)
+                        .frame(width: 34, height: 34)
+                        .background(Color(UIColor.tertiarySystemFill))
+                        .clipShape(Circle())
+                }
+                .accessibilityLabel(L10n.t("更多操作", "More"))
             }
+
             if record.state == .running || record.state == .paused || record.state == .queued {
-                ProgressView(value: record.progress)
-                    .tint(statusColor(record))
-                if record.totalBytes > 0 {
-                    Text("\(formatBytes(record.receivedBytes)) / \(formatBytes(record.totalBytes))")
+                progressBar(record.progress)
+                HStack {
+                    Text(record.totalBytes > 0
+                         ? "\(formatBytes(record.receivedBytes)) / \(formatBytes(record.totalBytes))"
+                         : formatBytes(record.receivedBytes))
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    if record.totalBytes > 0 {
+                        Text("\(Int(record.progress * 100))%")
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundColor(statusColor(record))
+                    }
                 }
             }
+
             if let error = record.error, !error.isEmpty, record.state == .failed {
                 Text(error)
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundColor(ShiyunPalette.red)
                     .lineLimit(3)
             }
+
+            HStack(spacing: 9) {
+                actionButton(for: record)
+                Spacer()
+            }
         }
-        .padding(.vertical, 2)
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+        .glassCard(padding: 15, radius: 24)
+        .contextMenu {
+            if let url = downloads.localURL(for: record) {
+                Button {
+                    shareItem = ShareItem(url: url)
+                } label: {
+                    Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                }
+            }
             Button(role: .destructive) {
                 downloads.remove(record.id)
             } label: {
-                Label(L10n.t("移除", "Remove"), systemImage: "trash")
+                Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
             }
+        }
+    }
+
+    private func progressBar(_ progress: Double) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color(UIColor.tertiarySystemFill))
+                Capsule()
+                    .fill(ShiyunPalette.primaryGradient)
+                    .frame(width: max(8, geo.size.width * CGFloat(min(1, max(0, progress)))))
+                    .animation(.easeOut(duration: 0.25), value: progress)
+            }
+        }
+        .frame(height: 9)
+    }
+
+    @ViewBuilder
+    private func actionButton(for record: DownloadRecord) -> some View {
+        switch record.state {
+        case .running:
+            Button {
+                downloads.pause(record.id)
+            } label: {
+                Label(L10n.t("暂停", "Pause"), systemImage: "pause.fill")
+            }
+            .buttonStyle(ShiyunSecondaryButtonStyle())
+        case .paused:
+            Button {
+                downloads.resume(record.id)
+            } label: {
+                Label(L10n.t("继续", "Resume"), systemImage: "play.fill")
+            }
+            .buttonStyle(ShiyunSecondaryButtonStyle())
+        case .failed:
+            Button {
+                downloads.retry(record.id)
+            } label: {
+                Label(L10n.t("重试", "Retry"), systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(ShiyunPrimaryButtonStyle())
+        case .completed:
+            if let url = downloads.localURL(for: record) {
+                Button {
+                    shareItem = ShareItem(url: url)
+                } label: {
+                    Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(ShiyunPrimaryButtonStyle())
+            }
+        case .queued:
+            HStack(spacing: 7) {
+                ProgressView()
+                Text(L10n.t("排队中", "Queued"))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    private func icon(for record: DownloadRecord) -> String {
+        switch record.state {
+        case .completed: return "checkmark"
+        case .failed: return "exclamationmark"
+        case .paused: return "pause.fill"
+        default: return "arrow.down"
         }
     }
 
     private func statusText(_ record: DownloadRecord) -> String {
         switch record.state {
         case .queued: return L10n.t("排队中", "Queued")
-        case .running:
-            if record.totalBytes > 0 {
-                return "\(Int(record.progress * 100))% · \(Providers.name(for: record.platform))"
-            }
-            return L10n.t("下载中", "Downloading")
+        case .running: return L10n.t("下载中", "Downloading")
         case .paused: return L10n.t("已暂停", "Paused")
         case .completed: return L10n.t("已完成", "Completed")
-        case .failed: return L10n.t("下载失败", "Failed")
+        case .failed: return L10n.t("失败", "Failed")
+        }
+    }
+
+    private func statusIcon(_ record: DownloadRecord) -> String {
+        switch record.state {
+        case .completed: return "checkmark"
+        case .failed: return "exclamationmark"
+        case .paused: return "pause"
+        default: return "arrow.down"
         }
     }
 
     private func statusColor(_ record: DownloadRecord) -> Color {
         switch record.state {
-        case .completed: return .green
-        case .failed: return .red
-        case .paused: return .orange
-        default: return .accentColor
-        }
-    }
-
-    @ViewBuilder
-    private func controls(_ record: DownloadRecord) -> some View {
-        switch record.state {
-        case .running:
-            Button {
-                downloads.pause(record.id)
-            } label: {
-                Image(systemName: "pause.circle.fill")
-                    .font(.title2)
-            }
-            .buttonStyle(.borderless)
-        case .paused:
-            Button {
-                downloads.resume(record.id)
-            } label: {
-                Image(systemName: "play.circle.fill")
-                    .font(.title2)
-            }
-            .buttonStyle(.borderless)
-        case .failed:
-            Button {
-                downloads.retry(record.id)
-            } label: {
-                Image(systemName: "arrow.clockwise.circle.fill")
-                    .font(.title2)
-            }
-            .buttonStyle(.borderless)
-        case .completed:
-            if let url = downloads.localURL(for: record) {
-                Button {
-                    shareItem = ShareItem(url: url)
-                } label: {
-                    Image(systemName: "square.and.arrow.up.circle.fill")
-                        .font(.title2)
-                }
-                .buttonStyle(.borderless)
-            }
-        case .queued:
-            ProgressView()
+        case .completed: return ShiyunPalette.green
+        case .failed: return ShiyunPalette.red
+        case .paused: return ShiyunPalette.amber
+        default: return ShiyunPalette.blue
         }
     }
 }

@@ -153,7 +153,7 @@ class UploadIo(
         body: String? = null,
         retries: Int = 0
     ): UploadResponse {
-        val boundary = if (fields.isEmpty() || body != null) null else "----YunXUpload${System.nanoTime()}"
+        val boundary = if (fields.isEmpty() || body != null) null else "----ShiyunUpload${System.nanoTime()}"
         val mediaType = contentType?.toMediaType()
         val requestBody: RequestBody = when {
             // ★ 不能用 body.toRequestBody(mediaType)：OkHttp 的 String.toRequestBody 在类型没带

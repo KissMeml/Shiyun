@@ -67,7 +67,7 @@ object LogExporter {
     /** 生成日志文件（cacheDir 内）并返回；失败返回 null（不抛异常） */
     fun export(context: Context): File? = runCatching {
         val dir = File(context.cacheDir, EXPORT_DIR).apply { mkdirs() }
-        val out = File(dir, "yunget_log_${timestamp()}.txt")
+        val out = File(dir, "shiyun_log_${timestamp()}.txt")
         FileOutputStream(out).use { exportTo(context, it) }
         out
     }.getOrNull()
@@ -79,7 +79,7 @@ object LogExporter {
      * 不经过 FileProvider / 跨进程分享，彻底规避「保存到下载」时系统 UI 读取 uri 被拒的问题。
      */
     fun saveToDownloads(context: Context): Boolean = runCatching {
-        val fileName = "yunget_log_${timestamp()}.txt"
+        val fileName = "shiyun_log_${timestamp()}.txt"
         val ok = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, fileName)

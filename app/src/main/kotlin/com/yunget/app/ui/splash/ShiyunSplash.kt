@@ -133,7 +133,7 @@ private fun ShiyunSplashScreen(onFinished: () -> Unit) {
         }
 
         Image(
-            painter = painterResource(R.drawable.yunget_mark_approved),
+            painter = painterResource(R.drawable.shiyun_mark_approved),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier

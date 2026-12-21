@@ -46,7 +46,7 @@ object AppLinks {
     /** FAQ currently lives in the repository README. */
     const val FAQ_URL = GITHUB_REPO
 
-    /** Issue tracker replaces the removed YunGet community service. */
+    /** Issue tracker for this independent fork. */
     const val COMMUNITY_URL = "$GITHUB_REPO/issues"
 
     /** TurboDL is an independent MIT-licensed engine owned by its original author. */

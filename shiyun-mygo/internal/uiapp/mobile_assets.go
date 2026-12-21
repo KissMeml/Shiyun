@@ -38,7 +38,7 @@ var platformLogoFileMap = map[string]string{
 	"acfun":     "assets/logo_acfun.png",
 	"weibo":     "assets/logo_weibo.png",
 	"github":    "assets/logo_github.png",
-	"app_mark":  "assets/yunget_mark_approved.png",
+	"app_mark":  "assets/shiyun_mark.png",
 	"weixin_qr": "assets/weixin.png",
 	"alipay_qr": "assets/alipay_qr.png",
 }
@@ -82,7 +82,7 @@ func RenderPlatformLogo(c *ui.Context, s M3Scheme, key, fallback string, size fl
 	})
 }
 
-// RenderAppMark 渲染原版拾云官方应用标（yunget_mark_approved.png）。
+// RenderAppMark 渲染原版拾云官方应用标（shiyun_mark.png）。
 func RenderAppMark(c *ui.Context, s M3Scheme, size float32) {
 	if src := loadMobileImage("app_mark"); src != nil {
 		ui.Image(c, src).Fit(ui.Contain).Width(size).Height(size)
