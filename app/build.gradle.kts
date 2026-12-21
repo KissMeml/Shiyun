@@ -63,24 +63,14 @@ android {
     }
 
     /**
-     * Direct GitHub releases should not download every ABI's native payload.
-     * The arm64 package carries aria2 + QuickJS; the other packages carry only
-     * the libraries needed by that device. ARMv7 is still kept for older phones,
-     * and x86_64 is kept for emulators/desktop test devices.
+     * Shiyun 只打两个常用包：arm64-v8a（绝大多数现代手机）与 universal 通用降级包。
+     * 不再单独产出 armeabi-v7a / x86_64 分架构包，减少构建产物和 Release 干扰项。
      */
     splits {
         abi {
             isEnable = true
             reset()
-            if (nativePreviewLibraries != null) {
-                include(*listOf("arm64-v8a", "armeabi-v7a", "x86_64").filter { abi ->
-                    nativePreviewLibraries.resolve("$abi/libturbodl_engine.so").isFile
-                }.toTypedArray())
-            } else {
-                include("arm64-v8a", "armeabi-v7a", "x86_64")
-            }
-            // Keep a universal bridge APK: 2.7.22 and older updaters do not
-            // understand ABI-specific assets and select the first APK blindly.
+            include("arm64-v8a")
             isUniversalApk = true
         }
     }
@@ -241,8 +231,6 @@ tasks.register("verifyApkVersion") {
         val releaseDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
         val abiApkNames = setOf(
             "app-arm64-v8a-release.apk",
-            "app-armeabi-v7a-release.apk",
-            "app-x86_64-release.apk",
             "app-universal-release.apk",
         )
         val apks = releaseDir.listFiles { file ->

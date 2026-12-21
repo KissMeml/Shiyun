@@ -12,7 +12,7 @@
 
 | Job | Artifact |
 |---|---|
-| Android APK | `shiyun-android-0.1.0`（4 个 APK：universal / arm64-v8a / armeabi-v7a / x86_64） |
+| Android APK | `shiyun-android-0.1.0`（2 个 APK：arm64-v8a / universal） |
 | Windows | `shiyun-windows-x64-0.1.0`（`Shiyun-0.1.0-x64-Setup.exe` NSIS 安装版 + `Shiyun-0.1.0-windows-x64-portable.zip` 便携版） |
 | iOS Unsigned IPA | `shiyun-ios-ipa-0.1.0`（未签名 IPA） |
 

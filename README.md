@@ -9,7 +9,7 @@
 
 | 平台 | 技术栈 | GitHub Actions 产物 |
 |---|---|---|
-| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL 0.6.3 | 通用 APK + arm64-v8a / armeabi-v7a / x86_64 APK（CI 测试签名） |
+| Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL 0.6.3 | arm64-v8a + universal 通用包（固定发布签名） |
 | Windows 10/11 x64 | Go / MyGo / TurboDL 0.6.3 | `Shiyun-<版本>-x64-Setup.exe` 安装版 + `Shiyun-<版本>-windows-x64-portable.zip` 便携版 |
 | iOS 15+ | SwiftUI + Go 解析核心（gomobile） | `Shiyun-<版本>-unsigned.ipa`（**未签名**，用个人证书自签安装） |
 
