@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.0 正式版更新条目列表（Android 本地插件、自动更新、MiuiX 界面与 iOS 登录能力）。
+ * 构建 1.0.1 正式版更新条目列表（三端修复、二维码、iOS 网盘浏览与 Android 自动更新说明）。
  */
 internal fun buildV100WhatsNewItems(
     onDismiss: () -> Unit,
@@ -76,8 +76,8 @@ internal fun buildV100WhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.0 正式版",
-        description = "Android、iOS、Windows 同步升级到 1.0.0；iOS 新增 12 个网盘网页登录、6 个网盘账号密码直登与 Cookie 手动验证。",
+        title = "三端 1.0.1 正式版",
+        description = "Android、iOS、Windows 同步升级到 1.0.1；iOS 新增网盘 Tab 浏览与支持开发页，三端替换新的微信/支付宝赞赏码。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
