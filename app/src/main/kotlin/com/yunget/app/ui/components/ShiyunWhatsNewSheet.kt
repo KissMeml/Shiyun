@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.10 正式版更新条目列表（iOS 下载页打开文件入口）。
+ * 构建 1.2.11 正式版更新条目列表（iOS 下载页打开文件夹入口）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.10 正式版",
-        description = "iOS 下载页主按钮改为「打开文件」，优先跳转系统文件 App，不支持时回退文件预览；保存到文件与分享保留在右上角菜单中。",
+        title = "三端 1.2.11 正式版",
+        description = "iOS 下载页主按钮改为「打开文件夹」，点击打开系统文件 App 并定位到 Downloads 目录；保存到文件与分享保留在右上角菜单中。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

@@ -61,8 +61,8 @@ private struct DownloadsContent: View {
                                 }
                             }
                             Text(L10n.t(
-                                "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「打开文件」前往「文件」App，或从右上角菜单另存/分享。",
-                                "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Open in Files, or use the top-right menu to save or share a completed file."
+                                "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「打开文件夹」前往「文件」App，或从右上角菜单另存/分享。",
+                                "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Open Folder, or use the top-right menu to save or share a completed file."
                             ))
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -305,7 +305,7 @@ private struct DownloadsContent: View {
                         previewItem = ExportItem(url: url)
                     }
                 } label: {
-                    Label(L10n.t("打开文件", "Open in Files"), systemImage: "folder")
+                    Label(L10n.t("打开文件夹", "Open Folder"), systemImage: "folder")
                 }
                 .buttonStyle(ShiyunPrimaryButtonStyle())
             }
