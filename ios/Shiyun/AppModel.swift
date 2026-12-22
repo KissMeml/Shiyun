@@ -180,12 +180,13 @@ final class AppModel: ObservableObject {
             return
         }
         guard !preparingItemIDs.contains(item.id) else { return }
-        preparingItemIDs.insert(item.id)
+        preparingItemIDs = preparingItemIDs.union([item.id])
         errorMessage = nil
         let cookies = accounts
         guard let client = core else {
             errorMessage = CoreError.unavailable.localizedDescription
-            preparingItemIDs.remove(item.id)
+            showToast(L10n.t("下载失败：\(errorMessage ?? "")", "Download failed: \(errorMessage ?? "")"))
+            preparingItemIDs = preparingItemIDs.subtracting([item.id])
             return
         }
         let downloads = downloads
@@ -202,15 +203,17 @@ final class AppModel: ObservableObject {
                         isHls: item.isHls == true
                     ) == nil {
                         self.errorMessage = L10n.t("下载链接无效", "The download link is invalid")
+                        self.showToast(self.errorMessage ?? "")
                     } else {
                         self.showToast(L10n.t("已添加到下载：\(item.safeName)", "Added to downloads: \(item.safeName)"))
                     }
-                    self.preparingItemIDs.remove(item.id)
+                    self.preparingItemIDs = self.preparingItemIDs.subtracting([item.id])
                 }
             } catch {
                 await MainActor.run {
                     self.errorMessage = error.localizedDescription
-                    self.preparingItemIDs.remove(item.id)
+                    self.showToast(L10n.t("下载失败：\(error.localizedDescription)", "Download failed: \(error.localizedDescription)"))
+                    self.preparingItemIDs = self.preparingItemIDs.subtracting([item.id])
                 }
             }
         }

@@ -113,7 +113,11 @@ enum HlsDownloader {
 
         let fm = FileManager.default
         try? fm.removeItem(at: workDir)
-        try fm.createDirectory(at: workDir, withIntermediateDirectories: true)
+        try fm.createDirectory(
+            at: workDir,
+            withIntermediateDirectories: true,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+        )
         try Task.checkCancellation()
 
         // 下载 #EXT-X-MAP 初始化分片（fMP4 HLS 必需）

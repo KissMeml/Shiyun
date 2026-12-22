@@ -398,9 +398,14 @@ private struct LegacyShareItem: Identifiable {
     let url: URL
 }
 
+private struct LegacyExportItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 private struct LegacyDownloadsView: View {
     @EnvironmentObject private var model: AppModel
-    
+
     var body: some View {
         LegacyDownloadsList(downloads: model.downloads)
     }
@@ -409,6 +414,7 @@ private struct LegacyDownloadsView: View {
 private struct LegacyDownloadsList: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: LegacyShareItem?
+    @State private var exportItem: LegacyExportItem?
 
     var body: some View {
         NavigationView {
@@ -426,8 +432,15 @@ private struct LegacyDownloadsList: View {
                         .padding(.vertical, 6)
                     }
                 } else {
-                    ForEach(downloads.records) { record in
-                        recordRow(record)
+                    Section {
+                        ForEach(downloads.records) { record in
+                            recordRow(record)
+                        }
+                    } footer: {
+                        Text(L10n.t(
+                            "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「保存到文件」另存或分享。",
+                            "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Save to Files to copy or share a completed file."
+                        ))
                     }
                 }
             }
@@ -437,6 +450,11 @@ private struct LegacyDownloadsList: View {
         .navigationViewStyle(.stack)
         .sheet(item: $shareItem) { item in
             ShareSheet(activityItems: [item.url])
+        }
+        .sheet(item: $exportItem) { item in
+            SaveToFilesSheet(url: item.url) {
+                exportItem = nil
+            }
         }
     }
 
@@ -459,9 +477,14 @@ private struct LegacyDownloadsList: View {
                 Menu {
                     if let url = downloads.localURL(for: record) {
                         Button {
+                            exportItem = LegacyExportItem(url: url)
+                        } label: {
+                            Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
+                        }
+                        Button {
                             shareItem = LegacyShareItem(url: url)
                         } label: {
-                            Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                            Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
                         }
                     }
                     Button(role: .destructive) {
@@ -508,6 +531,19 @@ private struct LegacyDownloadsList: View {
                     .lineLimit(3)
             }
 
+            if record.state == .completed, let url = downloads.localURL(for: record) {
+                Label(
+                    L10n.t(
+                        "已保存：文件 › 我的 iPhone › 拾云 Shiyun › Downloads/\(url.lastPathComponent)",
+                        "Saved: Files › On My iPhone › 拾云 Shiyun › Downloads/\(url.lastPathComponent)"
+                    ),
+                    systemImage: "folder"
+                )
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .lineLimit(2)
+            }
+
             actionButtons(for: record)
         }
         .padding(.vertical, 4)
@@ -541,9 +577,9 @@ private struct LegacyDownloadsList: View {
             case .completed:
                 if let url = downloads.localURL(for: record) {
                     Button {
-                        shareItem = LegacyShareItem(url: url)
+                        exportItem = LegacyExportItem(url: url)
                     } label: {
-                        Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                        Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
                     }
                     .buttonStyle(.bordered)
                 }

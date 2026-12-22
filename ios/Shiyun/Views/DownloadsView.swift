@@ -13,9 +13,15 @@ private struct ShareItem: Identifiable {
     let url: URL
 }
 
+private struct ExportItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 private struct DownloadsContent: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: ShareItem?
+    @State private var exportItem: ExportItem?
 
     private var activeCount: Int {
         downloads.records.filter { $0.state == .running || $0.state == .queued || $0.state == .paused }.count
@@ -54,8 +60,8 @@ private struct DownloadsContent: View {
                                 }
                             }
                             Text(L10n.t(
-                                "下载保存在「文件」App 的 我的 iPhone › 拾云 › Downloads，可在该目录中查看或分享。",
-                                "Downloads are saved in Files › On My iPhone › Shiyun › Downloads."
+                                "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「保存到文件」另存或分享。",
+                                "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Save to Files to copy or share a completed file."
                             ))
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -73,6 +79,11 @@ private struct DownloadsContent: View {
         .navigationViewStyle(.stack)
         .sheet(item: $shareItem) { item in
             ShareSheet(activityItems: [item.url])
+        }
+        .sheet(item: $exportItem) { item in
+            SaveToFilesSheet(url: item.url) {
+                exportItem = nil
+            }
         }
     }
 
@@ -134,9 +145,14 @@ private struct DownloadsContent: View {
                 Menu {
                     if let url = downloads.localURL(for: record) {
                         Button {
+                            exportItem = ExportItem(url: url)
+                        } label: {
+                            Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
+                        }
+                        Button {
                             shareItem = ShareItem(url: url)
                         } label: {
-                            Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                            Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
                         }
                     }
                     Button(role: .destructive) {
@@ -189,6 +205,19 @@ private struct DownloadsContent: View {
                     .lineLimit(3)
             }
 
+            if record.state == .completed, let url = downloads.localURL(for: record) {
+                Label(
+                    L10n.t(
+                        "已保存：文件 › 我的 iPhone › 拾云 Shiyun › Downloads/\(url.lastPathComponent)",
+                        "Saved: Files › On My iPhone › 拾云 Shiyun › Downloads/\(url.lastPathComponent)"
+                    ),
+                    systemImage: "folder.fill"
+                )
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .lineLimit(2)
+            }
+
             HStack(spacing: 9) {
                 actionButton(for: record)
                 Spacer()
@@ -198,9 +227,14 @@ private struct DownloadsContent: View {
         .contextMenu {
             if let url = downloads.localURL(for: record) {
                 Button {
+                    exportItem = ExportItem(url: url)
+                } label: {
+                    Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
+                }
+                Button {
                     shareItem = ShareItem(url: url)
                 } label: {
-                    Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                    Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
                 }
             }
             Button(role: .destructive) {
@@ -247,9 +281,9 @@ private struct DownloadsContent: View {
         case .completed:
             if let url = downloads.localURL(for: record) {
                 Button {
-                    shareItem = ShareItem(url: url)
+                    exportItem = ExportItem(url: url)
                 } label: {
-                    Label(L10n.t("分享 / 存储", "Share / Save"), systemImage: "square.and.arrow.up")
+                    Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
                 }
                 .buttonStyle(ShiyunPrimaryButtonStyle())
             }

@@ -59,7 +59,11 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dir = documents.appendingPathComponent("Downloads", isDirectory: true)
         if !fileManager.fileExists(atPath: dir.path) {
-            try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? fileManager.createDirectory(
+                at: dir,
+                withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+            )
         }
         return dir
     }
@@ -253,6 +257,80 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         return (attrs[.size] as? NSNumber)?.int64Value ?? 0
     }
 
+    private func ensureDirectory(_ url: URL) throws {
+        var isDirectory: ObjCBool = false
+        if fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+            guard isDirectory.boolValue else {
+                throw NSError(
+                    domain: "Shiyun.Download",
+                    code: 3,
+                    userInfo: [NSLocalizedDescriptionKey: L10n.t("下载目录不可用", "The download folder is unavailable")]
+                )
+            }
+            return
+        }
+        try fileManager.createDirectory(
+            at: url,
+            withIntermediateDirectories: true,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+        )
+    }
+
+    /// URLSession 的临时文件位于系统管理的临时容器中，部分 iOS 版本不允许直接
+    /// rename 到 Documents/Downloads 或分片目录，表现为“没有访问 <UUID> 的权限”。
+    /// 优先移动，失败后改为复制字节，避免下载完成后任务失败且文件丢失。
+    private func placeDownloadedFile(from source: URL, to destination: URL) throws {
+        try ensureDirectory(destination.deletingLastPathComponent())
+        if fileManager.fileExists(atPath: destination.path) {
+            try fileManager.removeItem(at: destination)
+        }
+        do {
+            try fileManager.moveItem(at: source, to: destination)
+        } catch {
+            if fileManager.fileExists(atPath: destination.path) {
+                try? fileManager.removeItem(at: destination)
+            }
+            do {
+                try fileManager.copyItem(at: source, to: destination)
+            } catch {
+                if fileManager.fileExists(atPath: destination.path) {
+                    try? fileManager.removeItem(at: destination)
+                }
+                try streamCopy(from: source, to: destination)
+            }
+            try? fileManager.removeItem(at: source)
+        }
+        try? fileManager.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            ofItemAtPath: destination.path
+        )
+    }
+
+    private func streamCopy(from source: URL, to destination: URL) throws {
+        guard fileManager.createFile(
+            atPath: destination.path,
+            contents: nil,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+        ) else {
+            throw NSError(
+                domain: "Shiyun.Download",
+                code: 4,
+                userInfo: [NSLocalizedDescriptionKey: L10n.t("无法创建目标文件", "Unable to create the destination file")]
+            )
+        }
+        let input = try FileHandle(forReadingFrom: source)
+        let output = try FileHandle(forWritingTo: destination)
+        defer {
+            try? input.close()
+            try? output.close()
+        }
+        while true {
+            let chunk = try input.read(upToCount: 1024 * 1024) ?? Data()
+            if chunk.isEmpty { break }
+            try output.write(contentsOf: chunk)
+        }
+    }
+
     private func cancelTasks(for id: UUID, removeSegments: Bool) {
         let matches = tasks.filter { key, task in
             let taskId = info(for: task)?.id ?? taskInfo(from: task.taskDescription)?.id
@@ -304,7 +382,12 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         if segmentCount > 1 && record.totalBytes >= minSegmentSize * 2 {
             let dir = segmentDirectory(for: id)
             try? fileManager.removeItem(at: dir)
-            try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+            do {
+                try ensureDirectory(dir)
+            } catch {
+                failTask(id: id, message: error.localizedDescription)
+                return
+            }
             segmentProgress[id] = [:]
             records[index].receivedBytes = 0
             records[index].state = .running
@@ -385,10 +468,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                     let finalName = self.uniqueFileName(self.sanitize(result.suggestedName))
                     let destination = self.downloadsDirectory.appendingPathComponent(finalName)
                     do {
-                        if self.fileManager.fileExists(atPath: destination.path) {
-                            try self.fileManager.removeItem(at: destination)
-                        }
-                        try self.fileManager.moveItem(at: result.fileURL, to: destination)
+                        try self.placeDownloadedFile(from: result.fileURL, to: destination)
                         let size = self.fileSize(at: destination)
                         self.records[idx].destinationName = finalName
                         self.records[idx].state = .completed
@@ -511,11 +591,20 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         let dir = segmentDirectory(for: id)
         DispatchQueue.global(qos: .utility).async {
             do {
+                try self.ensureDirectory(self.downloadsDirectory)
                 if self.fileManager.fileExists(atPath: destination.path) {
                     try self.fileManager.removeItem(at: destination)
                 }
-                guard self.fileManager.createFile(atPath: destination.path, contents: nil) else {
-                    throw NSError(domain: "Shiyun.Download", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法创建目标文件"])
+                guard self.fileManager.createFile(
+                    atPath: destination.path,
+                    contents: nil,
+                    attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+                ) else {
+                    throw NSError(
+                        domain: "Shiyun.Download",
+                        code: 1,
+                        userInfo: [NSLocalizedDescriptionKey: L10n.t("无法创建目标文件", "Unable to create the destination file")]
+                    )
                 }
                 let output = try FileHandle(forWritingTo: destination)
                 defer { try? output.close() }
@@ -603,12 +692,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             }
             let dir = segmentDirectory(for: info.id)
             do {
-                try fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+                try ensureDirectory(dir)
                 let destination = segmentURL(for: info.id, index: seg)
-                if fileManager.fileExists(atPath: destination.path) {
-                    try fileManager.removeItem(at: destination)
-                }
-                try fileManager.moveItem(at: location, to: destination)
+                try placeDownloadedFile(from: location, to: destination)
                 let size = fileSize(at: destination)
                 segmentProgress[info.id, default: [:]][seg] = size
                 let done = segmentProgress[info.id]?.values.reduce(0, +) ?? size
@@ -632,10 +718,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         let name = uniqueFileName(records[index].destinationName ?? records[index].name)
         let destination = downloadsDirectory.appendingPathComponent(name)
         do {
-            if fileManager.fileExists(atPath: destination.path) {
-                try fileManager.removeItem(at: destination)
-            }
-            try fileManager.moveItem(at: location, to: destination)
+            try placeDownloadedFile(from: location, to: destination)
             records[index].destinationName = name
             records[index].state = .completed
             records[index].receivedBytes = records[index].totalBytes > 0 ? records[index].totalBytes : records[index].receivedBytes

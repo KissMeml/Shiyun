@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.5 正式版更新条目列表（修复 iOS 26 网盘子文件夹导航）。
+ * 构建 1.2.6 正式版更新条目列表（修复 iOS 下载文件保存与保存入口）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.5 正式版",
-        description = "修复 iOS 26 现代 UI 点击网盘子文件夹无反应；保留迅雷下载与波浪进度条修复。",
+        title = "三端 1.2.6 正式版",
+        description = "修复 iOS 下载完成后移动临时文件失败的问题；完整文件保存到「文件」App 的拾云 Shiyun › Downloads，并新增「保存到文件」入口。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
