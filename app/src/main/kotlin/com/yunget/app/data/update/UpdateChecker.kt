@@ -632,7 +632,12 @@ object UpdateChecker {
         includePrerelease: Boolean,
         token: String?,
     ): Release? = runCatching {
-        val client = HttpClients.apiClient()
+        // 更新检查是启动前台路径：缩短单次超时，直连被墙/超时后尽快切镜像，弹窗不用等十几秒。
+        val client = HttpClients.apiClient().newBuilder()
+            .connectTimeout(4, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .callTimeout(12, TimeUnit.SECONDS)
+            .build()
         val builder = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")

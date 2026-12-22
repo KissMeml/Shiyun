@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.15 正式版更新条目列表（修复自动检测更新弹窗被生命周期取消的问题）。
+ * 构建 1.0.16 正式版更新条目列表（自动更新镜像回退提速与三端版本同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -91,8 +91,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.15 正式版",
-        description = "Android 保留四拼块慢速开屏，三端继续自动检测更新并弹窗提示。",
+        title = "三端 1.0.16 正式版",
+        description = "自动检查更新缩短短超时并快速回退镜像，发现新版本约 5 秒内弹出更新提示。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
