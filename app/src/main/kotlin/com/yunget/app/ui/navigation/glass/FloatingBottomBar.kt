@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -189,13 +190,14 @@ fun FloatingBottomBar(
     isBlurEnabled: Boolean = true,
     content: @Composable RowScope.((Int) -> Unit) -> Unit
 ) {
-    val isInDark = isSystemInDarkTheme()
+    // 按应用主题判断深浅（不是系统深浅），与 KernelSU 的 isInDarkTheme() 行为一致。
+    val isInDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val pillShape = remember { CircleShape }
     val accentColor = MiuixTheme.colorScheme.primary
     val tabContentColor = MiuixTheme.colorScheme.onSurface
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
-    // 玻璃面板透明度：内容已在底栏下方绘制，0.20 的底色配合实时模糊可透出背后列表；无 RuntimeShader 时退回半透明底。
-    val containerColor = if (isBlurEnabled) surfaceContainer.copy(alpha = 0.20f) else surfaceContainer.copy(alpha = 0.72f)
+    // 与 KernelSU FloatingBottomBar 完全一致：实时模糊时 40% surfaceContainer，关闭模糊时用实色兜底。
+    val containerColor = if (isBlurEnabled) surfaceContainer.copy(0.4f) else surfaceContainer
 
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current
@@ -338,7 +340,7 @@ fun FloatingBottomBar(
                             effects = {
                                 padding = maxOf(padding, 40.dp.toPx())
                                 vibrancy()
-                                blur(12.dp.toPx(), 12.dp.toPx())
+                                blur(4.dp.toPx(), 4.dp.toPx())
                                 lens(
                                     refractionHeight = 24.dp.toPx(),
                                     refractionAmount = 24.dp.toPx(),
@@ -390,7 +392,7 @@ fun FloatingBottomBar(
                             shape = { pillShape },
                             effects = {
                                 vibrancy()
-                                blur(12.dp.toPx(), 12.dp.toPx())
+                                blur(4.dp.toPx(), 4.dp.toPx())
                                 lens(
                                     refractionHeight = 24.dp.toPx(),
                                     refractionAmount = 24.dp.toPx(),
@@ -439,9 +441,8 @@ fun FloatingBottomBar(
                             },
                             onDrawSurface = {
                                 val progress = dampedDragAnimation.pressProgress
-                                // 选中项使用主题色淡染，和页面里的选中态配色保持一致。
                                 drawRect(
-                                    color = accentColor.copy(alpha = if (!isInDark) 0.18f else 0.28f),
+                                    color = if (!isInDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f),
                                     alpha = 1f - progress,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * progress))

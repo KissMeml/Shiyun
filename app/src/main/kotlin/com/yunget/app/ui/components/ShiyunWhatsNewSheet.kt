@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.21 正式版更新条目列表（Android 底部栏图标与配色对齐 KernelSU）。
+ * 构建 1.0.22 正式版更新条目列表（Android 底部栏恢复为 KernelSU 悬浮液态玻璃 FloatingBottomBar）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -105,9 +105,14 @@ internal fun buildCurrentWhatsNewItems(
         description = "Android 底部导航直接使用 MiuiX GlassNavigationBar（KernelSU 默认 BottomBarMiuix），支持拖动指示器、玻璃胶囊与实时背景模糊。",
     ),
     WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "底部栏严格对齐 KSU 悬浮模式",
+        description = "按 KernelSU 开启悬浮底栏时的 FloatingBottomBar 原实现还原：40% 玻璃底、4dp 模糊、胶囊拖动指示器与 lens 折射。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.21 正式版",
-        description = "Android 底部栏图标改用 MiuiX Symbol，指示器改为 KSU 动态取色下的极淡主题色。",
+        title = "三端 1.0.22 正式版",
+        description = "Android 底栏与 KernelSU 悬浮液态玻璃实现一致；三端保持自动更新与统一配色。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
