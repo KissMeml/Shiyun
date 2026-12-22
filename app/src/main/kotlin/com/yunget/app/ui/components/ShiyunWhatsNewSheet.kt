@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.26 正式版更新条目列表（同步 YunGet v2.8.16 核心修复）。
+ * 构建 1.0.27 正式版更新条目列表（iOS 双 UI 合入 + 迅雷网页登录）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,34 +60,24 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Bolt,
-        title = "混合多链接识别与自动配码",
-        description = "粘贴多行/同行混排分享文本时自动提取去重全部链接，并按各自上下文配对提取码，跨链接不再串码。",
+        icon = Icons.Outlined.Palette,
+        title = "iOS 双 UI：原生 Liquid Glass",
+        description = "iOS 26+ 卡片与悬浮底栏使用系统原生 glassEffect，旧系统保持经典不透明 UI；CI 自动选择 Xcode 26。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Tune,
-        title = "移动云盘 / 115 链接与下载修复",
-        description = "支持 caiyun.139.com 等新版移动云盘链接；补齐 115 下载域名识别并为 115 任务标记平台。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Memory,
-        title = "缓存清理与图片内存上限",
-        description = "启动后异步回收过期更新包、日志与孤儿临时目录；远程图片缓存改为 24 MiB 上限并响应系统内存回收。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Notifications,
-        title = "Snackbar 死锁与更新检查反馈修复",
-        description = "全局提示改为有界队列与栈顶宿主独占消费，避免多宿主卡死；手动检查更新增加检查中与结果内联提示。",
+        icon = Icons.Outlined.Shield,
+        title = "iOS 迅雷内嵌网页登录",
+        description = "设置 → 迅雷云盘新增网页登录，内嵌 WKWebView 登录后自动提取 Token 并验证保存；保留账号密码与短信登录。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Build,
-        title = "Windows 写盘防抖与夸克临时目录清理",
-        description = "任务状态 300ms 防抖写盘、SHA-256 脏检查跳过重复落盘、速度历史防泄漏；夸克/UC 取链失败立即清理临时转存目录。",
+        title = "同步 YunGet v2.8.16 核心修复",
+        description = "混合多链接识别去重、移动云盘/115 域名修复、夸克临时目录清理、缓存与图片内存上限、Snackbar 防死锁、Windows 写盘防抖。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.26 正式版",
-        description = "同步 YunGet v2.8.16 核心更新，保留 MiuiX 蓝白配色与 Android 12 崩溃修复；三端版本号同步升级。",
+        title = "三端 1.0.27 正式版",
+        description = "三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

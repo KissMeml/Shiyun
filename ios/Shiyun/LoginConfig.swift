@@ -51,6 +51,12 @@ enum LoginConfig {
 (function(){try{var cid='YUMx5nI8ZU8Ap8pm';var storages=[window.localStorage,window.sessionStorage];function getAny(k){for(var s=0;s<storages.length;s++){var st=storages[s];if(!st)continue;var v=st.getItem(k);if(v)return v;}return '';}var sub=(getAny('current_sub')||'').trim();var device=(getAny('deviceid')||getAny('_deviceid')||'').trim();if(device.length>32)device=device.slice(-32);var cap='';var rawCap=getAny('captcha_'+cid);if(rawCap){try{var co=JSON.parse(rawCap);if(co&&co.captcha_token&&(!co.expires_at||co.expires_at>Date.now()+30000))cap=co.captcha_token;}catch(e){}}var cand=null;if(sub){var r1=getAny('credentials_'+cid+'@'+sub);if(r1){try{cand=JSON.parse(r1);}catch(e){}}}if(!cand){var r2=getAny('credentials_'+cid);if(r2){try{cand=JSON.parse(r2);}catch(e){}}}if(!cand){for(var s=0;s<storages.length&&!cand;s++){var st=storages[s];if(!st)continue;for(var i=0;i<st.length;i++){var k=st.key(i)||'';var v=st.getItem(k)||'';if(k.indexOf('credentials')===0&&(v.indexOf('access_token')>=0||v.indexOf('refresh_token')>=0)){try{cand=JSON.parse(v);break;}catch(e){}}}}}if(!cand){for(var s2=0;s2<storages.length&&!cand;s2++){var st2=storages[s2];if(!st2)continue;for(var j=0;j<st2.length;j++){var v2=st2.getItem(st2.key(j))||'';if(v2.indexOf('access_token')>=0&&v2.indexOf('refresh_token')>=0){try{cand=JSON.parse(v2);break;}catch(e){}}}}}if(cand){if(device&&!cand.device_id)cand.device_id=device;if(cap&&!cand.captcha_token)cand.captcha_token=cap;if(!cand.client_id)cand.client_id=cid;if(sub&&!cand.sub)cand.sub=sub;return JSON.stringify(cand);}var direct=getAny('token')||getAny('access_token')||'';return direct.length>20?direct:'';}catch(e){return '';}})()
 """#
 
+    /// 迅雷网页版会把登录凭据存在 localStorage/sessionStorage 的 credentials 或 token 键中；
+    /// 统一扫描并拼成 Go 侧 parseXunleiCred 可识别的 JSON（access_token / refresh_token / sub / device_id）。
+    private static let xunleiTokenScript = #"""
+(function(){try{var cid='Xqp0kJBXWhwaTpB6';var storages=[window.localStorage,window.sessionStorage];function getAny(k){for(var s=0;s<storages.length;s++){var st=storages[s];if(!st)continue;var v=st.getItem(k);if(v)return v;}return '';}var sub=(getAny('current_sub')||getAny('sub')||'').trim();var device=(getAny('deviceid')||getAny('_deviceid')||getAny('device_id')||'').trim();var cand=null;var preferred=['credentials_'+cid+'@'+sub,'credentials_'+cid,'credentials','xunlei_credentials','access_token','accessToken'];for(var p=0;p<preferred.length&&!cand;p++){var k=preferred[p];if(!k)continue;var v=getAny(k);if(!v)continue;if(v.indexOf('{')===0){try{var o=JSON.parse(v);if(o&&(o.access_token||o.accessToken||o.refresh_token||o.refreshToken))cand=o;}catch(e){}}else if(v.length>=24&&k.toLowerCase().indexOf('token')>=0){cand={access_token:v};}}for(var s=0;s<storages.length&&!cand;s++){var st=storages[s];if(!st)continue;for(var i=0;i<st.length;i++){var key=st.key(i)||'';var val=st.getItem(key)||'';if(val.indexOf('{')!==0)continue;if(key.indexOf('credentials')<0&&key.toLowerCase().indexOf('token')<0&&key.toLowerCase().indexOf('xunlei')<0)continue;try{var obj=JSON.parse(val);if(obj&&(obj.access_token||obj.accessToken||obj.refresh_token||obj.refreshToken)){cand=obj;break;}}catch(e){}}}if(cand){var at=cand.access_token||cand.accessToken||'';var rt=cand.refresh_token||cand.refreshToken||'';if(!at)return '';var out={access_token:at};if(rt)out.refresh_token=rt;var subv=cand.sub||cand.user_id||sub;if(subv)out.sub=String(subv);var dev=cand.device_id||cand.deviceId||device;if(dev)out.device_id=String(dev);out.client_id=cid;return JSON.stringify(out);}var direct=(getAny('access_token')||getAny('accessToken')||getAny('token')||'').replace(/^Bearer\s+/i,'').trim();return direct.length>=24?JSON.stringify({access_token:direct,client_id:cid}):'';}catch(e){return '';}})()
+"""#
+
     private static let wopanTokenScript = #"""
 (function(){try{var out={};var ak=['accessToken','access_token','psToken','ps_token','wo_token','token','Authorization'];var rk=['refreshToken','refresh_token'];var st=[window.localStorage,window.sessionStorage];for(var s=0;s<st.length;s++){var m=st[s];if(!m)continue;for(var i=0;i<ak.length&&!out.accessToken;i++){var v=(m.getItem(ak[i])||'').replace(/^Bearer\s+/i,'').trim();if(v.length>=16&&v.indexOf(' ')<0)out.accessToken=v;}for(var j=0;j<rk.length&&!out.refreshToken;j++){var r=(m.getItem(rk[j])||'').trim();if(r.length>=16&&r.indexOf(' ')<0)out.refreshToken=r;}}if(out.accessToken||out.refreshToken){out.clientId='1001000035';return JSON.stringify(out);}return '';}catch(e){return '';}})()
 """#
@@ -164,6 +170,15 @@ enum LoginConfig {
                 tokenScript: nil,
                 tokenOnly: false,
                 userAgent: nil
+            )
+        case "xunlei":
+            return WebLoginSite(
+                loginURL: url("https://pan.xunlei.com/"),
+                cookieHosts: ["pan.xunlei.com", "xunlei.com"],
+                keepCookieKeys: nil,
+                tokenScript: xunleiTokenScript,
+                tokenOnly: true,
+                userAgent: chrome131
             )
         case "pikpak":
             return WebLoginSite(
