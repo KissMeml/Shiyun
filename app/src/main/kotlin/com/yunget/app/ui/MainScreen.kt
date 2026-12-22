@@ -1446,7 +1446,15 @@ fun MainScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .layerBackdrop(liquidBottomBackdrop)
-                        .background(MaterialTheme.colorScheme.background)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.background,
+                                    MaterialTheme.colorScheme.background,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                                )
+                            )
+                        )
                 ) {
                     Column(
                         modifier = Modifier

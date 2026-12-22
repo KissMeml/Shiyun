@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.18 正式版更新条目列表（Android 底部液态玻璃栏真实透出页面内容）。
+ * 构建 1.0.19 正式版更新条目列表（Android 底部液态玻璃栏与页面环境光）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -101,8 +101,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.18 正式版",
-        description = "Android 底部液态玻璃栏优化；三端保持统一按钮配色与自动更新提示。",
+        title = "三端 1.0.19 正式版",
+        description = "Android 页面底部加入柔和主题色环境光，液态玻璃栏模糊后更有通透层次。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
