@@ -7,11 +7,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         handleEventsForBackgroundURLSession identifier: String,
         completionHandler: @escaping () -> Void
     ) {
-        if identifier == "com.shiyun.app.downloads" {
-            DownloadManager.backgroundCompletionHandler = completionHandler
-        } else {
-            completionHandler()
-        }
+        // TurboDL 在进程内管理下载，不再使用后台 URLSession；直接回调系统。
+        completionHandler()
     }
 }
 

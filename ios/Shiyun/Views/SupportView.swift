@@ -1,9 +1,7 @@
-#if compiler(>=6.2)
-
 import SwiftUI
 
-/// 支持开发页：微信 / 支付宝赞赏码与 GitHub Star 入口（iOS 26 原生样式）。
-@available(iOS 26.0, *)
+/// 支持开发页：微信 / 支付宝赞赏码与 GitHub Star 入口。
+/// iOS 26+ 使用原生玻璃按钮，旧系统使用系统胶囊按钮。
 struct SupportView: View {
     @State private var selected = 0
 
@@ -64,17 +62,7 @@ struct SupportView: View {
                     ))
                     .font(.footnote)
                     .foregroundColor(.secondary)
-                    Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "star.fill")
-                            Text(L10n.t("GitHub 点亮 Star · KissMeml/Shiyun", "Star on GitHub · KissMeml/Shiyun"))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(ShiyunPalette.blue)
+                    githubStarButton
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -85,6 +73,37 @@ struct SupportView: View {
         .navigationTitle(L10n.t("支持开发", "Support"))
         .navigationBarTitleDisplayMode(.inline)
     }
-}
 
-#endif
+    @ViewBuilder
+    private var githubStarButton: some View {
+        let label = HStack(spacing: 8) {
+            Image(systemName: "star.fill")
+            Text(L10n.t("GitHub 点亮 Star · KissMeml/Shiyun", "Star on GitHub · KissMeml/Shiyun"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
+                label
+            }
+            .buttonStyle(.glassProminent)
+            .tint(ShiyunPalette.blue)
+        } else {
+            Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
+                label
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(ShiyunPalette.blue)
+        }
+        #else
+        Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
+            label
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(ShiyunPalette.blue)
+        #endif
+    }
+}
