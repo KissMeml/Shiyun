@@ -501,9 +501,9 @@ object FilterChipDefaults {
     @Composable
     fun filterChipColors(
         containerColor: Color = MiuixTheme.colorScheme.secondaryContainer,
-        selectedContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+        selectedContainerColor: Color = MaterialTheme.colorScheme.primary,
         labelColor: Color = MiuixTheme.colorScheme.onSurfaceContainer,
-        selectedLabelColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedLabelColor: Color = MaterialTheme.colorScheme.onPrimary,
         disabledContainerColor: Color = containerColor,
         disabledSelectedContainerColor: Color = selectedContainerColor,
         disabledLabelColor: Color = labelColor,
@@ -536,6 +536,7 @@ fun FilterChip(
         shape = RoundedCornerShape(50),
         color = bg,
         contentColor = fg,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         CompositionLocalProvider(
             M3LocalContentColor provides fg,
@@ -657,9 +658,9 @@ object SegmentedButtonDefaults {
 
     @Composable
     fun colors(
-        activeContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+        activeContainerColor: Color = MaterialTheme.colorScheme.primary,
         inactiveContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        activeContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+        activeContentColor: Color = MaterialTheme.colorScheme.onPrimary,
         inactiveContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
         activeBorderColor: Color = MaterialTheme.colorScheme.outlineVariant,
         inactiveBorderColor: Color = MaterialTheme.colorScheme.outlineVariant,
@@ -751,8 +752,8 @@ fun RowScope.Tab(
     text: @Composable (() -> Unit)? = null,
     icon: @Composable (() -> Unit)? = null,
 ) {
-    val bg = if (selected) MiuixTheme.colorScheme.surfaceContainer else Color.Transparent
-    val fg = if (selected) MiuixTheme.colorScheme.onBackground else MiuixTheme.colorScheme.onBackgroundVariant
+    val bg = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
+    val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onBackgroundVariant
     Surface(
         onClick = onClick,
         modifier = modifier.weight(1f),
@@ -760,6 +761,7 @@ fun RowScope.Tab(
         shape = RoundedCornerShape(12.dp),
         color = bg,
         contentColor = fg,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
     ) {
         Box(
             modifier = Modifier

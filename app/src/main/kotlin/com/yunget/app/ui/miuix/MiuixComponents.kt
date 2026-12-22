@@ -8,6 +8,7 @@ package com.yunget.app.ui.miuix
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -266,9 +267,11 @@ fun Button(
     val rawContent = if (slot == DialogActionSlot.Dismiss) dialogSecondaryContent else colors.contentColor
     val container = if (enabled) rawContainer else colors.disabledContainerColor
     val contentColor = if (enabled) rawContent else colors.disabledContentColor
+    val corner = RoundedCornerShape(if (inDialog) 23.dp else buttonCorner(shape))
+    val borderModifier = border?.let { Modifier.border(it, corner) } ?: Modifier
     MiuButton(
         onClick = onClick,
-        modifier = if (inDialog) modifier.fillMaxWidth().heightIn(min = 46.dp) else modifier,
+        modifier = (if (inDialog) modifier.fillMaxWidth().heightIn(min = 46.dp) else modifier).then(borderModifier),
         enabled = enabled,
         cornerRadius = if (inDialog) 23.dp else buttonCorner(shape),
         insideMargin = if (inDialog) PaddingValues(horizontal = 8.dp, vertical = 10.dp) else contentPadding,
@@ -276,7 +279,14 @@ fun Button(
             color = container, disabledColor = colors.disabledContainerColor,
             contentColor = contentColor, disabledContentColor = colors.disabledContentColor,
         ),
-        content = content,
+        content = {
+            CompositionLocalProvider(
+                MiuixLocalContentColor provides contentColor,
+                LocalContentColor provides contentColor,
+            ) {
+                content()
+            }
+        },
     )
 }
 
@@ -314,9 +324,12 @@ fun OutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = M3ButtonDefaults.outlinedShape,
-    colors: M3ButtonColors = M3ButtonDefaults.outlinedButtonColors(),
+    colors: M3ButtonColors = M3ButtonDefaults.outlinedButtonColors(
+        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+        contentColor = MaterialTheme.colorScheme.primary,
+    ),
     elevation: ButtonElevation? = null,
-    border: BorderStroke? = M3ButtonDefaults.outlinedButtonBorder(enabled),
+    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
@@ -328,7 +341,10 @@ fun FilledTonalButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = M3ButtonDefaults.filledTonalShape,
-    colors: M3ButtonColors = M3ButtonDefaults.filledTonalButtonColors(),
+    colors: M3ButtonColors = M3ButtonDefaults.filledTonalButtonColors(
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ),
     elevation: ButtonElevation? = M3ButtonDefaults.filledTonalButtonElevation(),
     border: BorderStroke? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -341,11 +357,24 @@ fun IconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: M3IconButtonColors = M3IconButtonDefaults.iconButtonColors(),
+    colors: M3IconButtonColors = M3IconButtonDefaults.iconButtonColors(
+        contentColor = MaterialTheme.colorScheme.primary,
+    ),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    MiuIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    MiuIconButton(
+        onClick = onClick, modifier = modifier, enabled = enabled,
+        content = {
+            CompositionLocalProvider(
+                MiuixLocalContentColor provides contentColor,
+                LocalContentColor provides contentColor,
+            ) {
+                content()
+            }
+        },
+    )
 }
 
 @Composable
@@ -358,9 +387,19 @@ fun FilledIconButton(
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
+    val container = if (enabled) colors.containerColor else colors.disabledContainerColor
+    val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
     MiuIconButton(
         onClick = onClick, modifier = modifier, enabled = enabled,
-        backgroundColor = colors.containerColor, content = content,
+        backgroundColor = container,
+        content = {
+            CompositionLocalProvider(
+                MiuixLocalContentColor provides contentColor,
+                LocalContentColor provides contentColor,
+            ) {
+                content()
+            }
+        },
     )
 }
 
@@ -370,7 +409,12 @@ fun FilledTonalIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = M3IconButtonDefaults.filledShape,
-    colors: M3IconButtonColors = M3IconButtonDefaults.filledTonalIconButtonColors(),
+    colors: M3IconButtonColors = M3IconButtonDefaults.filledTonalIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    ),
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) = FilledIconButton(onClick, modifier, enabled, shape, colors, interactionSource, content)

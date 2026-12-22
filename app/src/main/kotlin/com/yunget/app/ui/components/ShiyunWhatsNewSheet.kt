@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.16 正式版更新条目列表（自动更新镜像回退提速与三端版本同步）。
+ * 构建 1.0.17 正式版更新条目列表（Android 全局按钮/选项颜色提示统一）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -90,9 +90,14 @@ internal fun buildCurrentWhatsNewItems(
         description = "修正自动检查在 ON_RESUME 时取消进行中请求的问题；除“仅手动检查”外每次打开应用都会检查，发现新版本直接弹窗。",
     ),
     WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "按钮与选中态颜色统一",
+        description = "下载中/已完成等 Tab、筛选 Chip、分段按钮、描边按钮与图标按钮统一使用主题强调色表示选中与主操作，未选中态加描边区分。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.16 正式版",
-        description = "自动检查更新缩短短超时并快速回退镜像，发现新版本约 5 秒内弹出更新提示。",
+        title = "三端 1.0.17 正式版",
+        description = "Android 统一按钮与选中态配色；三端保持自动检测更新与 TurboDL 0.7.0 内核。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

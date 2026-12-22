@@ -922,7 +922,6 @@ internal fun BatchDeleteConfirmDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DownloadTabs(
     completedTab: Boolean,
@@ -931,15 +930,47 @@ private fun DownloadTabs(
     onSelect: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    top.yukonga.miuix.kmp.basic.TabRow(
-        tabs = listOf(
-            tr("下载中 $activeCount", "Downloading $activeCount"),
-            tr("已完成 $completedCount", "Completed $completedCount"),
-        ),
-        selectedTabIndex = if (completedTab) 1 else 0,
-        onTabSelected = { onSelect(it == 1) },
-        modifier = modifier,
+    val selectedIndex = if (completedTab) 1 else 0
+    val labels = listOf(
+        tr("下载中 $activeCount", "Downloading $activeCount"),
+        tr("已完成 $completedCount", "Completed $completedCount"),
     )
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        labels.forEachIndexed { index, label ->
+            val selected = selectedIndex == index
+            Surface(
+                onClick = { onSelect(index == 1) },
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
+                contentColor = if (selected) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                },
+                border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

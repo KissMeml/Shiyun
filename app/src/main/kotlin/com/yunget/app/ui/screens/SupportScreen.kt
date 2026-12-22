@@ -375,18 +375,18 @@ private fun BuiltinSupport(initialPage: Int = 0) {
                         val selected = pagerState.currentPage == index
                         val background by animateColorAsState(
                             targetValue = if (selected) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                MaterialTheme.colorScheme.secondaryContainer
                             },
                             animationSpec = effectsDefault(),
                             label = "paymentTabBackground$index",
                         )
                         val foreground by animateColorAsState(
                             targetValue = if (selected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
+                                MaterialTheme.colorScheme.onPrimary
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.onSecondaryContainer
                             },
                             animationSpec = effectsFast(),
                             label = "paymentTabForeground$index",
