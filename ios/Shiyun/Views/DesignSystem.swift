@@ -50,37 +50,6 @@ struct ShiyunBackground: View {
     }
 }
 
-private struct ShiyunCardModifier: ViewModifier {
-    let padding: CGFloat
-    let radius: CGFloat
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content
-            .padding(padding)
-            .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(Color(UIColor.secondarySystemGroupedBackground))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(Color.primary.opacity(colorScheme == .dark ? 0.10 : 0.055), lineWidth: 1)
-            )
-            .shadow(
-                color: Color.black.opacity(colorScheme == .dark ? 0.16 : 0.045),
-                radius: 7,
-                x: 0,
-                y: 3
-            )
-    }
-}
-
-extension View {
-    func glassCard(padding: CGFloat = 18, radius: CGFloat = 24) -> some View {
-        modifier(ShiyunCardModifier(padding: padding, radius: radius))
-    }
-}
-
 struct IconTile: View {
     let systemName: String
     var colors: [Color] = [ShiyunPalette.blue, ShiyunPalette.sky]
