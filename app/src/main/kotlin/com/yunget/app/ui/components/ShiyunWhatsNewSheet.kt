@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.29 正式版更新条目列表（iOS 老系统轻量第一版 UI）。
+ * 构建 1.0.30 正式版更新条目列表（修复迅雷网页登录页与短信验证流程）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,18 +60,23 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "iOS 老系统改用轻量第一版 UI",
-        description = "iOS 26 以下回到原生 TabView + List/Form，去掉渐变与卡片阴影，旧设备滚动更顺滑；iOS 26+ 继续 Liquid Glass。",
+        icon = Icons.Outlined.Shield,
+        title = "修复迅雷网页登录页显示异常",
+        description = "Android/iOS 改用移动版 /login 登录入口与移动 UA，登录框不再被宣传轮播挤出屏幕，并支持双指缩放。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Shield,
-        title = "迅雷网页登录与缩放修复",
-        description = "Android/iOS 迅雷均支持内嵌网页登录；网页放开双指缩放并修补桌面布局，下载入队增加明确提示。",
+        icon = Icons.Outlined.Build,
+        title = "修复迅雷短信验证失败[13]",
+        description = "密码登录触发的安全挑战复用同一 deviceId 与 review creditkey，发送验证码/短信登录不再提示身份信息已失效。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "保留老系统轻量 UI 与双 UI",
+        description = "iOS 26 以下继续使用原生轻量第一版 UI；iOS 26+ 继续 Liquid Glass。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.29 正式版",
+        title = "三端 1.0.30 正式版",
         description = "三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(

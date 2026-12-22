@@ -26,6 +26,8 @@ enum LoginConfig {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36"
     private static let chrome131 =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    private static let xunleiMobileUserAgent =
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
 
     private static let pan115KeepKeys: Set<String> = [
         "UID", "CID", "SEID", "KID", "PHPSESSID", "GST", "USERSESSIONID",
@@ -59,22 +61,13 @@ enum LoginConfig {
 (function(){try{var cid='Xqp0kJBXWhwaTpB6';var storages=[window.localStorage,window.sessionStorage];function getAny(k){for(var s=0;s<storages.length;s++){var st=storages[s];if(!st)continue;var v=st.getItem(k);if(v)return v;}return '';}var sub=(getAny('current_sub')||getAny('sub')||'').trim();var device=(getAny('deviceid')||getAny('_deviceid')||getAny('device_id')||'').trim();var cand=null;var preferred=['credentials_'+cid+'@'+sub,'credentials_'+cid,'credentials','xunlei_credentials','access_token','accessToken'];for(var p=0;p<preferred.length&&!cand;p++){var k=preferred[p];if(!k)continue;var v=getAny(k);if(!v)continue;if(v.indexOf('{')===0){try{var o=JSON.parse(v);if(o&&(o.access_token||o.accessToken||o.refresh_token||o.refreshToken))cand=o;}catch(e){}}else if(v.length>=24&&k.toLowerCase().indexOf('token')>=0){cand={access_token:v};}}for(var s=0;s<storages.length&&!cand;s++){var st=storages[s];if(!st)continue;for(var i=0;i<st.length;i++){var key=st.key(i)||'';var val=st.getItem(key)||'';if(val.indexOf('{')!==0)continue;if(key.indexOf('credentials')<0&&key.toLowerCase().indexOf('token')<0&&key.toLowerCase().indexOf('xunlei')<0)continue;try{var obj=JSON.parse(val);if(obj&&(obj.access_token||obj.accessToken||obj.refresh_token||obj.refreshToken)){cand=obj;break;}}catch(e){}}}if(cand){var at=cand.access_token||cand.accessToken||'';var rt=cand.refresh_token||cand.refreshToken||'';if(!at)return '';var out={access_token:at};if(rt)out.refresh_token=rt;var subv=cand.sub||cand.user_id||sub;if(subv)out.sub=String(subv);var dev=cand.device_id||cand.deviceId||device;if(dev)out.device_id=String(dev);out.client_id=cid;return JSON.stringify(out);}var direct=(getAny('access_token')||getAny('accessToken')||getAny('token')||'').replace(/^Bearer\s+/i,'').trim();return direct.length>=24?JSON.stringify({access_token:direct,client_id:cid}):'';}catch(e){return '';}})()
 """#
 
-    /// 迅雷网页登录：桌面布局修补 + 允许双指缩放（官方页面默认 viewport 禁止缩放）。
+    /// 迅雷网页登录：移动版页面允许双指缩放（官方 viewport 写死 user-scalable=no）。
+    /// 登录入口走移动版 `/login`，避免桌面版在手机宽度下只显示宣传轮播、登录框被挤出屏幕。
     static let xunleiPageScript = #"""
 (function(){try{
   var m=document.querySelector('meta[name="viewport"]');
   if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}
-  m.setAttribute('content','width=520, initial-scale=0.55, minimum-scale=0.3, maximum-scale=5, user-scalable=yes');
-  var s=document.getElementById('shiyun-render-fix');
-  if(!s){s=document.createElement('style');s.id='shiyun-render-fix';(document.head||document.documentElement).appendChild(s);}
-  s.textContent=[
-    'html,body{height:auto !important;overflow:visible !important;}',
-    '#__nuxt,#__layout,.wrapper,.login-page{height:auto !important;overflow:visible !important;}',
-    '.pan-share-web-content .banner-wrap{display:none !important;}',
-    '.pan-share-web-content .login-web{width:100% !important;max-width:100% !important;}',
-    '.login-web iframe,iframe{width:400px !important;max-width:100% !important;}'
-  ].join('');
-  window.dispatchEvent(new Event('resize'));
+  m.setAttribute('content','width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
 }catch(e){}})()
 """#
 
@@ -194,12 +187,12 @@ enum LoginConfig {
             )
         case "xunlei":
             return WebLoginSite(
-                loginURL: url("https://pan.xunlei.com/"),
+                loginURL: url("https://pan.xunlei.com/login"),
                 cookieHosts: ["pan.xunlei.com", "xunlei.com"],
                 keepCookieKeys: nil,
                 tokenScript: xunleiTokenScript,
                 tokenOnly: true,
-                userAgent: chrome131,
+                userAgent: xunleiMobileUserAgent,
                 injectedScript: xunleiPageScript
             )
         case "pikpak":

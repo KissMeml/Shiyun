@@ -153,8 +153,8 @@ fun XunleiLoginScreen(
         if (!webMode) null else WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.userAgentString = XunleiWebCredential.DESKTOP_UA
-            XunleiWebCredential.applyDesktopClientHints(settings)
+            // 使用 WebView 默认移动端 UA + 移动版 /login：桌面版页面在手机宽度下只露出宣传轮播，
+            // 登录框被挤出可视区；移动版页面有清晰登录入口且 OAuth client_id 与网页 token 一致。
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             settings.setSupportZoom(true)
@@ -166,10 +166,7 @@ fun XunleiLoginScreen(
                     webPageLoading = true
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    view?.evaluateJavascript(
-                        XunleiWebCredential.DESKTOP_RENDER_FIX_JS + ";" + XUNLEI_ZOOM_FIX_JS,
-                        null,
-                    )
+                    view?.evaluateJavascript(XUNLEI_ZOOM_FIX_JS, null)
                     webPageLoading = false
                 }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
@@ -177,7 +174,7 @@ fun XunleiLoginScreen(
                 }
             }
             webChromeClient = WebChromeClient()
-            loadUrl(XunleiWebCredential.LOGIN_URL)
+            loadUrl(XUNLEI_MOBILE_LOGIN_URL)
         }
     }
     DisposableEffect(webView) {
@@ -444,7 +441,7 @@ fun XunleiLoginScreen(
                     existingCount = existingCount,
                     onClearWebSession = if (webMode) {
                         {
-                            webView?.let { clearLoginWebViewSession(it, XunleiWebCredential.LOGIN_URL) }
+                            webView?.let { clearLoginWebViewSession(it, XUNLEI_MOBILE_LOGIN_URL) }
                             lastSubmittedWeb = ""
                         }
                     } else null,
@@ -470,11 +467,12 @@ private fun decodeXunleiWebCredentialResult(raw: String?): String {
     } else unquoted
 }
 
+private const val XUNLEI_MOBILE_LOGIN_URL = "https://pan.xunlei.com/login"
+
 private const val XUNLEI_ZOOM_FIX_JS = """
 (function(){try{
   var m=document.querySelector('meta[name="viewport"]');
   if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}
-  m.setAttribute('content','width=520, initial-scale=0.55, minimum-scale=0.3, maximum-scale=5, user-scalable=yes');
-  window.dispatchEvent(new Event('resize'));
+  m.setAttribute('content','width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
 }catch(e){}})()
 """

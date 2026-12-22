@@ -208,14 +208,23 @@ func (r *Resolver) LoginXunleiPassword(ctx context.Context, username, password s
 		msg = "迅雷登录失败，请检查账号密码"
 	}
 	if needSms {
-		if msg == "迅雷登录失败，请检查账号密码" {
-			msg = "已触发安全验证，请使用短信验证码登录"
-		}
+		// review_panel 的 errorDesc 常为“拉取验证页面[1007]”，对用户没有意义，统一给可操作提示。
+		msg = "已触发安全验证，请使用短信验证码登录"
 		return &XunleiLoginResult{
 			NeedSms: true, Message: msg, ReviewURL: jsonText(m, "reviewurl"), DeviceID: deviceID,
 		}, nil
 	}
 	return nil, fmt.Errorf("%s", msg)
+}
+
+// ParseXunleiReviewParams 解析 review_panel 返回的 reviewurl 里的 creditkey / token。
+func ParseXunleiReviewParams(raw string) (creditKey, token string) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return "", ""
+	}
+	q := u.Query()
+	return strings.TrimSpace(q.Get("creditkey")), strings.TrimSpace(q.Get("token"))
 }
 
 func (r *Resolver) initXunleiCaptchaForSignin(ctx context.Context, deviceID, username, userID, action string) string {

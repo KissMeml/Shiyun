@@ -155,10 +155,18 @@ class XunleiAccountViewModel(
     fun sendSms(mobile: String) {
         viewModelScope.launch {
             loginError = null
-            val step = repository.sendSms(mobile.trim())
-            if (step.smsCreditKey.isNotBlank()) smsSent = true
-            loginStep = step
-            if (step.smsCreditKey.isBlank()) loginError = step.message
+            val prev = loginStep
+            val step = repository.sendSms(
+                mobile.trim(),
+                creditKey = prev?.smsCreditKey.orEmpty(),
+            )
+            val merged = step.copy(
+                smsCreditKey = step.smsCreditKey.ifBlank { prev?.smsCreditKey.orEmpty() },
+                smsToken = step.smsToken.ifBlank { prev?.smsToken.orEmpty() },
+            )
+            if (merged.smsCreditKey.isNotBlank()) smsSent = true
+            loginStep = merged
+            if (merged.smsCreditKey.isBlank()) loginError = merged.message
         }
     }
 

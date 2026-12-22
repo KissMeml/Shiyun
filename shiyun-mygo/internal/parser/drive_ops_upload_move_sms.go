@@ -1227,55 +1227,7 @@ func (r *Resolver) SendSmsCode(ctx context.Context, platform, phone string) (*Sm
 	}
 	switch platform {
 	case "xunlei":
-		devID := md5Hex(phone + "yunget-xunlei")
-		body, _ := json.Marshal(map[string]any{
-			"clientVersion":  "8.31.0.9726",
-			"packageName":    "com.xunlei.downloadprovider",
-			"deviceModel":    "Shiyun",
-			"deviceName":     "Shiyun",
-			"OSVersion":      "14",
-			"devicesign":     XunleiDeviceSign(devID),
-			"platformVersion": "10",
-			"providerName":   "NONE",
-			"protocolVersion": "301",
-			"clientID":       "Xp6vsxz_7IYVw2BB",
-			"appName":        "ANDROID-com.xunlei.downloadprovider",
-			"isCompressed":   "0",
-			"sdkVersion":     "231500",
-			"creditkey":      "",
-			"mobile":         phone,
-			"register":       "0",
-		})
-		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://xluser-ssl.xunlei.com/xluser.core.login/v3/sendsms", bytes.NewReader(body))
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("User-Agent", "android-ok-http-client/xl-acc-sdk/version-5.0.12.512000")
-		resp, err := r.Client.Do(req)
-		if err != nil {
-			return nil, err
-		}
-		defer resp.Body.Close()
-		var out struct {
-			CreditKey string `json:"creditkey"`
-			Token     string `json:"token"`
-			ErrorDesc string `json:"errorDesc"`
-			ErrorCode int    `json:"errorCode"`
-		}
-		_ = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&out)
-		if out.ErrorCode != 0 && out.CreditKey == "" {
-			return nil, fmt.Errorf("迅雷发送短信失败：%s", out.ErrorDesc)
-		}
-		msg := out.ErrorDesc
-		if msg == "" {
-			msg = "迅雷短信验证码已发送"
-		}
-		return &SmsChallenge{
-			Platform:  "xunlei",
-			Phone:     phone,
-			DeviceID:  devID,
-			CreditKey: out.CreditKey,
-			SmsToken:  out.Token,
-			Message:   msg,
-		}, nil
+		return r.sendXunleiSmsCode(ctx, phone, "", "", "")
 
 	case "guangya":
 		phone = normalizeGuangYaPhone(phone)
@@ -1346,6 +1298,87 @@ func (r *Resolver) SendSmsCode(ctx context.Context, platform, phone string) (*Sm
 	default:
 		return nil, fmt.Errorf("%s 暂不支持短信验证码登录", platform)
 	}
+}
+
+// SendXunleiSmsCode 发送迅雷短信验证码。deviceID/creditKey/token 来自上一次密码登录的
+// review_panel 挑战；缺少时退回按手机号生成临时设备号（兼容直接短信登录）。
+func (r *Resolver) SendXunleiSmsCode(ctx context.Context, phone, deviceID, creditKey, token string) (*SmsChallenge, error) {
+	return r.sendXunleiSmsCode(ctx, strings.TrimSpace(phone), deviceID, creditKey, token)
+}
+
+func (r *Resolver) sendXunleiSmsCode(ctx context.Context, phone, deviceID, creditKey, token string) (*SmsChallenge, error) {
+	phone = strings.TrimSpace(phone)
+	if len(phone) < 6 {
+		return nil, fmt.Errorf("请输入正确的手机号")
+	}
+	devID := strings.TrimSpace(deviceID)
+	if devID == "" {
+		devID = md5Hex(phone + "yunget-xunlei")
+	}
+	body, _ := json.Marshal(map[string]any{
+		"clientVersion":   "8.31.0.9726",
+		"packageName":     "com.xunlei.downloadprovider",
+		"deviceModel":     "Shiyun",
+		"deviceName":      "Shiyun",
+		"OSVersion":       "14",
+		"devicesign":      XunleiDeviceSign(devID),
+		"platformVersion": "10",
+		"providerName":    "NONE",
+		"protocolVersion": "301",
+		"clientID":        "Xp6vsxz_7IYVw2BB",
+		"appName":         "ANDROID-com.xunlei.downloadprovider",
+		"isCompressed":    "0",
+		"sdkVersion":      "231500",
+		"creditkey":       strings.TrimSpace(creditKey),
+		"mobile":          phone,
+		"register":        "0",
+	})
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://xluser-ssl.xunlei.com/xluser.core.login/v3/sendsms", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "android-ok-http-client/xl-acc-sdk/version-5.0.12.512000")
+	cl := r.Client
+	if cl == nil {
+		cl = http.DefaultClient
+	}
+	resp, err := cl.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	var out map[string]any
+	_ = json.Unmarshal(raw, &out)
+	ck := jsonText(out, "creditkey")
+	tok := jsonText(out, "token")
+	errDesc := jsonText(out, "errorDesc", "error_description")
+	errCode := jsonText(out, "errorCode")
+	if ck == "" && errCode != "" && errCode != "0" {
+		if errDesc == "" {
+			errDesc = "请稍后重试"
+		}
+		if errCode != "" {
+			return nil, fmt.Errorf("迅雷发送短信失败：%s[%s]", errDesc, errCode)
+		}
+		return nil, fmt.Errorf("迅雷发送短信失败：%s", errDesc)
+	}
+	if ck == "" {
+		ck = strings.TrimSpace(creditKey)
+	}
+	if tok == "" {
+		tok = strings.TrimSpace(token)
+	}
+	msg := errDesc
+	if msg == "" {
+		msg = "迅雷短信验证码已发送"
+	}
+	return &SmsChallenge{
+		Platform:  "xunlei",
+		Phone:     phone,
+		DeviceID:  devID,
+		CreditKey: ck,
+		SmsToken:  tok,
+		Message:   msg,
+	}, nil
 }
 
 // LoginWithSms 使用短信验证码完成登录并返回加密存储凭据与显示昵称。

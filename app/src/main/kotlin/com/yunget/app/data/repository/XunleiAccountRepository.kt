@@ -82,6 +82,13 @@ class XunleiAccountRepository(
     suspend fun logout(id: String) = removeAccount(id)
 
 
+    /**
+     * 上一次密码登录用的设备 ID：review_panel 的安全挑战与设备指纹绑定，
+     * 后续 sendsms / smslogin / finishLogin 必须复用同一个 deviceId，换新设备号会被服务端
+     * 以「身份信息已失效[13]」拒绝。
+     */
+    private var pendingLoginDeviceId: String = ""
+
     /** 账号密码登录；返回登录步骤（needSms=true 表示需短信验证，携带 smsCreditKey/smsToken） */
     suspend fun loginWithPassword(
         username: String,
@@ -89,14 +96,17 @@ class XunleiAccountRepository(
     ): XunleiLoginStep {
         // 必须用官方真实设备 ID（devicesign 配套），否则 userinfo_expired
         val deviceId = XunleiApi.newDeviceId()
+        pendingLoginDeviceId = deviceId
         // 官方首次登录：v3/login 不带任何 creditkey/captcha，返回 review_panel(1007) 触发短信验证
         return api.loginWithPassword(username, password, deviceId)
     }
 
-    /** 发送短信验证码（登录触发 review_panel 后调用） */
-    suspend fun sendSms(mobile: String): XunleiLoginStep {
-        val deviceId = XunleiApi.newDeviceId()
-        return api.sendSms(mobile, deviceId)
+    /** 发送短信验证码（登录触发 review_panel 后调用）；沿用密码登录设备号与 review creditkey */
+    suspend fun sendSms(mobile: String, creditKey: String = ""): XunleiLoginStep {
+        val deviceId = pendingLoginDeviceId.ifBlank {
+            XunleiApi.newDeviceId().also { pendingLoginDeviceId = it }
+        }
+        return api.sendSms(mobile, deviceId, creditKey)
     }
 
     /** 短信验证码登录并换取 token，成功落库返回 true */
@@ -107,7 +117,7 @@ class XunleiAccountRepository(
         smsToken: String,
         addNew: Boolean = false,
     ): Boolean {
-        val deviceId = XunleiApi.newDeviceId()
+        val deviceId = pendingLoginDeviceId.ifBlank { XunleiApi.newDeviceId() }
         val step = api.smsLogin(mobile, smsCode, creditKey, smsToken, deviceId)
         if (step.sessionId.isBlank()) return false
 
@@ -131,6 +141,7 @@ class XunleiAccountRepository(
             )
         )
         if (primary) dao.setPrimary(id)
+        pendingLoginDeviceId = ""
         return true
     }
 
@@ -141,7 +152,7 @@ class XunleiAccountRepository(
         addNew: Boolean = false,
     ): Boolean {
         if (step.sessionId.isBlank()) return false
-        val deviceId = XunleiApi.newDeviceId()
+        val deviceId = pendingLoginDeviceId.ifBlank { XunleiApi.newDeviceId() }
 
         // 同 loginWithSms：meta.user_id 用 v3/login 响应里的 userID，不能等 currentUserId 缓存
 
@@ -188,6 +199,7 @@ class XunleiAccountRepository(
             )
         )
         if (primary) dao.setPrimary(id)
+        pendingLoginDeviceId = ""
         return true
     }
 

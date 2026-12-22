@@ -17,8 +17,15 @@ import (
 
 // Core is the gomobile-bound facade. It is safe to keep one instance per app.
 type Core struct {
-	mu  sync.Mutex
-	sms map[string]*parser.SmsChallenge
+	mu            sync.Mutex
+	sms           map[string]*parser.SmsChallenge
+	xunleiPending *xunleiPendingChallenge
+}
+
+type xunleiPendingChallenge struct {
+	deviceID  string
+	creditKey string
+	token     string
 }
 
 // NewCore creates a resolver facade. gomobile exposes this as NewCore().
@@ -240,6 +247,16 @@ func (c *Core) LoginXunleiPassword(username, password string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if res.NeedSms {
+		ck, tok := parser.ParseXunleiReviewParams(res.ReviewURL)
+		c.mu.Lock()
+		c.xunleiPending = &xunleiPendingChallenge{deviceID: res.DeviceID, creditKey: ck, token: tok}
+		c.mu.Unlock()
+	} else {
+		c.mu.Lock()
+		c.xunleiPending = nil
+		c.mu.Unlock()
+	}
 	return encode(xunleiLoginPayload{
 		NeedSms:   res.NeedSms,
 		Security:  res.Security,
@@ -256,7 +273,20 @@ func (c *Core) SendSmsCode(platform, phone string) (string, error) {
 	ctx, cancel := withTimeout(25)
 	defer cancel()
 	r := parser.NewResolver()
-	ch, err := r.SendSmsCode(ctx, platform, strings.TrimSpace(phone))
+	var ch *parser.SmsChallenge
+	var err error
+	if platform == "xunlei" {
+		c.mu.Lock()
+		pending := c.xunleiPending
+		c.mu.Unlock()
+		if pending != nil {
+			ch, err = r.SendXunleiSmsCode(ctx, phone, pending.deviceID, pending.creditKey, pending.token)
+		} else {
+			ch, err = r.SendSmsCode(ctx, platform, phone)
+		}
+	} else {
+		ch, err = r.SendSmsCode(ctx, platform, strings.TrimSpace(phone))
+	}
 	if err != nil {
 		return "", err
 	}
@@ -292,6 +322,9 @@ func (c *Core) LoginWithSms(platform, code string) (string, error) {
 	c.mu.Lock()
 	if c.sms[platform] == ch {
 		delete(c.sms, platform)
+	}
+	if platform == "xunlei" {
+		c.xunleiPending = nil
 	}
 	c.mu.Unlock()
 	return encode(loginPayload{Security: sec, Nickname: nick})

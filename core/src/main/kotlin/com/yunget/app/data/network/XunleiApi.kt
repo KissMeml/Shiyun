@@ -216,8 +216,12 @@ class XunleiApi(
     }
 
     /** 3a. 发送短信验证码（官方：UA=xl-acc-sdk/version-5.0.12.512000，creditkey=""，无 Cookie） */
-    suspend fun sendSms(mobile: String, deviceId: String): XunleiLoginStep = withContext(Dispatchers.IO) {
-        val body = baseLoginBody(deviceId, "8.31.0.9726", "231500")
+    suspend fun sendSms(
+        mobile: String,
+        deviceId: String,
+        creditKey: String = ""
+    ): XunleiLoginStep = withContext(Dispatchers.IO) {
+        val body = baseLoginBody(deviceId, "8.31.0.9726", "231500", creditKey)
             .put("mobile", mobile)
             .put("register", "0")
             .toString()
@@ -229,11 +233,15 @@ class XunleiApi(
             .build()
         client.newCall(request).execute().use { resp ->
             val json = JSONObject(resp.body?.string() ?: "{}")
+            val errCode = json.optString("errorCode")
+            val errDesc = json.optString("errorDesc")
             XunleiLoginStep(
                 needSms = true,
                 smsCreditKey = json.optString("creditkey"),
                 smsToken = json.optString("token"),
-                message = json.optString("errorDesc").ifBlank { "短信已发送" }
+                message = errDesc.ifBlank {
+                    if (errCode.isNotBlank() && errCode != "0") "迅雷发送短信失败[$errCode]" else "短信已发送"
+                }
             )
         }
     }
