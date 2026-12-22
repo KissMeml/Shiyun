@@ -679,7 +679,7 @@ private fun DownloadTaskPage(
         state = listState,
         contentPadding = PaddingValues(
             start = ui.space(14.dp), end = ui.space(14.dp),
-            top = ui.space(4.dp), bottom = ui.space(96.dp),
+            top = ui.space(4.dp), bottom = ui.space(112.dp),
         ),
         verticalArrangement = Arrangement.spacedBy(if (completedTab) ui.space(8.dp) else ui.space(10.dp)),
     ) {

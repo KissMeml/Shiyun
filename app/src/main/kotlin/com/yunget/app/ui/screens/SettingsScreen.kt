@@ -447,7 +447,7 @@ fun SettingsScreen(
             modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
             contentPadding = PaddingValues(
                 start = ui.space(14.dp), end = ui.space(14.dp),
-                top = ui.space(8.dp), bottom = ui.space(20.dp),
+                top = ui.space(8.dp), bottom = ui.space(112.dp),
             ),
             verticalArrangement = Arrangement.spacedBy(ui.space(14.dp))
         ) {

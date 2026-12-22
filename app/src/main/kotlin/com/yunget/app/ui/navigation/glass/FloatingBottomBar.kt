@@ -194,8 +194,8 @@ fun FloatingBottomBar(
     val accentColor = MiuixTheme.colorScheme.primary
     val tabContentColor = MiuixTheme.colorScheme.onSurface
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
-    // 玻璃面板透明度：保持文字可读的同时让背后内容透出来；无 RuntimeShader 的设备退回较实的半透明底。
-    val containerColor = if (isBlurEnabled) surfaceContainer.copy(alpha = 0.18f) else surfaceContainer.copy(alpha = 0.82f)
+    // 玻璃面板透明度：内容已在底栏下方绘制，0.20 的底色配合实时模糊可透出背后列表；无 RuntimeShader 时退回半透明底。
+    val containerColor = if (isBlurEnabled) surfaceContainer.copy(alpha = 0.20f) else surfaceContainer.copy(alpha = 0.72f)
 
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current
@@ -338,7 +338,7 @@ fun FloatingBottomBar(
                             effects = {
                                 padding = maxOf(padding, 40.dp.toPx())
                                 vibrancy()
-                                blur(10.dp.toPx(), 10.dp.toPx())
+                                blur(12.dp.toPx(), 12.dp.toPx())
                                 lens(
                                     refractionHeight = 24.dp.toPx(),
                                     refractionAmount = 24.dp.toPx(),
@@ -390,7 +390,7 @@ fun FloatingBottomBar(
                             shape = { pillShape },
                             effects = {
                                 vibrancy()
-                                blur(10.dp.toPx(), 10.dp.toPx())
+                                blur(12.dp.toPx(), 12.dp.toPx())
                                 lens(
                                     refractionHeight = 24.dp.toPx(),
                                     refractionAmount = 24.dp.toPx(),
@@ -439,8 +439,9 @@ fun FloatingBottomBar(
                             },
                             onDrawSurface = {
                                 val progress = dampedDragAnimation.pressProgress
+                                // 选中项使用主题色淡染，和页面里的选中态配色保持一致。
                                 drawRect(
-                                    color = if (!isInDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f),
+                                    color = accentColor.copy(alpha = if (!isInDark) 0.18f else 0.28f),
                                     alpha = 1f - progress,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * progress))

@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.17 正式版更新条目列表（Android 全局按钮/选项颜色提示统一）。
+ * 构建 1.0.18 正式版更新条目列表（Android 底部液态玻璃栏真实透出页面内容）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -95,9 +95,14 @@ internal fun buildCurrentWhatsNewItems(
         description = "下载中/已完成等 Tab、筛选 Chip、分段按钮、描边按钮与图标按钮统一使用主题强调色表示选中与主操作，未选中态加描边区分。",
     ),
     WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "底部玻璃栏真正透出内容",
+        description = "页面内容改为延伸到悬浮底栏下方，液态玻璃实时采样并模糊背后的列表；选中项使用主题色淡染，各页底部留白同步加大。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.17 正式版",
-        description = "Android 统一按钮与选中态配色；三端保持自动检测更新与 TurboDL 0.7.0 内核。",
+        title = "三端 1.0.18 正式版",
+        description = "Android 底部液态玻璃栏优化；三端保持统一按钮配色与自动更新提示。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

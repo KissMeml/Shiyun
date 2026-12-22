@@ -1427,9 +1427,42 @@ fun MainScreen(
         // 竖屏：Scaffold + 底部导航栏。始终保持同一组合结构，避免切换全屏子页时重置设置页内部状态。
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(
+                    snackbarHostState,
+                    modifier = Modifier.padding(bottom = if (settingsFullscreen) 0.dp else 84.dp),
+                )
+            },
             topBar = { if (!settingsFullscreen) topBarContent() },
-            bottomBar = {
+            contentWindowInsets = if (settingsFullscreen) {
+                WindowInsets(0, 0, 0, 0)
+            } else {
+                WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            },
+        ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                // 内容层铺满整个区域并位于悬浮底栏下方，液态玻璃才能实时采样、模糊背后的列表内容。
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .layerBackdrop(liquidBottomBackdrop)
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    ) {
+                        if (!settingsFullscreen) policyBannerContent()
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            tabContent()
+                        }
+                    }
+                }
                 if (!settingsFullscreen) {
                     MainBottomBar(
                         currentTab = currentTab,
@@ -1438,34 +1471,8 @@ fun MainScreen(
                             currentTab = it
                         },
                         backdrop = liquidBottomBackdrop,
+                        modifier = Modifier.align(Alignment.BottomCenter),
                     )
-                }
-            },
-            contentWindowInsets = if (settingsFullscreen) {
-                WindowInsets(0, 0, 0, 0)
-            } else {
-                WindowInsets.systemBars.union(WindowInsets.displayCutout)
-            },
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .layerBackdrop(liquidBottomBackdrop)
-                    .background(MaterialTheme.colorScheme.background)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                ) {
-                    if (!settingsFullscreen) policyBannerContent()
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) {
-                        tabContent()
-                    }
                 }
             }
         }
@@ -2683,12 +2690,13 @@ internal fun MainBottomBar(
     currentTab: MainTab,
     onTabSelected: (MainTab) -> Unit,
     backdrop: Backdrop? = null,
+    modifier: Modifier = Modifier,
 ) {
     if (LocalAppUiStyle.current == AppUiStyle.CLASSIC) {
-        SharedBottomBar(currentTab, onTabSelected, true, spatialFast())
+        Box(modifier) { SharedBottomBar(currentTab, onTabSelected, true, spatialFast()) }
     } else {
         val effectiveBackdrop = backdrop ?: rememberLayerBackdrop()
-        ShiyunLiquidBottomBar(currentTab, onTabSelected, effectiveBackdrop)
+        ShiyunLiquidBottomBar(currentTab, onTabSelected, effectiveBackdrop, modifier)
     }
 }
 

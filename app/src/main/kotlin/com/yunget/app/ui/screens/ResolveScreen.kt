@@ -624,7 +624,7 @@ internal fun ResolveLandingContent(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().imePadding(),
-            contentPadding = PaddingValues(horizontal = contentInset, vertical = ui.space(12.dp)),
+            contentPadding = PaddingValues(horizontal = contentInset, top = ui.space(12.dp), bottom = ui.space(112.dp)),
             verticalArrangement = Arrangement.spacedBy(ui.space(12.dp))
         ) {
             item(key = "resolve_workspace", contentType = "workspace") {
