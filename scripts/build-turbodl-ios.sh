@@ -22,10 +22,10 @@ BUILD_ROOT="$TD_DEPS_CACHE/build-ios-arm64"
 IOS_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
 IOS_CC="$(xcrun --sdk iphoneos --find clang)"
 IOS_CXX="$(xcrun --sdk iphoneos --find clang++)"
-IOS_AR="$(xcrun --sdk iphoneos --find llvm-ar)"
-IOS_RANLIB="$(xcrun --sdk iphoneos --find llvm-ranlib)"
-IOS_NM="$(xcrun --sdk iphoneos --find llvm-nm)"
-IOS_STRIP="$(xcrun --sdk iphoneos --find llvm-strip)"
+IOS_AR="/usr/bin/ar"
+IOS_RANLIB="/usr/bin/ranlib"
+IOS_NM="/usr/bin/nm"
+IOS_STRIP="/usr/bin/strip"
 
 mkdir -p "$SRC_CACHE" "$DL_CACHE" "$PREFIX" "$BUILD_ROOT" "$OUT_DIR"
 
@@ -182,7 +182,7 @@ if [[ ! -f "$PREFIX/lib/libavformat.a" ]]; then
     rm -rf "$FF_BUILD"
     mkdir -p "$FF_BUILD"
     pushd "$FF_BUILD" >/dev/null
-    HOST_CC="$(xcrun --sdk macosx --find clang)"
+    HOST_CC="/usr/bin/clang"
     TARGET_CFLAGS="-arch arm64 -isysroot $IOS_SDK -miphoneos-version-min=$IOS_MIN -O2"
     TARGET_LDFLAGS="-arch arm64 -isysroot $IOS_SDK -miphoneos-version-min=$IOS_MIN"
     "$SRC_CACHE/ffmpeg-9.0.2/configure" \
@@ -190,7 +190,7 @@ if [[ ! -f "$PREFIX/lib/libavformat.a" ]]; then
         --host-cc="$HOST_CC" \
         --cc="$IOS_CC" --cxx="$IOS_CXX" --ar="$IOS_AR" --ranlib="$IOS_RANLIB" --nm="$IOS_NM" --strip="$IOS_STRIP" \
         --extra-cflags="$TARGET_CFLAGS" --extra-ldflags="$TARGET_LDFLAGS" \
-        --enable-cross-compile --target-os=darwin --arch=arm64 --cpu=armv8-a --sysroot="$IOS_SDK" \
+        --enable-cross-compile --target-os=darwin --arch=arm64 --cpu=armv8-a \
         --disable-shared --enable-static --disable-everything --disable-autodetect --disable-network \
         --disable-programs --disable-doc --disable-debug --disable-asm --disable-x86asm \
         --disable-gpl --disable-nonfree --disable-openssl --disable-libxcb \
