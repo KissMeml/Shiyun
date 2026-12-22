@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.24 正式版更新条目列表（修复 Android 12 RuntimeShader 启动崩溃）。
+ * 构建 1.0.25 正式版更新条目列表（恢复 MiuiX 原生蓝白配色）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,19 +60,19 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Shield,
-        title = "修复 Android 12 启动闪退",
-        description = "液态玻璃底栏的 RuntimeShader 高亮改为仅 Android 13+ 创建并懒加载；Android 12 及以下自动使用实色胶囊底栏。",
+        icon = Icons.Outlined.Palette,
+        title = "恢复 MiuiX 原生蓝白配色",
+        description = "默认主题改回 MiuiX 自带 lightColorScheme/darkColorScheme（#3482FF 主色、白/浅灰底）；动态取色与自定义种子色继续保留。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Build,
-        title = "保留 1.0.23 审计修复",
-        description = "生命周期感知状态收集、稳定列表 Key、云盘请求取消、主线程 IO 修复、主题配色与状态栏同步等全部保留。",
+        icon = Icons.Outlined.Shield,
+        title = "保留 Android 12 崩溃修复",
+        description = "API 31 及以下继续使用实色胶囊底栏，RuntimeShader 仅在 Android 13+ 懒加载。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.24 正式版",
-        description = "Android 兼容 Android 7.0–16；三端版本号同步升级，继续支持打开应用自动检测更新。",
+        title = "三端 1.0.25 正式版",
+        description = "三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

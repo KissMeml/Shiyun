@@ -42,13 +42,8 @@ fun ShiyunMiuixTheme(
                 keyColor = Color(seedColor.toInt()),
                 isDark = dark,
             )
-            colorMode == 1 -> MiuixThemeController(
-                colorSchemeMode = if (dark) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
-                lightColors = defaultLight,
-                darkColors = defaultDark,
-                keyColor = Color(0xFF2B62AD),
-                isDark = dark,
-            )
+            // 模式 1 回到 MiuiX 默认 HyperOS 蓝白配色（#3482FF 主色 + 白/浅灰底），
+            // 不用 Monet 从深蓝种子重新推导，否则会变成灰蒙蒙的蓝灰色。
             else -> MiuixThemeController(
                 colorSchemeMode = if (dark) ColorSchemeMode.Dark else ColorSchemeMode.Light,
                 lightColors = defaultLight,

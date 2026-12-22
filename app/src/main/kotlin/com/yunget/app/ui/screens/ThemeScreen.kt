@@ -96,8 +96,10 @@ import com.yunget.app.ui.components.AppChoiceGroup
 import java.util.Locale
 
 /** 种子色仅用于选色样本，页面本身使用 Material 语义颜色。 */
+private val defaultMiuixBlue = 0xFF3482FFL
+
 private val presetColors = listOf(
-    "拾云蓝" to 0xFF2B62ADL, "靛蓝" to 0xFF3F51B5L, "紫色" to 0xFF6750A4L,
+    "默认蓝白" to defaultMiuixBlue, "靛蓝" to 0xFF3F51B5L, "紫色" to 0xFF6750A4L,
     "玫红" to 0xFFC2185BL, "红色" to 0xFFB3261EL, "橙色" to 0xFFF4631CL,
     "金黄" to 0xFFF9A825L, "绿色" to 0xFF38761DL, "青色" to 0xFF00897BL, "天蓝" to 0xFF0288D1L
 )
@@ -210,10 +212,10 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 presetColors.forEach { (name, color) ->
                                     ColorSelectionItem(
                                         color = color, name = name,
-                                        selected = (effectiveColorMode == 1 && color == 0xFF2B62ADL) ||
+                                        selected = (effectiveColorMode == 1 && color == defaultMiuixBlue) ||
                                             (effectiveColorMode == 2 && ThemeController.seedColor == color),
                                         onClick = {
-                                            if (color == 0xFF2B62ADL) ThemeController.setColorMode(context, 1)
+                                            if (color == defaultMiuixBlue) ThemeController.setColorMode(context, 1)
                                             else ThemeController.setSeedColor(context, color)
                                         }
                                     )
