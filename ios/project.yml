@@ -35,7 +35,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
-        OTHER_LDFLAGS: "$(inherited) -lc++ -lz -lresolv"
+        OTHER_LDFLAGS: "$(inherited) -lc++ -lz -lresolv -framework SystemConfiguration -framework Security"
 schemes:
   Shiyun:
     build:
