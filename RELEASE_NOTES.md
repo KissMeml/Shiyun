@@ -1,8 +1,10 @@
-# 拾云 Shiyun 1.2.0 大版本
+# 拾云 Shiyun 1.2.1 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
+
+- **修复 Android 下载进度条不动**：恢复使用 Material 3 Expressive 原生 `LinearWavyProgressIndicator`，去掉迁移 MiuiX 时误替换成的静态 `LinearProgressIndicator` 兼容桩；下载中进度条重新显示滚动的波浪动画；
 
 - **iOS 双 UI 体系**：iOS 26+ 使用原生 Liquid Glass 卡片与悬浮底栏；iOS 26 以下使用第一版轻量原生 `TabView + List/Form` UI，去掉渐变与卡片阴影，旧设备更流畅；
 - **迅雷登录全面修复**：
@@ -11,10 +13,10 @@
 - **下载反馈**：iOS / Android 点击下载入队后明确提示「已添加到下载」，iOS 提供底部轻提示；
 - **同步 YunGet v2.8.16 核心更新**：混合多链接识别去重与提取码配对、移动云盘/115 域名修复、夸克临时转存清理、缓存与图片内存上限、Snackbar 队列防死锁、预测性返回更新、Windows 写盘防抖/脏检查/更新缓存清理；
 - **Android MiuiX 蓝白配色与稳定性**：恢复 MiuiX 默认蓝白配色、修复 Android 12 RuntimeShader 启动崩溃、全量生命周期感知状态收集与云盘请求取消保护；
-- 三端版本同步升级到 1.2.0（Android versionCode 34，iOS build 34）。
+- 三端版本同步升级到 1.2.1（Android versionCode 35，iOS build 35）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.2.0-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.2.0-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.0-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.2.0-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.2.1-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.2.1-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.1-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.2.1-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

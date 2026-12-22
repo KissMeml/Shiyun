@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.0 大版本更新条目列表（iOS 双 UI、迅雷登录修复与核心同步）。
+ * 构建 1.2.1 正式版更新条目列表（恢复 Android 波浪进度条动画）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.0 大版本",
-        description = "Android 恢复 MiuiX 蓝白配色与 Android 12 崩溃修复；三端版本号同步升级。",
+        title = "三端 1.2.1 正式版",
+        description = "修复 Android 下载进度条波浪动画；保留 iOS 双 UI、迅雷手机 UA 登录与短信验证修复。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
