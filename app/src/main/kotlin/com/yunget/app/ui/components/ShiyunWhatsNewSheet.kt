@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.31 正式版更新条目列表（迅雷网页登录改用手机 UA）。
+ * 构建 1.2.0 大版本更新条目列表（iOS 双 UI、迅雷登录修复与核心同步）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,14 +60,29 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "iOS 双 UI 体系",
+        description = "iOS 26+ 原生 Liquid Glass；iOS 26 以下第一版轻量原生 TabView + List UI，旧设备更流畅。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Shield,
-        title = "迅雷网页登录改用手机 UA",
-        description = "Android 使用 Android 手机 Chrome UA，iOS 使用 iPhone Safari UA，打开 pan.xunlei.com 直接进入手机版页面。",
+        title = "迅雷登录全面修复",
+        description = "网页登录使用手机 UA 并支持双指缩放；短信验证复用登录 deviceId 与 review creditkey，修复身份信息失效[13]。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Notifications,
+        title = "下载入队明确提示",
+        description = "iOS / Android 点击下载后都会显示「已添加到下载」提示。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Build,
+        title = "同步 YunGet v2.8.16 核心",
+        description = "混合多链接识别、网盘域名修复、缓存与图片内存上限、Snackbar 防死锁、Windows 写盘防抖与更新缓存清理。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.31 正式版",
-        description = "保留迅雷短信验证修复、iOS 老系统轻量 UI 与 MiuiX 蓝白配色。",
+        title = "三端 1.2.0 大版本",
+        description = "Android 恢复 MiuiX 蓝白配色与 Android 12 崩溃修复；三端版本号同步升级。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
