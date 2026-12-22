@@ -576,7 +576,9 @@ object UpdateChecker {
         if (repo.isNullOrBlank() && RELEASES_MIRROR_URL.isNotBlank()) {
             fetchFromMirror(includePrerelease)?.let { return@withContext it }
         }
-        fetchFromGitHub(includePrerelease = includePrerelease, repo = repo, context = context)
+        runCatching {
+            fetchFromGitHub(includePrerelease = includePrerelease, repo = repo, context = context)
+        }.getOrNull()
     }
 
     private fun fetchFromMirror(includePrerelease: Boolean): Release? = if (RELEASES_MIRROR_URL.isBlank()) null else runCatching {

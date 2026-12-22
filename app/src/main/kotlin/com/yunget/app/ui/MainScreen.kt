@@ -328,7 +328,9 @@ fun MainScreen(
         refreshVersionPolicy(force = true)
     }
 
-    var autoUpdateCheckNonce by remember { mutableStateOf(0) }
+    // 用 Channel 触发自动更新检查：Lifecycle 的 ON_RESUME 与首帧只投递信号，
+    // 不会因为 key 变化取消正在进行的网络请求（此前非 key 状态导致刚发出的请求被取消，弹窗永远不出现）。
+    val autoUpdateCheckChannel = remember { kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED) }
     var lastAutoUpdateAttemptAt by remember { mutableStateOf(0L) }
     var lastPromptedUpdateTag by remember { mutableStateOf("") }
 
@@ -337,7 +339,7 @@ fun MainScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 refreshVersionPolicy(force = false)
-                autoUpdateCheckNonce++
+                autoUpdateCheckChannel.trySend(Unit)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -345,40 +347,43 @@ fun MainScreen(
     }
 
     // 打开应用（含从后台回到前台）自动检测更新；发现新版本直接弹窗提示。
-    LaunchedEffect(autoUpdateCheckNonce) {
-        val repo = SettingsRepository(context)
-        val now = System.currentTimeMillis()
-        if (lastAutoUpdateAttemptAt > 0L && now - lastAutoUpdateAttemptAt < 60_000L) {
-            return@LaunchedEffect
-        }
-        lastAutoUpdateAttemptAt = now
-        // 除“仅手动检查”外，每次打开应用都按启动检查处理（兼容旧版本存下的 daily/weekly 配置）。
-        val effectiveFrequency = if (repo.updateCheckFrequency == "manual") "manual" else "startup"
-        if (!com.yunget.app.data.backup.MigrationPrepManager.shouldAutoCheckUpdate(
-                frequency = effectiveFrequency,
-                remindWindow = repo.updateRemindWindow,
-                lastCheckAtMs = repo.lastUpdateCheckAtMs,
-                nowMs = now,
-            )
-        ) {
-            return@LaunchedEffect
-        }
-        repo.lastUpdateCheckAtMs = now
-        val includePrerelease = repo.acceptPrereleaseUpdate
-        val release = UpdateChecker.fetchLatestRelease(
-            includePrerelease = includePrerelease,
-            context = context,
-        ) ?: return@LaunchedEffect
-        val current = UpdateChecker.currentVersion(context)
-        val ignored = repo.skippedUpdateVersion
-        if (UpdateChecker.compareVersions(release.tagName, current) > 0 &&
-            !com.yunget.app.data.backup.MigrationPrepManager.isVersionSkipped(release.tagName, ignored)
-        ) {
-            pendingRelease = release
-            val normalizedTag = release.tagName.trim().removePrefix("v").removePrefix("V").lowercase()
-            if (lastPromptedUpdateTag != normalizedTag) {
-                lastPromptedUpdateTag = normalizedTag
-                showUpdateDialog = true
+    LaunchedEffect(Unit) {
+        autoUpdateCheckChannel.trySend(Unit)
+        for (unused in autoUpdateCheckChannel) {
+            val repo = SettingsRepository(context)
+            val now = System.currentTimeMillis()
+            if (lastAutoUpdateAttemptAt > 0L && now - lastAutoUpdateAttemptAt < 60_000L) {
+                continue
+            }
+            lastAutoUpdateAttemptAt = now
+            // 除“仅手动检查”外，每次打开应用都按启动检查处理（兼容旧版本存下的 daily/weekly 配置）。
+            val effectiveFrequency = if (repo.updateCheckFrequency == "manual") "manual" else "startup"
+            if (!com.yunget.app.data.backup.MigrationPrepManager.shouldAutoCheckUpdate(
+                    frequency = effectiveFrequency,
+                    remindWindow = repo.updateRemindWindow,
+                    lastCheckAtMs = repo.lastUpdateCheckAtMs,
+                    nowMs = now,
+                )
+            ) {
+                continue
+            }
+            repo.lastUpdateCheckAtMs = now
+            val includePrerelease = repo.acceptPrereleaseUpdate
+            val release = UpdateChecker.fetchLatestRelease(
+                includePrerelease = includePrerelease,
+                context = context,
+            ) ?: continue
+            val current = UpdateChecker.currentVersion(context)
+            val ignored = repo.skippedUpdateVersion
+            if (UpdateChecker.compareVersions(release.tagName, current) > 0 &&
+                !com.yunget.app.data.backup.MigrationPrepManager.isVersionSkipped(release.tagName, ignored)
+            ) {
+                pendingRelease = release
+                val normalizedTag = release.tagName.trim().removePrefix("v").removePrefix("V").lowercase()
+                if (lastPromptedUpdateTag != normalizedTag) {
+                    lastPromptedUpdateTag = normalizedTag
+                    showUpdateDialog = true
+                }
             }
         }
     }

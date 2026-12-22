@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.14 正式版更新条目列表（修复自动检测更新无弹窗、镜像回退与四拼块开屏）。
+ * 构建 1.0.15 正式版更新条目列表（修复自动检测更新弹窗被生命周期取消的问题）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -86,13 +86,13 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "修复自动检测更新提示",
-        description = "除“仅手动检查”外每次打开应用都会检查更新；GitHub API 不可达时自动回退镜像；发现新版本直接弹窗提示。",
+        title = "修复更新弹窗不出现",
+        description = "修正自动检查在 ON_RESUME 时取消进行中请求的问题；除“仅手动检查”外每次打开应用都会检查，发现新版本直接弹窗。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.14 正式版",
-        description = "Android 保留四拼块慢速开屏与直接切换 Tab；iOS 与 Windows 同步自动更新检测修复。",
+        title = "三端 1.0.15 正式版",
+        description = "Android 保留四拼块慢速开屏，三端继续自动检测更新并弹窗提示。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
