@@ -11,6 +11,7 @@ final class AppModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var availableUpdate: ShiyunUpdate?
     @Published var preparingItemIDs: Set<String> = []
+    @Published var toastMessage: String?
     @Published var accounts: [String: String] = [:]
     @Published var language: AppLanguage {
         didSet {
@@ -47,6 +48,19 @@ final class AppModel: ObservableObject {
 
     func clearError() {
         errorMessage = nil
+    }
+
+    private var toastToken = 0
+
+    /// 轻量全局 Toast（下载入队/操作结果反馈）；避免依赖系统弹窗打断操作。
+    func showToast(_ message: String) {
+        toastMessage = message
+        toastToken += 1
+        let token = toastToken
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in
+            guard let self, self.toastToken == token else { return }
+            self.toastMessage = nil
+        }
     }
 
     private var lastUpdateCheckAt: Date = .distantPast
@@ -188,6 +202,8 @@ final class AppModel: ObservableObject {
                         isHls: item.isHls == true
                     ) == nil {
                         self.errorMessage = L10n.t("下载链接无效", "The download link is invalid")
+                    } else {
+                        self.showToast(L10n.t("已添加到下载：\(item.safeName)", "Added to downloads: \(item.safeName)"))
                     }
                     self.preparingItemIDs.remove(item.id)
                 }

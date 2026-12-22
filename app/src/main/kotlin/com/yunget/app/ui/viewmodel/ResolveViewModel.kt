@@ -2737,6 +2737,7 @@ class ResolveViewModel(
                     // 镜像挂掉时回退原始直连（link.downloadUrl 为未镜像的 GitHub 直链）
                     fallbackUrl = link.downloadUrl
                 )
+                downloadError = "已添加到下载：${link.filename.ifBlank { "文件" }}"
                 downloadStarted = true
                 return@launch
             }
@@ -2750,6 +2751,7 @@ class ResolveViewModel(
             // （下次打开取链弹窗会重新预取，避免用到过期直链）
             enqueueDownload(link, credential, altLinks = pendingAltLinks)
             pendingAltLinks = emptyList()
+            downloadError = "已添加到下载：${link.filename.ifBlank { "文件" }}"
             downloadStarted = true
         }
     }

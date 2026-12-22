@@ -48,6 +48,28 @@ struct RootView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ShiyunTabBar(selection: $selectedTab)
         }
+        .overlay(alignment: .bottom) {
+            if let message = model.toastMessage {
+                Text(message)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundColor(.primary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                    .background(
+                        Capsule().fill(Color(UIColor.secondarySystemGroupedBackground).opacity(0.98))
+                    )
+                    .overlay(
+                        Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                    )
+                    .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 78)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: model.toastMessage)
         .onChange(of: selectedTab) { tab in
             visitedTabs.insert(tab)
         }

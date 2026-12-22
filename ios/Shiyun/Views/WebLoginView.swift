@@ -27,6 +27,7 @@ struct WebLoginView: View {
                 LoginWebView(
                     url: site.loginURL,
                     userAgent: site.userAgent,
+                    injectedScript: site.injectedScript,
                     handle: handle,
                     isLoading: $isLoading
                 )
@@ -155,20 +156,33 @@ struct WebLoginView: View {
 struct LoginWebView: UIViewRepresentable {
     let url: URL
     let userAgent: String?
+    let injectedScript: String?
     let handle: WebViewHandle
     @Binding var isLoading: Bool
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(isLoading: $isLoading)
+        Coordinator(isLoading: $isLoading, injectedScript: injectedScript)
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
+        if let script = injectedScript, !script.isEmpty {
+            configuration.userContentController.addUserScript(WKUserScript(
+                source: script,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: false
+            ))
+        }
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
+        webView.scrollView.isMultipleTouchEnabled = true
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = true
+        webView.scrollView.minimumZoomScale = 1
+        webView.scrollView.maximumZoomScale = 5
+        webView.scrollView.bouncesZoom = true
         if let userAgent = userAgent {
             webView.customUserAgent = userAgent
         }
@@ -183,9 +197,11 @@ struct LoginWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         private let isLoading: Binding<Bool>
+        private let injectedScript: String?
 
-        init(isLoading: Binding<Bool>) {
+        init(isLoading: Binding<Bool>, injectedScript: String?) {
             self.isLoading = isLoading
+            self.injectedScript = injectedScript
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -194,6 +210,9 @@ struct LoginWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             isLoading.wrappedValue = false
+            if let script = injectedScript, !script.isEmpty {
+                webView.evaluateJavaScript(script, completionHandler: nil)
+            }
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

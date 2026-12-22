@@ -154,7 +154,7 @@ fun XunleiLoginScreen(
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.userAgentString = XunleiWebCredential.DESKTOP_UA
-            XunleiWebCredential.run { settings.applyDesktopClientHints() }
+            XunleiWebCredential.applyDesktopClientHints(settings)
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             settings.setSupportZoom(true)
@@ -166,7 +166,10 @@ fun XunleiLoginScreen(
                     webPageLoading = true
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    view?.evaluateJavascript(XunleiWebCredential.DESKTOP_RENDER_FIX_JS, null)
+                    view?.evaluateJavascript(
+                        XunleiWebCredential.DESKTOP_RENDER_FIX_JS + ";" + XUNLEI_ZOOM_FIX_JS,
+                        null,
+                    )
                     webPageLoading = false
                 }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
@@ -466,3 +469,12 @@ private fun decodeXunleiWebCredentialResult(raw: String?): String {
         runCatching { URLDecoder.decode(unquoted, "UTF-8") }.getOrDefault(unquoted)
     } else unquoted
 }
+
+private const val XUNLEI_ZOOM_FIX_JS = """
+(function(){try{
+  var m=document.querySelector('meta[name="viewport"]');
+  if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}
+  m.setAttribute('content','width=520, initial-scale=0.55, minimum-scale=0.3, maximum-scale=5, user-scalable=yes');
+  window.dispatchEvent(new Event('resize'));
+}catch(e){}})()
+"""
