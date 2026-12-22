@@ -164,6 +164,33 @@ class XunleiAccountRepository(
         return true
     }
 
+    /**
+     * 网页登录：解析 pan.xunlei.com localStorage 里的凭据 JSON，真实校验 access_token 后落库。
+     * 网页 token 必须标记 authType = webToken，刷新时走网页 OAuth 客户端。
+     */
+    suspend fun loginWithWebCredential(raw: String, addNew: Boolean = false): Boolean {
+        val tokens = XunleiWebCredential.parse(raw) ?: return false
+        if (tokens.accessToken.isBlank()) return false
+        val deviceId = tokens.deviceId.ifBlank { XunleiApi.newDeviceId() }
+        if (!api.verifyAccessToken(tokens.accessToken, deviceId, tokens.captchaToken)) return false
+        api.cacheUserId(tokens.accessToken)
+        val (id, primary) = resolveSaveTarget(addNew)
+        dao.upsert(
+            XunleiAccountEntity(
+                id = id,
+                accessToken = tokens.accessToken,
+                refreshToken = tokens.refreshToken,
+                deviceId = deviceId,
+                captchaToken = tokens.captchaToken,
+                nickname = tokens.nickname.ifBlank { "迅雷用户" },
+                authType = XunleiWebCredential.AUTH_TYPE,
+                isPrimary = primary,
+            )
+        )
+        if (primary) dao.setPrimary(id)
+        return true
+    }
+
     private suspend fun resolveSaveTarget(addNew: Boolean): Pair<String, Boolean> {
         val isFirst = dao.count() == 0
         val id = when {

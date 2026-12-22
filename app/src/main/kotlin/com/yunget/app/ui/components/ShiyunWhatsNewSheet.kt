@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.27 正式版更新条目列表（iOS 双 UI 合入 + 迅雷网页登录）。
+ * 构建 1.0.28 正式版更新条目列表（Android 迅雷内嵌网页登录）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,23 +60,18 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "iOS 双 UI：原生 Liquid Glass",
-        description = "iOS 26+ 卡片与悬浮底栏使用系统原生 glassEffect，旧系统保持经典不透明 UI；CI 自动选择 Xcode 26。",
-    ),
-    WhatsNewEntry(
         icon = Icons.Outlined.Shield,
-        title = "iOS 迅雷内嵌网页登录",
-        description = "设置 → 迅雷云盘新增网页登录，内嵌 WKWebView 登录后自动提取 Token 并验证保存；保留账号密码与短信登录。",
+        title = "Android 迅雷内嵌网页登录",
+        description = "迅雷登录页新增网页登录模式：内嵌 pan.xunlei.com，自动提取 localStorage 凭据、校验并保存；账号密码与短信登录保留。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Build,
-        title = "同步 YunGet v2.8.16 核心修复",
-        description = "混合多链接识别去重、移动云盘/115 域名修复、夸克临时目录清理、缓存与图片内存上限、Snackbar 防死锁、Windows 写盘防抖。",
+        icon = Icons.Outlined.Palette,
+        title = "iOS 双 UI 与迅雷网页登录",
+        description = "iOS 26+ 使用原生 Liquid Glass，旧系统经典 UI；iOS 迅雷同样支持内嵌网页登录。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.27 正式版",
+        title = "三端 1.0.28 正式版",
         description = "三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(

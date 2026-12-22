@@ -7,6 +7,10 @@ import com.yunget.app.ui.miuix.Icon
 import com.yunget.app.ui.miuix.FilledTonalButton
 import android.content.Intent
 import android.net.Uri
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
@@ -32,13 +36,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
 import com.yunget.app.data.network.XunleiLoginStep
+import com.yunget.app.data.network.XunleiWebCredential
+import com.yunget.app.data.network.applyDesktopClientHints
+import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.viewmodel.XunleiAccountViewModel
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.IconButton
+import com.yunget.app.ui.miuix.LinearProgressIndicator
 import com.yunget.app.ui.miuix.OutlinedTextField
 import com.yunget.app.ui.miuix.TextButton
+import java.net.URLDecoder
+import kotlin.coroutines.resume
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import org.json.JSONTokener
 
 /**
  * 迅雷网盘登录页：账号+密码登录，触发风控时切换短信验证码流程。
@@ -73,12 +87,18 @@ fun XunleiLoginScreen(
     var pendingSmsFeedback by remember { mutableStateOf(false) }
     var wasSmsSentBeforeRequest by remember { mutableStateOf(false) }
     var stepBeforeSmsRequest by remember { mutableStateOf<XunleiLoginStep?>(null) }
+    var webMode by rememberSaveable { mutableStateOf(true) }
+    var isSavingWeb by remember { mutableStateOf(false) }
+    var webPageLoading by remember { mutableStateOf(false) }
+    var lastSubmittedWeb by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
 
     // 登录错误提示
     LaunchedEffect(error) {
         error?.let {
             isLoggingIn = false
             isSendingSms = false
+            isSavingWeb = false
             pendingSmsFeedback = false
             SnackbarController.show(it)
             viewModel.consumeLoginError()
@@ -89,6 +109,7 @@ fun XunleiLoginScreen(
         if (viewModel.loginSuccessTick > initialSuccessTick) {
             isLoggingIn = false
             isSendingSms = false
+            isSavingWeb = false
             pendingSmsFeedback = false
             onSaved()
         }
@@ -126,6 +147,68 @@ fun XunleiLoginScreen(
         }
     }
 
+    // 迅雷网页登录：桌面 UA + 桌面布局修复脚本；只在网页模式下创建 WebView。
+    val webView = remember(webMode) {
+        if (!webMode) null else WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.userAgentString = XunleiWebCredential.DESKTOP_UA
+            settings.applyDesktopClientHints()
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+            settings.setSupportZoom(true)
+            settings.builtInZoomControls = true
+            settings.displayZoomControls = false
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    webPageLoading = true
+                }
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    view?.evaluateJavascript(XunleiWebCredential.DESKTOP_RENDER_FIX_JS, null)
+                    webPageLoading = false
+                }
+                override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
+                    return !XunleiWebCredential.isTrustedUrl(request?.url?.toString())
+                }
+            }
+            webChromeClient = WebChromeClient()
+            loadUrl(XunleiWebCredential.LOGIN_URL)
+        }
+    }
+    DisposableEffect(webView) {
+        onDispose { webView?.destroy() }
+    }
+
+    fun submitWebCredential(force: Boolean = true) {
+        val wv = webView ?: return
+        if (isSavingWeb) return
+        scope.launch {
+            val raw = wv.readXunleiWebCredential()
+            if (raw.isBlank()) {
+                SnackbarController.show("未检测到登录态，请先完成网页登录")
+                return@launch
+            }
+            if (!force && raw == lastSubmittedWeb) return@launch
+            lastSubmittedWeb = raw
+            isSavingWeb = true
+            viewModel.loginWithWebCredential(raw)
+        }
+    }
+
+    LaunchedEffect(webMode, webView) {
+        val wv = webView ?: return@LaunchedEffect
+        while (true) {
+            delay(1500)
+            if (isSavingWeb) continue
+            val raw = wv.readXunleiWebCredential()
+            if (raw.isBlank() || raw == lastSubmittedWeb) continue
+            lastSubmittedWeb = raw
+            isSavingWeb = true
+            viewModel.loginWithWebCredential(raw)
+        }
+    }
+
     BackHandler { onBack() }
 
     // 全局 Snackbar 宿主
@@ -141,6 +224,13 @@ fun XunleiLoginScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                     }
                 },
+                actions = {
+                    if (webMode) {
+                        TextButton(onClick = { submitWebCredential(true) }, enabled = !isSavingWeb) {
+                            if (isSavingWeb) ShiyunLoading(modifier = Modifier.size(18.dp)) else Text("保存")
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
@@ -150,6 +240,34 @@ fun XunleiLoginScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (webMode) {
+                    Button(onClick = { webMode = true }, modifier = Modifier.weight(1f).height(44.dp)) { Text("网页登录") }
+                    FilledTonalButton(onClick = { webMode = false }, modifier = Modifier.weight(1f).height(44.dp)) { Text("账号密码") }
+                } else {
+                    FilledTonalButton(onClick = { webMode = true }, modifier = Modifier.weight(1f).height(44.dp)) { Text("网页登录") }
+                    Button(onClick = { webMode = false }, modifier = Modifier.weight(1f).height(44.dp)) { Text("账号密码") }
+                }
+            }
+            if (webMode) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    if (webView != null) {
+                        AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+                    }
+                    if (webPageLoading) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            } else {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -314,12 +432,36 @@ fun XunleiLoginScreen(
                 )
             }
         }
+            }
             if (existingCount > 0) {
                 SaveAsNewAccountBar(
                     addAsNew = viewModel.addAsNewAccount,
                     onCheckedChange = { viewModel.changeLoginMode(it) },
+                    existingCount = existingCount,
+                    onClearWebSession = if (webMode) {
+                        {
+                            webView?.let { clearLoginWebViewSession(it, XunleiWebCredential.LOGIN_URL) }
+                            lastSubmittedWeb = ""
+                        }
+                    } else null,
                 )
             }
         }
     }
+}
+
+private suspend fun WebView.readXunleiWebCredential(): String =
+    suspendCancellableCoroutine { cont ->
+        evaluateJavascript(XunleiWebCredential.READ_SCRIPT) { raw ->
+            if (cont.isActive) cont.resume(decodeXunleiWebCredentialResult(raw))
+        }
+    }
+
+private fun decodeXunleiWebCredentialResult(raw: String?): String {
+    if (raw.isNullOrBlank() || raw == "null" || raw == "undefined") return ""
+    val unquoted = runCatching { JSONTokener(raw).nextValue() as? String ?: "" }.getOrDefault("")
+    if (unquoted.isBlank()) return ""
+    return if (unquoted.startsWith("%7B", ignoreCase = true)) {
+        runCatching { URLDecoder.decode(unquoted, "UTF-8") }.getOrDefault(unquoted)
+    } else unquoted
 }

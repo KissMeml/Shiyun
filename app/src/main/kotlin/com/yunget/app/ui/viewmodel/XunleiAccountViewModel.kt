@@ -128,6 +128,22 @@ class XunleiAccountViewModel(
         }
     }
 
+    /** 网页登录：提取 localStorage 凭据后校验并落库 */
+    fun loginWithWebCredential(raw: String, addNew: Boolean = addAsNewAccount) {
+        viewModelScope.launch {
+            loginError = null
+            loginStep = null
+            smsSent = false
+            val ok = repository.loginWithWebCredential(raw, addNew = addNew)
+            if (ok) {
+                addAsNewAccount = false
+                loginSuccessTick++
+            } else {
+                loginError = "未检测到有效登录态，请完成网页登录后重试"
+            }
+        }
+    }
+
     /** WebView 验证成功后自动重试登录（设备已验证受信任，密码登录应直接成功） */
     fun retryLoginAfterVerify() {
         if (lastUsername.isNotBlank() && lastPassword.isNotBlank()) {
