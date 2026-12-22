@@ -128,10 +128,9 @@ private struct LegacyResolveView: View {
             .navigationTitle("拾云 Shiyun")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                if model.parsed != nil || !model.items.isEmpty {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button(L10n.t("清空", "Clear"), action: model.clearResult)
-                    }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(L10n.t("清空", "Clear"), action: model.clearResult)
+                        .disabled(model.parsed == nil && model.items.isEmpty)
                 }
             }
         }
