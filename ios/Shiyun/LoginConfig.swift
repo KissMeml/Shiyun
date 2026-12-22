@@ -58,7 +58,44 @@ enum LoginConfig {
     /// 迅雷网页版会把登录凭据存在 localStorage/sessionStorage 的 credentials 或 token 键中；
     /// 统一扫描并拼成 Go 侧 parseXunleiCred 可识别的 JSON（access_token / refresh_token / sub / device_id）。
     private static let xunleiTokenScript = #"""
-(function(){try{var cid='Xqp0kJBXWhwaTpB6';var storages=[window.localStorage,window.sessionStorage];function getAny(k){for(var s=0;s<storages.length;s++){var st=storages[s];if(!st)continue;var v=st.getItem(k);if(v)return v;}return '';}var sub=(getAny('current_sub')||getAny('sub')||'').trim();var device=(getAny('deviceid')||getAny('_deviceid')||getAny('device_id')||'').trim();var cand=null;var preferred=['credentials_'+cid+'@'+sub,'credentials_'+cid,'credentials','xunlei_credentials','access_token','accessToken'];for(var p=0;p<preferred.length&&!cand;p++){var k=preferred[p];if(!k)continue;var v=getAny(k);if(!v)continue;if(v.indexOf('{')===0){try{var o=JSON.parse(v);if(o&&(o.access_token||o.accessToken||o.refresh_token||o.refreshToken))cand=o;}catch(e){}}else if(v.length>=24&&k.toLowerCase().indexOf('token')>=0){cand={access_token:v};}}for(var s=0;s<storages.length&&!cand;s++){var st=storages[s];if(!st)continue;for(var i=0;i<st.length;i++){var key=st.key(i)||'';var val=st.getItem(key)||'';if(val.indexOf('{')!==0)continue;if(key.indexOf('credentials')<0&&key.toLowerCase().indexOf('token')<0&&key.toLowerCase().indexOf('xunlei')<0)continue;try{var obj=JSON.parse(val);if(obj&&(obj.access_token||obj.accessToken||obj.refresh_token||obj.refreshToken)){cand=obj;break;}}catch(e){}}}if(cand){var at=cand.access_token||cand.accessToken||'';var rt=cand.refresh_token||cand.refreshToken||'';if(!at)return '';var out={access_token:at};if(rt)out.refresh_token=rt;var subv=cand.sub||cand.user_id||sub;if(subv)out.sub=String(subv);var dev=cand.device_id||cand.deviceId||device;if(dev)out.device_id=String(dev);out.client_id=cid;return JSON.stringify(out);}var direct=(getAny('access_token')||getAny('accessToken')||getAny('token')||'').replace(/^Bearer\s+/i,'').trim();return direct.length>=24?JSON.stringify({access_token:direct,client_id:cid}):'';}catch(e){return '';}})()
+(function(){try{
+  var cid='Xqp0kJBXWhwaTpB6';
+  var storages=[window.localStorage,window.sessionStorage];
+  function findCred(o,d){
+    if(!o||typeof o!=='object'||d>5)return null;
+    var at=o.access_token||o.accessToken;
+    if(typeof at==='string'&&at.length>=20)return o;
+    for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k)){var r=findCred(o[k],d+1);if(r)return r;}}
+    return null;
+  }
+  function parseVal(v){
+    if(!v)return null;var s=String(v).trim();
+    if(s.charAt(0)!=='{'&&s.charAt(0)!=='"')return null;
+    try{var o=JSON.parse(s);if(typeof o==='string')o=JSON.parse(o);return findCred(o,0);}catch(e){return null;}
+  }
+  var found=null;
+  for(var si=0;si<storages.length&&!found;si++){
+    var st=storages[si];if(!st)continue;
+    for(var i=0;i<st.length;i++){
+      var v=st.getItem(st.key(i)||'')||'';
+      if(v.indexOf('access_token')<0&&v.indexOf('accessToken')<0)continue;
+      var c=parseVal(v);if(c){found=c;break;}
+    }
+  }
+  if(!found){
+    var direct=(localStorage.getItem('access_token')||localStorage.getItem('accessToken')||localStorage.getItem('token')||'').replace(/^Bearer\s+/i,'').trim();
+    if(direct.length>=24)return JSON.stringify({access_token:direct,client_id:cid});
+    return '';
+  }
+  var out={access_token:found.access_token||found.accessToken};
+  var rt=found.refresh_token||found.refreshToken;if(rt)out.refresh_token=rt;
+  var sub=found.sub||found.user_id||found.userId||localStorage.getItem('current_sub')||'';
+  if(sub)out.sub=String(sub);
+  var dev=found.device_id||found.deviceId||localStorage.getItem('deviceid')||'';
+  if(dev){dev=String(dev);var dot=dev.indexOf('.');if(dot>=0&&dev.length>32){dev=dev.split('.')[1].slice(0,32);}out.device_id=dev;}
+  out.client_id=cid;
+  return JSON.stringify(out);
+}catch(e){return '';}})()
 """#
 
     /// 迅雷网页登录：移动版页面允许双指缩放（官方 viewport 写死 user-scalable=no）。

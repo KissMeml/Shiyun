@@ -101,12 +101,11 @@ class XunleiAccountRepository(
         return api.loginWithPassword(username, password, deviceId)
     }
 
-    /** 发送短信验证码（登录触发 review_panel 后调用）；沿用密码登录设备号与 review creditkey */
-    suspend fun sendSms(mobile: String, creditKey: String = ""): XunleiLoginStep {
-        val deviceId = pendingLoginDeviceId.ifBlank {
-            XunleiApi.newDeviceId().also { pendingLoginDeviceId = it }
-        }
-        return api.sendSms(mobile, deviceId, creditKey)
+    /** 发送短信验证码：独立短信登录流程，使用当前设备指纹发起全新 challenge（不复用密码登录的 review 状态） */
+    suspend fun sendSms(mobile: String): XunleiLoginStep {
+        val deviceId = XunleiApi.newDeviceId()
+        pendingLoginDeviceId = deviceId
+        return api.sendSms(mobile, deviceId, "")
     }
 
     /** 短信验证码登录并换取 token，成功落库返回 true */

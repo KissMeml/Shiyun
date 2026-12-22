@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.1 正式版更新条目列表（恢复 Android 波浪进度条动画）。
+ * 构建 1.2.2 正式版更新条目列表（修复迅雷短信验证码流程与网页登录提取）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.1 正式版",
-        description = "修复 Android 下载进度条波浪动画；保留 iOS 双 UI、迅雷手机 UA 登录与短信验证修复。",
+        title = "三端 1.2.2 正式版",
+        description = "迅雷短信验证码改为独立完整请求；iOS 网页登录 token 提取加固；保留波浪进度条与双 UI。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

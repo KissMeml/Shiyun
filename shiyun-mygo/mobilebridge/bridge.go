@@ -273,20 +273,9 @@ func (c *Core) SendSmsCode(platform, phone string) (string, error) {
 	ctx, cancel := withTimeout(25)
 	defer cancel()
 	r := parser.NewResolver()
-	var ch *parser.SmsChallenge
-	var err error
-	if platform == "xunlei" {
-		c.mu.Lock()
-		pending := c.xunleiPending
-		c.mu.Unlock()
-		if pending != nil {
-			ch, err = r.SendXunleiSmsCode(ctx, phone, pending.deviceID, pending.creditKey, pending.token)
-		} else {
-			ch, err = r.SendSmsCode(ctx, platform, phone)
-		}
-	} else {
-		ch, err = r.SendSmsCode(ctx, platform, strings.TrimSpace(phone))
-	}
+	// 迅雷短信验证码是独立登录流程：使用全新设备指纹发起 sendsms，再用同一 challenge
+	// 完成 smslogin。不要复用密码登录 review_panel 的设备/creditkey（服务端会报身份信息已失效[13]）。
+	ch, err := r.SendSmsCode(ctx, platform, strings.TrimSpace(phone))
 	if err != nil {
 		return "", err
 	}

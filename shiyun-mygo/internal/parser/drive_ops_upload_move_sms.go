@@ -1315,21 +1315,25 @@ func (r *Resolver) sendXunleiSmsCode(ctx context.Context, phone, deviceID, credi
 	if devID == "" {
 		devID = md5Hex(phone + "yunget-xunlei")
 	}
+	seq := fmt.Sprintf("%d", 10000000+time.Now().UnixNano()%90000000)
 	body, _ := json.Marshal(map[string]any{
-		"clientVersion":   "8.31.0.9726",
-		"packageName":     "com.xunlei.downloadprovider",
-		"deviceModel":     "Shiyun",
-		"deviceName":      "Shiyun",
-		"OSVersion":       "14",
-		"devicesign":      XunleiDeviceSign(devID),
-		"platformVersion": "10",
-		"providerName":    "NONE",
 		"protocolVersion": "301",
-		"clientID":        "Xp6vsxz_7IYVw2BB",
-		"appName":         "ANDROID-com.xunlei.downloadprovider",
+		"sequenceNo":      seq,
+		"platformVersion": "10",
 		"isCompressed":    "0",
+		"appid":           "40",
+		"clientVersion":   "8.31.0.9726",
+		"peerID":          randomHex32(),
+		"appName":         "ANDROID-com.xunlei.downloadprovider",
 		"sdkVersion":      "231500",
+		"devicesign":      XunleiDeviceSign(devID),
+		"netWorkType":     "WIFI",
+		"providerName":    "NONE",
+		"deviceModel":     "M2004J7AC",
+		"deviceName":      "Xiaomi_M2004j7ac",
+		"OSVersion":       "12",
 		"creditkey":       strings.TrimSpace(creditKey),
+		"hl":              "zh-CN",
 		"mobile":          phone,
 		"register":        "0",
 	})
@@ -1354,10 +1358,7 @@ func (r *Resolver) sendXunleiSmsCode(ctx context.Context, phone, deviceID, credi
 	errCode := jsonText(out, "errorCode")
 	if ck == "" && errCode != "" && errCode != "0" {
 		if errDesc == "" {
-			errDesc = "请稍后重试"
-		}
-		if errCode != "" {
-			return nil, fmt.Errorf("迅雷发送短信失败：%s[%s]", errDesc, errCode)
+			return nil, fmt.Errorf("迅雷发送短信失败：服务端错误[%s]", errCode)
 		}
 		return nil, fmt.Errorf("迅雷发送短信失败：%s", errDesc)
 	}
@@ -1392,21 +1393,25 @@ func (r *Resolver) LoginWithSms(ctx context.Context, ch *SmsChallenge, smsCode s
 	}
 	switch ch.Platform {
 	case "xunlei":
+		seq := fmt.Sprintf("%d", 10000000+time.Now().UnixNano()%90000000)
 		body, _ := json.Marshal(map[string]any{
-			"clientVersion":   "8.31.0.9726",
-			"packageName":     "com.xunlei.downloadprovider",
-			"deviceModel":     "Shiyun",
-			"deviceName":      "Shiyun",
-			"OSVersion":       "14",
-			"devicesign":      XunleiDeviceSign(ch.DeviceID),
-			"platformVersion": "10",
-			"providerName":    "NONE",
 			"protocolVersion": "301",
-			"clientID":        "Xp6vsxz_7IYVw2BB",
-			"appName":         "ANDROID-com.xunlei.downloadprovider",
+			"sequenceNo":      seq,
+			"platformVersion": "10",
 			"isCompressed":    "0",
+			"appid":           "40",
+			"clientVersion":   "8.31.0.9726",
+			"peerID":          randomHex32(),
+			"appName":         "ANDROID-com.xunlei.downloadprovider",
 			"sdkVersion":      "231500",
+			"devicesign":      XunleiDeviceSign(ch.DeviceID),
+			"netWorkType":     "WIFI",
+			"providerName":    "NONE",
+			"deviceModel":     "M2004J7AC",
+			"deviceName":      "Xiaomi_M2004j7ac",
+			"OSVersion":       "12",
 			"creditkey":       ch.CreditKey,
+			"hl":              "zh-CN",
 			"mobile":          ch.Phone,
 			"smsCode":         code,
 			"token":           ch.SmsToken,

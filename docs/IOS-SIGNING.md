@@ -1,12 +1,12 @@
 # iOS 个人证书签名安装
 
-GitHub Actions 的 iOS 任务只产出**未签名 IPA**（`Shiyun-1.2.1-iOS-unsigned.ipa`），不包含任何 Apple 证书、描述文件或账号信息。这样任何人都可以用自己的 Apple ID / 个人开发者证书签名安装，仓库也不需要保存敏感凭据。
+GitHub Actions 的 iOS 任务只产出**未签名 IPA**（`Shiyun-1.2.2-iOS-unsigned.ipa`），不包含任何 Apple 证书、描述文件或账号信息。这样任何人都可以用自己的 Apple ID / 个人开发者证书签名安装，仓库也不需要保存敏感凭据。
 
 ## 方式一：电脑端 Sideloadly（Windows / macOS）
 
 1. 安装 [Sideloadly](https://sideloadly.io/) 与 iTunes / Apple Devices（Windows 需要）；
 2. 用数据线连接 iPhone，信任电脑；
-3. 把 `Shiyun-1.2.1-iOS-unsigned.ipa` 拖入 Sideloadly；
+3. 把 `Shiyun-1.2.2-iOS-unsigned.ipa` 拖入 Sideloadly；
 4. Apple ID 填入你自己的账号（免费个人账号即可）；
 5. 点击 Start，输入 Apple ID 密码与双重认证验证码；
 6. 首次安装后，在 iPhone **设置 → 通用 → VPN 与设备管理** 中信任对应开发者证书。
@@ -21,7 +21,7 @@ GitHub Actions 的 iOS 任务只产出**未签名 IPA**（`Shiyun-1.2.1-iOS-unsi
 ## 方式三：爱思助手（Windows）
 
 1. 打开爱思助手 → 工具箱 → **IPA 签名**；
-2. 添加 `Shiyun-1.2.1-iOS-unsigned.ipa`，使用自己的 Apple ID 签名；
+2. 添加 `Shiyun-1.2.2-iOS-unsigned.ipa`，使用自己的 Apple ID 签名；
 3. 连接设备安装签名后的 IPA。
 
 ## 注意

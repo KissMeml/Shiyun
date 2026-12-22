@@ -1,8 +1,15 @@
-# 拾云 Shiyun 1.2.1 正式版
+# 拾云 Shiyun 1.2.2 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
+
+- **修复迅雷短信验证码发送失败[13]**：
+  - 根因：迅雷密码登录触发 `review_panel` 后不能复用其设备/creditkey 继续发短信；短信验证码应走独立流程；
+  - Go 解析桥改为独立 `sendsms` 挑战，并补齐官方请求体缺失的 `appid / peerID / sequenceNo / netWorkType / hl` 等字段；`smslogin` 同步补齐；错误信息不再重复拼接 `[13]`；
+  - Android 仓库同步改为独立短信挑战，避免 review 状态污染；
+- **iOS 迅雷网页登录凭据提取加固**：扫描 localStorage/sessionStorage 所有键并递归查找 access_token，兼容页面改版后的存储键；
+- 保留 1.2.1 Android 波浪进度条、1.2.0 迅雷手机 UA 网页登录与 iOS 双 UI、1.0.26 YunGet v2.8.16 核心同步；
 
 - **修复 Android 下载进度条不动**：恢复使用 Material 3 Expressive 原生 `LinearWavyProgressIndicator`，去掉迁移 MiuiX 时误替换成的静态 `LinearProgressIndicator` 兼容桩；下载中进度条重新显示滚动的波浪动画；
 
@@ -13,10 +20,10 @@
 - **下载反馈**：iOS / Android 点击下载入队后明确提示「已添加到下载」，iOS 提供底部轻提示；
 - **同步 YunGet v2.8.16 核心更新**：混合多链接识别去重与提取码配对、移动云盘/115 域名修复、夸克临时转存清理、缓存与图片内存上限、Snackbar 队列防死锁、预测性返回更新、Windows 写盘防抖/脏检查/更新缓存清理；
 - **Android MiuiX 蓝白配色与稳定性**：恢复 MiuiX 默认蓝白配色、修复 Android 12 RuntimeShader 启动崩溃、全量生命周期感知状态收集与云盘请求取消保护；
-- 三端版本同步升级到 1.2.1（Android versionCode 35，iOS build 35）。
+- 三端版本同步升级到 1.2.2（Android versionCode 36，iOS build 36）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.2.1-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.2.1-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.1-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.2.1-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.2.2-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.2.2-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.2-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.2.2-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

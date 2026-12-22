@@ -3,6 +3,7 @@ package parser
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -33,20 +34,27 @@ func TestXunleiSmsReusesLoginDeviceAndReviewCreditKey(t *testing.T) {
 	if ck != "review-ck" || tok != "review-tok" {
 		t.Fatalf("ParseXunleiReviewParams = (%q,%q)", ck, tok)
 	}
-	ch, err := r.SendXunleiSmsCode(context.Background(), "13800138000", "dev-login-1", ck, tok)
+	ch, err := r.SendSmsCode(context.Background(), "xunlei", "13800138000")
 	if err != nil {
-		t.Fatalf("SendXunleiSmsCode: %v", err)
+		t.Fatalf("SendSmsCode: %v", err)
 	}
-	if sendsmsBody["devicesign"] != XunleiDeviceSign("dev-login-1") || sendsmsBody["creditkey"] != "review-ck" {
-		t.Fatalf("sendsms did not reuse login device/review creditkey: %+v", sendsmsBody)
+	for _, key := range []string{"protocolVersion", "sequenceNo", "platformVersion", "appid", "clientVersion", "peerID", "appName", "sdkVersion", "devicesign", "netWorkType", "providerName", "deviceModel", "deviceName", "OSVersion", "hl"} {
+		if sendsmsBody[key] == nil || strings.TrimSpace(fmt.Sprint(sendsmsBody[key])) == "" {
+			t.Fatalf("sendsms body missing %s: %+v", key, sendsmsBody)
+		}
 	}
-	if ch.DeviceID != "dev-login-1" || ch.CreditKey != "sms-ck" {
-		t.Fatalf("challenge = %+v", ch)
+	if sendsmsBody["devicesign"] != XunleiDeviceSign(ch.DeviceID) || ch.CreditKey != "sms-ck" {
+		t.Fatalf("sendsms challenge/body mismatch: ch=%+v body=%+v", ch, sendsmsBody)
 	}
 	if _, _, err := r.LoginWithSms(context.Background(), ch, "123456"); err != nil {
 		t.Fatalf("LoginWithSms: %v", err)
 	}
-	if smsloginBody["devicesign"] != XunleiDeviceSign("dev-login-1") || smsloginBody["creditkey"] != "sms-ck" {
-		t.Fatalf("smslogin did not reuse device/creditkey: %+v", smsloginBody)
+	if smsloginBody["devicesign"] != XunleiDeviceSign(ch.DeviceID) || smsloginBody["creditkey"] != "sms-ck" {
+		t.Fatalf("smslogin did not reuse SMS challenge device/creditkey: %+v", smsloginBody)
+	}
+	for _, key := range []string{"protocolVersion", "sequenceNo", "appid", "peerID", "netWorkType", "hl"} {
+		if smsloginBody[key] == nil {
+			t.Fatalf("smslogin body missing %s: %+v", key, smsloginBody)
+		}
 	}
 }
