@@ -1,18 +1,19 @@
-# 拾云 Shiyun 1.0.19 正式版
+# 拾云 Shiyun 1.0.20 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
 
-- **Android 底部液态玻璃栏继续优化**：
-  - 内容层延伸到悬浮栏下方并接入 `layerBackdrop`，滚动列表时会实时模糊背后的卡片内容；
-  - 页面底部加入柔和的主题色环境光渐变，液态玻璃模糊后能透出淡淡的主题色层次，空列表时也不会看起来像一块实心灰底；
-  - 悬浮胶囊透明度 0.20、背景模糊 12dp；选中项主题色淡染；四个 Tab 底部留白 112dp；
-- 保留 1.0.17 的全局按钮配色、1.0.16 的自动更新检查、四拼块慢速开屏与 TurboDL 0.7.0；
-- 三端版本同步升级到 1.0.19（Android versionCode 21，iOS build 21）。
+- **Android 底部栏改用 KernelSU 同款实现**：
+  - 直接采用 KernelSU `BottomBarMiuix` 默认使用的 MiuiX `GlassNavigationBar` / `GlassNavigationItem`（不再使用自建 FloatingBottomBar 近似实现）；
+  - 使用 MiuiX 0.9.5 的 `puredThinGlass` 玻璃材质、玻璃胶囊、边缘高光、阴影与实时 backdrop 模糊；
+  - 保留拖动选中指示器与弹簧位移动画，选中项使用主题 Primary 着色，指示器使用主题色淡染；
+  - 页面内容继续铺在玻璃栏下方，四个 Tab 列表保留 112dp 底部留白；
+- 保留 1.0.17 的全局按钮配色、1.0.16 的自动更新检查修复、四拼块慢速开屏与 TurboDL 0.7.0；
+- 三端版本同步升级到 1.0.20（Android versionCode 22，iOS build 22）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.0.19-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.0.19-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.0.19-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.0.19-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.0.20-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.0.20-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.0.20-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.0.20-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

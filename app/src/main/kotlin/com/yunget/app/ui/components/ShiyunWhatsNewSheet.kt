@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.19 正式版更新条目列表（Android 底部液态玻璃栏与页面环境光）。
+ * 构建 1.0.20 正式版更新条目列表（Android 底部栏改用 KernelSU 同款 MiuiX GlassNavigationBar）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -100,9 +100,14 @@ internal fun buildCurrentWhatsNewItems(
         description = "页面内容改为延伸到悬浮底栏下方，液态玻璃实时采样并模糊背后的列表；选中项使用主题色淡染，各页底部留白同步加大。",
     ),
     WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "底部栏改用 KSU 同款实现",
+        description = "Android 底部导航直接使用 MiuiX GlassNavigationBar（KernelSU 默认 BottomBarMiuix），支持拖动指示器、玻璃胶囊与实时背景模糊。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.19 正式版",
-        description = "Android 页面底部加入柔和主题色环境光，液态玻璃栏模糊后更有通透层次。",
+        title = "三端 1.0.20 正式版",
+        description = "Android 底部导航与 KernelSU 同源；三端保持统一配色与自动更新提示。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
