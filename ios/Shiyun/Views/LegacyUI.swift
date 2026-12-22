@@ -602,7 +602,7 @@ private struct LegacyDownloadsList: View {
             case .completed:
                 if let url = downloads.localURL(for: record) {
                     Button {
-                        FilesAppOpener.open {
+                        FilesAppOpener.open(directory: url.deletingLastPathComponent()) {
                             previewItem = LegacyExportItem(url: url)
                         }
                     } label: {

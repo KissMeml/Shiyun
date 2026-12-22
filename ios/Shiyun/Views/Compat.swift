@@ -13,10 +13,13 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
-/// 打开系统「文件」App；系统不支持共享文档 scheme 时回退为应用内 Quick Look 预览。
+/// 打开系统「文件」App 并定位到指定目录（shareddocuments://<编码后的目录路径>）；
+/// 系统不支持该 scheme 时回退为应用内 Quick Look 预览。
 enum FilesAppOpener {
-    static func open(fallback: @escaping () -> Void) {
-        guard let url = URL(string: "shareddocuments://") else {
+    static func open(directory: URL, fallback: @escaping () -> Void) {
+        let path = directory.path
+        let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
+        guard let url = URL(string: "shareddocuments://" + encoded) else {
             fallback()
             return
         }
