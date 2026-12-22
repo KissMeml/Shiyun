@@ -62,14 +62,14 @@ fun SafetyNoticeDialog() {
     var visible by remember { mutableStateOf(!isAcknowledged(context)) }
     var seconds by remember { mutableIntStateOf(lockSeconds) }
 
+    if (!visible) return
+
     LaunchedEffect(Unit) {
         while (seconds > 0) {
             delay(1000)
             seconds--
         }
     }
-
-    if (!visible) return
 
     AlertDialog(
         onDismissRequest = {

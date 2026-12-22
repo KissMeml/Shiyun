@@ -67,6 +67,8 @@ import com.yunget.app.data.plugin.SupportEntries
 import com.yunget.app.data.plugin.SupportEntry
 import com.yunget.app.data.plugin.sharedPluginRuntime
 import com.yunget.app.ui.SnackbarController
+import com.yunget.app.ui.miuix.SnackbarHost
+import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.ui.components.RemoteImage
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
@@ -144,8 +146,10 @@ fun SupportScreen(
         }
     }
 
+    val snackbarHostState = rememberGlobalSnackbarHostState()
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("支持开发", style = MaterialTheme.typography.titleLarge) },

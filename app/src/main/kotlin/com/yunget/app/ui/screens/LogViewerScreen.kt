@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yunget.app.ui.SnackbarController
+import com.yunget.app.ui.miuix.SnackbarHost
+import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.util.DiagLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -118,8 +120,10 @@ fun LogViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 
+    val snackbarHostState = rememberGlobalSnackbarHostState()
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("日志", style = MaterialTheme.typography.titleLarge) },

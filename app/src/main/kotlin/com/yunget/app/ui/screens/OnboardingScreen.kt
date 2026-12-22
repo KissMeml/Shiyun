@@ -212,7 +212,7 @@ fun OnboardingScreen(
                     state = pagerState,
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
                     overscrollEffect = null,
                 ) { index ->
                     Box(

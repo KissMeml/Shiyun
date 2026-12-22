@@ -60,6 +60,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yunget.app.ui.SnackbarController
+import com.yunget.app.ui.miuix.SnackbarHost
+import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.util.AppLinks
 
 enum class FaqCategory(val label: String) {
@@ -310,11 +312,13 @@ fun FaqScreen(
         Unit
     }
 
+    val snackbarHostState = rememberGlobalSnackbarHostState()
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("常见问题汇总") },

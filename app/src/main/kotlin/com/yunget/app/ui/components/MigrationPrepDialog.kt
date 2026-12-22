@@ -62,6 +62,8 @@ import com.yunget.app.data.db.AppDatabase
 import com.yunget.app.data.prefs.SettingsRepository
 import com.yunget.app.data.update.UpdateChecker
 import com.yunget.app.ui.SnackbarController
+import com.yunget.app.ui.miuix.SnackbarHost
+import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.ui.theme.ThemeController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -180,8 +182,10 @@ fun MigrationPrepScreen(
         }
     }
 
+    val snackbarHostState = rememberGlobalSnackbarHostState()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("升级自检、快照与更新策略") },

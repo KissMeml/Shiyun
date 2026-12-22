@@ -64,6 +64,8 @@ import com.yunget.app.BuildConfig
 import com.yunget.app.R
 import com.yunget.app.data.download.EngineBuildInfo
 import com.yunget.app.ui.SnackbarController
+import com.yunget.app.ui.miuix.SnackbarHost
+import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.util.AppLinks
 
 /** 关于页仅组织现有产品信息与入口，不触发更新检查或其他后台请求。 */
@@ -92,9 +94,11 @@ fun AboutScreen(
             .onFailure { SnackbarController.show("无法打开链接，请检查是否已安装浏览器") }
     }
 
+    val snackbarHostState = rememberGlobalSnackbarHostState()
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("关于拾云") },
