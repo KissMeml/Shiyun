@@ -20,12 +20,12 @@ DL_CACHE="$TD_DEPS_CACHE/downloads"
 BUILD_ROOT="$TD_DEPS_CACHE/build-ios-arm64"
 
 IOS_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
-IOS_CC="$(xcrun --sdk iphoneos -f clang)"
-IOS_CXX="$(xcrun --sdk iphoneos -f clang++)"
-IOS_AR="$(xcrun --sdk iphoneos -f ar)"
-IOS_RANLIB="$(xcrun --sdk iphoneos -f ranlib)"
-IOS_NM="$(xcrun --sdk iphoneos -f nm)"
-IOS_STRIP="$(xcrun --sdk iphoneos -f strip)"
+IOS_CC="$(xcrun --sdk iphoneos --find clang)"
+IOS_CXX="$(xcrun --sdk iphoneos --find clang++)"
+IOS_AR="$(xcrun --sdk iphoneos --find llvm-ar)"
+IOS_RANLIB="$(xcrun --sdk iphoneos --find llvm-ranlib)"
+IOS_NM="$(xcrun --sdk iphoneos --find llvm-nm)"
+IOS_STRIP="$(xcrun --sdk iphoneos --find llvm-strip)"
 
 mkdir -p "$SRC_CACHE" "$DL_CACHE" "$PREFIX" "$BUILD_ROOT" "$OUT_DIR"
 
@@ -182,7 +182,7 @@ if [[ ! -f "$PREFIX/lib/libavformat.a" ]]; then
     rm -rf "$FF_BUILD"
     mkdir -p "$FF_BUILD"
     pushd "$FF_BUILD" >/dev/null
-    HOST_CC="$(xcrun --sdk macosx -f clang)"
+    HOST_CC="$(xcrun --sdk macosx --find clang)"
     TARGET_CFLAGS="-arch arm64 -isysroot $IOS_SDK -miphoneos-version-min=$IOS_MIN -O2"
     TARGET_LDFLAGS="-arch arm64 -isysroot $IOS_SDK -miphoneos-version-min=$IOS_MIN"
     "$SRC_CACHE/ffmpeg-9.0.2/configure" \
