@@ -11,6 +11,7 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebStorage
 import androidx.activity.compose.BackHandler
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
@@ -37,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebStorageCompat
+import androidx.webkit.WebViewFeature
 import androidx.compose.ui.unit.dp
 import com.yunget.app.data.network.XunleiLoginStep
 import com.yunget.app.data.network.XunleiWebCredential
@@ -490,3 +493,33 @@ private const val XUNLEI_ZOOM_FIX_JS = """
   }
 }catch(e){}})()
 """
+
+
+/**
+ * 清理迅雷 WebView 登录态（Cookie、localStorage/sessionStorage）。
+ * 退出迅雷账号时必须调用：否则再次打开网页登录会直接复用旧会话，
+ * 导致账号刚退出又自动被旧 token 写回，看起来永远退不出去。
+ */
+internal fun clearXunleiWebSession() {
+    val sites = listOf(
+        "https://pan.xunlei.com",
+        "https://i.xunlei.com",
+        "https://xunlei.com",
+        "https://xluser-ssl.xunlei.com",
+    )
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+        runCatching {
+            CookieManager.getInstance().removeAllCookies {
+                runCatching { CookieManager.getInstance().flush() }
+            }
+            WebStorage.getInstance().deleteAllData()
+        }
+        return
+    }
+    val storage = WebStorage.getInstance()
+    for (site in sites) {
+        runCatching {
+            WebStorageCompat.deleteBrowsingDataForSite(storage, site) { }
+        }
+    }
+}

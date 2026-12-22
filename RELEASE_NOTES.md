@@ -9,6 +9,8 @@
   - Go 解析桥改为独立 `sendsms` 挑战，并补齐官方请求体缺失的 `appid / peerID / sequenceNo / netWorkType / hl` 等字段；`smslogin` 同步补齐；错误信息不再重复拼接 `[13]`；
   - Android 仓库同步改为独立短信挑战，避免 review 状态污染；
 - **iOS 迅雷网页登录凭据提取加固**：扫描 localStorage/sessionStorage 所有键并递归查找 access_token，兼容页面改版后的存储键；
+- **修复 Android 迅雷无法退出登录**：退出/删除账号时清理 pan.xunlei.com 等站点的 WebView Cookie 与 localStorage，避免退出后网页登录再次自动带回旧账号；
+- **修复 iOS 老机型账号保存失败**：Keychain 保存改为仅更新数据字段，失败时删除旧项重新添加并放宽 accessibility 兜底；
 - 保留 1.2.1 Android 波浪进度条、1.2.0 迅雷手机 UA 网页登录与 iOS 双 UI、1.0.26 YunGet v2.8.16 核心同步；
 
 - **修复 Android 下载进度条不动**：恢复使用 Material 3 Expressive 原生 `LinearWavyProgressIndicator`，去掉迁移 MiuiX 时误替换成的静态 `LinearProgressIndicator` 兼容桩；下载中进度条重新显示滚动的波浪动画；

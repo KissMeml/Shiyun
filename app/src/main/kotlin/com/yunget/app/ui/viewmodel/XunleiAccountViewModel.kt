@@ -28,6 +28,7 @@ import com.yunget.app.data.db.XunleiAccountEntity
 import com.yunget.app.data.network.XunleiApi
 import com.yunget.app.data.network.XunleiLoginStep
 import com.yunget.app.data.repository.XunleiAccountRepository
+import com.yunget.app.ui.login.clearXunleiWebSession
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -183,6 +184,7 @@ class XunleiAccountViewModel(
     }
 
     fun logout() {
+        clearXunleiWebSession()
         viewModelScope.launch { repository.logout() }
     }
 
@@ -212,7 +214,10 @@ class XunleiAccountViewModel(
 
     /** 删除指定账号（主账号被删时自动把剩下的最新一个升为主账号）。 */
     fun removeAccount(id: String) {
-        viewModelScope.launch { repository.removeAccount(id) }
+        viewModelScope.launch {
+            repository.removeAccount(id)
+            if (repository.getAccount() == null) clearXunleiWebSession()
+        }
     }
 
     /** 切换主账号。 */
