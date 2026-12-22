@@ -29,53 +29,90 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import java.util.concurrent.atomic.AtomicLong
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
- * 全局 Snackbar 通道：任何位置（Composable / 工具函数）调用 show() 即可显示。
- * 页面层使用 GlobalSnackbarHost() / rememberGlobalSnackbarHostState() 渲染监听。
+ * 全局 Snackbar 通道：任何位置（Composable / 工具函数）调用 [show] 即可显示。
  *
- * 内部使用 `Channel<Event>(Channel.BUFFERED)` 单消费分发，避免短时间连发丢消息及并发竞争；
- * 当多个宿主（MainScreen / 覆盖层 / 弹窗）同时挂载时，只路由给栈顶（最新挂载）的可见宿主。
+ * 显式生命周期契约（防止永久死锁）：
+ * 1. 每个挂载的宿主只消费并展示自己的提示，绝不从宿主 A 的协程里挂起等待宿主 B；
+ * 2. 仅当 `activeHosts.lastOrNull() === owner` 时，该宿主才会从有界队列（上限 32）出队展示；
+ * 3. 宿主注销后立即停止投递，栈顶自动回落到上一个仍挂载的宿主。
  */
 object SnackbarController {
     internal data class Event(val seq: Long, val message: String)
 
-    private val _events = Channel<Event>(Channel.BUFFERED)
+    private const val MAX_QUEUED_EVENTS = 32
     private val seq = AtomicLong(0L)
+    private val lock = Any()
+    private val queue = ArrayDeque<Event>()
+    private val queueRevision = MutableStateFlow(0L)
     private val activeHosts = MutableStateFlow<List<SnackbarHostState>>(emptyList())
-    private val hostLock = Any()
-
-    internal val events: Flow<Event> = _events.receiveAsFlow()
 
     fun show(message: String) {
-        _events.trySend(Event(seq.incrementAndGet(), message))
+        if (message.isBlank()) return
+        synchronized(lock) {
+            if (queue.size >= MAX_QUEUED_EVENTS) {
+                queue.removeFirst()
+            }
+            queue.addLast(Event(seq.incrementAndGet(), message))
+            queueRevision.value = queueRevision.value + 1L
+        }
     }
 
     internal fun registerHost(hostState: SnackbarHostState) {
-        synchronized(hostLock) {
+        synchronized(lock) {
             activeHosts.value = activeHosts.value.filterNot { it === hostState } + hostState
         }
     }
 
     internal fun unregisterHost(hostState: SnackbarHostState) {
-        synchronized(hostLock) {
+        synchronized(lock) {
             activeHosts.value = activeHosts.value.filterNot { it === hostState }
         }
     }
 
-    internal suspend fun dispatchLoop(owner: SnackbarHostState) {
-        for (event in _events) {
-            val target = activeHosts.first { it.isNotEmpty() }.last()
-            target.showSnackbar(event.message)
+    internal fun pollNextFor(owner: SnackbarHostState): Event? {
+        synchronized(lock) {
+            if (activeHosts.value.lastOrNull() !== owner) return null
+            if (queue.isEmpty()) return null
+            return queue.removeFirst()
         }
     }
 
-    /** 兼容旧调用点（Channel 单消费模型下消息出队即消费） */
+    internal fun pendingCount(): Int = synchronized(lock) { queue.size }
+
+    internal fun resetForTest() {
+        synchronized(lock) {
+            queue.clear()
+            activeHosts.value = emptyList()
+            queueRevision.value = queueRevision.value + 1L
+        }
+    }
+
+    internal suspend fun dispatchLoop(owner: SnackbarHostState) {
+        while (true) {
+            val event = pollNextFor(owner)
+            if (event == null) {
+                combine(activeHosts, queueRevision) { hosts, _ ->
+                    hosts.lastOrNull() === owner && pendingCount() > 0
+                }.first { it }
+                continue
+            }
+            try {
+                owner.showSnackbar(event.message)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                // 单个宿主异常不影响后续提示分发
+            }
+        }
+    }
+
+    /** 兼容旧调用点 */
     fun consume(@Suppress("UNUSED_PARAMETER") shownSeq: Long) {}
 }
 

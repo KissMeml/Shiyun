@@ -640,6 +640,94 @@ internal fun ResolveLandingContent(
 
                         ShareLinkField(link, onLinkChange, onClearLink)
 
+                        val batchLinks = remember(link) {
+                            if (link.length >= 16) ShareLinkParser.parseAll(link) else emptyList()
+                        }
+                        AnimatedVisibility(
+                            visible = batchLinks.size >= 2,
+                            enter = fadeIn(effectsDefault()) + expandVertically(spatialDefault()),
+                            exit = fadeOut(effectsFast()) + shrinkVertically(spatialFast()),
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = tr(
+                                                "已识别 ${batchLinks.size} 条混合链接（已去重与自动配码）",
+                                                "${batchLinks.size} mixed links detected (deduped, codes paired)",
+                                            ),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        Text(
+                                            text = tr("点击单条解析", "Tap to parse"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
+                                        )
+                                    }
+                                    batchLinks.take(6).forEachIndexed { idx, item ->
+                                        TextButton(
+                                            onClick = {
+                                                onLinkChange(item.rawUrl)
+                                                onPwdChange(item.inferredPwd.orEmpty())
+                                                onResolve()
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                Text(
+                                                    text = "${idx + 1}. ${item.platformLabel}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                )
+                                                Text(
+                                                    text = item.rawUrl.removePrefix("https://").removePrefix("http://"),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                if (!item.inferredPwd.isNullOrBlank()) {
+                                                    Text(
+                                                        text = "码:${item.inferredPwd}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.tertiary,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (batchLinks.size > 6) {
+                                        Text(
+                                            text = tr(
+                                                "其余 ${batchLinks.size - 6} 条链接已识别就绪",
+                                                "${batchLinks.size - 6} more links detected",
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         if (multiLineCandidates.size > 1) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(

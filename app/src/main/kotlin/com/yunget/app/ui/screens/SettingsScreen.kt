@@ -253,6 +253,8 @@ fun SettingsScreen(
     var showLogDialog by remember { mutableStateOf(false) }
     // 检查更新结果（非空时弹更新对话框）
     var updateRelease by remember { mutableStateOf<UpdateChecker.Release?>(null) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var updateCheckInlineStatus by remember { mutableStateOf<String?>(null) }
     // 网盘认证导出弹窗（AES 加密 + 导出范围）
     var showExportAuthDialog by remember { mutableStateOf(false) }
     // 网盘认证导入：加密文件内容（非空时弹解密密码框）
@@ -797,24 +799,37 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.SystemUpdate,
                         title = tr("检查更新", "Check for updates"),
-                        valueText = "v$currentVersionName",
-                        description = tr("优先从官网边缘源检查新版本，失败回退 GitHub", "Check for new versions from official edge mirror first, fall back to GitHub"),
+                        valueText = if (checkingUpdate) tr("检查中…", "Checking…") else "v$currentVersionName",
+                        description = updateCheckInlineStatus ?: tr("优先从官网边缘源检查新版本，失败回退 GitHub", "Check for new versions from official edge mirror first, fall back to GitHub"),
                         onClick = {
+                            if (checkingUpdate) {
+                                SnackbarController.show(tr("正在检查更新，请稍候…", "Checking for updates, please wait…"))
+                                return@SettingsItem
+                            }
                             scope.launch {
+                                checkingUpdate = true
+                                updateCheckInlineStatus = tr("正在连接更新源…", "Connecting to update source…")
                                 SnackbarController.show(tr("正在检查更新…", "Checking for updates…"))
-                                val release = runCatching {
-                                    UpdateChecker.fetchLatestRelease(
-                                        includePrerelease = ThemeController.acceptPrereleaseUpdate,
-                                        context = context,
-                                    )
-                                }.getOrNull()
-                                val current = UpdateChecker.currentVersion(context)
-                                if (release == null) {
-                                    SnackbarController.show(tr("检查更新失败，请检查网络", "Update check failed; check your network"))
-                                } else if (UpdateChecker.compareVersions(release.tagName, current) > 0) {
-                                    updateRelease = release
-                                } else {
-                                    SnackbarController.show(tr("已是最新版本", "Already up to date"))
+                                try {
+                                    val release = runCatching {
+                                        UpdateChecker.fetchLatestRelease(
+                                            includePrerelease = ThemeController.acceptPrereleaseUpdate,
+                                            context = context,
+                                        )
+                                    }.getOrNull()
+                                    val current = UpdateChecker.currentVersion(context)
+                                    if (release == null) {
+                                        updateCheckInlineStatus = tr("检查失败，请检查网络或代理后重试", "Check failed; check network or proxy")
+                                        SnackbarController.show(tr("检查更新失败，请检查网络", "Update check failed; check your network"))
+                                    } else if (UpdateChecker.compareVersions(release.tagName, current) > 0) {
+                                        updateCheckInlineStatus = tr("发现新版本 ${release.tagName}", "New version ${release.tagName} available")
+                                        updateRelease = release
+                                    } else {
+                                        updateCheckInlineStatus = tr("当前 v$current 已是最新版本", "v$current is up to date")
+                                        SnackbarController.show(tr("已是最新版本", "Already up to date"))
+                                    }
+                                } finally {
+                                    checkingUpdate = false
                                 }
                             }
                         }
