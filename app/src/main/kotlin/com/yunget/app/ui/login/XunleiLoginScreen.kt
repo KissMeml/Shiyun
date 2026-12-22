@@ -51,6 +51,7 @@ import com.yunget.app.ui.miuix.TextButton
 import java.net.URLDecoder
 import kotlin.coroutines.resume
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONTokener
 
@@ -153,7 +154,7 @@ fun XunleiLoginScreen(
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.userAgentString = XunleiWebCredential.DESKTOP_UA
-            settings.applyDesktopClientHints()
+            XunleiWebCredential.run { settings.applyDesktopClientHints() }
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             settings.setSupportZoom(true)
