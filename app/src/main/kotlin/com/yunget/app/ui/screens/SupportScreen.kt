@@ -426,6 +426,7 @@ private fun BuiltinSupport(initialPage: Int = 0) {
                         .height(460.dp),
                     pageSpacing = 12.dp,
                     beyondViewportPageCount = 1,
+                    overscrollEffect = null,
                 ) { page ->
                     val code = BuiltinPaymentCodes[page]
                     Column(

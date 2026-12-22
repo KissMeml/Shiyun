@@ -1,5 +1,7 @@
 package com.yunget.app.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import com.yunget.app.ui.i18n.tr
 
 import androidx.compose.animation.AnimatedContent
@@ -46,7 +48,6 @@ import com.yunget.app.ui.miuix.TopAppBarDefaults
 import com.yunget.app.ui.miuix.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -102,6 +103,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.yunget.app.data.backup.AndroidWebDavSync
 import com.yunget.app.data.security.CredentialStore
 import com.yunget.app.data.update.VersionPolicyClient
@@ -167,6 +169,7 @@ import com.yunget.app.ui.navigation.MainTab
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.yunget.app.ui.navigation.ShiyunLiquidBottomBar
 import com.yunget.app.ui.navigation.SharedBottomBar
 import com.yunget.app.ui.navigation.SharedNavigationRail
@@ -277,7 +280,7 @@ fun MainScreen(
     // 横屏时使用侧边导航栏（NavigationRail），竖屏保持底部导航栏（NavigationBar）
     val configuration = LocalConfiguration.current
     val useNavigationRail = usesNavigationRail(configuration.screenWidthDp, configuration.screenHeightDp)
-    val liquidBottomBackdrop = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.background)
+    val liquidBottomBackdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
     // 首次启动引导页（context 声明后检测）
     var showOnboarding by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -485,7 +488,6 @@ fun MainScreen(
     val downloadManager = managerViewModel.manager
     // 订阅实时统计：设置页要显示"当前生效连接数"（P15），
     // 直接读 StateFlow.value 不会触发重组，数值变了界面不刷新。
-    val liveStats by downloadManager.stats.collectAsState()
     // 实时日志页（日志系统升级）
     var showLogViewer by remember { mutableStateOf(false) }
     // Android 9- 写公共 Download 需要 WRITE_EXTERNAL_STORAGE 运行时授权：
@@ -786,17 +788,17 @@ fun MainScreen(
         }
         onIncomingLinkConsumed()
     }
-    val quarkAccount by viewModel.quarkAccount.collectAsState()
-    val quarkAccounts by viewModel.allAccounts.collectAsState()
-    val ucAccounts by ucViewModel.allAccounts.collectAsState()
-    val xunleiAccounts by xunleiViewModel.allAccounts.collectAsState()
-    val baiduAccounts by baiduViewModel.allAccounts.collectAsState()
-    val c139Accounts by c139ViewModel.allAccounts.collectAsState()
-    val pan123Accounts by pan123ViewModel.allAccounts.collectAsState()
-    val pan115Accounts by pan115ViewModel.allAccounts.collectAsState()
-    val guangyaAccounts by guangyaViewModel.allAccounts.collectAsState()
-    val ilanzouAccounts by ilanzouViewModel.allAccounts.collectAsState()
-    val lanzouAccounts by lanzouViewModel.allAccounts.collectAsState()
+    val quarkAccount by viewModel.quarkAccount.collectAsStateWithLifecycle()
+    val quarkAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
+    val ucAccounts by ucViewModel.allAccounts.collectAsStateWithLifecycle()
+    val xunleiAccounts by xunleiViewModel.allAccounts.collectAsStateWithLifecycle()
+    val baiduAccounts by baiduViewModel.allAccounts.collectAsStateWithLifecycle()
+    val c139Accounts by c139ViewModel.allAccounts.collectAsStateWithLifecycle()
+    val pan123Accounts by pan123ViewModel.allAccounts.collectAsStateWithLifecycle()
+    val pan115Accounts by pan115ViewModel.allAccounts.collectAsStateWithLifecycle()
+    val guangyaAccounts by guangyaViewModel.allAccounts.collectAsStateWithLifecycle()
+    val ilanzouAccounts by ilanzouViewModel.allAccounts.collectAsStateWithLifecycle()
+    val lanzouAccounts by lanzouViewModel.allAccounts.collectAsStateWithLifecycle()
     var showAccountManager by rememberSaveable { mutableStateOf(false) }
     var externalLoginPlatform by rememberSaveable { mutableStateOf<String?>(null) }
     var externalLoginAddNew by rememberSaveable { mutableStateOf(false) }
@@ -812,15 +814,15 @@ fun MainScreen(
     val externalAccountsByPlatform = remember(externalAccountRefresh, externalAccountStore) {
         externalPlatformIds.associateWith { externalAccountStore.loadAll(it) }
     }
-    val ucAccount by ucViewModel.ucAccount.collectAsState()
-    val xunleiAccount by xunleiViewModel.xunleiAccount.collectAsState()
-    val baiduAccount by baiduViewModel.baiduAccount.collectAsState()
-    val c139Account by c139ViewModel.c139Account.collectAsState()
-    val pan123Account by pan123ViewModel.pan123Account.collectAsState()
-    val pan115Account by pan115ViewModel.pan115Account.collectAsState()
-    val guangyaAccount by guangyaViewModel.guangyaAccount.collectAsState()
-    val ilanzouAccount by ilanzouViewModel.ilanzouAccount.collectAsState()
-    val lanzouAccount by lanzouViewModel.lanzouAccount.collectAsState()
+    val ucAccount by ucViewModel.ucAccount.collectAsStateWithLifecycle()
+    val xunleiAccount by xunleiViewModel.xunleiAccount.collectAsStateWithLifecycle()
+    val baiduAccount by baiduViewModel.baiduAccount.collectAsStateWithLifecycle()
+    val c139Account by c139ViewModel.c139Account.collectAsStateWithLifecycle()
+    val pan123Account by pan123ViewModel.pan123Account.collectAsStateWithLifecycle()
+    val pan115Account by pan115ViewModel.pan115Account.collectAsStateWithLifecycle()
+    val guangyaAccount by guangyaViewModel.guangyaAccount.collectAsStateWithLifecycle()
+    val ilanzouAccount by ilanzouViewModel.ilanzouAccount.collectAsStateWithLifecycle()
+    val lanzouAccount by lanzouViewModel.lanzouAccount.collectAsStateWithLifecycle()
 
     // 首次下载引导：锁屏保持下载默认开启，但新用户未加入「忽略电池优化」白名单 →引导一次
     var showAnnouncement by rememberSaveable { mutableStateOf(false) }
@@ -845,8 +847,9 @@ fun MainScreen(
 
     // 首次下载任务启动：锁屏保持下载默认开启但未豁免电池优化 →引导一次。
     // 监听任务状态而非 downloadStarted，覆盖解析页/网盘页/手动添加等所有下载入口。
-    LaunchedEffect(Unit) {
-        downloadViewModel.tasks.collect { tasks ->
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            downloadViewModel.tasks.collect { tasks ->
             if (!batteryGuideShown && tasks.any {
                     it.status == DownloadTaskEntity.STATUS_DOWNLOADING ||
                         it.status == DownloadTaskEntity.STATUS_PENDING
@@ -859,6 +862,7 @@ fun MainScreen(
                 ) {
                     showBatteryGuide = true
                 }
+            }
             }
         }
     }
@@ -877,7 +881,7 @@ fun MainScreen(
         return
     }
 
-    val previewRequest by com.yunget.app.ui.preview.PreviewLauncher.request.collectAsState()
+    val previewRequest by com.yunget.app.ui.preview.PreviewLauncher.request.collectAsStateWithLifecycle()
     previewRequest?.let { request ->
         com.yunget.app.ui.preview.MediaPreviewScreen(
             request = request,
@@ -1327,7 +1331,9 @@ fun MainScreen(
                         downloadViewModel,
                         activeTabRequest = activeDownloadTabRequest,
                     )
-                    MainTab.Settings -> SettingsScreen(
+                    MainTab.Settings -> {
+                        val liveStats by downloadManager.stats.collectAsStateWithLifecycle()
+                        SettingsScreen(
                         scrollBehavior = scrollBehavior,
                         downloadThreads = settings.downloadThreads,
                         onThreadsChange = { settings.downloadThreads = it },
@@ -1366,6 +1372,7 @@ fun MainScreen(
                             }
                         }
                     )
+                    }
                 }
         }
     }
@@ -1389,7 +1396,7 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 // 竖屏由 Scaffold 提供主题背景；横屏手动布局需显式设置，否则露出窗口默认白色
-                .background(MaterialTheme.colorScheme.background)
+                .background(MiuixTheme.colorScheme.surface)
         ) {
             Row(modifier = Modifier.fillMaxSize()) {
                 if (!settingsFullscreen) {
@@ -1427,6 +1434,7 @@ fun MainScreen(
         // 竖屏：Scaffold + 底部导航栏。始终保持同一组合结构，避免切换全屏子页时重置设置页内部状态。
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             snackbarHost = {
                 SnackbarHost(
                     snackbarHostState,
@@ -1446,7 +1454,7 @@ fun MainScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .layerBackdrop(liquidBottomBackdrop)
-                        .background(MaterialTheme.colorScheme.background)
+                        .background(MiuixTheme.colorScheme.surface)
                 ) {
                     Column(
                         modifier = Modifier
@@ -2129,7 +2137,7 @@ fun MainScreen(
     }
 
     // 全局增量更新进度与就绪安装弹窗（跨页面持久展示，防止黑盒等待或系统拦截自动调起后丢失安装包）
-    val deltaUpdateState by com.yunget.app.data.update.DeltaUpdateCoordinator.state.collectAsState()
+    val deltaUpdateState by com.yunget.app.data.update.DeltaUpdateCoordinator.state.collectAsStateWithLifecycle()
     when (val st = deltaUpdateState) {
         com.yunget.app.data.update.DeltaUpdateCoordinator.State.Idle -> Unit
         is com.yunget.app.data.update.DeltaUpdateCoordinator.State.Downloading -> {

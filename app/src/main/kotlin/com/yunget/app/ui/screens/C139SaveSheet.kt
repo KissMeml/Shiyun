@@ -18,6 +18,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +51,6 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,7 +87,7 @@ fun C139SaveSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val cloudState by cloudViewModel.uiState.collectAsState()
+    val cloudState by cloudViewModel.uiState.collectAsStateWithLifecycle()
     val saving = resolveViewModel.isSaving
     val message = resolveViewModel.saveMessage
 
@@ -223,7 +224,7 @@ fun C139SaveSheet(
                             verticalArrangement = Arrangement.spacedBy(ListGroupGap)
                         ) {
                             // 目录列表拼成一组：首/末项大圆角、中间项小圆角
-                            itemsIndexed(dirs, key = { idx, d -> "${idx}_${d.fid}" }) { index, dir ->
+                            itemsIndexed(dirs, key = { _, d -> d.fid }) { index, dir ->
                                 ShareFileRow(
                                     file = dir,
                                     shape = listGroupShape(index, dirs.size),

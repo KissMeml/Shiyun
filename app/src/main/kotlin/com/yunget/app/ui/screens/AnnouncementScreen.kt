@@ -109,10 +109,13 @@ fun AnnouncementScreen(
     suspend fun reload() {
         loading = true
         failed = false
-        val r = withContext(Dispatchers.IO) { AnnouncementApi.fetch(context) }
-        items = r ?: emptyList()
-        failed = r == null
-        loading = false
+        try {
+            val r = withContext(Dispatchers.IO) { AnnouncementApi.fetch(context) }
+            items = r ?: emptyList()
+            failed = r == null
+        } finally {
+            loading = false
+        }
     }
 
     LaunchedEffect(Unit) { reload() }

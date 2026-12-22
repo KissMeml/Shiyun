@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.22 正式版更新条目列表（Android 底部栏恢复为 KernelSU 悬浮液态玻璃 FloatingBottomBar）。
+ * 构建 1.0.23 正式版更新条目列表（Android 按 miuix-skill 规范全面审计与修复）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,78 +60,40 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Bolt,
-        title = "iOS 原生 HLS 下载引擎",
-        description = "新增 HlsDownloader：解析 m3u8 主/媒体列表并选择最高带宽，4 并发下载分片，支持 AES-128 解密、fMP4/TS 合并与 MP4 重封装。",
+        icon = Icons.Outlined.Notifications,
+        title = "状态与轮询更省心",
+        description = "界面状态统一改为生命周期感知收集；插件轮询与下载任务监听仅在前台运行，退后台不再空转。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Shield,
-        title = "磁力 / BT 明确提示",
-        description = "iOS 暂不支持磁力与 BT 下载时会明确提示前往 Android 或 Windows，不再静默失败或产生模糊报错。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.SystemUpdate,
-        title = "打开应用自动检测更新",
-        description = "Android、Windows 与 iOS 启动（或回到前台）时自动检查 GitHub 最新正式版，发现新版本直接弹窗提示更新。",
+        icon = Icons.Outlined.Build,
+        title = "云盘切目录不再错乱",
+        description = "云盘列表改用稳定实体 Key；请求增加取消与结果校验，快速切换文件夹或刷新时旧响应不会覆盖新页面。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "Android 四拼块慢速开屏",
-        description = "图标按 2×2 拆成 4 块，从四角带旋转与缩放依次滑入拼合；动画放慢到约 2.2 秒，拼接过程清晰可见。",
+        title = "主线程 IO 与取消修复",
+        description = "小飞机、外置网盘、插件编辑器、公告与下载引擎页的文件/数据库读取移出主线程；异步任务取消不再写入过期结果。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
-        title = "Android 页面切换与玻璃栏优化",
-        description = "移除 Tab 切换的弹簧翻页与标题滑入动画，切换即时完成；底部悬浮栏更透明并加强背景模糊。",
+        title = "主题配色真正生效",
+        description = "「拾云蓝」「动态取色」「自定义种子色」重新接入 MiuiX ThemeController；状态栏与导航栏图标随应用深浅色同步。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Tune,
+        title = "滚动与编辑体验修正",
+        description = "Pager 关闭边缘过滚；修复重命名、分享、批量操作与分类编辑切换对象时沿用旧草稿的问题；复制提示改用 Snackbar。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "修复更新弹窗不出现",
-        description = "修正自动检查在 ON_RESUME 时取消进行中请求的问题；除“仅手动检查”外每次打开应用都会检查，发现新版本直接弹窗。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "按钮与选中态颜色统一",
-        description = "下载中/已完成等 Tab、筛选 Chip、分段按钮、描边按钮与图标按钮统一使用主题强调色表示选中与主操作，未选中态加描边区分。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "底部玻璃栏真正透出内容",
-        description = "页面内容改为延伸到悬浮底栏下方，液态玻璃实时采样并模糊背后的列表；选中项使用主题色淡染，各页底部留白同步加大。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "底部栏改用 KSU 同款实现",
-        description = "Android 底部导航直接使用 MiuiX GlassNavigationBar（KernelSU 默认 BottomBarMiuix），支持拖动指示器、玻璃胶囊与实时背景模糊。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "底部栏严格对齐 KSU 悬浮模式",
-        description = "按 KernelSU 开启悬浮底栏时的 FloatingBottomBar 原实现还原：40% 玻璃底、4dp 模糊、胶囊拖动指示器与 lens 折射。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Memory,
-        title = "三端 1.0.22 正式版",
-        description = "Android 底栏与 KernelSU 悬浮液态玻璃实现一致；三端保持自动更新与统一配色。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "关于拾云与开源致谢",
-        description = "查看版本、项目仓库、开源协议与第三方组件（TurboDL、MiuiX、Backdrop）致谢。",
-        onClick = {
-            onDismiss()
-            onOpenAbout()
-        },
+        title = "三端 1.0.23 正式版",
+        description = "Android 完成 miuix-skill 规范审计与修复；三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
-        title = "支持开发与求星标",
-        description = "如果拾云对你有帮助，欢迎前往 GitHub 仓库点亮星标或反馈问题。",
-        onClick = {
-            onDismiss()
-            onOpenSupport()
-        },
-    ),
+        title = "关于拾云与开源致谢",
+        description = "查看版本、项目仓库、开源协议与第三方组件（TurboDL、MiuiX、Backdrop）致谢。",
+    )
 )
 
 /**

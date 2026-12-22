@@ -45,6 +45,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -643,21 +645,26 @@ class Pan123CloudViewModel(
     // ---------- 内部 ----------
 
     /** 下拉刷新 */
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is Pan123CloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             try {
                 val files = api.listCloudFiles(current.dirId, token())
                 _uiState.value = Pan123CloudUiState.Loaded(files, current.pathNames, current.dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -673,10 +680,14 @@ class Pan123CloudViewModel(
 
     private fun load(dirId: String, pathNames: List<String>) {
         _uiState.value = Pan123CloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             try {
                 val files = api.listCloudFiles(dirId, token())
                 _uiState.value = Pan123CloudUiState.Loaded(files, pathNames, dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = Pan123CloudUiState.Error(e.message ?: "加载失败")
             }

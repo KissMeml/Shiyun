@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import com.yunget.app.ui.i18n.tr
 
 import android.content.ClipData
@@ -19,7 +21,9 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -104,7 +108,6 @@ import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -197,7 +200,7 @@ fun DownloadScreen(
     val listFlow = remember(viewModel) {
         viewModel.tasks.map { tasks -> tasks.map { it.toDownloadListItem() } }.distinctUntilChanged()
     }
-    val listItems by listFlow.collectAsState(initial = viewModel.tasks.value.map { it.toDownloadListItem() })
+    val listItems by listFlow.collectAsStateWithLifecycle(initialValue = viewModel.tasks.value.map { it.toDownloadListItem() })
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var localActiveTabRequest by rememberSaveable { mutableStateOf(0) }
     var pendingDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -489,7 +492,11 @@ private fun DownloadPageContent(
                         onSelect = { completed ->
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             scope.launch {
-                                pagerState.animateScrollToPage(if (completed) 1 else 0)
+                                // Miuix 规范：两页切换使用约 300ms 的缓入缓出，而不是弹簧。
+                                pagerState.animateScrollToPage(
+                                    page = if (completed) 1 else 0,
+                                    animationSpec = tween(300, easing = FastOutSlowInEasing),
+                                )
                             }
                         },
                         modifier = Modifier.weight(1f),
@@ -540,6 +547,7 @@ private fun DownloadPageContent(
                 state = pagerState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 key = { it },
+                overscrollEffect = null,
             ) {
                 val pageCompleted = it == 1
                 DownloadTaskPage(
@@ -580,7 +588,12 @@ private fun DownloadPageContent(
                         }
                     },
                     onSwitchTab = {
-                        scope.launch { pagerState.animateScrollToPage(if (pageCompleted) 0 else 1) }
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                page = if (pageCompleted) 0 else 1,
+                                animationSpec = tween(300, easing = FastOutSlowInEasing),
+                            )
+                        }
                     },
                     onAdd = onAdd,
                     onPause = onPause,
@@ -1106,7 +1119,7 @@ private fun DownloadTotalSpeed(activeIds: Set<Long>, stats: StateFlow<Map<Long, 
     val speedFlow = remember(stats, activeIds) {
         stats.map { values -> activeIds.sumOf { values[it]?.speed?.coerceAtLeast(0) ?: 0L } }.distinctUntilChanged()
     }
-    val speed by speedFlow.collectAsState(initial = activeIds.sumOf { stats.value[it]?.speed?.coerceAtLeast(0) ?: 0L })
+    val speed by speedFlow.collectAsStateWithLifecycle(initialValue = activeIds.sumOf { stats.value[it]?.speed?.coerceAtLeast(0) ?: 0L })
     Text(
         text = tr("总速度 ${formatDownloadSpeed(speed)}", "Total speed ${formatDownloadSpeed(speed)}"),
         style = MaterialTheme.typography.titleSmall,
@@ -1168,7 +1181,7 @@ private fun DownloadFolderProgress(
     val progressFlow = remember(tasksById, ids) {
         tasksById.map { index -> folderProgress(ids.mapNotNull(index::get)) }.distinctUntilChanged()
     }
-    val progress by progressFlow.collectAsState(initial = folderProgress(ids.mapNotNull(tasksById.value::get)))
+    val progress by progressFlow.collectAsStateWithLifecycle(initialValue = folderProgress(ids.mapNotNull(tasksById.value::get)))
     val fraction = if (!progress.hasUnknownSize && progress.total > 0) {
         (progress.downloaded.toDouble() / progress.total).toFloat().coerceIn(0f, 1f)
     } else 0f
@@ -1254,7 +1267,7 @@ internal fun DownloadTaskDetails(
     onReplaceLink: (Long, String) -> Unit = { _, _ -> },
 ) {
     val taskFlow = remember(tasks, id) { tasks.map { it.firstOrNull { task -> task.id == id } }.distinctUntilChanged() }
-    val task by taskFlow.collectAsState(initial = tasks.value.firstOrNull { it.id == id })
+    val task by taskFlow.collectAsStateWithLifecycle(initialValue = tasks.value.firstOrNull { it.id == id })
     val current = task
     if (current == null) {
         LaunchedEffect(id) { onDismiss() }
@@ -1302,7 +1315,7 @@ internal fun DownloadTaskDetails(
             )
             if (current.status == DownloadTaskEntity.STATUS_DOWNLOADING) DownloadLiveStatistics(id, current.pipelineStage, stats)
             val recordingFlow = remember(stats, id) { stats.map { it[id]?.liveRecording == true }.distinctUntilChanged() }
-            val recording by recordingFlow.collectAsState(initial = false)
+            val recording by recordingFlow.collectAsStateWithLifecycle(initialValue = false)
             if (recording && current.status == DownloadTaskEntity.STATUS_DOWNLOADING) {
                 TextButton(onClick = { onFinishRecording(id) }) { Text(tr("结束录制并保存", "Finish recording & save")) }
             }
@@ -1777,7 +1790,7 @@ private fun DownloadDiagnosticsRows(
     val diagnosticsFlow = remember(stats, id) {
         stats.map { it[id]?.diagnostics }.distinctUntilChanged()
     }
-    val diagnostics by diagnosticsFlow.collectAsState(initial = stats.value[id]?.diagnostics)
+    val diagnostics by diagnosticsFlow.collectAsStateWithLifecycle(initialValue = stats.value[id]?.diagnostics)
     val current = diagnostics ?: terminal ?: return
     if (current.httpProtocolDescription.isNotEmpty()) {
         DownloadDetailField(tr("实际 HTTP 协议", "Actual HTTP protocol"), current.httpProtocolDescription)
@@ -1799,7 +1812,7 @@ private fun formatDiagnosticsDuration(millis: Long?): String {
 @Composable
 private fun DownloadSpeedHistory(id: Long, speedSeries: StateFlow<Map<Long, List<Long>>>) {
     val seriesFlow = remember(speedSeries, id) { speedSeries.map { it[id].orEmpty() }.distinctUntilChanged() }
-    val samples by seriesFlow.collectAsState(initial = speedSeries.value[id].orEmpty())
+    val samples by seriesFlow.collectAsStateWithLifecycle(initialValue = speedSeries.value[id].orEmpty())
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(tr("最近一分钟速度", "Speed in the last minute"), style = MaterialTheme.typography.labelLarge)
         if (samples.size >= 2) SpeedChart(samples = samples, modifier = Modifier.fillMaxWidth())
@@ -1818,7 +1831,7 @@ private fun DeleteTaskDialogHost(
     onConfirm: (Boolean) -> Unit,
 ) {
     val taskFlow = remember(tasks, id) { tasks.map { it.firstOrNull { task -> task.id == id } }.distinctUntilChanged() }
-    val task by taskFlow.collectAsState(initial = tasks.value.firstOrNull { it.id == id })
+    val task by taskFlow.collectAsStateWithLifecycle(initialValue = tasks.value.firstOrNull { it.id == id })
     val current = task
     if (current == null) {
         LaunchedEffect(id) { onDismiss() }

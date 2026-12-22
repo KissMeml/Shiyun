@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import com.yunget.app.ui.i18n.tr
 
 import com.yunget.app.ui.SnackbarController
@@ -65,7 +67,6 @@ import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -117,7 +118,7 @@ fun CloudDriveScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     // 每次进入夸克云盘自动静默刷新当前目录，确保外部或解析页刚转存的文件立刻可见（反馈 c5b069b3）
     LaunchedEffect(Unit) {
         viewModel.refresh()
@@ -455,7 +456,7 @@ fun CloudDriveScreen(
                 }
             }
 
-            itemsIndexed(displayFiles, key = { idx, f -> "${idx}_${f.fid}" }) { index, file ->
+            itemsIndexed(displayFiles, key = { _, f -> f.fid }) { index, file ->
                 ShareFileRow(
                     file = file,
                     shape = listGroupShape(index, displayFiles.size),

@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import android.Manifest
 import com.yunget.app.data.db.AppDatabase
 import com.yunget.app.data.download.KernelCleanup
@@ -77,7 +79,6 @@ import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -111,6 +112,7 @@ import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.util.DiagLog
 import com.yunget.app.util.PermissionState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -167,7 +169,7 @@ fun DownloadEngineScreen(
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val settings = remember { SettingsRepository(context) }
-    val engineState by GopeedEngine.state.collectAsState()
+    val engineState by GopeedEngine.state.collectAsStateWithLifecycle()
 
     var engineChoice by remember { mutableStateOf(settings.downloadEngine) }
     // 内置下载器的**具体实现**（TurboDL / 内置兼容 / aria2）。
@@ -237,7 +239,7 @@ fun DownloadEngineScreen(
     // ---------- 内核的云端获取 ----------
     // 阶段状态全在 KernelProvisioner 单例里（下载跑在它自己的 scope 上，切页/退后台都不影响），
     // 这里只收集它渲染那个**不可关闭**的进度弹窗。
-    val provisionPhase by KernelProvisioner.phase.collectAsState()
+    val provisionPhase by KernelProvisioner.phase.collectAsStateWithLifecycle()
     /** 「导入内核」按钮的下拉菜单（来源：云端 / 本地 AAR） */
     var showKernelMenu by remember { mutableStateOf(false) }
     /** 非 null = 云端下载的底部弹窗正在显示（已拿到 Release 且已按本机 ABI 挑好包） */
@@ -258,6 +260,8 @@ fun DownloadEngineScreen(
         scope.launch {
             try {
                 block()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Throwable) {
                 failure = e.message ?: e.toString()
             } finally {
@@ -425,6 +429,7 @@ fun DownloadEngineScreen(
                             state = panePager,
                             modifier = Modifier.fillMaxWidth().weight(1f),
                             beyondViewportPageCount = 1,
+                            overscrollEffect = null,
                         ) { pane ->
                             when (pane) {
                                 0 -> Column(
@@ -833,7 +838,9 @@ fun DownloadEngineScreen(
                 TextButton(onClick = {
                     showKernelRemoval = null
                     action {
-                        val tasks = AppDatabase.get(context).downloadTaskDao().getAllOnce()
+                        val tasks = withContext(Dispatchers.IO) {
+                            AppDatabase.get(context).downloadTaskDao().getAllOnce()
+                        }
                         if (KernelCleanup.blockedByTasks(tasks, true) || KernelProvisioner.isRunning()) {
                             notice = "请先暂停相关下载或等待内核安装结束，再移除内核"
                         } else {

@@ -56,6 +56,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.net.URI
 
@@ -710,22 +712,27 @@ class LanzouCloudViewModel(
 
     // ---------- 内部 ----------
 
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is LanzouCloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             try {
                 val cred = creds()
                 val files = api.listCloudFiles(cred.cookie, cred.uid, cred.vei, current.dirId)
                 _uiState.value = LanzouCloudUiState.Loaded(files, current.pathNames, current.dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -741,11 +748,15 @@ class LanzouCloudViewModel(
 
     private fun load(dirId: String, pathNames: List<String>) {
         _uiState.value = LanzouCloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             try {
                 val cred = creds()
                 val files = api.listCloudFiles(cred.cookie, cred.uid, cred.vei, dirId)
                 _uiState.value = LanzouCloudUiState.Loaded(files, pathNames, dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = LanzouCloudUiState.Error(e.message ?: "加载失败")
             }

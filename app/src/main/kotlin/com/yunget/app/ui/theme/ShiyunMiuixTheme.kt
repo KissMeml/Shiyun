@@ -1,12 +1,15 @@
 package com.yunget.app.ui.theme
 
+import android.os.Build
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme as materialDarkColorScheme
 import androidx.compose.material3.lightColorScheme as materialLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.ThemeController as MiuixThemeController
 import top.yukonga.miuix.kmp.theme.darkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme
 
@@ -19,16 +22,48 @@ fun ShiyunMiuixTheme(
     dark: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val colors = remember(dark) {
-        if (dark) darkColorScheme() else lightColorScheme()
+    val colorMode = ThemeController.colorMode
+    val seedColor = ThemeController.seedColor
+    val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val controller = remember(dark, colorMode, seedColor, dynamicSupported) {
+        val defaultLight = lightColorScheme()
+        val defaultDark = darkColorScheme()
+        when {
+            colorMode == 0 && dynamicSupported -> MiuixThemeController(
+                colorSchemeMode = if (dark) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
+                lightColors = defaultLight,
+                darkColors = defaultDark,
+                isDark = dark,
+            )
+            colorMode == 2 -> MiuixThemeController(
+                colorSchemeMode = if (dark) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
+                lightColors = defaultLight,
+                darkColors = defaultDark,
+                keyColor = Color(seedColor.toInt()),
+                isDark = dark,
+            )
+            colorMode == 1 -> MiuixThemeController(
+                colorSchemeMode = if (dark) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
+                lightColors = defaultLight,
+                darkColors = defaultDark,
+                keyColor = Color(0xFF2B62AD),
+                isDark = dark,
+            )
+            else -> MiuixThemeController(
+                colorSchemeMode = if (dark) ColorSchemeMode.Dark else ColorSchemeMode.Light,
+                lightColors = defaultLight,
+                darkColors = defaultDark,
+                isDark = dark,
+            )
+        }
     }
-    MiuixTheme(colors = colors, content = content)
+    MiuixTheme(controller = controller, content = content)
 }
 
 @Composable
 fun rememberMiuixMaterialColorScheme(dark: Boolean): ColorScheme {
     val c = MiuixTheme.colorScheme
-    return remember(dark) {
+    return remember(c, dark) {
         val base = if (dark) materialDarkColorScheme() else materialLightColorScheme()
         base.copy(
             primary = c.primary,

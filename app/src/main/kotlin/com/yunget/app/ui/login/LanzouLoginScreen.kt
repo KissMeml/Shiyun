@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.login
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +47,6 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +82,7 @@ fun LanzouLoginScreen(
     addNew: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
-    val allAccounts by viewModel.allAccounts.collectAsState()
+    val allAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
     var existingCount by remember { mutableStateOf(allAccounts.size) }
     LaunchedEffect(allAccounts.size) {
         if (existingCount == 0 && allAccounts.isNotEmpty()) existingCount = allAccounts.size

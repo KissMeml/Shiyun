@@ -45,6 +45,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** 迅雷云盘浏览 UI 状态 */
@@ -671,14 +673,17 @@ class XunleiCloudViewModel(
     // ---------- 内部 ----------
 
     /** 下拉刷新 */
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is XunleiCloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             val c = creds()
             if (c == null) {
                 refreshing = false
@@ -687,10 +692,12 @@ class XunleiCloudViewModel(
             try {
                 val files = api.getFiles(current.dirFid, c.first, c.second, c.third) ?: emptyList()
                 _uiState.value = XunleiCloudUiState.Loaded(files, current.pathNames, current.dirFid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -706,7 +713,9 @@ class XunleiCloudViewModel(
 
     private fun load(dirFid: String, pathNames: List<String>) {
         _uiState.value = XunleiCloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             val c = creds()
             if (c == null) {
                 _uiState.value = XunleiCloudUiState.Error("请先登录迅雷网盘")
@@ -715,6 +724,8 @@ class XunleiCloudViewModel(
             try {
                 val files = api.getFiles(dirFid, c.first, c.second, c.third) ?: emptyList()
                 _uiState.value = XunleiCloudUiState.Loaded(files, pathNames, dirFid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = XunleiCloudUiState.Error(e.message ?: "加载失败")
             }

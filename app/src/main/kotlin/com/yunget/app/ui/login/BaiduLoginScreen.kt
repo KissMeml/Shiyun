@@ -1,5 +1,7 @@
 package com.yunget.app.ui.login
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import android.graphics.Bitmap
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -60,7 +62,6 @@ import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.TopAppBar
-import androidx.compose.runtime.collectAsState
 
 /**
  * 百度网盘登录页：
@@ -79,7 +80,7 @@ fun BaiduLoginScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(addNew) { viewModel.changeLoginMode(addNew) }
-    val allAccounts by viewModel.allAccounts.collectAsState()
+    val allAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
     var existingCount by remember { mutableStateOf(allAccounts.size) }
     LaunchedEffect(Unit) {
         if (existingCount == 0) existingCount = allAccounts.size

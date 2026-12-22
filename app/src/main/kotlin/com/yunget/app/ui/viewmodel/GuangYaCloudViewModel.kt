@@ -55,6 +55,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** 光鸭云盘浏览 UI 状态（根目录 dirId = ""）。 */
@@ -707,21 +709,26 @@ class GuangYaCloudViewModel(
 
     // ---------- 内部 ----------
 
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is GuangYaCloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             try {
                 val files = api.listCloudFiles(token(), current.dirId)
                 _uiState.value = GuangYaCloudUiState.Loaded(files, current.pathNames, current.dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -737,10 +744,14 @@ class GuangYaCloudViewModel(
 
     private fun load(dirId: String, pathNames: List<String>) {
         _uiState.value = GuangYaCloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             try {
                 val files = api.listCloudFiles(token(), dirId)
                 _uiState.value = GuangYaCloudUiState.Loaded(files, pathNames, dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = GuangYaCloudUiState.Error(e.message ?: "加载失败")
             }

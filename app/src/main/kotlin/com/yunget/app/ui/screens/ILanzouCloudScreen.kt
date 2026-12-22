@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 
 
 import androidx.compose.ui.platform.LocalContext
@@ -67,7 +69,6 @@ import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -117,7 +118,7 @@ fun ILanzouCloudScreen(
     onDownloadStarted: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     BackHandler {
         if (viewModel.multiSelectMode) {
             viewModel.exitMultiSelect()
@@ -412,7 +413,7 @@ fun ILanzouCloudScreen(
                                 }
                             }
 
-                            itemsIndexed(displayFiles, key = { idx, f -> "${idx}_${f.fid}" }) { index, file ->
+                            itemsIndexed(displayFiles, key = { _, f -> f.fid }) { index, file ->
                                 ShareFileRow(
                                     file = file,
                                     shape = listGroupShape(index, displayFiles.size),
@@ -658,7 +659,7 @@ private fun ILanzouMoveStep(
     onBack: () -> Unit,
     onDone: () -> Unit
 ) {
-    val moveState by viewModel.moveUiState.collectAsState()
+    val moveState by viewModel.moveUiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.openMoveRoot() }
     Column(
         modifier = Modifier
@@ -712,7 +713,7 @@ private fun ILanzouMoveStep(
                             modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
                             verticalArrangement = Arrangement.spacedBy(ListGroupGap)
                         ) {
-                            itemsIndexed(dirs, key = { idx, d -> "${idx}_${d.fid}" }) { index, dir ->
+                            itemsIndexed(dirs, key = { _, d -> d.fid }) { index, dir ->
                                 ShareFileRow(
                                     file = dir,
                                     onClick = { viewModel.openMoveFolder(dir) },

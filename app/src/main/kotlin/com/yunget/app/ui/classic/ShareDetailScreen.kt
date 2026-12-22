@@ -315,7 +315,7 @@ fun ShareDetailScreen(
                 }
             }
 
-            itemsIndexed(displayFiles, key = { idx, file -> "${idx}_${file.fid}" }) { _, file ->
+            itemsIndexed(displayFiles, key = { _, file -> file.fid }) { _, file ->
                 ShareFileRow(
                     file = file,
                     modifier = Modifier.animateItem(),

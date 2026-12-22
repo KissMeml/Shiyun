@@ -65,8 +65,13 @@ import com.yunget.app.data.plugin.sharedPluginRuntime
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.theme.effectsDefault
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.IconButton
@@ -119,10 +124,12 @@ fun PluginEditorScreen(
     LaunchedEffect(initialPluginId) {
         val id = initialPluginId ?: return@LaunchedEffect
         runCatching {
-            repo.getInstalled(id)?.let { p ->
-                val f = java.io.File(p.entity.scriptPath)
-                if (f.isFile) text = f.readText()
-            }
+            withContext(Dispatchers.IO) {
+                repo.getInstalled(id)?.let { p ->
+                    val f = java.io.File(p.entity.scriptPath)
+                    if (f.isFile) f.readText() else null
+                }
+            }?.let { text = it }
         }
         loaded = true
     }
@@ -133,10 +140,20 @@ fun PluginEditorScreen(
     /** 跑一次校验。**校验结果与当时的文本一起记住**，供上面的过期判断使用。 */
     suspend fun runValidate(snapshot: String) {
         validating = true
-        val r = runCatching { runtime.validate(snapshot) }.getOrNull()
-        report = r
-        validatedText = snapshot
-        validating = false
+        try {
+            val r = try {
+                runtime.validate(snapshot)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                null
+            }
+            currentCoroutineContext().ensureActive()
+            report = r
+            validatedText = snapshot
+        } finally {
+            validating = false
+        }
     }
 
     // 自动校验：停止输入 800ms 后才跑（每次校验都要新建一个 JS 运行时，不能按键就跑）
@@ -277,6 +294,7 @@ fun PluginEditorScreen(
                     val snapshot = text
                     busy = true
                     scope.launch {
+                        try {
                         val fileName = (meta.id?.let { "$it.js" } ?: "pasted.js")
                         val result = repo.installFromText(snapshot, fileName)
                         result.fold(
@@ -295,7 +313,9 @@ fun PluginEditorScreen(
                             },
                             onFailure = { SnackbarController.show("保存失败：${it.message.orEmpty()}") }
                         )
-                        busy = false
+                        } finally {
+                            busy = false
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

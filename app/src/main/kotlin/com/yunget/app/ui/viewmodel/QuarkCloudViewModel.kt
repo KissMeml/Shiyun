@@ -43,6 +43,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** 夸克云盘浏览 UI 状态 */
@@ -765,14 +767,17 @@ class QuarkCloudViewModel(
     // ---------- 内部 ----------
 
     /** 下拉刷新当前目录（不切 Loading 遮罩，完成后更新列表） */
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is QuarkCloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             val cookie = cookieProvider()
             if (cookie.isNullOrBlank()) {
                 refreshing = false
@@ -781,10 +786,12 @@ class QuarkCloudViewModel(
             try {
                 val files = api.listCloudFiles(current.dirFid, cookie) ?: emptyList()
                 _uiState.value = QuarkCloudUiState.Loaded(files, current.pathNames, current.dirFid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -800,7 +807,9 @@ class QuarkCloudViewModel(
 
     private fun load(dirFid: String, pathNames: List<String>) {
         _uiState.value = QuarkCloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             val cookie = cookieProvider()
             if (cookie.isNullOrBlank()) {
                 _uiState.value = QuarkCloudUiState.Error("请先登录夸克网盘")
@@ -809,6 +818,8 @@ class QuarkCloudViewModel(
             try {
                 val files = api.listCloudFiles(dirFid, cookie) ?: emptyList()
                 _uiState.value = QuarkCloudUiState.Loaded(files, pathNames, dirFid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = QuarkCloudUiState.Error(e.message ?: "加载失败")
             }

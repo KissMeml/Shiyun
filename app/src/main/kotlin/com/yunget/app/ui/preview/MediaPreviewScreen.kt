@@ -229,7 +229,8 @@ private fun MediaPager(
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
-            userScrollEnabled = media.size > 1
+            userScrollEnabled = media.size > 1,
+            overscrollEffect = null,
         ) { page ->
             val item = media[page]
             when (item.kind) {

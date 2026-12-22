@@ -45,6 +45,8 @@ import com.yunget.app.ui.preview.CloudPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** 百度网盘云盘浏览 UI 状态 */
@@ -669,21 +671,26 @@ class BaiduCloudViewModel(
     // ---------- 内部 ----------
 
     /** 下拉刷新 */
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is BaiduCloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             try {
                 val files = api.listCloudFiles(current.dirPath, cookie())
                 _uiState.value = BaiduCloudUiState.Loaded(files, current.pathNames, current.dirPath)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -699,10 +706,14 @@ class BaiduCloudViewModel(
 
     private fun load(dirPath: String, pathNames: List<String>) {
         _uiState.value = BaiduCloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             try {
                 val files = api.listCloudFiles(dirPath, cookie())
                 _uiState.value = BaiduCloudUiState.Loaded(files, pathNames, dirPath)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = BaiduCloudUiState.Error(e.message ?: "加载失败")
             }

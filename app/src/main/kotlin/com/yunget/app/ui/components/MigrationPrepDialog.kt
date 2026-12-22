@@ -98,7 +98,7 @@ fun MigrationPrepScreen(
     val scope = rememberCoroutineScope()
     val settingsRepo = remember { SettingsRepository(context) }
     val db = remember { AppDatabase.get(context) }
-    val currentVersion = remember { UpdateChecker.currentVersion(context) }
+    val currentVersion = remember(context) { UpdateChecker.currentVersion(context) }
 
     var report by remember { mutableStateOf<MigrationPrepManager.SelfCheckReport?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -115,11 +115,14 @@ fun MigrationPrepScreen(
     fun refreshSelfCheck() {
         scope.launch {
             busy = true
-            report = withContext(Dispatchers.IO) {
-                val tasks = db.downloadTaskDao().getAllSafe()
-                MigrationPrepManager.runUpgradeSelfCheck(context, currentVersion, tasks, settingsRepo)
+            try {
+                report = withContext(Dispatchers.IO) {
+                    val tasks = db.downloadTaskDao().getAllSafe()
+                    MigrationPrepManager.runUpgradeSelfCheck(context, currentVersion, tasks, settingsRepo)
+                }
+            } finally {
+                busy = false
             }
-            busy = false
         }
     }
 

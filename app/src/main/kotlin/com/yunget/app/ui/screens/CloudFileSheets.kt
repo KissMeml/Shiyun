@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -86,7 +88,6 @@ import com.yunget.app.ui.miuix.ToggleButton
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -540,7 +541,7 @@ internal fun QuarkMoveStep(
     onDone: () -> Unit
 ) {
     // 进入「移动到」步骤即加载根目录（与其余五个平台的移动步骤一致，调用方不必先触发）
-    val moveState by viewModel.moveUiState.collectAsState()
+    val moveState by viewModel.moveUiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.openMoveRoot() }
     Column(
         modifier = Modifier
@@ -606,7 +607,7 @@ internal fun QuarkMoveStep(
                         // 目录列表同样拼成一组
                         verticalArrangement = Arrangement.spacedBy(ListGroupGap)
                     ) {
-                        itemsIndexed(dirs, key = { idx, d -> "${idx}_${d.fid}" }) { index, dir ->
+                        itemsIndexed(dirs, key = { _, d -> d.fid }) { index, dir ->
                             ShareFileRow(
                                 file = dir,
                                 onClick = { viewModel.openMoveFolder(dir) },
@@ -668,8 +669,8 @@ private fun ShareStep(
     var passcode by remember { mutableStateOf("") }
     // 默认选中第一档：各平台的第一档都是「永久有效」，但 115 的档位码是 101..105（不是中性码），
     // 所以不能写死 ShareExpire.FOREVER，否则 115 弹窗打开时五个档位一个都没选中（2026-10 的 bug）。
-    // 用 remember（不带 key）：列表实例每次组合都可能重建，带 key 会把用户已选的档位重置回第一档。
-    var expiredType by remember { mutableStateOf(expireOptions.firstOrNull()?.second ?: ShareExpire.FOREVER) }
+    // List 的 equals 按内容比较：同一平台重建列表实例不会重置，切换平台/档位集合才会重置。
+    var expiredType by remember(expireOptions) { mutableStateOf(expireOptions.firstOrNull()?.second ?: ShareExpire.FOREVER) }
 
     Column(
         modifier = Modifier
@@ -839,7 +840,7 @@ private fun RenameStep(
     onDone: () -> Unit,
     onRename: (String) -> Unit
 ) {
-    var name by remember { mutableStateOf(file.fname) }
+    var name by remember(file.fid) { mutableStateOf(file.fname) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1164,7 +1165,7 @@ internal fun BatchActionSheet(
     initialStep: BatchStep = BatchStep.MENU,
     moveStep: @Composable (onBack: () -> Unit, onDone: () -> Unit) -> Unit
 ) {
-    var step by remember { mutableStateOf(initialStep) }
+    var step by remember(initialStep) { mutableStateOf(initialStep) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 

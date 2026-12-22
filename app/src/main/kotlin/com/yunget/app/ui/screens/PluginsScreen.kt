@@ -84,7 +84,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.yunget.app.data.db.PluginInstalledEntity
 import com.yunget.app.data.plugin.InstalledPlugin
 import com.yunget.app.data.plugin.JsEngineProbe
@@ -229,11 +232,14 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 
-    // 运行状态轮询（见类注释）
+    // 运行状态轮询（见类注释）：仅在前台可见时运行，退后台停掉，避免后台空转与主线程调用
+    val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(Unit) {
-        while (true) {
-            refreshLive()
-            delay(1500)
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                refreshLive()
+                delay(1500)
+            }
         }
     }
 

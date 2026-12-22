@@ -18,6 +18,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -71,7 +73,6 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,8 +120,8 @@ fun BookmarkScreen(
     onResolve: (link: String, pwd: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bookmarks by viewModel.bookmarks.collectAsState()
-    val categories by viewModel.categories.collectAsState()
+    val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // 独立全屏覆盖页：自带 Snackbar 宿主（覆盖层会遮挡主页 Scaffold 的 SnackbarHost）
@@ -566,7 +567,7 @@ private fun EditCategoryDialog(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedCategory by remember { mutableStateOf(currentCategory) }
+    var selectedCategory by remember(currentCategory) { mutableStateOf(currentCategory) }
     var customCategory by remember { mutableStateOf("") }
     val isCustom = selectedCategory == CUSTOM_CATEGORY
     val scrollState = rememberScrollState()

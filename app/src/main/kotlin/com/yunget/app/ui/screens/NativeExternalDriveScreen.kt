@@ -84,7 +84,9 @@ import com.yunget.app.ui.SnackbarController
 import com.yunget.app.ui.components.LazyColumnFastScrollbar
 import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.login.externalDrives
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 private val feijipanHeaders = mapOf(
@@ -119,8 +121,8 @@ fun NativeExternalDriveScreen(
     val feijipanApi = remember(platform) { if (platform == "feijipan") FeijipanApi() else null }
     val supportsMultiAccount = true
 
-    var accounts by remember(platform) { mutableStateOf(store.loadAll(platform)) }
-    var stored by remember(platform) { mutableStateOf(accounts.firstOrNull { it.isPrimary } ?: accounts.firstOrNull()) }
+    var accounts by remember(platform) { mutableStateOf<List<StoredExternalAccount>>(emptyList()) }
+    var stored by remember(platform) { mutableStateOf<StoredExternalAccount?>(null) }
     var showAccountSheet by remember(platform) { mutableStateOf(false) }
     var editingRemarkTarget by remember(platform) { mutableStateOf<StoredExternalAccount?>(null) }
     var editingRemarkInput by remember(platform) { mutableStateOf("") }
@@ -182,26 +184,32 @@ fun NativeExternalDriveScreen(
     }
 
     LaunchedEffect(platform, currentFolderId, reloadSeq) {
-        reloadAccountsFromStore()
+        loading = true
+        errorMsg = null
+        val loadedAccounts = withContext(Dispatchers.IO) { store.loadAll(platform) }
+        accounts = loadedAccounts
+        stored = loadedAccounts.firstOrNull { it.isPrimary } ?: loadedAccounts.firstOrNull()
         val account = stored
         if (account == null || account.payload.isBlank()) {
             errorMsg = "尚未登录$driveTitle，请先登录后浏览个人文件"
             loading = false
             return@LaunchedEffect
         }
-        loading = true
-        errorMsg = null
         selected.clear()
         multiSelect = false
         runCatching {
             if (platform == "feijipan" && feijipanApi != null) {
                 val obj = JSONObject(account.payload)
-                feijipanApi.personalFiles(obj.optString("token"), obj.optString("uuid"), currentFolderId)
+                withContext(Dispatchers.IO) {
+                    feijipanApi.personalFiles(obj.optString("token"), obj.optString("uuid"), currentFolderId)
+                }
             } else if (nativeClient != null) {
-                val res = nativeClient.listFiles(account.payload, currentFolderId)
+                val res = withContext(Dispatchers.IO) { nativeClient.listFiles(account.payload, currentFolderId) }
                 res.updatedPayloadJson?.let { updated ->
-                    store.save(platform, account.nickname, updated)
-                    stored = store.load(platform)
+                    stored = withContext(Dispatchers.IO) {
+                        store.save(platform, account.nickname, updated)
+                        store.load(platform)
+                    }
                 }
                 res.files
             } else {
@@ -553,7 +561,7 @@ fun NativeExternalDriveScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(bottom = 84.dp),
                         ) {
-                            itemsIndexed(displayFiles, key = { idx, f -> "${idx}_${f.fid}" }) { _, file ->
+                            itemsIndexed(displayFiles, key = { _, f -> f.fid }) { _, file ->
                                 val isChecked = selected.containsKey(file.fid)
                                 Row(
                                     modifier = Modifier

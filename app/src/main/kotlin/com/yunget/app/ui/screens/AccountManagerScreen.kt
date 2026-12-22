@@ -128,7 +128,7 @@ fun AccountManagerScreen(
                     )
                 }
             } else {
-                items(count = loggedIn.size) { index ->
+                items(count = loggedIn.size, key = { loggedIn[it].platformId }) { index ->
                     val p = loggedIn[index]
                     PlatformCard(
                         platform = p,
@@ -151,7 +151,7 @@ fun AccountManagerScreen(
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
-                items(count = notLoggedIn.size) { index ->
+                items(count = notLoggedIn.size, key = { notLoggedIn[it].platformId }) { index ->
                     val p = notLoggedIn[index]
                     EmptyPlatformRow(
                         platform = p,

@@ -213,6 +213,7 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
+                    overscrollEffect = null,
                 ) { index ->
                     Box(
                         modifier = Modifier

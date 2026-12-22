@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.login
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import android.graphics.Bitmap
 import android.util.Log
 import android.webkit.CookieManager
@@ -53,7 +55,6 @@ import com.yunget.app.ui.miuix.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,7 +95,7 @@ fun Pan115LoginScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(addNew) { viewModel.changeLoginMode(addNew) }
-    val allAccounts by viewModel.allAccounts.collectAsState()
+    val allAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
     var existingCount by remember { mutableStateOf(allAccounts.size) }
     LaunchedEffect(Unit) {
         if (existingCount == 0) existingCount = allAccounts.size

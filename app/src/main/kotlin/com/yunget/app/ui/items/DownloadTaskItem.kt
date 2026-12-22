@@ -1,5 +1,7 @@
 package com.yunget.app.ui.items
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
@@ -54,7 +56,6 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -225,7 +226,7 @@ private fun CompletedFileRow(
         tasksById.map { index -> index[item.id]?.let { it.totalSize.takeIf { n -> n > 0 } ?: it.downloadedSize } }
             .distinctUntilChanged()
     }
-    val size by sizeFlow.collectAsState(initial = tasksById.value[item.id]?.let {
+    val size by sizeFlow.collectAsStateWithLifecycle(initialValue = tasksById.value[item.id]?.let {
         it.totalSize.takeIf { n -> n > 0 } ?: it.downloadedSize
     })
     val ext = name.substringAfterLast('.', "").takeIf { it.length in 1..8 && it.all(Char::isLetterOrDigit) }
@@ -475,8 +476,8 @@ private fun DownloadTaskProgress(
     val progressFlow = remember(tasksById, id) {
         tasksById.map { index -> index[id]?.progressSnapshot() }.distinctUntilChanged()
     }
-    val snapshot by progressFlow.collectAsState(
-        initial = tasksById.value[id]?.progressSnapshot(),
+    val snapshot by progressFlow.collectAsStateWithLifecycle(
+        initialValue = tasksById.value[id]?.progressSnapshot(),
     )
     val progress = snapshot ?: return
     val completed = status == DownloadTaskEntity.STATUS_COMPLETED
@@ -575,7 +576,7 @@ internal fun DownloadLiveStatistics(
     val statsFlow = remember(stats, id) {
         stats.map { it[id] }.distinctUntilChanged()
     }
-    val current by statsFlow.collectAsState(initial = stats.value[id])
+    val current by statsFlow.collectAsStateWithLifecycle(initialValue = stats.value[id])
     val value = current
     val stage = value?.stageLabel?.takeIf { it.isNotBlank() } ?: pipelineStage
     if (stage == "SAVING") {

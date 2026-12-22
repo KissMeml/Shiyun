@@ -19,10 +19,11 @@
 
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.SnackbarController
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -187,6 +188,6 @@ private fun copyUrl(context: Context) {
     runCatching {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(TextCipher.dUrl, TextCipher.dUrl))
-        Toast.makeText(context, TextCipher.dCopied, Toast.LENGTH_SHORT).show()
+        SnackbarController.show(TextCipher.dCopied)
     }
 }

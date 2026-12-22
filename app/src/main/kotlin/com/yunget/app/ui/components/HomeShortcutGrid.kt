@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.components
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -42,7 +44,6 @@ import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -210,7 +211,7 @@ fun HomeShortcutGrid(
     onManage: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val pinned by viewModel.homePinned.collectAsState()
+    val pinned by viewModel.homePinned.collectAsStateWithLifecycle()
     HomeShortcutGrid(
         bookmarks = pinned,
         onOpen = onOpen,

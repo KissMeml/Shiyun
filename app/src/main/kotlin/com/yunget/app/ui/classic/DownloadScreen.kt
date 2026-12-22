@@ -1,5 +1,7 @@
 package com.yunget.app.ui.classic
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import com.yunget.app.ui.i18n.tr
 
 import com.yunget.app.ui.screens.*
@@ -71,7 +73,6 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -128,9 +129,9 @@ fun DownloadScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val tasks by viewModel.tasks.collectAsState()
-    val stats by viewModel.stats.collectAsState()
-    val speedSeries by viewModel.speedSeries.collectAsState()
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val stats by viewModel.stats.collectAsStateWithLifecycle()
+    val speedSeries by viewModel.speedSeries.collectAsStateWithLifecycle()
     val (rootTasks, folderGroups) = remember(tasks) {
         val (folders, roots) = tasks.partition { it.fileName.contains('/') }
         roots to folders.groupBy { it.fileName.substringBefore('/') }

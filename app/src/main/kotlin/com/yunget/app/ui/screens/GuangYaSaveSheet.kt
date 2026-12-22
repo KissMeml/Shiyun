@@ -19,6 +19,8 @@
 
 package com.yunget.app.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,7 +49,6 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,7 @@ internal fun GuangYaSaveContent(
     cloudViewModel: GuangYaCloudViewModel,
     onBack: () -> Unit
 ) {
-    val cloudState by cloudViewModel.uiState.collectAsState()
+    val cloudState by cloudViewModel.uiState.collectAsStateWithLifecycle()
     val saving = resolveViewModel.isSaving
     val message = resolveViewModel.saveMessage
 
@@ -169,7 +170,7 @@ internal fun GuangYaSaveContent(
                                 modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp),
                                 verticalArrangement = Arrangement.spacedBy(ListGroupGap)
                             ) {
-                                itemsIndexed(dirs, key = { idx, d -> "${idx}_${d.fid}" }) { index, dir ->
+                                itemsIndexed(dirs, key = { _, d -> d.fid }) { index, dir ->
                                     ShareFileRow(
                                         file = dir,
                                         shape = listGroupShape(index, dirs.size),

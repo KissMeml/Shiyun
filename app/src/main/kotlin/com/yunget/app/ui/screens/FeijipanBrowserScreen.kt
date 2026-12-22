@@ -45,7 +45,9 @@ import com.yunget.app.data.download.DownloadSubmissionContext
 import com.yunget.app.data.network.FeijipanApi
 import com.yunget.app.data.network.model.ShareFile
 import com.yunget.app.ui.SnackbarController
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 private val ddlDownloadHeaders = mapOf(
@@ -65,10 +67,15 @@ fun FeijipanBrowserScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val api = remember { FeijipanApi() }
-    val payload = remember {
-        runCatching {
-            JSONObject(ExternalAccountStore(context).load("feijipan")?.payload.orEmpty())
-        }.getOrNull()
+    var accountLoaded by remember { mutableStateOf(false) }
+    var payload by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(Unit) {
+        payload = withContext(Dispatchers.IO) {
+            runCatching {
+                JSONObject(ExternalAccountStore(context).load("feijipan")?.payload.orEmpty())
+            }.getOrNull()
+        }
+        accountLoaded = true
     }
     val token = payload?.optString("token").orEmpty()
     val uuid = payload?.optString("uuid").orEmpty()
@@ -83,7 +90,9 @@ fun FeijipanBrowserScreen(
     var reload by remember { mutableStateOf(0) }
     var downloading by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(token, uuid, currentFolder, reload) {
+    LaunchedEffect(accountLoaded, token, uuid, currentFolder, reload) {
+        if (!accountLoaded) return@LaunchedEffect
+        if (title == "小飞机网盘") title = nickname
         if (token.isBlank() || uuid.isBlank()) {
             SnackbarController.show("请先登录小飞机网盘")
             onBack()
@@ -91,7 +100,7 @@ fun FeijipanBrowserScreen(
         }
         loading = true
         errorMsg = null
-        runCatching { api.personalFiles(token, uuid, currentFolder) }
+        runCatching { withContext(Dispatchers.IO) { api.personalFiles(token, uuid, currentFolder) } }
             .onSuccess { files = it }
             .onFailure {
                 val msg = it.message ?: "读取小飞机文件失败"
@@ -161,7 +170,7 @@ fun FeijipanBrowserScreen(
             } else if (files.isEmpty()) {
                 item { Text("这个目录是空的", modifier = Modifier.padding(20.dp)) }
             } else {
-                itemsIndexed(files, key = { idx, f -> "${idx}_${f.fid}" }) { _, file ->
+                itemsIndexed(files, key = { _, f -> f.fid }) { _, file ->
                     Row(
                         modifier = Modifier.fillMaxWidth()
                             .clickable(enabled = downloading == null) {

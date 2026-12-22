@@ -1247,7 +1247,7 @@ private fun DeveloperAnalyticsTab(
                 Text("当前周期无崩溃或主线程卡顿记录。", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         } else {
-            items(r.stabilityErrors.take(15)) { e ->
+            items(r.stabilityErrors.take(15), key = { "${it.event}|${it.source}|${it.engine}|${it.httpStatus}|${it.stage}" }) { e ->
                 DeveloperErrorPoolCard(e = e, isRiskPool = false)
             }
         }
@@ -1265,7 +1265,7 @@ private fun DeveloperAnalyticsTab(
                 Text("当前筛选范围内暂无引擎或传输故障。", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         } else {
-            items(r.engineNetworkErrors.take(25)) { e ->
+            items(r.engineNetworkErrors.take(25), key = { "${it.event}|${it.source}|${it.engine}|${it.httpStatus}|${it.stage}" }) { e ->
                 DeveloperErrorPoolCard(e = e, isRiskPool = false)
             }
         }
@@ -1280,7 +1280,7 @@ private fun DeveloperAnalyticsTab(
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
-            items(r.driveRiskErrors.take(20)) { e ->
+            items(r.driveRiskErrors.take(20), key = { "${it.event}|${it.source}|${it.engine}|${it.httpStatus}|${it.stage}" }) { e ->
                 DeveloperErrorPoolCard(e = e, isRiskPool = true)
             }
         }

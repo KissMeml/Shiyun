@@ -1,5 +1,7 @@
 package com.yunget.app.ui.classic
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import com.yunget.app.ui.i18n.tr
 
 import com.yunget.app.ui.login.externalDrives
@@ -47,7 +49,6 @@ import com.yunget.app.ui.miuix.Switch
 import com.yunget.app.data.prefs.SettingsRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -364,14 +365,14 @@ fun DriveScreen(
         driveQuotaViewModel.loadAll(includeBaidu = false)
     }
     // 下拉刷新状态：绑定空间配额加载中状态
-    val isRefreshing by driveQuotaViewModel.loading.collectAsState()
+    val isRefreshing by driveQuotaViewModel.loading.collectAsStateWithLifecycle()
     // 各平台配额：在 LazyColumn 外读出来（列表内容 lambda 不是 composable，不能在里面 collectAsState）
-    val quarkQuota by driveQuotaViewModel.quarkQuota.collectAsState()
-    val ucQuota by driveQuotaViewModel.ucQuota.collectAsState()
-    val xunleiQuota by driveQuotaViewModel.xunleiQuota.collectAsState()
-    val baiduQuota by driveQuotaViewModel.baiduQuota.collectAsState()
-    val c139Quota by driveQuotaViewModel.c139Quota.collectAsState()
-    val pan123Quota by driveQuotaViewModel.pan123Quota.collectAsState()
+    val quarkQuota by driveQuotaViewModel.quarkQuota.collectAsStateWithLifecycle()
+    val ucQuota by driveQuotaViewModel.ucQuota.collectAsStateWithLifecycle()
+    val xunleiQuota by driveQuotaViewModel.xunleiQuota.collectAsStateWithLifecycle()
+    val baiduQuota by driveQuotaViewModel.baiduQuota.collectAsStateWithLifecycle()
+    val c139Quota by driveQuotaViewModel.c139Quota.collectAsStateWithLifecycle()
+    val pan123Quota by driveQuotaViewModel.pan123Quota.collectAsStateWithLifecycle()
 
     // 账号列表 ↔ 夸克云盘 ↔ UC 云盘 ↔ 迅雷云盘 ↔ 百度云盘 ↔ 139 云盘 ↔ 123 云盘 ↔ 115 云盘 ↔ 光鸭云盘 ↔ 蓝奏云优享版 ↔ 蓝奏云：平滑过渡（淡入 + 轻微缩放，不僵硬）
     AnimatedContent(

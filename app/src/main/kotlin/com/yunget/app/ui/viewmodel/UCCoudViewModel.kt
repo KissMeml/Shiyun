@@ -46,6 +46,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** UC 云盘浏览 UI 状态 */
@@ -814,14 +816,17 @@ class UCCoudViewModel(
     // ---------- 内部 ----------
 
     /** 下拉刷新当前目录 */
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is UCCloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             val cookie = cookieProvider()
             if (cookie.isNullOrBlank()) {
                 refreshing = false
@@ -830,10 +835,12 @@ class UCCoudViewModel(
             try {
                 val files = api.listCloudFiles(current.dirFid, cookie) ?: emptyList()
                 _uiState.value = UCCloudUiState.Loaded(files, current.pathNames, current.dirFid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -849,7 +856,9 @@ class UCCoudViewModel(
 
     private fun load(dirFid: String, pathNames: List<String>) {
         _uiState.value = UCCloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             val cookie = cookieProvider()
             if (cookie.isNullOrBlank()) {
                 _uiState.value = UCCloudUiState.Error("请先登录 UC 网盘")
@@ -858,6 +867,8 @@ class UCCoudViewModel(
             try {
                 val files = api.listCloudFiles(dirFid, cookie) ?: emptyList()
                 _uiState.value = UCCloudUiState.Loaded(files, pathNames, dirFid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = UCCloudUiState.Error(e.message ?: "加载失败")
             }

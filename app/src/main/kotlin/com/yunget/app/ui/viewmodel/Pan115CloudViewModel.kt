@@ -54,6 +54,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** 115 网盘浏览 UI 状态 */
@@ -773,21 +775,26 @@ class Pan115CloudViewModel(
     // ---------- 内部 ----------
 
     /** 下拉刷新 */
+    private var listJob: Job? = null
+
     fun refresh() {
         val current = uiState.value
         if (current !is Pan115CloudUiState.Loaded) {
             loadRoot()
             return
         }
+        listJob?.cancel()
         refreshing = true
-        viewModelScope.launch {
+        listJob = viewModelScope.launch {
             try {
                 val files = listAll(current.dirId, cookie())
                 _uiState.value = Pan115CloudUiState.Loaded(files, current.pathNames, current.dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 cloudMessage = e.message ?: "刷新失败"
             } finally {
-                refreshing = false
+                if (listJob == coroutineContext[Job]) refreshing = false
             }
         }
     }
@@ -803,10 +810,14 @@ class Pan115CloudViewModel(
 
     private fun load(dirId: String, pathNames: List<String>) {
         _uiState.value = Pan115CloudUiState.Loading
-        viewModelScope.launch {
+        listJob?.cancel()
+        refreshing = false
+        listJob = viewModelScope.launch {
             try {
                 val files = listAll(dirId, cookie())
                 _uiState.value = Pan115CloudUiState.Loaded(files, pathNames, dirId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = Pan115CloudUiState.Error(e.message ?: "加载失败")
             }
