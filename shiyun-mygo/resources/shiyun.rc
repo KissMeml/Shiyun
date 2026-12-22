@@ -15,11 +15,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Shiyun"
       VALUE "FileDescription", "Shiyun"
-      VALUE "FileVersion", "1.0.28"
+      VALUE "FileVersion", "1.0.29"
       VALUE "InternalName", "Shiyun"
       VALUE "OriginalFilename", "Shiyun.exe"
       VALUE "ProductName", "Shiyun"
-      VALUE "ProductVersion", "1.0.28"
+      VALUE "ProductVersion", "1.0.29"
     END
   END
   BLOCK "VarFileInfo"

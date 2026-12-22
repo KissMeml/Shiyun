@@ -27,26 +27,18 @@ private enum MainTab: Int, CaseIterable, Hashable {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var selectedTab: MainTab = .resolve
-    @State private var visitedTabs: Set<MainTab> = [.resolve]
 
     var body: some View {
-        ZStack {
-            // 每个 Tab 自己带有轻量渐变背景，根节点只保留纯色，避免多层全屏渐变叠加。
-            Color(UIColor.systemGroupedBackground)
-                .ignoresSafeArea()
-            ForEach(MainTab.allCases, id: \.self) { tab in
-                if visitedTabs.contains(tab) {
-                    tabContent(tab)
-                        .opacity(selectedTab == tab ? 1 : 0)
-                        .allowsHitTesting(selectedTab == tab)
-                        .accessibilityHidden(selectedTab != tab)
-                }
+        Group {
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                ModernRootView()
+            } else {
+                LegacyRootView()
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            ShiyunTabBar(selection: $selectedTab)
+            #else
+            LegacyRootView()
+            #endif
         }
         .overlay(alignment: .bottom) {
             if let message = model.toastMessage {
@@ -70,6 +62,33 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.toastMessage)
+    }
+}
+
+/// iOS 26+ 现代 UI（原生 Liquid Glass）；旧系统走 LegacyRootView 的轻量原生 TabView + List。
+private struct ModernRootView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var selectedTab: MainTab = .resolve
+    @State private var visitedTabs: Set<MainTab> = [.resolve]
+
+    var body: some View {
+        ZStack {
+            // 每个 Tab 自己带有轻量渐变背景，根节点只保留纯色，避免多层全屏渐变叠加。
+            Color(UIColor.systemGroupedBackground)
+                .ignoresSafeArea()
+            ForEach(MainTab.allCases, id: \.self) { tab in
+                if visitedTabs.contains(tab) {
+                    tabContent(tab)
+                        .opacity(selectedTab == tab ? 1 : 0)
+                        .allowsHitTesting(selectedTab == tab)
+                        .accessibilityHidden(selectedTab != tab)
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ShiyunTabBar(selection: $selectedTab)
+        }
         .onChange(of: selectedTab) { tab in
             visitedTabs.insert(tab)
         }

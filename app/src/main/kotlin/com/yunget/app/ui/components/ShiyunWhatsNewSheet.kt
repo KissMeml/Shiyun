@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.28 正式版更新条目列表（Android 迅雷内嵌网页登录）。
+ * 构建 1.0.29 正式版更新条目列表（iOS 老系统轻量第一版 UI）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,18 +60,18 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Shield,
-        title = "Android 迅雷内嵌网页登录",
-        description = "迅雷登录页新增网页登录模式：内嵌 pan.xunlei.com，自动提取 localStorage 凭据、校验并保存；账号密码与短信登录保留。",
+        icon = Icons.Outlined.Palette,
+        title = "iOS 老系统改用轻量第一版 UI",
+        description = "iOS 26 以下回到原生 TabView + List/Form，去掉渐变与卡片阴影，旧设备滚动更顺滑；iOS 26+ 继续 Liquid Glass。",
     ),
     WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "iOS 双 UI 与迅雷网页登录",
-        description = "iOS 26+ 使用原生 Liquid Glass，旧系统经典 UI；iOS 迅雷同样支持内嵌网页登录。",
+        icon = Icons.Outlined.Shield,
+        title = "迅雷网页登录与缩放修复",
+        description = "Android/iOS 迅雷均支持内嵌网页登录；网页放开双指缩放并修补桌面布局，下载入队增加明确提示。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.28 正式版",
+        title = "三端 1.0.29 正式版",
         description = "三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(
