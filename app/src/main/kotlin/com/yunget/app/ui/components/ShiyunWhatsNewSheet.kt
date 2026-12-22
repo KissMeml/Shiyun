@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.9 正式版更新条目列表（iOS 下载速度优化）。
+ * 构建 1.2.10 正式版更新条目列表（iOS 下载页打开文件入口）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.9 正式版",
-        description = "iOS 下载分片并发提升到 16、解除每 host 6 连接限制并降低最小分片，HLS 并发提升到 8；保留 iOS 15 保存修复、删除按钮优化、旧失败自动重试与诊断日志导出。",
+        title = "三端 1.2.10 正式版",
+        description = "iOS 下载页主按钮改为「打开文件」，优先跳转系统文件 App，不支持时回退文件预览；保存到文件与分享保留在右上角菜单中。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

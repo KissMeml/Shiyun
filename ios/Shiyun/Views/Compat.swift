@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import QuickLook
 
 /// Presents `UIActivityViewController` from SwiftUI on iOS 15+ (replacement for `ShareLink`).
 struct ShareSheet: UIViewControllerRepresentable {
@@ -10,6 +11,51 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+/// 打开系统「文件」App；系统不支持共享文档 scheme 时回退为应用内 Quick Look 预览。
+enum FilesAppOpener {
+    static func open(fallback: @escaping () -> Void) {
+        guard let url = URL(string: "shareddocuments://") else {
+            fallback()
+            return
+        }
+        UIApplication.shared.open(url, options: [:]) { success in
+            if !success {
+                DispatchQueue.main.async(execute: fallback)
+            }
+        }
+    }
+}
+
+struct QuickLookSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(url: url)
+    }
+
+    func makeUIViewController(context: Context) -> QLPreviewController {
+        let controller = QLPreviewController()
+        controller.dataSource = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: QLPreviewController, context: Context) {}
+
+    final class Coordinator: NSObject, QLPreviewControllerDataSource {
+        let url: URL
+
+        init(url: URL) {
+            self.url = url
+        }
+
+        func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+
+        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
+            url as NSURL
+        }
+    }
 }
 
 /// Lets the user save a completed download into any folder in the Files app.

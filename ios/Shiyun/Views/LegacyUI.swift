@@ -415,6 +415,7 @@ private struct LegacyDownloadsList: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: LegacyShareItem?
     @State private var exportItem: LegacyExportItem?
+    @State private var previewItem: LegacyExportItem?
 
     var body: some View {
         NavigationView {
@@ -445,8 +446,8 @@ private struct LegacyDownloadsList: View {
                         }
                     } footer: {
                         Text(L10n.t(
-                            "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「保存到文件」另存或分享。",
-                            "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Save to Files to copy or share a completed file."
+                            "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「打开文件」前往「文件」App，或从右上角菜单另存/分享。",
+                            "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Open in Files, or use the top-right menu to save or share a completed file."
                         ))
                     }
                 }
@@ -462,6 +463,9 @@ private struct LegacyDownloadsList: View {
             SaveToFilesSheet(url: item.url) {
                 exportItem = nil
             }
+        }
+        .sheet(item: $previewItem) { item in
+            QuickLookSheet(url: item.url)
         }
     }
 
@@ -598,9 +602,11 @@ private struct LegacyDownloadsList: View {
             case .completed:
                 if let url = downloads.localURL(for: record) {
                     Button {
-                        exportItem = LegacyExportItem(url: url)
+                        FilesAppOpener.open {
+                            previewItem = LegacyExportItem(url: url)
+                        }
                     } label: {
-                        Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
+                        Label(L10n.t("打开文件", "Open in Files"), systemImage: "folder")
                     }
                     .buttonStyle(.bordered)
                 }

@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.2.9"
+  APP_VERSION: "1.2.10"
   TURBODL_VERSION: "0.7.0"
   MAVEN_LOCAL: ${{ github.workspace }}/.m2/repository
 
