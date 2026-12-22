@@ -161,7 +161,7 @@ private struct DownloadsContent: View {
                         .progressViewStyle(.linear)
                         .tint(ShiyunPalette.blue)
                 } else {
-                    progressBar(record.progress)
+                    progressBar(record.progress, active: record.state == .running)
                 }
                 HStack {
                     Text(record.totalBytes > 0
@@ -211,16 +211,13 @@ private struct DownloadsContent: View {
         }
     }
 
-    private func progressBar(_ progress: Double) -> some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color(UIColor.tertiarySystemFill))
-                Capsule()
-                    .fill(ShiyunPalette.primaryGradient)
-                    .frame(width: max(8, geo.size.width * CGFloat(min(1, max(0, progress)))))
-            }
-        }
-        .frame(height: 9)
+    private func progressBar(_ progress: Double, active: Bool) -> some View {
+        ShiyunWavyProgressBar(
+            progress: progress,
+            active: active,
+            tint: ShiyunPalette.blue,
+            height: 9
+        )
     }
 
     @ViewBuilder

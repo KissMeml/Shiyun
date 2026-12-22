@@ -1189,11 +1189,6 @@ func taskProgress(c *ui.Context, p Palette, row store.DownloadRecord, color ui.C
 			ui.Text(c, size+" / "+FormatBytes(row.TotalBytes)).FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1).MaxLines(1).TooltipTruncated()
 			ui.Textf(c, "%d%%", int(fraction*100)).FontSize(12).Bold().TextColor(p.OnSurface)
 		})
-		ui.Box(c).Height(5).FillWidth().Radius(3).Background(p.SurfaceContainerHighest).Draw(func(pt *ui.Painter, r ui.Rect) {
-			if fraction > 0 {
-				r.W *= float32(fraction)
-				pt.Fill(r, color, 3)
-			}
-		})
+		WavyProgressBar(c, p.SurfaceContainerHighest, color, fraction, row.State == turbodl.StateTransferring)
 	})
 }

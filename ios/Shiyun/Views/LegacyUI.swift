@@ -477,8 +477,12 @@ private struct LegacyDownloadsList: View {
 
             if record.state == .running || record.state == .paused || record.state == .queued {
                 if record.totalBytes > 0 {
-                    ProgressView(value: record.progress)
-                        .tint(.accentColor)
+                    ShiyunWavyProgressBar(
+                        progress: record.progress,
+                        active: record.state == .running,
+                        tint: ShiyunPalette.blue,
+                        height: 8
+                    )
                 } else if record.state == .running {
                     ProgressView()
                         .progressViewStyle(.linear)

@@ -586,6 +586,7 @@ func NewApp() *App {
 
 	go a.taskSaveLoop()
 	go a.pollLoop()
+	go a.downloadWaveAnimLoop()
 	if runtime.GOOS == "windows" && os.Getenv("YUNGET_DESKTOP_PREVIEWS") == "" {
 		go func() {
 			select {
@@ -770,6 +771,31 @@ func removeLocalFileWithRetry(path string) {
 			}
 		}
 	}(path)
+}
+
+// downloadWaveAnimLoop 在存在真正传输中的任务时以约 12fps 触发重绘，驱动进度条波浪动画。
+func (a *App) downloadWaveAnimLoop() {
+	ticker := time.NewTicker(80 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-a.stopCh:
+			return
+		case <-ticker.C:
+			a.mu.Lock()
+			active := false
+			for _, t := range a.tasks {
+				if t.State == turbodl.StateTransferring {
+					active = true
+					break
+				}
+			}
+			a.mu.Unlock()
+			if active {
+				a.invalidate()
+			}
+		}
+	}
 }
 
 func (a *App) pollLoop() {

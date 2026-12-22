@@ -506,7 +506,7 @@ func (a *App) renderMobileClassicDownloads(c *ui.Context, s M3Scheme, cfg store.
 							} else if t.State == turbodl.StateFailed {
 								barCol = s.Error
 							}
-							M3ProgressBar(c, s, ratio, barCol)
+							M3WavyProgressBar(c, s, ratio, barCol, t.State == turbodl.StateTransferring)
 						}
 						ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
 							if isDone {

@@ -285,7 +285,7 @@ func (a *App) renderMobileTaskCard(c *ui.Context, s M3Scheme, cfg store.Settings
 			} else if row.State == turbodl.StateFailed {
 				barColor = s.Error
 			}
-			M3ProgressBar(c, s, ratio, barColor)
+			M3WavyProgressBar(c, s, ratio, barColor, row.State == turbodl.StateTransferring)
 		}
 
 		// 3. 两行指标（第 1 行：大小 + 百分比；第 2 行：速率 + 剩余时间 + 8/16 连接）

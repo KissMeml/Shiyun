@@ -1,8 +1,12 @@
-# 拾云 Shiyun 1.2.2 正式版
+# 拾云 Shiyun 1.2.3 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
+
+- **iOS 下载进度条新增流动波浪动画**：Canvas + TimelineView 绘制，下载中波浪滚动，暂停/失败自动静止，低端机保持轻量；
+- **Windows 下载进度条新增流动波浪动画**：MyGo Painter 绘制波浪高亮，存在传输中任务时以约 12fps 触发重绘，其余状态保持静态；
+- 保留 1.2.2 迅雷修复（独立短信验证完整请求、网页登录提取加固、Android 退出清 WebView 会话、iOS 钥匙串保存兜底）与 1.2.1 Android 波浪进度条；
 
 - **修复迅雷短信验证码发送失败[13]**：
   - 根因：迅雷密码登录触发 `review_panel` 后不能复用其设备/creditkey 继续发短信；短信验证码应走独立流程；
@@ -22,10 +26,10 @@
 - **下载反馈**：iOS / Android 点击下载入队后明确提示「已添加到下载」，iOS 提供底部轻提示；
 - **同步 YunGet v2.8.16 核心更新**：混合多链接识别去重与提取码配对、移动云盘/115 域名修复、夸克临时转存清理、缓存与图片内存上限、Snackbar 队列防死锁、预测性返回更新、Windows 写盘防抖/脏检查/更新缓存清理；
 - **Android MiuiX 蓝白配色与稳定性**：恢复 MiuiX 默认蓝白配色、修复 Android 12 RuntimeShader 启动崩溃、全量生命周期感知状态收集与云盘请求取消保护；
-- 三端版本同步升级到 1.2.2（Android versionCode 36，iOS build 36）。
+- 三端版本同步升级到 1.2.3（Android versionCode 37，iOS build 37）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.2.2-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.2.2-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.2-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.2.2-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.2.3-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.2.3-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.3-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.2.3-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
