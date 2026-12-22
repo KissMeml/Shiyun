@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag to update
         required: false
-        default: v1.2.4
+        default: v1.2.5
 permissions:
   contents: write
   actions: read

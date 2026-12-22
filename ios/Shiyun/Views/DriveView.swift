@@ -1,6 +1,15 @@
 import SwiftUI
 
+/// 现代 UI 的网盘目录路由（iOS 16+ NavigationStack value 导航）。
+@available(iOS 16.0, *)
+struct DriveFolderRoute: Hashable {
+    let platform: String
+    let parentID: String
+    let title: String
+}
+
 /// 网盘 Tab：列出已登录网盘，点进去浏览个人网盘目录并下载文件。
+@available(iOS 16.0, *)
 struct DriveView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -17,9 +26,10 @@ struct DriveView: View {
     private var loggedOut: [Provider] {
         driveProviders.filter { model.cookie(for: $0.key).isEmpty }
     }
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationView {
+        NavigationStack(path: $path) {
             ZStack {
                 ShiyunBackground()
                 ScrollView {
@@ -59,8 +69,9 @@ struct DriveView: View {
                                 )
                                 VStack(spacing: 0) {
                                     ForEach(Array(loggedIn.enumerated()), id: \.offset) { index, provider in
-                                        NavigationLink(destination: DriveFolderView(
+                                        NavigationLink(value: DriveFolderRoute(
                                             platform: provider.key,
+                                            parentID: "",
                                             title: provider.displayName
                                         )) {
                                             providerRow(provider, logged: true)
@@ -103,8 +114,14 @@ struct DriveView: View {
                 }
             }
             .navigationBarHidden(true)
+            .navigationDestination(for: DriveFolderRoute.self) { route in
+                DriveFolderView(
+                    platform: route.platform,
+                    parentID: route.parentID,
+                    title: route.title
+                )
+            }
         }
-        .navigationViewStyle(.stack)
     }
 
     private var hero: some View {
@@ -173,6 +190,7 @@ struct DriveView: View {
 }
 
 /// 浏览某个网盘账号的个人目录；支持搜索、进入子文件夹与下载文件。
+@available(iOS 16.0, *)
 struct DriveFolderView: View {
     @EnvironmentObject private var model: AppModel
     let platform: String
@@ -296,7 +314,7 @@ struct DriveFolderView: View {
     @ViewBuilder
     private func row(for item: ResolvedItem) -> some View {
         if item.isFolder {
-            NavigationLink(destination: DriveFolderView(
+            NavigationLink(value: DriveFolderRoute(
                 platform: platform,
                 parentID: nextParentID(for: item),
                 title: item.safeName

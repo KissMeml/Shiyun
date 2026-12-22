@@ -66,6 +66,7 @@ struct RootView: View {
 }
 
 /// iOS 26+ 现代 UI（原生 Liquid Glass）；旧系统走 LegacyRootView 的轻量原生 TabView + List。
+@available(iOS 16.0, *)
 private struct ModernRootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase

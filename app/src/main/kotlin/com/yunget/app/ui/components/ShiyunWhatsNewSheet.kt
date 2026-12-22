@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.4 正式版更新条目列表（修复 iOS 迅雷文件下载）。
+ * 构建 1.2.5 正式版更新条目列表（修复 iOS 26 网盘子文件夹导航）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.4 正式版",
-        description = "修复 iOS 迅雷网盘点击下载无反应与静默失败；保留三端波浪进度条。",
+        title = "三端 1.2.5 正式版",
+        description = "修复 iOS 26 现代 UI 点击网盘子文件夹无反应；保留迅雷下载与波浪进度条修复。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
