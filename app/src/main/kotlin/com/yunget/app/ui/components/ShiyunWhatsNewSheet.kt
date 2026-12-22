@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.11 正式版更新条目列表（iOS 下载页打开文件夹入口）。
+ * 构建 1.2.12 正式版更新条目列表（iOS 下载断点续传与后台暂停恢复）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.11 正式版",
-        description = "iOS 下载页主按钮改为「打开文件夹」，点击打开系统文件 App 并定位到 Downloads 目录；保存到文件与分享保留在右上角菜单中。",
+        title = "三端 1.2.12 正式版",
+        description = "iOS 下载改为可断点续传的数据流写入，切后台自动暂停并保留分片，回前台自动继续；重试不再从头下载。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
