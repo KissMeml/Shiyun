@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.30 正式版更新条目列表（修复迅雷网页登录页与短信验证流程）。
+ * 构建 1.0.31 正式版更新条目列表（迅雷网页登录改用手机 UA）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -61,23 +61,13 @@ internal fun buildCurrentWhatsNewItems(
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
         icon = Icons.Outlined.Shield,
-        title = "修复迅雷网页登录页显示异常",
-        description = "Android/iOS 改用移动版 /login 登录入口与移动 UA，登录框不再被宣传轮播挤出屏幕，并支持双指缩放。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Build,
-        title = "修复迅雷短信验证失败[13]",
-        description = "密码登录触发的安全挑战复用同一 deviceId 与 review creditkey，发送验证码/短信登录不再提示身份信息已失效。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "保留老系统轻量 UI 与双 UI",
-        description = "iOS 26 以下继续使用原生轻量第一版 UI；iOS 26+ 继续 Liquid Glass。",
+        title = "迅雷网页登录改用手机 UA",
+        description = "Android 使用 Android 手机 Chrome UA，iOS 使用 iPhone Safari UA，打开 pan.xunlei.com 直接进入手机版页面。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.30 正式版",
-        description = "三端版本号同步升级，继续支持打开应用自动检测更新。",
+        title = "三端 1.0.31 正式版",
+        description = "保留迅雷短信验证修复、iOS 老系统轻量 UI 与 MiuiX 蓝白配色。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

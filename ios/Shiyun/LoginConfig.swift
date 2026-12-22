@@ -187,7 +187,7 @@ enum LoginConfig {
             )
         case "xunlei":
             return WebLoginSite(
-                loginURL: url("https://pan.xunlei.com/login"),
+                loginURL: url("https://pan.xunlei.com/"),
                 cookieHosts: ["pan.xunlei.com", "xunlei.com"],
                 keepCookieKeys: nil,
                 tokenScript: xunleiTokenScript,

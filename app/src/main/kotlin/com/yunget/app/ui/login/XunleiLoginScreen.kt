@@ -40,7 +40,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
 import com.yunget.app.data.network.XunleiLoginStep
 import com.yunget.app.data.network.XunleiWebCredential
-import com.yunget.app.data.network.applyDesktopClientHints
 import com.yunget.app.ui.components.ShiyunLoading
 import com.yunget.app.ui.viewmodel.XunleiAccountViewModel
 import com.yunget.app.ui.miuix.Button
@@ -153,8 +152,8 @@ fun XunleiLoginScreen(
         if (!webMode) null else WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            // 使用 WebView 默认移动端 UA + 移动版 /login：桌面版页面在手机宽度下只露出宣传轮播，
-            // 登录框被挤出可视区；移动版页面有清晰登录入口且 OAuth client_id 与网页 token 一致。
+            // 明确使用手机 UA：桌面 UA 会拿到电脑版宣传页，登录框会跑到屏幕右侧外面。
+            settings.userAgentString = XUNLEI_MOBILE_UA
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             settings.setSupportZoom(true)
@@ -174,7 +173,7 @@ fun XunleiLoginScreen(
                 }
             }
             webChromeClient = WebChromeClient()
-            loadUrl(XUNLEI_MOBILE_LOGIN_URL)
+            loadUrl(XunleiWebCredential.LOGIN_URL)
         }
     }
     DisposableEffect(webView) {
@@ -441,7 +440,7 @@ fun XunleiLoginScreen(
                     existingCount = existingCount,
                     onClearWebSession = if (webMode) {
                         {
-                            webView?.let { clearLoginWebViewSession(it, XUNLEI_MOBILE_LOGIN_URL) }
+                            webView?.let { clearLoginWebViewSession(it, XunleiWebCredential.LOGIN_URL) }
                             lastSubmittedWeb = ""
                         }
                     } else null,
@@ -467,7 +466,8 @@ private fun decodeXunleiWebCredentialResult(raw: String?): String {
     } else unquoted
 }
 
-private const val XUNLEI_MOBILE_LOGIN_URL = "https://pan.xunlei.com/login"
+private const val XUNLEI_MOBILE_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 private const val XUNLEI_ZOOM_FIX_JS = """
 (function(){try{
