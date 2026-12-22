@@ -1,7 +1,9 @@
+#if compiler(>=6.2)
+
 import SwiftUI
 
-/// 现代 UI 的网盘目录路由（iOS 16+ NavigationStack value 导航）。
-@available(iOS 16.0, *)
+/// 网盘目录路由（iOS 26 原生 NavigationStack value 导航）。
+@available(iOS 26.0, *)
 struct DriveFolderRoute: Hashable {
     let platform: String
     let parentID: String
@@ -9,7 +11,7 @@ struct DriveFolderRoute: Hashable {
 }
 
 /// 网盘 Tab：列出已登录网盘，点进去浏览个人网盘目录并下载文件。
-@available(iOS 16.0, *)
+@available(iOS 26.0, *)
 struct DriveView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -31,106 +33,73 @@ struct DriveView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ZStack {
-                ShiyunBackground()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        hero
+            List {
+                Section {
+                    LabeledContent(L10n.t("已登录网盘", "Signed in"), value: "\(loggedIn.count)")
+                    LabeledContent(L10n.t("支持浏览", "Browsable"), value: "\(Self.browsablePlatforms.count)")
+                }
 
-                        HStack(spacing: 12) {
-                            statTile(
-                                value: "\(loggedIn.count)",
-                                title: L10n.t("已登录网盘", "Signed in"),
-                                icon: "checkmark.seal.fill",
-                                colors: [ShiyunPalette.green, ShiyunPalette.mint]
-                            )
-                            statTile(
-                                value: "\(Self.browsablePlatforms.count)",
-                                title: L10n.t("支持浏览", "Browsable"),
-                                icon: "externaldrive.fill",
-                                colors: [ShiyunPalette.blue, ShiyunPalette.sky]
-                            )
-                        }
-
-                        if loggedIn.isEmpty {
-                            EmptyStateCard(
-                                icon: "externaldrive.badge.plus",
-                                title: L10n.t("还没有登录网盘", "No drive signed in yet"),
-                                message: L10n.t(
-                                    "在下方选择网盘登录，登录后即可在这里浏览文件并直接下载。",
-                                    "Sign in below to browse folders and download files directly here."
-                                )
-                            )
-                        } else {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ShiyunSectionHeader(
-                                    title: L10n.t("我的网盘", "My Drives"),
-                                    subtitle: L10n.t("点击进入根目录，支持逐级浏览、搜索与下载",
-                                                    "Tap to browse folders, search and download")
-                                )
-                                VStack(spacing: 0) {
-                                    ForEach(Array(loggedIn.enumerated()), id: \.offset) { index, provider in
-                                        HStack(spacing: 0) {
-                                            NavigationLink(value: DriveFolderRoute(
-                                                platform: provider.key,
-                                                parentID: "",
-                                                title: provider.displayName
-                                            )) {
-                                                providerRow(provider, logged: true, showChevron: false)
-                                            }
-                                            .buttonStyle(.plain)
-                                            Menu {
-                                                Button {
-                                                    managingProvider = provider
-                                                } label: {
-                                                    Label(L10n.t("账号管理 / 退出登录", "Account / Sign out"), systemImage: "person.crop.circle")
-                                                }
-                                            } label: {
-                                                Image(systemName: "ellipsis")
-                                                    .font(.system(size: 15, weight: .bold))
-                                                    .foregroundColor(.secondary)
-                                                    .frame(width: 44, height: 44)
-                                                    .contentShape(Rectangle())
-                                            }
-                                            .accessibilityLabel(L10n.t("账号管理", "Account"))
-                                        }
-                                        if index < loggedIn.count - 1 {
-                                            Divider().padding(.leading, 58)
-                                        }
-                                    }
-                                }
-                                .glassCard(padding: 8, radius: 24)
-                            }
-                        }
-
-                        if !loggedOut.isEmpty {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ShiyunSectionHeader(
-                                    title: L10n.t("登录其他网盘", "Sign in to More Drives"),
-                                    subtitle: L10n.t("支持网页登录、账号密码与手动粘贴 Cookie/Token",
-                                                    "Web login, password sign-in or paste Cookie/Token")
-                                )
-                                VStack(spacing: 0) {
-                                    ForEach(Array(loggedOut.enumerated()), id: \.offset) { index, provider in
-                                        NavigationLink(destination: AccountEditor(provider: provider)) {
-                                            providerRow(provider, logged: false)
-                                        }
-                                        .buttonStyle(.plain)
-                                        if index < loggedOut.count - 1 {
-                                            Divider().padding(.leading, 58)
-                                        }
-                                    }
-                                }
-                                .glassCard(padding: 8, radius: 24)
-                            }
-                        }
+                if loggedIn.isEmpty {
+                    Section {
+                        ContentUnavailableView(
+                            L10n.t("还没有登录网盘", "No drive signed in yet"),
+                            systemImage: "externaldrive.badge.plus",
+                            description: Text(L10n.t(
+                                "在下方选择网盘登录，登录后即可在这里浏览文件并直接下载。",
+                                "Sign in below to browse folders and download files directly here."
+                            ))
+                        )
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-                    .padding(.bottom, 28)
+                } else {
+                    Section {
+                        ForEach(Array(loggedIn.enumerated()), id: \.offset) { _, provider in
+                            HStack(spacing: 0) {
+                                NavigationLink(value: DriveFolderRoute(
+                                    platform: provider.key,
+                                    parentID: "",
+                                    title: provider.displayName
+                                )) {
+                                    providerRow(provider, logged: true, showChevron: false)
+                                }
+                                Menu {
+                                    Button {
+                                        managingProvider = provider
+                                    } label: {
+                                        Label(L10n.t("账号管理 / 退出登录", "Account / Sign out"), systemImage: "person.crop.circle")
+                                    }
+                                } label: {
+                                    Image(systemName: "ellipsis")
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel(L10n.t("账号管理", "Account"))
+                            }
+                        }
+                    } header: {
+                        Text(L10n.t("我的网盘", "My Drives"))
+                    } footer: {
+                        Text(L10n.t("点击进入根目录，支持逐级浏览、搜索与下载", "Tap to browse folders, search and download"))
+                    }
+                }
+
+                if !loggedOut.isEmpty {
+                    Section {
+                        ForEach(Array(loggedOut.enumerated()), id: \.offset) { _, provider in
+                            NavigationLink {
+                                AccountEditor(provider: provider)
+                            } label: {
+                                providerRow(provider, logged: false)
+                            }
+                        }
+                    } header: {
+                        Text(L10n.t("登录其他网盘", "Sign in to More Drives"))
+                    } footer: {
+                        Text(L10n.t("支持网页登录、账号密码与手动粘贴 Cookie/Token", "Web login, password sign-in or paste Cookie/Token"))
+                    }
                 }
             }
-            .navigationBarHidden(true)
+            .listStyle(.insetGrouped)
+            .navigationTitle(L10n.t("我的网盘", "Drives"))
             .navigationDestination(for: DriveFolderRoute.self) { route in
                 DriveFolderView(
                     platform: route.platform,
@@ -139,46 +108,18 @@ struct DriveView: View {
                 )
             }
             .sheet(item: $managingProvider) { provider in
-                NavigationView {
+                NavigationStack {
                     AccountEditor(provider: provider)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(L10n.t("完成", "Done")) {
+                                    managingProvider = nil
+                                }
+                            }
+                        }
                 }
-                .navigationViewStyle(.stack)
             }
         }
-    }
-
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
-                IconTile(systemName: "externaldrive.fill", colors: [ShiyunPalette.mint, ShiyunPalette.sky], size: 48)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.t("我的网盘", "Drives"))
-                        .font(.system(size: 27, weight: .bold, design: .rounded))
-                    Text(L10n.t("登录一次，随时浏览与下载", "Sign in once, browse and download anytime"))
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-                Spacer()
-            }
-        }
-        .padding(.top, 4)
-    }
-
-    private func statTile(value: String, title: String, icon: String, colors: [Color]) -> some View {
-        HStack(spacing: 11) {
-            IconTile(systemName: icon, colors: colors, size: 38)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(value)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                Text(title)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity)
-        .glassCard(padding: 12, radius: 20)
     }
 
     private func providerRow(_ provider: Provider, logged: Bool, showChevron: Bool = true) -> some View {
@@ -208,14 +149,13 @@ struct DriveView: View {
                     .foregroundColor(.secondary.opacity(0.55))
             }
         }
-        .padding(.vertical, 9)
-        .padding(.horizontal, 4)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
     }
 }
 
 /// 浏览某个网盘账号的个人目录；支持搜索、进入子文件夹与下载文件。
-@available(iOS 16.0, *)
+@available(iOS 26.0, *)
 struct DriveFolderView: View {
     @EnvironmentObject private var model: AppModel
     let platform: String
@@ -235,66 +175,52 @@ struct DriveFolderView: View {
     }
 
     var body: some View {
-        ZStack {
-            ShiyunBackground()
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    if let error = model.errorMessage, !error.isEmpty {
-                        noticeCard(error, icon: "exclamationmark.triangle.fill", color: ShiyunPalette.red)
-                    }
-
-                    if loading {
-                        HStack(spacing: 10) {
-                            ProgressView()
-                            Text(L10n.t("正在读取目录…", "Loading folder…"))
-                                .foregroundColor(.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .glassCard(padding: 22, radius: 22)
-                    } else if let message {
-                        VStack(alignment: .leading, spacing: 10) {
-                            noticeCard(message, icon: "exclamationmark.triangle.fill", color: ShiyunPalette.red, wrapped: false)
-                            Button(L10n.t("重试", "Retry")) {
-                                reloadNonce += 1
-                            }
-                            .buttonStyle(ShiyunSecondaryButtonStyle())
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .glassCard(padding: 18, radius: 22)
-                    } else if items.isEmpty {
-                        EmptyStateCard(
-                            icon: "folder",
-                            title: keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                ? L10n.t("文件夹为空", "This folder is empty")
-                                : L10n.t("没有找到匹配的文件", "No matching files"),
-                            message: keyword.isEmpty
-                                ? L10n.t("这个目录里暂时没有文件。", "There are no files in this folder yet.")
-                                : L10n.t("换个关键词试试。", "Try a different search term."),
-                            colors: [ShiyunPalette.amber, ShiyunPalette.pink]
-                        )
-                    } else {
-                        HStack {
-                            Text(L10n.t("\(items.count) 个项目", "\(items.count) items"))
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(.secondary)
-                            Spacer()
-                        }
-                        .padding(.horizontal, 6)
-                        VStack(spacing: 0) {
-                            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                                row(for: item)
-                                if index < items.count - 1 {
-                                    Divider().padding(.leading, 58)
-                                }
-                            }
-                        }
-                        .glassCard(padding: 8, radius: 24)
-                    }
+        List {
+            if let error = model.errorMessage, !error.isEmpty {
+                Section {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(ShiyunPalette.red)
+                        .font(.footnote)
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
+            }
+
+            if loading {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text(L10n.t("正在读取目录…", "Loading folder…"))
+                        .foregroundColor(.secondary)
+                }
+            } else if let message {
+                Section {
+                    Label(message, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(ShiyunPalette.red)
+                        .font(.footnote)
+                    Button(L10n.t("重试", "Retry")) {
+                        reloadNonce += 1
+                    }
+                    .buttonStyle(.glass)
+                }
+            } else if items.isEmpty {
+                ContentUnavailableView(
+                    keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        ? L10n.t("文件夹为空", "This folder is empty")
+                        : L10n.t("没有找到匹配的文件", "No matching files"),
+                    systemImage: "folder",
+                    description: Text(keyword.isEmpty
+                        ? L10n.t("这个目录里暂时没有文件。", "There are no files in this folder yet.")
+                        : L10n.t("换个关键词试试。", "Try a different search term."))
+                )
+            } else {
+                Section {
+                    ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                        row(for: item)
+                    }
+                } header: {
+                    Text(L10n.t("\(items.count) 个项目", "\(items.count) items"))
+                }
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(
@@ -310,7 +236,7 @@ struct DriveFolderView: View {
             await load()
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     reloadNonce += 1
                 } label: {
@@ -319,21 +245,6 @@ struct DriveFolderView: View {
                 .accessibilityLabel(L10n.t("刷新", "Refresh"))
             }
         }
-    }
-
-    private func noticeCard(_ text: String, icon: String, color: Color, wrapped: Bool = true) -> some View {
-        let body = HStack(alignment: .top, spacing: 9) {
-            Image(systemName: icon)
-                .foregroundColor(color)
-            Text(text)
-                .font(.footnote)
-                .foregroundColor(color)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(13)
-        .background(color.opacity(0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        return wrapped ? AnyView(body) : AnyView(body.frame(maxWidth: .infinity))
     }
 
     @ViewBuilder
@@ -346,7 +257,6 @@ struct DriveFolderView: View {
             )) {
                 ItemRow(item: item, isPreparing: false, onDownload: {})
             }
-            .buttonStyle(.plain)
         } else {
             let preparing = model.preparingItemIDs.contains(item.id)
             ItemRow(item: item, isPreparing: preparing) {
@@ -388,3 +298,5 @@ struct DriveFolderView: View {
         loading = false
     }
 }
+
+#endif

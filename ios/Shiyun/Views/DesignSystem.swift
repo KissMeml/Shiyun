@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// 拾云 iOS 现代设计系统：柔和渐变背景、圆角卡片、胶囊按钮与玻璃悬浮导航。
+/// 拾云 iOS 配色与基础视觉组件。iOS 26 的玻璃、按钮、导航全部使用系统原生组件，
+/// 这里只保留品牌色与少量列表用的小部件。
 enum ShiyunPalette {
     static let blue = Color(red: 0.25, green: 0.50, blue: 1.0)
     static let sky = Color(red: 0.31, green: 0.75, blue: 0.99)
@@ -11,43 +12,6 @@ enum ShiyunPalette {
     static let amber = Color(red: 1.0, green: 0.64, blue: 0.25)
     static let green = Color(red: 0.16, green: 0.73, blue: 0.45)
     static let red = Color(red: 0.94, green: 0.27, blue: 0.34)
-
-    static let primaryGradient = LinearGradient(
-        colors: [Color(red: 0.22, green: 0.50, blue: 1.0), Color(red: 0.36, green: 0.74, blue: 0.99)],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    static let mintGradient = LinearGradient(
-        colors: [mint, sky],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-    static let warmGradient = LinearGradient(
-        colors: [pink, violet],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-}
-
-struct ShiyunBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        // 只用一层静态渐变模拟环境光：不再对大圆做实时高斯模糊，滚动和切换页面时 GPU 开销明显更低。
-        ZStack {
-            Color(UIColor.systemGroupedBackground)
-            LinearGradient(
-                colors: [
-                    ShiyunPalette.blue.opacity(colorScheme == .dark ? 0.18 : 0.10),
-                    Color.clear,
-                    ShiyunPalette.mint.opacity(colorScheme == .dark ? 0.13 : 0.08),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-        .ignoresSafeArea()
-    }
 }
 
 struct IconTile: View {
@@ -68,74 +32,6 @@ struct IconTile: View {
                 .font(.system(size: size * 0.43, weight: .semibold))
                 .foregroundColor(.white)
         }
-    }
-}
-
-struct ShiyunPrimaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        StyleBody(configuration: configuration)
-    }
-
-    private struct StyleBody: View {
-        let configuration: Configuration
-        @Environment(\.isEnabled) private var isEnabled
-
-        var body: some View {
-            configuration.label
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 46)
-                .background(ShiyunPalette.primaryGradient)
-                .clipShape(Capsule())
-                .shadow(color: ShiyunPalette.blue.opacity(isEnabled ? 0.22 : 0), radius: 5, x: 0, y: 2)
-                .opacity(isEnabled ? (configuration.isPressed ? 0.86 : 1) : 0.42)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-        }
-    }
-}
-
-struct ShiyunSecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        StyleBody(configuration: configuration)
-    }
-
-    private struct StyleBody: View {
-        let configuration: Configuration
-        @Environment(\.isEnabled) private var isEnabled
-
-        var body: some View {
-            configuration.label
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(.primary)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(Color(UIColor.tertiarySystemFill))
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(Color.primary.opacity(0.06), lineWidth: 1))
-                .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.42)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-        }
-    }
-}
-
-struct ShiyunSectionHeader: View {
-    let title: String
-    var subtitle: String? = nil
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-            if let subtitle, !subtitle.isEmpty {
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -160,29 +56,6 @@ struct StatusPill: View {
         .clipShape(Capsule())
     }
 }
-
-struct EmptyStateCard: View {
-    let icon: String
-    let title: String
-    let message: String
-    var colors: [Color] = [ShiyunPalette.blue, ShiyunPalette.sky]
-
-    var body: some View {
-        VStack(spacing: 14) {
-            IconTile(systemName: icon, colors: colors, size: 64)
-            Text(title)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
-            Text(message)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(3)
-        }
-        .frame(maxWidth: .infinity)
-        .glassCard(padding: 26, radius: 28)
-    }
-}
-
 
 func providerColors(for key: String) -> [Color] {
     switch key.lowercased() {

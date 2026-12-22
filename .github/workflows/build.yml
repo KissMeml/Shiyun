@@ -222,9 +222,15 @@ jobs:
   ios:
     name: iOS Unsigned IPA
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout TurboDL source
+        uses: actions/checkout@v4
+        with:
+          repository: jiayuxuan123/TurboDL
+          ref: v${{ env.TURBODL_VERSION }}
+          path: TurboDL
       - name: Select Xcode 26 for Liquid Glass SDK
         run: |
           XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
@@ -241,6 +247,21 @@ jobs:
           go install golang.org/x/mobile/cmd/gomobile@latest
           go install golang.org/x/mobile/cmd/gobind@latest
           brew install xcodegen
+      - name: Cache TurboDL iOS dependency sources and prefix
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/turbodl-ios/downloads
+            .cache/turbodl-ios/src
+            .cache/turbodl-ios/prefix-ios-arm64
+          key: turbodl-ios-${{ env.TURBODL_VERSION }}-${{ hashFiles('scripts/build-turbodl-ios.sh') }}
+      - name: Build TurboDL full-protocol XCFramework
+        env:
+          TURBODL_SRC: ${{ github.workspace }}/TurboDL
+          TURBODL_VERSION: ${{ env.TURBODL_VERSION }}
+          TD_DEPS_CACHE: ${{ github.workspace }}/.cache/turbodl-ios
+          OUT_DIR: ${{ github.workspace }}/ios/Frameworks
+        run: bash scripts/build-turbodl-ios.sh
       - name: Build Go resolver framework
         working-directory: shiyun-mygo
         run: |

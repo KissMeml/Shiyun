@@ -1,4 +1,6 @@
-# iOS 端 HLS / 磁力下载方案
+# iOS 端下载引擎（TurboDL 统一方案）
+
+> **现状更新**：iOS 已接入 TurboDL 完整协议版（`CTurboDL.xcframework`，由 `scripts/build-turbodl-ios.sh` 在 macOS CI 编译），直链、HTTP/1.1-3、FTP/SFTP、HLS/DASH、Metalink 与磁力/BT 统一走同一 C++ 引擎；旧的 `HlsDownloader` 已移除。iOS 26+ 界面改为系统原生 Liquid Glass 组件。以下为历史方案对比与长期说明，供参考。
 
 ## 1. 现状与边界
 

@@ -28,7 +28,7 @@ GitHub Actions 的 iOS 任务只产出**未签名 IPA**（`Shiyun-1.2.13-iOS-uns
 
 - 免费 Apple ID 签名的应用有效期为 **7 天**，Bundle ID 为 `com.shiyun.app`；
 - 如果提示 Bundle ID 冲突，可在签名工具中修改 Bundle ID 后缀；
-- iOS 端下载使用系统 `URLSession`，HLS 走原生 `HlsDownloader`；DASH、BT/磁力暂未接入原生下载引擎；
+- iOS 端下载统一接入 TurboDL 完整协议引擎（由 CI 编译 `CTurboDL.xcframework`，含 HLS/DASH、磁力/BT、FTP/SFTP）；iOS 26+ 界面使用系统原生 Liquid Glass；
 - 若以后要在 CI 自动签名，需要配置以下 GitHub Secrets 并扩展工作流：
   - `IOS_P12_BASE64`、`IOS_P12_PASSWORD`
   - `IOS_PROVISIONING_PROFILE_BASE64`

@@ -42,20 +42,7 @@ struct RootView: View {
         }
         .overlay(alignment: .bottom) {
             if let message = model.toastMessage {
-                Text(message)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundColor(.primary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 11)
-                    .background(
-                        Capsule().fill(Color(UIColor.secondarySystemGroupedBackground).opacity(0.98))
-                    )
-                    .overlay(
-                        Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1)
-                    )
-                    .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+                toast(message)
                     .padding(.horizontal, 28)
                     .padding(.bottom, 78)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -63,36 +50,59 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.2), value: model.toastMessage)
     }
+
+    @ViewBuilder
+    private func toast(_ message: String) -> some View {
+        let label = Text(message)
+            .font(.system(size: 14, weight: .semibold, design: .rounded))
+            .foregroundColor(.primary)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            label.glassEffect(.regular, in: Capsule())
+        } else {
+            label
+                .background(Capsule().fill(Color(UIColor.secondarySystemGroupedBackground).opacity(0.98)))
+                .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+                .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+        }
+        #else
+        label
+            .background(Capsule().fill(Color(UIColor.secondarySystemGroupedBackground).opacity(0.98)))
+            .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+            .shadow(color: Color.black.opacity(0.12), radius: 8, x: 0, y: 3)
+        #endif
+    }
 }
 
-/// iOS 26+ 现代 UI（原生 Liquid Glass）；旧系统走 LegacyRootView 的轻量原生 TabView + List。
-@available(iOS 16.0, *)
+/// iOS 26+ 现代 UI：全部使用系统原生 Liquid Glass 组件。
+/// 系统 TabView 自动呈现 Liquid Glass Tab 栏；各 Tab 内部使用 NavigationStack + List + 原生工具栏。
+@available(iOS 26.0, *)
 private struct ModernRootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: MainTab = .resolve
-    @State private var visitedTabs: Set<MainTab> = [.resolve]
 
     var body: some View {
-        ZStack {
-            // 每个 Tab 自己带有轻量渐变背景，根节点只保留纯色，避免多层全屏渐变叠加。
-            Color(UIColor.systemGroupedBackground)
-                .ignoresSafeArea()
-            ForEach(MainTab.allCases, id: \.self) { tab in
-                if visitedTabs.contains(tab) {
-                    tabContent(tab)
-                        .opacity(selectedTab == tab ? 1 : 0)
-                        .allowsHitTesting(selectedTab == tab)
-                        .accessibilityHidden(selectedTab != tab)
-                }
+        TabView(selection: $selectedTab) {
+            Tab(MainTab.resolve.title, systemImage: MainTab.resolve.icon, value: MainTab.resolve) {
+                ResolveView()
+            }
+            Tab(MainTab.drive.title, systemImage: MainTab.drive.icon, value: MainTab.drive) {
+                DriveView()
+            }
+            Tab(MainTab.downloads.title, systemImage: MainTab.downloads.icon, value: MainTab.downloads) {
+                DownloadsView()
+            }
+            Tab(MainTab.settings.title, systemImage: MainTab.settings.icon, value: MainTab.settings) {
+                SettingsView()
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            ShiyunTabBar(selection: $selectedTab)
-        }
-        .onChange(of: selectedTab) { tab in
-            visitedTabs.insert(tab)
-        }
+        .tint(ShiyunPalette.blue)
         .task {
             model.checkForUpdateIfNeeded()
         }
@@ -117,65 +127,5 @@ private struct ModernRootView: View {
                 }
             )
         }
-    }
-
-    @ViewBuilder
-    private func tabContent(_ tab: MainTab) -> some View {
-        switch tab {
-        case .resolve:
-            ResolveView()
-        case .drive:
-            DriveView()
-        case .downloads:
-            DownloadsView()
-        case .settings:
-            SettingsView()
-        }
-    }
-}
-
-private struct ShiyunTabBar: View {
-    @Binding var selection: MainTab
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(MainTab.allCases, id: \.self) { tab in
-                let active = tab == selection
-                Button {
-                    // 直接切换，不再用 spring 动画驱动整棵页面树（旧实现会在切换时重建并动画整页，造成掉帧）。
-                    selection = tab
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.icon)
-                            .font(.system(size: 19, weight: .semibold))
-                        Text(tab.title)
-                            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                            .lineLimit(1)
-                    }
-                    .foregroundColor(active ? .white : .secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(
-                        Group {
-                            if active {
-                                Capsule().fill(ShiyunPalette.primaryGradient)
-                            } else {
-                                Color.clear
-                            }
-                        }
-                    )
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(active ? .isSelected : [])
-            }
-        }
-        .padding(5)
-        // 双 UI：iOS 26+ 原生 Liquid Glass，其余机型使用经典不透明胶囊。
-        .floatingGlassBar()
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
-        .padding(.bottom, 6)
     }
 }

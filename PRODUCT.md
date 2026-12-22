@@ -10,14 +10,15 @@
 |---|---|---|
 | Android 7.0+ | Kotlin / Jetpack Compose / MiuiX / Room / TurboDL | arm64-v8a 单 APK，固定发布签名，支持应用内自动更新 |
 | Windows 10/11 x64 | Go / MyGo 原生界面 / TurboDL | NSIS 安装版与便携 ZIP |
-| iOS 15+ | SwiftUI / Go gomobile 解析桥 / URLSession | **未签名** IPA，用户用个人证书自签安装 |
+| iOS 15+ | SwiftUI（iOS 26 原生 Liquid Glass）/ Go gomobile 解析桥 / TurboDL | **未签名** IPA，用户用个人证书自签安装 |
 
 ## 核心能力
 
 - 网盘解析：夸克、UC、迅雷、百度、123、139、115、阿里、天翼、微云、沃盘、城通、光鸭、蓝奏、蓝奏优享、小飞机、PikPak；另含视频平台、GitHub 与磁力/直链识别。
-- 下载：Android/Windows 使用 TurboDL 0.6.3 原生引擎；iOS 使用后台 URLSession，大文件支持多连接 Range 分片下载并合并；HLS/BT 原生下载仍在路线图中。
+- 下载：三端统一使用 TurboDL 0.7.0 原生引擎（iOS 通过自建 `CTurboDL.xcframework`），支持 HTTP/1.1-3、FTP、SFTP、HLS/DASH、Metalink、磁力/BT、多连接分片、断点续传、暂停/继续与直链自动换链；分片并发强制 HTTP/1.1 并按网盘安全上限收敛。
 - iOS 登录与网盘：支持网页登录自动提取 Cookie、账号密码登录、迅雷短信验证与手动粘贴 Cookie/Token；「网盘」Tab 支持 15 个网盘目录浏览、搜索与下载。
 - 本地插件：Android 只保留从文件/粘贴/内置编辑器导入本地 JS 插件；Windows 保留本地插件管理与插件市场管理能力；无默认上游插件源。
+- iOS 26+ 界面全部使用系统原生 Liquid Glass 组件（TabView、NavigationStack、Toolbar、glass 按钮）；iOS 15–25 保留经典界面。
 - 数据安全：Android 使用 Keystore AES-256-GCM，iOS 使用 Keychain，Windows 使用本机凭据保护；不包含上游匿名统计、社区、版本策略服务或官网下载 CDN。
 
 ## 边界与约束

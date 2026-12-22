@@ -17,8 +17,13 @@ targets:
       - path: Shiyun
         excludes:
           - Info.plist
+          - cacert.pem
+      - path: Shiyun/cacert.pem
+        buildPhase: resources
     dependencies:
       - framework: Frameworks/ShiyunCore.xcframework
+        embed: false
+      - framework: Frameworks/CTurboDL.xcframework
         embed: false
     settings:
       base:
@@ -30,6 +35,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
+        OTHER_LDFLAGS: "$(inherited) -lc++ -lz -lresolv"
 schemes:
   Shiyun:
     build:

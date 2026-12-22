@@ -20,7 +20,10 @@
    https://github.com/jiayuxuan123/TurboDL
    Copyright (C) TurboDL 作者及贡献者
    许可：MIT License
-   本仓库在 Android/Windows 端通过 Maven 依赖与预编译原生库使用 TurboDL 0.6.3。
+   本仓库在 Android/Windows/iOS 统一使用 TurboDL 0.7.0：
+   - Android/Windows 通过 Maven 依赖与预编译原生库；
+   - iOS 由 CI 在 macOS 上从 TurboDL 固定版本源码交叉编译完整协议引擎，
+     并打包第三方依赖为 CTurboDL.xcframework。
 
 本二次开发分支
 --------------
@@ -36,8 +39,9 @@
    「拾云 / Shiyun」。
 2. 去云取化：停用上游匿名统计、社区、版本策略、公告/官网 releases 镜像、
    dl.yunl.us.ci 下载 CDN 与默认插件源；应用内更新指向本仓库 GitHub Releases。
-3. 新增 iOS 端：SwiftUI 原生界面 + Go 解析核心（gomobile 静态 XCFramework），
-   使用系统 URLSession 下载；CI 产出未签名 IPA，由用户以个人证书签名安装。
+3. 新增 iOS 端：SwiftUI 原生界面（iOS 26+ 使用系统原生 Liquid Glass 组件）+ Go 解析核心
+   （gomobile 静态 XCFramework）+ TurboDL 下载引擎（CI 编译 CTurboDL.xcframework）；
+   CI 产出未签名 IPA，由用户以个人证书签名安装。
 4. 核心界面中英双语（iOS 全量，Android/Windows 先覆盖主流程与设置）。
 5. 保留上游 AGPL-3.0 许可、版权声明与协议解析实现；删除的原上游运营站点/社区代码
    不属于本分支分发内容。
@@ -62,3 +66,17 @@
    保留 Apache-2.0 许可与来源说明。
 
 3. 悬浮底部栏交互布局参考 KernelSU 的 KSU 液态玻璃底部栏设计。
+
+
+iOS 端第三方原生依赖（随 TurboDL 引擎静态链接）
+--------------------------------------------
+
+1. LibreSSL 4.4.1 — ISC/BSD，保留 OpenSSL 版权声明
+2. curl 8.23.0 — curl License
+3. nghttp2 1.71.0 / nghttp3 1.19.0 / ngtcp2 1.26.0 — MIT
+4. libssh2 1.11.1 — BSD-3-Clause
+5. FFmpeg 9.0.2（禁用网络、禁用 GPL/非自由组件）— LGPL-2.1-or-later
+6. libtorrent-rasterbar 2.1.2 — BSD-3-Clause 及附带依赖声明
+7. Boost 1.92.0 headers — BSL-1.0
+8. pugixml 1.16 — MIT
+9. SQLite 3.54.1 — Public Domain

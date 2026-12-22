@@ -63,3 +63,9 @@ ios/build/
 ios/DerivedData/
 *.ipa
 *.xcarchive
+
+# TurboDL iOS 依赖编译缓存（CI 生成）
+.cache/
+
+# iOS 构建时生成的 CA 根证书包
+ios/Shiyun/cacert.pem

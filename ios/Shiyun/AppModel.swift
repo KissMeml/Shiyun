@@ -30,6 +30,18 @@ final class AppModel: ObservableObject {
         language = lang
         L10n.override = lang
         accounts = keychain.load()
+        downloads.linkResolver = { [weak self] item in
+            guard let self else { throw CoreError.unavailable }
+            return try await self.resolveLinkForDownload(item)
+        }
+    }
+
+    private func resolveLinkForDownload(_ item: ResolvedItem) async throws -> LinkPayload {
+        guard let client = core else { throw CoreError.unavailable }
+        let cookies = accounts
+        return try await Task.detached(priority: .userInitiated) {
+            try client.resolveDownloadLink(item: item, cookies: cookies)
+        }.value
     }
 
     func cookie(for platform: String) -> String {
@@ -172,16 +184,29 @@ final class AppModel: ObservableObject {
     }
 
     func download(_ item: ResolvedItem) {
-        if item.provider.lowercased() == "magnet" || (item.url ?? "").lowercased().hasPrefix("magnet:") {
-            errorMessage = L10n.t(
-                "iOS 暂不支持磁力 / BT 下载，请在 Android 或 Windows 端下载",
-                "Magnet / BT downloads aren't supported on iOS yet. Use Android or Windows."
-            )
-            return
-        }
         guard !preparingItemIDs.contains(item.id) else { return }
         preparingItemIDs = preparingItemIDs.union([item.id])
         errorMessage = nil
+        if item.provider.lowercased() == "magnet" || (item.url ?? "").lowercased().hasPrefix("magnet:") {
+            let downloads = downloads
+            let magnet = item.url ?? ""
+            if downloads.enqueue(
+                name: item.safeName,
+                platform: "magnet",
+                directURL: magnet,
+                headers: nil,
+                expectedSize: 0,
+                isHls: false,
+                sourceItem: item
+            ) == nil {
+                errorMessage = L10n.t("磁力链接无效", "The magnet link is invalid")
+                showToast(errorMessage ?? "")
+            } else {
+                showToast(L10n.t("已添加到下载：\(item.safeName)", "Added to downloads: \(item.safeName)"))
+            }
+            preparingItemIDs = preparingItemIDs.subtracting([item.id])
+            return
+        }
         let cookies = accounts
         guard let client = core else {
             errorMessage = CoreError.unavailable.localizedDescription
@@ -200,7 +225,8 @@ final class AppModel: ObservableObject {
                         directURL: link.url,
                         headers: link.headers,
                         expectedSize: item.byteSize,
-                        isHls: item.isHls == true
+                        isHls: item.isHls == true,
+                        sourceItem: item
                     ) == nil {
                         self.errorMessage = L10n.t("下载链接无效", "The download link is invalid")
                         self.showToast(self.errorMessage ?? "")

@@ -22,6 +22,9 @@ func formatETA(_ seconds: Double) -> String {
     return L10n.t("\(minutes) 分 \(secs) 秒", "\(minutes)m \(secs)s")
 }
 
+#if compiler(>=6.2)
+
+@available(iOS 26.0, *)
 struct ItemRow: View {
     let item: ResolvedItem
     let isPreparing: Bool
@@ -88,23 +91,20 @@ struct ItemRow: View {
                     Group {
                         if isPreparing {
                             ProgressView()
-                                .tint(.white)
                         } else {
                             Image(systemName: "arrow.down")
                                 .font(.system(size: 14, weight: .bold))
                         }
                     }
-                    .foregroundColor(.white)
                     .frame(width: 38, height: 38)
-                    .background(ShiyunPalette.primaryGradient)
-                    .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.glass)
                 .disabled(isPreparing)
                 .accessibilityLabel(L10n.t("下载", "Download"))
             }
         }
-        .padding(.vertical, 9)
-        .padding(.horizontal, 4)
+        .padding(.vertical, 4)
     }
 }
+
+#endif

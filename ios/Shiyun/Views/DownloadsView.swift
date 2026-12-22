@@ -1,5 +1,8 @@
+#if compiler(>=6.2)
+
 import SwiftUI
 
+@available(iOS 26.0, *)
 struct DownloadsView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -18,6 +21,7 @@ private struct ExportItem: Identifiable {
     let url: URL
 }
 
+@available(iOS 26.0, *)
 private struct DownloadsContent: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: ShareItem?
@@ -33,97 +37,54 @@ private struct DownloadsContent: View {
     }
 
     var body: some View {
-        NavigationView {
-            ZStack {
-                ShiyunBackground()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        hero
-                        if downloads.records.isEmpty {
-                            EmptyStateCard(
-                                icon: "arrow.down.circle.fill",
-                                title: L10n.t("还没有下载任务", "No downloads yet"),
-                                message: L10n.t(
-                                    "在「解析」或「网盘」页选择文件后，下载会出现在这里。",
-                                    "Pick a file from Resolve or Drives and it will appear here."
-                                )
-                            )
-                        } else {
-                            HStack(spacing: 12) {
-                                statTile(value: "\(activeCount)", title: L10n.t("进行中", "Active"), icon: "bolt.fill",
-                                         colors: [ShiyunPalette.blue, ShiyunPalette.sky])
-                                statTile(value: "\(completedCount)", title: L10n.t("已完成", "Completed"), icon: "checkmark.circle.fill",
-                                         colors: [ShiyunPalette.green, ShiyunPalette.mint])
-                            }
-                            LazyVStack(spacing: 12) {
-                                ForEach(downloads.records) { record in
-                                    recordCard(record)
-                                }
-                            }
-                            Text(L10n.t(
-                                "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「打开文件夹」前往「文件」App，或从右上角菜单另存/分享。",
-                                "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Open Folder, or use the top-right menu to save or share a completed file."
+        NavigationStack {
+            List {
+                if downloads.records.isEmpty {
+                    Section {
+                        ContentUnavailableView(
+                            L10n.t("还没有下载任务", "No downloads yet"),
+                            systemImage: "arrow.down.circle.fill",
+                            description: Text(L10n.t(
+                                "在「解析」或「网盘」页选择文件后，下载会出现在这里。",
+                                "Pick a file from Resolve or Drives and it will appear here."
                             ))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .padding(.horizontal, 6)
-                            .padding(.top, 2)
-                        }
+                        )
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-                    .padding(.bottom, 28)
+                } else {
+                    Section {
+                        LabeledContent(L10n.t("进行中", "Active"), value: "\(activeCount)")
+                        LabeledContent(L10n.t("已完成", "Completed"), value: "\(completedCount)")
+                    }
+                    Section {
+                        ForEach(downloads.records) { record in
+                            recordRow(record)
+                        }
+                    } footer: {
+                        Text(L10n.t(
+                            "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「打开文件夹」前往「文件」App，或从右上角菜单另存/分享。",
+                            "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Open Folder, or use the top-right menu to save or share a completed file."
+                        ))
+                    }
                 }
             }
-            .navigationBarHidden(true)
-        }
-        .navigationViewStyle(.stack)
-        .sheet(item: $shareItem) { item in
-            ShareSheet(activityItems: [item.url])
-        }
-        .sheet(item: $exportItem) { item in
-            SaveToFilesSheet(url: item.url) {
-                exportItem = nil
+            .listStyle(.insetGrouped)
+            .navigationTitle(L10n.t("下载", "Downloads"))
+            .sheet(item: $shareItem) { item in
+                ShareSheet(activityItems: [item.url])
+            }
+            .sheet(item: $exportItem) { item in
+                SaveToFilesSheet(url: item.url) {
+                    exportItem = nil
+                }
+            }
+            .sheet(item: $previewItem) { item in
+                QuickLookSheet(url: item.url)
             }
         }
-        .sheet(item: $previewItem) { item in
-            QuickLookSheet(url: item.url)
-        }
-    }
-
-    private var hero: some View {
-        HStack(spacing: 12) {
-            IconTile(systemName: "arrow.down.circle.fill", colors: [ShiyunPalette.violet, ShiyunPalette.blue], size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.t("下载", "Downloads"))
-                    .font(.system(size: 27, weight: .bold, design: .rounded))
-                Text(L10n.t("后台队列、断点续传与速度曲线", "Background queue, resume and live progress"))
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            }
-            Spacer()
-        }
-        .padding(.top, 4)
-    }
-
-    private func statTile(value: String, title: String, icon: String, colors: [Color]) -> some View {
-        HStack(spacing: 11) {
-            IconTile(systemName: icon, colors: colors, size: 38)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(value)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                Text(title)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity)
-        .glassCard(padding: 12, radius: 20)
     }
 
     @ViewBuilder
-    private func recordCard(_ record: DownloadRecord) -> some View {
+    private func recordRow(_ record: DownloadRecord) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 IconTile(
@@ -146,49 +107,30 @@ private struct DownloadsContent: View {
                     }
                 }
                 Spacer(minLength: 4)
-                HStack(spacing: 6) {
-                    Button {
+                Menu {
+                    if let url = downloads.localURL(for: record) {
+                        Button {
+                            exportItem = ExportItem(url: url)
+                        } label: {
+                            Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
+                        }
+                        Button {
+                            shareItem = ShareItem(url: url)
+                        } label: {
+                            Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    Button(role: .destructive) {
                         downloads.remove(record.id)
                     } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(ShiyunPalette.red)
-                            .frame(width: 44, height: 44)
-                            .background(ShiyunPalette.red.opacity(0.12))
-                            .clipShape(Circle())
-                            .contentShape(Rectangle())
+                        Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(L10n.t("移除任务", "Remove"))
-                    Menu {
-                        if let url = downloads.localURL(for: record) {
-                            Button {
-                                exportItem = ExportItem(url: url)
-                            } label: {
-                                Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
-                            }
-                            Button {
-                                shareItem = ShareItem(url: url)
-                            } label: {
-                                Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
-                            }
-                        }
-                        Button(role: .destructive) {
-                            downloads.remove(record.id)
-                        } label: {
-                            Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(.secondary)
-                            .frame(width: 44, height: 44)
-                            .background(Color(UIColor.tertiarySystemFill))
-                            .clipShape(Circle())
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(L10n.t("更多操作", "More"))
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel(L10n.t("更多操作", "More"))
             }
 
             if record.state == .running || record.state == .paused || record.state == .queued {
@@ -255,7 +197,7 @@ private struct DownloadsContent: View {
                 Spacer()
             }
         }
-        .glassCard(padding: 15, radius: 24)
+        .padding(.vertical, 4)
         .contextMenu {
             if let url = downloads.localURL(for: record) {
                 Button {
@@ -295,21 +237,22 @@ private struct DownloadsContent: View {
             } label: {
                 Label(L10n.t("暂停", "Pause"), systemImage: "pause.fill")
             }
-            .buttonStyle(ShiyunSecondaryButtonStyle())
+            .buttonStyle(.glass)
         case .paused:
             Button {
                 downloads.resume(record.id)
             } label: {
                 Label(L10n.t("继续", "Resume"), systemImage: "play.fill")
             }
-            .buttonStyle(ShiyunSecondaryButtonStyle())
+            .buttonStyle(.glass)
         case .failed:
             Button {
                 downloads.retry(record.id)
             } label: {
                 Label(L10n.t("重试", "Retry"), systemImage: "arrow.clockwise")
             }
-            .buttonStyle(ShiyunPrimaryButtonStyle())
+            .buttonStyle(.glassProminent)
+            .tint(ShiyunPalette.blue)
         case .completed:
             if let url = downloads.localURL(for: record) {
                 Button {
@@ -319,7 +262,8 @@ private struct DownloadsContent: View {
                 } label: {
                     Label(L10n.t("打开文件夹", "Open Folder"), systemImage: "folder")
                 }
-                .buttonStyle(ShiyunPrimaryButtonStyle())
+                .buttonStyle(.glassProminent)
+                .tint(ShiyunPalette.blue)
             }
         case .queued:
             HStack(spacing: 7) {
@@ -371,3 +315,5 @@ private struct DownloadsContent: View {
         }
     }
 }
+
+#endif

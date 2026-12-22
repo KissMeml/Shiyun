@@ -763,8 +763,8 @@ private struct LegacySettingsView: View {
                         "Parsing and downloading happen on-device. Links, filenames, cookies and accounts are never uploaded. No upstream analytics, community or version-policy services are included."
                     ))
                     Text(L10n.t(
-                        "下载核心：iOS 端使用系统 URLSession；Windows/Android 使用 TurboDL（MIT）。本项目基于 YunGet 二次开发，遵循 AGPL-3.0。",
-                        "Downloads use URLSession on iOS and TurboDL (MIT) on Windows/Android. Based on YunGet, licensed under AGPL-3.0."
+                        "下载核心：三端统一使用 TurboDL（MIT）原生引擎；本项目基于 YunGet 二次开发，遵循 AGPL-3.0。",
+                        "Downloads use the shared TurboDL (MIT) engine on all platforms. Based on YunGet, licensed under AGPL-3.0."
                     ))
                 }
             }
