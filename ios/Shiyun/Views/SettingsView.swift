@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var showLogSheet = false
 
     private var driveProviders: [Provider] { Providers.all.filter { $0.kind == .drive } }
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
@@ -46,6 +47,7 @@ struct SettingsView: View {
                         )
                         supportCard
                         aboutCard
+                        diagnosticsCard
                         privacyCard
                     }
                     .padding(.horizontal, 18)
@@ -56,6 +58,35 @@ struct SettingsView: View {
             .navigationBarHidden(true)
         }
         .navigationViewStyle(.stack)
+        .sheet(isPresented: $showLogSheet) {
+            ShareSheet(activityItems: [ShiyunLog.exportURL()])
+        }
+    }
+
+    private var diagnosticsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "doc.text.magnifyingglass")
+                    .foregroundColor(ShiyunPalette.blue)
+                Text(L10n.t("诊断日志", "Diagnostics"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+            }
+            Text(L10n.t(
+                "下载失败时可导出日志排查；日志只包含下载状态、保存路径和系统错误码，不含 Cookie 或登录令牌。",
+                "Export logs when a download fails. Logs include download states, save paths and system error codes only, never cookies or tokens."
+            ))
+            .font(.caption)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showLogSheet = true
+            } label: {
+                Label(L10n.t("导出诊断日志", "Export Diagnostics"), systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(ShiyunSecondaryButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(padding: 16, radius: 22)
     }
 
     private var hero: some View {

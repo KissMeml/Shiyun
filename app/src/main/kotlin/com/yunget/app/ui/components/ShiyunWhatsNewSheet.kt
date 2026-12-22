@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.6 正式版更新条目列表（修复 iOS 下载文件保存与保存入口）。
+ * 构建 1.2.7 正式版更新条目列表（修复 iOS 下载文件保存与保存入口）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.6 正式版",
-        description = "修复 iOS 下载完成后移动临时文件失败的问题；完整文件保存到「文件」App 的拾云 Shiyun › Downloads，并新增「保存到文件」入口。",
+        title = "三端 1.2.7 正式版",
+        description = "修复 iOS 下载完成后移动临时文件失败的问题；旧失败记录自动重新下载，分片保存失败自动降级为单连接，完整文件保存到「文件」App 的拾云 Shiyun › Downloads，并新增「保存到文件」与设置页诊断日志导出。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

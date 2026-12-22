@@ -617,6 +617,7 @@ private struct LegacyDownloadsList: View {
 
 private struct LegacySettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var showLogSheet = false
 
     private var driveProviders: [Provider] { Providers.all.filter { $0.kind == .drive } }
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
@@ -678,6 +679,11 @@ private struct LegacySettingsView: View {
                         Spacer()
                         Text(appVersion).foregroundColor(.secondary)
                     }
+                    Button {
+                        showLogSheet = true
+                    } label: {
+                        Label(L10n.t("导出诊断日志", "Export Diagnostics"), systemImage: "doc.text")
+                    }
                 }
 
                 Section(L10n.t("隐私与开源", "Privacy & Open Source")) {
@@ -694,6 +700,9 @@ private struct LegacySettingsView: View {
             .navigationTitle(L10n.t("设置", "Settings"))
         }
         .navigationViewStyle(.stack)
+        .sheet(isPresented: $showLogSheet) {
+            ShareSheet(activityItems: [ShiyunLog.exportURL()])
+        }
     }
 
     @ViewBuilder

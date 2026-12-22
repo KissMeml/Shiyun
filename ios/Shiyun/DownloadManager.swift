@@ -22,6 +22,8 @@ struct DownloadRecord: Codable, Identifiable {
     var segmentCount: Int? = nil
     /// 是否走 HLS 分片下载器；旧记录没有该字段时视为普通直链。
     var isHls: Bool? = nil
+    /// 是否已因旧保存错误自动重试过，避免失败记录每次启动都重复下载。
+    var autoRetried: Bool? = nil
 
     var progress: Double {
         guard totalBytes > 0 else { return state == .completed ? 1 : 0 }
@@ -53,6 +55,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     private var lastProgressPublish: [UUID: CFAbsoluteTime] = [:]
     private var merging: Set<UUID> = []
     private var hlsJobs: [UUID: Task<Void, Never>] = [:]
+    private var pendingLegacyRetries: [UUID] = []
     private let fileManager = FileManager.default
 
     var downloadsDirectory: URL {
@@ -100,6 +103,8 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     override init() {
         super.init()
         load()
+        ShiyunLog.logLaunch()
+        ShiyunLog.write("downloads loaded count=\(records.count) pendingLegacyRetries=\(pendingLegacyRetries.count)")
         let config = URLSessionConfiguration.background(withIdentifier: "com.shiyun.app.downloads")
         config.sessionSendsLaunchEvents = true
         config.isDiscretionary = false
@@ -144,6 +149,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             }
         }
         records.insert(record, at: 0)
+        ShiyunLog.write("enqueue name=\(record.name) platform=\(platform) expectedSize=\(expectedSize) segments=\(record.segmentCount ?? 1) hls=\(isHls)")
         persist()
         startTask(id: record.id)
         return record.id
@@ -280,23 +286,44 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     /// rename 到 Documents/Downloads 或分片目录，表现为“没有访问 <UUID> 的权限”。
     /// 优先移动，失败后改为复制字节，避免下载完成后任务失败且文件丢失。
     private func placeDownloadedFile(from source: URL, to destination: URL) throws {
-        try ensureDirectory(destination.deletingLastPathComponent())
+        ShiyunLog.write("place source=\(source.path) destination=\(destination.path)")
+        do {
+            try ensureDirectory(destination.deletingLastPathComponent())
+        } catch {
+            ShiyunLog.write("ensureDirectory failed error=\(ShiyunLog.describe(error))")
+            throw error
+        }
         if fileManager.fileExists(atPath: destination.path) {
-            try fileManager.removeItem(at: destination)
+            do {
+                try fileManager.removeItem(at: destination)
+            } catch {
+                ShiyunLog.write("remove existing failed error=\(ShiyunLog.describe(error))")
+                throw error
+            }
         }
         do {
             try fileManager.moveItem(at: source, to: destination)
-        } catch {
+            ShiyunLog.write("place mode=move ok")
+        } catch moveError {
+            ShiyunLog.write("place move failed error=\(ShiyunLog.describe(moveError))")
             if fileManager.fileExists(atPath: destination.path) {
                 try? fileManager.removeItem(at: destination)
             }
             do {
                 try fileManager.copyItem(at: source, to: destination)
-            } catch {
+                ShiyunLog.write("place mode=copy ok")
+            } catch copyError {
+                ShiyunLog.write("place copy failed error=\(ShiyunLog.describe(copyError))")
                 if fileManager.fileExists(atPath: destination.path) {
                     try? fileManager.removeItem(at: destination)
                 }
-                try streamCopy(from: source, to: destination)
+                do {
+                    try streamCopy(from: source, to: destination)
+                    ShiyunLog.write("place mode=stream ok")
+                } catch streamError {
+                    ShiyunLog.write("place stream failed error=\(ShiyunLog.describe(streamError))")
+                    throw streamError
+                }
             }
             try? fileManager.removeItem(at: source)
         }
@@ -365,6 +392,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             return
         }
         let record = records[index]
+        ShiyunLog.write("startTask id=\(id.uuidString) name=\(record.name) segments=\(record.segmentCount ?? 1) total=\(record.totalBytes) hls=\(record.isHls == true)")
         if url.scheme?.lowercased() == "magnet" || record.platform.lowercased() == "magnet" {
             failTask(id: id, message: L10n.t(
                 "iOS 暂不支持磁力 / BT 下载，请在 Android 或 Windows 端下载",
@@ -485,6 +513,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                 }
             } catch {
                 if Task.isCancelled { return }
+                ShiyunLog.write("hls failed id=\(id.uuidString) error=\(ShiyunLog.describe(error))")
                 DispatchQueue.main.async {
                     guard let self else { return }
                     self.hlsJobs.removeValue(forKey: id)
@@ -535,7 +564,42 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                     }
                 }
                 self.persist()
+                self.retryLegacyFailures()
             }
+        }
+    }
+
+    private func isLegacyTempMoveError(_ message: String?) -> Bool {
+        guard let message else { return false }
+        return message.contains("CFNetworkDownload")
+            || message.contains("未能移动")
+            || message.contains("couldn’t be moved")
+            || message.contains("couldn't be moved")
+            || message.contains("无法创建目标文件")
+            || message.contains("Unable to create the destination file")
+            || message.contains("下载目录不可用")
+            || message.contains("The download folder is unavailable")
+    }
+
+    /// 旧版本会把 URLSession 临时文件移动/创建失败写入失败记录；升级后
+    /// 自动重新下载一次，避免用户只看到旧错误、误以为修复未生效。
+    private func retryLegacyFailures() {
+        let ids = pendingLegacyRetries
+        pendingLegacyRetries = []
+        if !ids.isEmpty { ShiyunLog.write("retryLegacyFailures count=\(ids.count)") }
+        for id in ids {
+            guard let index = records.firstIndex(where: { $0.id == id }),
+                  records[index].state == .failed else { continue }
+            records[index].state = .queued
+            records[index].error = nil
+            records[index].autoRetried = true
+            records[index].receivedBytes = 0
+            records[index].taskIdentifier = nil
+            if records[index].isHls == true {
+                records[index].totalBytes = 0
+            }
+            persist()
+            startTask(id: id)
         }
     }
 
@@ -578,6 +642,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     private func load() {
         guard let data = try? Data(contentsOf: stateURL),
               let list = try? JSONDecoder().decode([DownloadRecord].self, from: data) else { return }
+        pendingLegacyRetries = list
+            .filter { $0.state == .failed && $0.autoRetried != true && isLegacyTempMoveError($0.error) }
+            .map(\.id)
         records = list
     }
 
@@ -632,6 +699,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                     }
                 }
             } catch {
+                ShiyunLog.write("finishSegmented failed id=\(id.uuidString) error=\(ShiyunLog.describe(error))")
                 DispatchQueue.main.async {
                     self.merging.remove(id)
                     if let idx = self.records.firstIndex(where: { $0.id == id }) {
@@ -708,9 +776,19 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                     persist()
                 }
             } catch {
-                records[index].state = .failed
-                records[index].error = error.localizedDescription
+                ShiyunLog.write("segment save failed id=\(info.id.uuidString) seg=\(seg) error=\(ShiyunLog.describe(error)) fallback=single")
+                // 分片目录落盘失败（例如系统拒绝访问分片临时目录）时，不把任务判死；
+                // 清掉分片并自动降级为单连接下载，最终仍保存到 Documents/Downloads。
+                let id = info.id
+                cancelTasks(for: id, removeSegments: true)
+                guard let idx = records.firstIndex(where: { $0.id == id }) else { return }
+                records[idx].segmentCount = 1
+                records[idx].state = .queued
+                records[idx].error = nil
+                records[idx].receivedBytes = 0
+                records[idx].taskIdentifier = nil
                 persist()
+                startTask(id: id)
             }
             return
         }
@@ -725,8 +803,12 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             if records[index].totalBytes == 0 { records[index].totalBytes = records[index].receivedBytes }
             records[index].error = nil
         } catch {
+            ShiyunLog.write("single save failed id=\(info.id.uuidString) destination=\(destination.path) error=\(ShiyunLog.describe(error))")
             records[index].state = .failed
             records[index].error = error.localizedDescription
+        }
+        if records[index].state == .completed {
+            ShiyunLog.write("single save completed id=\(info.id.uuidString) destination=\(destination.path) size=\(records[index].receivedBytes)")
         }
         persist()
     }
@@ -741,6 +823,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             if records[index].state == .completed || records[index].state == .failed {
                 return
             }
+            ShiyunLog.write("task failed id=\(info.id.uuidString) seg=\(String(describing: info.segment)) error=\(ShiyunLog.describe(error))")
             records[index].state = .failed
             records[index].error = error.localizedDescription
             persist()
