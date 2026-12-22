@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.13 正式版更新条目列表（Android 四拼块慢速开屏动画与自动更新提示）。
+ * 构建 1.0.14 正式版更新条目列表（修复自动检测更新无弹窗、镜像回退与四拼块开屏）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -85,9 +85,14 @@ internal fun buildCurrentWhatsNewItems(
         description = "移除 Tab 切换的弹簧翻页与标题滑入动画，切换即时完成；底部悬浮栏更透明并加强背景模糊。",
     ),
     WhatsNewEntry(
+        icon = Icons.Outlined.SystemUpdate,
+        title = "修复自动检测更新提示",
+        description = "除“仅手动检查”外每次打开应用都会检查更新；GitHub API 不可达时自动回退镜像；发现新版本直接弹窗提示。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.13 正式版",
-        description = "三端打开应用自动检测更新并弹窗提示；Android 与 Windows 继续使用 TurboDL 0.7.0 内核。",
+        title = "三端 1.0.14 正式版",
+        description = "Android 保留四拼块慢速开屏与直接切换 Tab；iOS 与 Windows 同步自动更新检测修复。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,

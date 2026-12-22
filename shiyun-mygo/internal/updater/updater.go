@@ -114,6 +114,17 @@ func checkReleases(ctx context.Context, opts CheckOptions, ep checkEndpoints) Ch
 	}
 	if len(releases) == 0 && ep.fallbackURL != "" {
 		releases, fallbackErr = fetchGitHubReleases(ctx, cl, ep.fallbackURL)
+		if len(releases) == 0 {
+			prefix := strings.TrimSpace(opts.GitHubMirrorPrefix)
+			if prefix == "" {
+				prefix = "https://cdn.gh-proxy.org/"
+			}
+			mirrorURL := strings.TrimRight(prefix, "/") + "/" + ep.fallbackURL
+			if mirrored, err := fetchGitHubReleases(ctx, cl, mirrorURL); err == nil && len(mirrored) > 0 {
+				releases = mirrored
+				fallbackErr = nil
+			}
+		}
 	}
 	if len(releases) == 0 {
 		switch {

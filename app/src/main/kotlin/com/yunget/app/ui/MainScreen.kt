@@ -352,8 +352,10 @@ fun MainScreen(
             return@LaunchedEffect
         }
         lastAutoUpdateAttemptAt = now
+        // 除“仅手动检查”外，每次打开应用都按启动检查处理（兼容旧版本存下的 daily/weekly 配置）。
+        val effectiveFrequency = if (repo.updateCheckFrequency == "manual") "manual" else "startup"
         if (!com.yunget.app.data.backup.MigrationPrepManager.shouldAutoCheckUpdate(
-                frequency = repo.updateCheckFrequency,
+                frequency = effectiveFrequency,
                 remindWindow = repo.updateRemindWindow,
                 lastCheckAtMs = repo.lastUpdateCheckAtMs,
                 nowMs = now,

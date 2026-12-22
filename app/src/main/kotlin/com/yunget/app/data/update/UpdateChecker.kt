@@ -68,8 +68,12 @@ object UpdateChecker {
     /** GitHub 下载加速镜像站前缀（国内直连 GitHub 慢/失败时的兜底下载通道） */
     const val MIRROR_PREFIX = "https://cdn.gh-proxy.org/"
 
-    /** 把 GitHub release 直链转成镜像站直链：`<前缀><原直链>`；前缀未配置时用内置默认 */
-    fun mirrorUrl(url: String, prefix: String = MIRROR_PREFIX): String = prefix + url
+    /** 把 GitHub 链接转成镜像站直链：`<前缀><原链接>`；前缀未配置时用内置默认 */
+    fun mirrorUrl(url: String, prefix: String = MIRROR_PREFIX): String {
+        val base = prefix.trim().ifBlank { MIRROR_PREFIX }
+        val withSlash = if (base.endsWith("/")) base else "$base/"
+        return withSlash + url.trim()
+    }
 
     /** 构造官网 Cloudflare 边缘下载镜像直链 */
     fun edgeDownloadUrl(tag: String, assetName: String): String {
@@ -598,17 +602,40 @@ object UpdateChecker {
         includePrerelease: Boolean,
         repo: String?,
         context: Context?,
-    ): Release? = runCatching {
-        val client = HttpClients.apiClient()
-        val builder = Request.Builder()
-            .url(if (repo.isNullOrBlank()) RELEASES_LIST_URL else releasesListUrl(repo))
-            .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "Shiyun")
-            .get()
+    ): Release? {
+        val endpoint = if (repo.isNullOrBlank()) RELEASES_LIST_URL else releasesListUrl(repo)
         val effectiveContext = context ?: HttpClients.appContext
         val token = effectiveContext?.let { ctx ->
             runCatching { GitHubTokenStore.getToken(ctx) }.getOrNull()
         }?.takeIf { it.isNotBlank() }
+
+        // 直连 api.github.com 失败（限流 / 网络不可达）时回退 GitHub 镜像前缀，避免自动更新静默失败。
+        val configuredMirror = effectiveContext
+            ?.getSharedPreferences("yunget_prefs", Context.MODE_PRIVATE)
+            ?.getString("github_mirror_prefix", null)
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+        val prefix = configuredMirror ?: MIRROR_PREFIX
+        val endpoints = listOf(endpoint, mirrorUrl(endpoint, prefix)).distinct()
+
+        for (url in endpoints) {
+            val release = fetchFromGitHubEndpoint(url, includePrerelease, token)
+            if (release != null) return release
+        }
+        return null
+    }
+
+    private fun fetchFromGitHubEndpoint(
+        url: String,
+        includePrerelease: Boolean,
+        token: String?,
+    ): Release? = runCatching {
+        val client = HttpClients.apiClient()
+        val builder = Request.Builder()
+            .url(url)
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "Shiyun")
+            .get()
         if (token != null) {
             builder.header("Authorization", "Bearer $token")
         }

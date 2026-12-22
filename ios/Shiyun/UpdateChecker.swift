@@ -20,20 +20,33 @@ enum ShiyunUpdateChecker {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         request.setValue("Shiyun-iOS/\(build)", forHTTPHeaderField: "User-Agent")
 
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              let http = response as? HTTPURLResponse,
-              (200...299).contains(http.statusCode),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let tag = object["tag_name"] as? String,
-              !tag.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return nil
+        let candidates = [
+            latestReleaseURL,
+            URL(string: "https://cdn.gh-proxy.org/https://api.github.com/repos/KissMeml/Shiyun/releases/latest"),
+        ].compactMap { $0 }
+        var object: [String: Any]?
+        for url in candidates {
+            var attempt = request
+            attempt.url = url
+            guard let (data, response) = try? await URLSession.shared.data(for: attempt),
+                  let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode),
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let tag = json["tag_name"] as? String,
+                  !tag.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                continue
+            }
+            object = json
+            break
         }
+        guard let release = object else { return nil }
 
+        let tag = release["tag_name"] as? String ?? ""
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         guard isNewer(tag, than: current) else { return nil }
 
-        let page = (object["html_url"] as? String).flatMap(URL.init(string:)) ?? releasePageURL
-        let rawNotes = (object["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let page = (release["html_url"] as? String).flatMap(URL.init(string:)) ?? releasePageURL
+        let rawNotes = (release["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let notes = rawNotes.count > 600 ? String(rawNotes.prefix(600)) + "…" : rawNotes
         return ShiyunUpdate(
             version: tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV")),
