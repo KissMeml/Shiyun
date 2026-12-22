@@ -27,6 +27,7 @@ struct DriveView: View {
         driveProviders.filter { model.cookie(for: $0.key).isEmpty }
     }
     @State private var path = NavigationPath()
+    @State private var managingProvider: Provider?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -69,14 +70,30 @@ struct DriveView: View {
                                 )
                                 VStack(spacing: 0) {
                                     ForEach(Array(loggedIn.enumerated()), id: \.offset) { index, provider in
-                                        NavigationLink(value: DriveFolderRoute(
-                                            platform: provider.key,
-                                            parentID: "",
-                                            title: provider.displayName
-                                        )) {
-                                            providerRow(provider, logged: true)
+                                        HStack(spacing: 0) {
+                                            NavigationLink(value: DriveFolderRoute(
+                                                platform: provider.key,
+                                                parentID: "",
+                                                title: provider.displayName
+                                            )) {
+                                                providerRow(provider, logged: true, showChevron: false)
+                                            }
+                                            .buttonStyle(.plain)
+                                            Menu {
+                                                Button {
+                                                    managingProvider = provider
+                                                } label: {
+                                                    Label(L10n.t("账号管理 / 退出登录", "Account / Sign out"), systemImage: "person.crop.circle")
+                                                }
+                                            } label: {
+                                                Image(systemName: "ellipsis")
+                                                    .font(.system(size: 15, weight: .bold))
+                                                    .foregroundColor(.secondary)
+                                                    .frame(width: 44, height: 44)
+                                                    .contentShape(Rectangle())
+                                            }
+                                            .accessibilityLabel(L10n.t("账号管理", "Account"))
                                         }
-                                        .buttonStyle(.plain)
                                         if index < loggedIn.count - 1 {
                                             Divider().padding(.leading, 58)
                                         }
@@ -121,6 +138,12 @@ struct DriveView: View {
                     title: route.title
                 )
             }
+            .sheet(item: $managingProvider) { provider in
+                NavigationView {
+                    AccountEditor(provider: provider)
+                }
+                .navigationViewStyle(.stack)
+            }
         }
     }
 
@@ -158,7 +181,7 @@ struct DriveView: View {
         .glassCard(padding: 12, radius: 20)
     }
 
-    private func providerRow(_ provider: Provider, logged: Bool) -> some View {
+    private func providerRow(_ provider: Provider, logged: Bool, showChevron: Bool = true) -> some View {
         HStack(spacing: 12) {
             IconTile(
                 systemName: logged ? "externaldrive.fill" : "plus",
@@ -179,9 +202,11 @@ struct DriveView: View {
             if logged {
                 StatusPill(text: L10n.t("已登录", "Signed in"), color: ShiyunPalette.green, icon: "checkmark")
             }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
-                .foregroundColor(.secondary.opacity(0.55))
+            if showChevron {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(.secondary.opacity(0.55))
+            }
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 4)
@@ -344,7 +369,7 @@ struct DriveFolderView: View {
         guard !cookie.isEmpty else {
             items = []
             loading = false
-            message = L10n.t("请先在「设置 → 网盘账号」登录该网盘", "Sign in to this drive in Settings › Cloud Drives first")
+            message = L10n.t("请先在「网盘」页面登录该网盘", "Sign in to this drive from the Drives tab first")
             return
         }
         loading = true

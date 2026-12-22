@@ -216,6 +216,18 @@ private struct DownloadsContent: View {
                             .foregroundColor(.secondary)
                     }
                 }
+                if record.state == .running,
+                   let speed = record.speedBytesPerSecond, speed > 0 {
+                    HStack {
+                        Text(formatSpeed(speed))
+                        Spacer()
+                        if let eta = record.etaSeconds, eta.isFinite, eta > 0 {
+                            Text(L10n.t("剩余约 \(formatETA(eta))", "~\(formatETA(eta)) left"))
+                        }
+                    }
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                }
             }
 
             if let error = record.error, !error.isEmpty, record.state == .failed {

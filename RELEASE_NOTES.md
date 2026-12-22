@@ -1,21 +1,24 @@
-# 拾云 Shiyun 1.2.12 正式版
+# 拾云 Shiyun 1.2.13 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
 
-- **iOS 下载支持真正断点续传与后台恢复**：
-  - 下载引擎从 `URLSessionDownloadTask` 改为 `URLSessionDataTask` 流式写入分片文件，收到数据即落盘，不再依赖临时文件；
-  - 切到后台时自动暂停挂起任务并保留已下载分片，回到前台自动继续；
-  - 失败、暂停后重试/继续按分片现有文件大小发送 HTTP Range 续传，不再清空进度从头下载；
-  - App 被系统终止后重启，任务恢复为「已暂停」并保留断点，点继续从上次进度恢复；
-  - 服务器忽略 Range 返回 200 时自动清空该连接重下，分片场景自动降级单连接；
-- **保留 1.2.11** 的「打开文件夹」按钮与 Downloads 目录跳转；
-- **保留 1.2.10/1.2.9/1.2.8** 的目录定位、16 分片并发提速、iOS 15 保存修复、删除按钮优化；
-- 三端版本同步升级到 1.2.12（Android versionCode 46，iOS build 46）。
+- **iOS 下载状态新增速度与剩余时间**：
+  - 下载中显示平滑后的实时速度（如 `3.2 MB/s`）和预计剩余时间（如 `剩余约 1 分 20 秒`）；
+  - 暂停、后台挂起或完成时自动清除速度与剩余时间；
+- **iOS 设置新增下载线程数选项**：
+  - 支持 `自动 / 4 / 8 / 16`，默认自动（最多 16 分片连接）；
+  - 修改只影响之后新添加的任务；已开始任务保留原分片数；
+- **iOS 设置页移除重复的网盘账号入口**：
+  - 网盘登录、切换、退出统一在「网盘」页面完成；
+  - 已登录网盘右侧新增「…」菜单，可进入账号管理 / 退出登录；
+  - 设置页只保留下载、视频与社交平台 Cookie、GitHub Token、诊断日志等；
+- **保留 1.2.12** 的流式写盘、Range 断点续传与切后台暂停/回前台恢复；
+- 三端版本同步升级到 1.2.13（Android versionCode 47，iOS build 47）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.2.12-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.2.12-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.12-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.2.12-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.2.13-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.2.13-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.13-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.2.13-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

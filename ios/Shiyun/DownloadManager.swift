@@ -24,6 +24,9 @@ struct DownloadRecord: Codable, Identifiable {
     var isHls: Bool? = nil
     /// 是否已因旧保存错误自动重试过，避免失败记录每次启动都重复下载。
     var autoRetried: Bool? = nil
+    /// 当前平滑下载速度（字节/秒）与预计剩余秒数；仅运行中有效。
+    var speedBytesPerSecond: Double? = nil
+    var etaSeconds: Double? = nil
 
     var progress: Double {
         guard totalBytes > 0 else { return state == .completed ? 1 : 0 }
@@ -46,6 +49,12 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     private struct TaskInfo {
         let id: UUID
         let segment: Int?
+    }
+
+    private struct SpeedState {
+        var lastTime: CFAbsoluteTime
+        var lastBytes: Int64
+        var smoothed: Double
     }
 
     private final class DataTaskState {
@@ -77,7 +86,14 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
     private var hlsJobs: [UUID: Task<Void, Never>] = [:]
     private var pendingLegacyRetries: [UUID] = []
     private var autoResumeOnForeground: Set<UUID> = []
+    private var speedStates: [UUID: SpeedState] = [:]
     private let fileManager = FileManager.default
+
+    private var configuredSegmentConnections: Int {
+        let configured = UserDefaults.standard.integer(forKey: "ios_download_threads")
+        if configured <= 0 { return maxSegmentConnections }
+        return max(1, min(maxSegmentConnections, configured))
+    }
 
     var downloadsDirectory: URL {
         let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -187,8 +203,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                 record.totalBytes = expectedSize
             }
             if expectedSize >= minSegmentSize * 2 {
+                let limit = configuredSegmentConnections
                 let suggested = Int(expectedSize / minSegmentSize)
-                record.segmentCount = max(2, min(maxSegmentConnections, suggested))
+                record.segmentCount = max(2, min(limit, suggested))
             } else {
                 record.segmentCount = 1
             }
@@ -206,6 +223,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         if hlsJobs[id] != nil {
             hlsJobs.removeValue(forKey: id)?.cancel()
             records[index].state = .paused
+            records[index].speedBytesPerSecond = nil
+            records[index].etaSeconds = nil
+            speedStates.removeValue(forKey: id)
             persist()
             return
         }
@@ -213,6 +233,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             task.suspend()
         }
         records[index].state = .paused
+        records[index].speedBytesPerSecond = nil
+        records[index].etaSeconds = nil
+        speedStates.removeValue(forKey: id)
         ShiyunLog.write("pause id=\(id.uuidString) received=\(records[index].receivedBytes)")
         persist()
     }
@@ -228,6 +251,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             }
             records[index].state = .running
             records[index].error = nil
+            resetSpeed(for: id, index: index)
             ShiyunLog.write("resume in-place id=\(id.uuidString) received=\(records[index].receivedBytes)")
             persist()
             return
@@ -486,7 +510,52 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
         records[index].state = .failed
         records[index].error = message
+        records[index].speedBytesPerSecond = nil
+        records[index].etaSeconds = nil
+        speedStates.removeValue(forKey: id)
         persist()
+    }
+
+    private func resetSpeed(for id: UUID, index: Int) {
+        speedStates[id] = SpeedState(
+            lastTime: CFAbsoluteTimeGetCurrent(),
+            lastBytes: records[index].receivedBytes,
+            smoothed: 0
+        )
+        records[index].speedBytesPerSecond = nil
+        records[index].etaSeconds = nil
+    }
+
+    private func updateSpeed(for id: UUID, index: Int, received: Int64, now: CFAbsoluteTime) {
+        guard var state = speedStates[id] else {
+            speedStates[id] = SpeedState(lastTime: now, lastBytes: received, smoothed: 0)
+            return
+        }
+        let dt = now - state.lastTime
+        guard dt >= 0.25 else {
+            if state.smoothed > 0 {
+                records[index].speedBytesPerSecond = state.smoothed
+                let remaining = records[index].totalBytes - received
+                records[index].etaSeconds = (remaining > 0 && records[index].totalBytes > 0)
+                    ? Double(remaining) / state.smoothed
+                    : nil
+            }
+            return
+        }
+        let delta = max(0, Double(received - state.lastBytes))
+        let instant = delta / max(dt, 0.001)
+        let smoothed = state.smoothed > 0 ? state.smoothed * 0.65 + instant * 0.35 : instant
+        state.lastTime = now
+        state.lastBytes = received
+        state.smoothed = smoothed
+        speedStates[id] = state
+        records[index].speedBytesPerSecond = smoothed > 0 ? smoothed : nil
+        let remaining = records[index].totalBytes - received
+        if remaining > 0 && records[index].totalBytes > 0 && smoothed > 0 {
+            records[index].etaSeconds = Double(remaining) / smoothed
+        } else {
+            records[index].etaSeconds = nil
+        }
     }
 
     private func startTask(id: UUID) {
@@ -621,6 +690,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         }
         records[index].state = .running
         records[index].error = nil
+        resetSpeed(for: id, index: index)
         ShiyunLog.write("startTask id=\(id.uuidString) segments=\(segmentCount) started=\(started) received=\(records[index].receivedBytes)")
         persist()
 
@@ -750,6 +820,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             if hlsJobs[id] != nil {
                 hlsJobs.removeValue(forKey: id)?.cancel()
                 records[index].state = .paused
+                records[index].speedBytesPerSecond = nil
+                records[index].etaSeconds = nil
+                speedStates.removeValue(forKey: id)
                 changed = true
                 continue
             }
@@ -759,6 +832,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                     task.suspend()
                 }
                 records[index].state = .paused
+                records[index].speedBytesPerSecond = nil
+                records[index].etaSeconds = nil
+                speedStates.removeValue(forKey: id)
                 changed = true
                 ShiyunLog.write("background pause id=\(id.uuidString) received=\(records[index].receivedBytes)")
             }
@@ -936,6 +1012,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                         self.records[idx].totalBytes = size > 0 ? size : snapshotTotal
                         self.records[idx].error = nil
                         self.records[idx].taskIdentifier = nil
+                        self.records[idx].speedBytesPerSecond = nil
+                        self.records[idx].etaSeconds = nil
+                        self.speedStates.removeValue(forKey: id)
                         self.persist()
                     }
                 }
@@ -1148,6 +1227,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         } else {
             records[index].receivedBytes = done
         }
+        updateSpeed(for: state.info.id, index: index, received: records[index].receivedBytes, now: now)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

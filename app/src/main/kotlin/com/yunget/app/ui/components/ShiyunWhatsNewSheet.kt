@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.12 正式版更新条目列表（iOS 下载断点续传与后台暂停恢复）。
+ * 构建 1.2.13 正式版更新条目列表（下载速度剩余时间、线程设置与设置页清理）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.12 正式版",
-        description = "iOS 下载改为可断点续传的数据流写入，切后台自动暂停并保留分片，回前台自动继续；重试不再从头下载。",
+        title = "三端 1.2.13 正式版",
+        description = "iOS 下载新增实时速度与剩余时间、可选下载线程数；设置页移除重复网盘账号入口，网盘账号统一在网盘页管理。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

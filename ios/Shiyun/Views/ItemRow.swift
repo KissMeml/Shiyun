@@ -5,6 +5,23 @@ func formatBytes(_ bytes: Int64, signed: Bool = false) -> String {
     return signed && bytes < 0 ? "-" : value
 }
 
+func formatSpeed(_ bytesPerSecond: Double) -> String {
+    guard bytesPerSecond.isFinite, bytesPerSecond > 0 else { return "0 B/s" }
+    return "\(formatBytes(Int64(bytesPerSecond)))/s"
+}
+
+func formatETA(_ seconds: Double) -> String {
+    guard seconds.isFinite, seconds > 0 else { return "" }
+    let total = Int(seconds.rounded())
+    if total < 60 { return L10n.t("\(total) 秒", "\(total)s") }
+    let minutes = total / 60
+    let secs = total % 60
+    if minutes >= 60 {
+        return L10n.t("\(minutes / 60) 小时 \(minutes % 60) 分", "\(minutes / 60)h \(minutes % 60)m")
+    }
+    return L10n.t("\(minutes) 分 \(secs) 秒", "\(minutes)m \(secs)s")
+}
+
 struct ItemRow: View {
     let item: ResolvedItem
     let isPreparing: Bool

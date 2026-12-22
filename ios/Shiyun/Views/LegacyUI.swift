@@ -247,6 +247,7 @@ private struct LegacyDriveView: View {
     }
     private var loggedIn: [Provider] { driveProviders.filter { !model.cookie(for: $0.key).isEmpty } }
     private var loggedOut: [Provider] { driveProviders.filter { model.cookie(for: $0.key).isEmpty } }
+    @State private var managingProvider: Provider?
 
     var body: some View {
         NavigationView {
@@ -261,13 +262,27 @@ private struct LegacyDriveView: View {
                 } else {
                     Section(L10n.t("我的网盘", "My Drives")) {
                         ForEach(loggedIn) { provider in
-                            NavigationLink(destination: LegacyDriveFolderView(platform: provider.key, title: provider.displayName)) {
-                                HStack {
-                                    Text(provider.displayName)
-                                    Spacer()
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(.green)
+                            HStack(spacing: 0) {
+                                NavigationLink(destination: LegacyDriveFolderView(platform: provider.key, title: provider.displayName)) {
+                                    HStack {
+                                        Text(provider.displayName)
+                                        Spacer()
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundColor(.green)
+                                    }
                                 }
+                                Menu {
+                                    Button {
+                                        managingProvider = provider
+                                    } label: {
+                                        Label(L10n.t("账号管理 / 退出登录", "Account / Sign out"), systemImage: "person.crop.circle")
+                                    }
+                                } label: {
+                                    Image(systemName: "ellipsis")
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel(L10n.t("账号管理", "Account"))
                             }
                         }
                     }
@@ -286,6 +301,12 @@ private struct LegacyDriveView: View {
             .navigationTitle(L10n.t("网盘", "Drives"))
         }
         .navigationViewStyle(.stack)
+        .sheet(item: $managingProvider) { provider in
+            NavigationView {
+                AccountEditor(provider: provider)
+            }
+            .navigationViewStyle(.stack)
+        }
     }
 }
 
@@ -371,7 +392,7 @@ private struct LegacyDriveFolderView: View {
         guard !cookie.isEmpty else {
             items = []
             loading = false
-            message = L10n.t("请先在「设置 → 网盘账号」登录该网盘", "Sign in to this drive in Settings › Cloud Drives first")
+            message = L10n.t("请先在「网盘」页面登录该网盘", "Sign in to this drive from the Drives tab first")
             return
         }
         loading = true
@@ -547,6 +568,18 @@ private struct LegacyDownloadsList: View {
                             .font(.caption.weight(.semibold))
                     }
                 }
+                if record.state == .running,
+                   let speed = record.speedBytesPerSecond, speed > 0 {
+                    HStack {
+                        Text(formatSpeed(speed))
+                        Spacer()
+                        if let eta = record.etaSeconds, eta.isFinite, eta > 0 {
+                            Text(L10n.t("剩余约 \(formatETA(eta))", "~\(formatETA(eta)) left"))
+                        }
+                    }
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                }
             }
 
             if let error = record.error, !error.isEmpty, record.state == .failed {
@@ -644,9 +677,9 @@ private struct LegacyDownloadsList: View {
 
 private struct LegacySettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @AppStorage("ios_download_threads") private var downloadThreads = 0
     @State private var showLogSheet = false
 
-    private var driveProviders: [Provider] { Providers.all.filter { $0.kind == .drive } }
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
 
@@ -667,12 +700,23 @@ private struct LegacySettingsView: View {
                     }
                 }
 
-                accountSection(
-                    title: L10n.t("网盘账号", "Cloud Drives"),
-                    footer: L10n.t("凭证使用 iOS 钥匙串加密保存；登录后可在「网盘」页浏览文件。",
-                                   "Stored in the iOS Keychain. Open the Drives tab to browse files after signing in."),
-                    providers: driveProviders
-                )
+                Section {
+                    Picker(L10n.t("下载线程数", "Download threads"), selection: $downloadThreads) {
+                        Text(L10n.t("自动", "Auto")).tag(0)
+                        Text("4").tag(4)
+                        Text("8").tag(8)
+                        Text("16").tag(16)
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(L10n.t("下载", "Downloads"))
+                } footer: {
+                    Text(L10n.t(
+                        "自动模式最多 16 个分片连接；修改只影响之后新添加的任务。",
+                        "Auto uses up to 16 segment connections; applies to new downloads only."
+                    ))
+                }
+
                 accountSection(
                     title: L10n.t("视频与社交平台", "Video & Social"),
                     footer: L10n.t("多数视频链接无需登录即可解析，填写 Cookie 可解锁更高清晰度。",

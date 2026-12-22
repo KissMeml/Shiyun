@@ -2,9 +2,9 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @AppStorage("ios_download_threads") private var downloadThreads = 0
     @State private var showLogSheet = false
 
-    private var driveProviders: [Provider] { Providers.all.filter { $0.kind == .drive } }
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
 
@@ -22,14 +22,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         hero
                         languageCard
-                        providerCard(
-                            title: L10n.t("网盘账号", "Cloud Drives"),
-                            footer: L10n.t("凭证使用 iOS 钥匙串加密保存；登录后可在「网盘」页浏览文件。",
-                                           "Stored in the iOS Keychain. Open the Drives tab to browse files after signing in."),
-                            icon: "externaldrive.fill",
-                            colors: [ShiyunPalette.blue, ShiyunPalette.sky],
-                            providers: driveProviders
-                        )
+                        downloadCard
                         providerCard(
                             title: L10n.t("视频与社交平台", "Video & Social"),
                             footer: L10n.t("多数视频链接无需登录即可解析，填写 Cookie 可解锁更高清晰度。",
@@ -102,6 +95,29 @@ struct SettingsView: View {
             Spacer()
         }
         .padding(.top, 4)
+    }
+
+    private var downloadCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.t("下载线程数", "Download threads"))
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+            Picker(L10n.t("下载线程数", "Download threads"), selection: $downloadThreads) {
+                Text(L10n.t("自动", "Auto")).tag(0)
+                Text("4").tag(4)
+                Text("8").tag(8)
+                Text("16").tag(16)
+            }
+            .pickerStyle(.segmented)
+            Text(L10n.t(
+                "自动模式最多 16 个分片连接；改小可降低网盘限流风险。修改只影响之后新添加的任务。",
+                "Auto uses up to 16 segment connections; lower it if a provider rate-limits you. Applies to new downloads only."
+            ))
+            .font(.caption)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(padding: 16, radius: 22)
     }
 
     private var languageCard: some View {
