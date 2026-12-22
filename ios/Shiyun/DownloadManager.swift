@@ -304,7 +304,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         do {
             try fileManager.moveItem(at: source, to: destination)
             ShiyunLog.write("place mode=move ok")
-        } catch moveError {
+        } catch let moveError {
             ShiyunLog.write("place move failed error=\(ShiyunLog.describe(moveError))")
             if fileManager.fileExists(atPath: destination.path) {
                 try? fileManager.removeItem(at: destination)
@@ -312,7 +312,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
             do {
                 try fileManager.copyItem(at: source, to: destination)
                 ShiyunLog.write("place mode=copy ok")
-            } catch copyError {
+            } catch let copyError {
                 ShiyunLog.write("place copy failed error=\(ShiyunLog.describe(copyError))")
                 if fileManager.fileExists(atPath: destination.path) {
                     try? fileManager.removeItem(at: destination)
@@ -320,7 +320,7 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
                 do {
                     try streamCopy(from: source, to: destination)
                     ShiyunLog.write("place mode=stream ok")
-                } catch streamError {
+                } catch let streamError {
                     ShiyunLog.write("place stream failed error=\(ShiyunLog.describe(streamError))")
                     throw streamError
                 }
