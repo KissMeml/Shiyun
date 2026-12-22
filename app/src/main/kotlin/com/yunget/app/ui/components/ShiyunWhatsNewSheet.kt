@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.23 正式版更新条目列表（Android 按 miuix-skill 规范全面审计与修复）。
+ * 构建 1.0.24 正式版更新条目列表（修复 Android 12 RuntimeShader 启动崩溃）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,34 +60,19 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
-        icon = Icons.Outlined.Notifications,
-        title = "状态与轮询更省心",
-        description = "界面状态统一改为生命周期感知收集；插件轮询与下载任务监听仅在前台运行，退后台不再空转。",
+        icon = Icons.Outlined.Shield,
+        title = "修复 Android 12 启动闪退",
+        description = "液态玻璃底栏的 RuntimeShader 高亮改为仅 Android 13+ 创建并懒加载；Android 12 及以下自动使用实色胶囊底栏。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Build,
-        title = "云盘切目录不再错乱",
-        description = "云盘列表改用稳定实体 Key；请求增加取消与结果校验，快速切换文件夹或刷新时旧响应不会覆盖新页面。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Bolt,
-        title = "主线程 IO 与取消修复",
-        description = "小飞机、外置网盘、插件编辑器、公告与下载引擎页的文件/数据库读取移出主线程；异步任务取消不再写入过期结果。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "主题配色真正生效",
-        description = "「拾云蓝」「动态取色」「自定义种子色」重新接入 MiuiX ThemeController；状态栏与导航栏图标随应用深浅色同步。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Tune,
-        title = "滚动与编辑体验修正",
-        description = "Pager 关闭边缘过滚；修复重命名、分享、批量操作与分类编辑切换对象时沿用旧草稿的问题；复制提示改用 Snackbar。",
+        title = "保留 1.0.23 审计修复",
+        description = "生命周期感知状态收集、稳定列表 Key、云盘请求取消、主线程 IO 修复、主题配色与状态栏同步等全部保留。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.0.23 正式版",
-        description = "Android 完成 miuix-skill 规范审计与修复；三端版本号同步升级，继续支持打开应用自动检测更新。",
+        title = "三端 1.0.24 正式版",
+        description = "Android 兼容 Android 7.0–16；三端版本号同步升级，继续支持打开应用自动检测更新。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

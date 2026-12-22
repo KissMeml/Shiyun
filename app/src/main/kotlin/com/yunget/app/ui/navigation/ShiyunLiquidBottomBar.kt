@@ -1,5 +1,7 @@
 package com.yunget.app.ui.navigation
 
+import android.os.Build
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -67,7 +69,7 @@ internal fun ShiyunLiquidBottomBar(
             onSelected = { index -> onTabSelected(tabs[index]) },
             backdrop = backdrop,
             tabsCount = tabs.size,
-            isBlurEnabled = isRuntimeShaderSupported(),
+            isBlurEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRuntimeShaderSupported(),
         ) { activateTab ->
             tabs.forEachIndexed { index, tab ->
                 val selected = currentTab.ordinal == index

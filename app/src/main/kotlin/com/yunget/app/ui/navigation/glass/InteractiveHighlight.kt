@@ -42,7 +42,7 @@ class InteractiveHighlight(
     val offset: Offset get() = positionAnimation.value - startPosition
 
     @Language("AGSL")
-    private val shader =
+    private val shader by lazy(LazyThreadSafetyMode.NONE) {
         RuntimeShader(
             """
     uniform float2 size;
@@ -56,6 +56,7 @@ class InteractiveHighlight(
         return color * intensity;
     }"""
         )
+    }
 
     val modifier: Modifier =
         Modifier.drawWithContent {
