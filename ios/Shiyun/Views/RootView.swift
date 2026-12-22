@@ -130,15 +130,8 @@ private struct ShiyunTabBar: View {
             }
         }
         .padding(5)
-        // 用不透明卡片底色代替实时 ultraThinMaterial 模糊，滚动列表时不再每帧重算背景模糊。
-        .background(
-            Capsule().fill(Color(UIColor.secondarySystemGroupedBackground).opacity(0.98))
-        )
-        .clipShape(Capsule())
-        .overlay(
-            Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.10), radius: 7, x: 0, y: 3)
+        // 双 UI：iOS 26+ 原生 Liquid Glass，其余机型使用经典不透明胶囊。
+        .floatingGlassBar()
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .padding(.bottom, 6)
