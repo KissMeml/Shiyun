@@ -40,8 +40,8 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
 
     @Published var records: [DownloadRecord] = []
 
-    private let maxSegmentConnections = 8
-    private let minSegmentSize: Int64 = 4 * 1024 * 1024
+    private let maxSegmentConnections = 16
+    private let minSegmentSize: Int64 = 2 * 1024 * 1024
 
     private struct TaskInfo {
         let id: UUID
@@ -112,6 +112,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         let config = URLSessionConfiguration.default
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
+        // 分片并发 = 每 host 连接上限，否则 URLSession 默认只开 6 条连接，
+        // 后面的分片任务只能排队，提速效果被卡住。
+        config.httpMaximumConnectionsPerHost = maxSegmentConnections
         config.timeoutIntervalForRequest = 60
         config.timeoutIntervalForResource = 7 * 24 * 3600
         session = URLSession(configuration: config, delegate: self, delegateQueue: OperationQueue.main)

@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.8 正式版更新条目列表（修复 iOS 15 下载文件保存与保存入口）。
+ * 构建 1.2.9 正式版更新条目列表（iOS 下载速度优化）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.8 正式版",
-        description = "定位并修复 iOS 15 后台下载临时文件无权限读取的问题；下载改用前台 URLSession，修复取消回调误判，优化下载页删除按钮点击区域，保留旧失败自动重试、分片降级、保存到文件与诊断日志导出。",
+        title = "三端 1.2.9 正式版",
+        description = "iOS 下载分片并发提升到 16、解除每 host 6 连接限制并降低最小分片，HLS 并发提升到 8；保留 iOS 15 保存修复、删除按钮优化、旧失败自动重试与诊断日志导出。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

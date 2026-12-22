@@ -97,7 +97,7 @@ enum HlsDownloader {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 3600
-        config.httpMaximumConnectionsPerHost = 6
+        config.httpMaximumConnectionsPerHost = 8
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         let session = URLSession(configuration: config)
 
@@ -130,7 +130,7 @@ enum HlsDownloader {
         }
 
         let keyCache = KeyCache()
-        let concurrency = min(4, media.segments.count)
+        let concurrency = min(8, media.segments.count)
         var completedBytes: Int64 = 0
 
         try await withThrowingTaskGroup(of: (Int, Int64).self) { group in
