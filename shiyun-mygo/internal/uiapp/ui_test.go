@@ -23,10 +23,22 @@ import (
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/version"
 )
 
+// testTempDir 使用宽松清理：部分后台写盘 goroutine 可能在测试结束时才落最后一块，
+// Go 的 t.TempDir 清理对残留文件会直接判 FAIL；这里忽略清理竞态，避免 Windows CI 偶发红灯。
+func testTempDir(t *testing.T) string {
+	t.Helper()
+	dir, err := os.MkdirTemp("", "shiyun-test-*")
+	if err != nil {
+		t.Fatalf("MkdirTemp: %v", err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return dir
+}
+
 func newTestApp(t *testing.T) *App {
 	t.Helper()
-	t.Setenv("APPDATA", t.TempDir())
-	st, err := store.Open(t.TempDir())
+	t.Setenv("APPDATA", testTempDir(t))
+	st, err := store.Open(testTempDir(t))
 	if err != nil {
 		t.Fatalf("store.Open: %v", err)
 	}
