@@ -142,33 +142,49 @@ private struct DownloadsContent: View {
                     }
                 }
                 Spacer(minLength: 4)
-                Menu {
-                    if let url = downloads.localURL(for: record) {
-                        Button {
-                            exportItem = ExportItem(url: url)
-                        } label: {
-                            Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
-                        }
-                        Button {
-                            shareItem = ShareItem(url: url)
-                        } label: {
-                            Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    Button(role: .destructive) {
+                HStack(spacing: 6) {
+                    Button {
                         downloads.remove(record.id)
                     } label: {
-                        Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
+                        Image(systemName: "trash")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(ShiyunPalette.red)
+                            .frame(width: 44, height: 44)
+                            .background(ShiyunPalette.red.opacity(0.12))
+                            .clipShape(Circle())
+                            .contentShape(Rectangle())
                     }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.secondary)
-                        .frame(width: 34, height: 34)
-                        .background(Color(UIColor.tertiarySystemFill))
-                        .clipShape(Circle())
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L10n.t("移除任务", "Remove"))
+                    Menu {
+                        if let url = downloads.localURL(for: record) {
+                            Button {
+                                exportItem = ExportItem(url: url)
+                            } label: {
+                                Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
+                            }
+                            Button {
+                                shareItem = ShareItem(url: url)
+                            } label: {
+                                Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
+                            }
+                        }
+                        Button(role: .destructive) {
+                            downloads.remove(record.id)
+                        } label: {
+                            Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundColor(.secondary)
+                            .frame(width: 44, height: 44)
+                            .background(Color(UIColor.tertiarySystemFill))
+                            .clipShape(Circle())
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(L10n.t("更多操作", "More"))
                 }
-                .accessibilityLabel(L10n.t("更多操作", "More"))
             }
 
             if record.state == .running || record.state == .paused || record.state == .queued {

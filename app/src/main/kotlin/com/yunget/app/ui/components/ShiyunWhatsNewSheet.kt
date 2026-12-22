@@ -82,7 +82,7 @@ internal fun buildCurrentWhatsNewItems(
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
         title = "三端 1.2.8 正式版",
-        description = "定位并修复 iOS 15 后台下载临时文件无权限读取的问题；下载改用前台 URLSession，修复取消回调误判，保留旧失败自动重试、分片降级、保存到文件与诊断日志导出。",
+        description = "定位并修复 iOS 15 后台下载临时文件无权限读取的问题；下载改用前台 URLSession，修复取消回调误判，优化下载页删除按钮点击区域，保留旧失败自动重试、分片降级、保存到文件与诊断日志导出。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
