@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.3 正式版更新条目列表（三端下载进度条统一波浪动画）。
+ * 构建 1.2.4 正式版更新条目列表（修复 iOS 迅雷文件下载）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -81,8 +81,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.3 正式版",
-        description = "Android、iOS、Windows 三端下载进度条统一流动波浪动画。",
+        title = "三端 1.2.4 正式版",
+        description = "修复 iOS 迅雷网盘点击下载无反应与静默失败；保留三端波浪进度条。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

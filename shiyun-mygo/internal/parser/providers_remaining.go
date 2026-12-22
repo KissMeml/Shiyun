@@ -2907,7 +2907,7 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 		if capTok == "" {
 			capTok = r.initXunleiCaptchaForCred(ctx, xc, "GET:/drive/v1/files/"+fileID)
 		}
-		u := fmt.Sprintf("https://api-pan.xunlei.com/drive/v1/files/%s?_magic=2021&usage=PLAY", url.PathEscape(fileID))
+		u := fmt.Sprintf("https://api-pan.xunlei.com/drive/v1/files/%s?_magic=2021&usage=PLAY&thumbnail_size=SIZE_LARGE&with=hdr10&with=subtitle_files&with=task&with=public_share_tag", url.PathEscape(fileID))
 		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 		applyXunleiHeaders(req, xc, capTok)
 		resp, err := r.Client.Do(req)
@@ -2915,13 +2915,17 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 			return "", nil, err
 		}
 		defer resp.Body.Close()
+		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		var xr struct {
 			WebContentLink string `json:"web_content_link"`
 			Links          map[string]struct {
 				URL string `json:"url"`
 			} `json:"links"`
+			Error     string `json:"error"`
+			ErrorDesc string `json:"error_description"`
+			ErrorCode any    `json:"error_code"`
 		}
-		if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&xr); err != nil {
+		if err := json.Unmarshal(raw, &xr); err != nil {
 			return "", nil, err
 		}
 		dl := xr.Links["application/octet-stream"].URL
@@ -2929,7 +2933,14 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 			dl = xr.WebContentLink
 		}
 		if dl == "" {
-			return "", nil, fmt.Errorf("迅雷未返回文件直链")
+			detail := strings.TrimSpace(xr.ErrorDesc)
+			if detail == "" {
+				detail = strings.TrimSpace(xr.Error)
+			}
+			if detail != "" {
+				return "", nil, fmt.Errorf("迅雷未返回文件直链：%s（HTTP %d）", detail, resp.StatusCode)
+			}
+			return "", nil, fmt.Errorf("迅雷未返回文件直链（HTTP %d）", resp.StatusCode)
 		}
 		return dl, map[string]string{"User-Agent": xunleiAppUA}, nil
 	case "aliyun", "tianyi", "pikpak", "weiyun", "wopan", "ctfile":
