@@ -13,7 +13,13 @@ import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AppSettings
+import top.yukonga.miuix.kmp.icon.symbol.CloudFill
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Link
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -32,8 +38,14 @@ internal fun ShiyunLiquidBottomBar(
     val configuration = LocalConfiguration.current
     val items = remember(configuration) {
         tabs.map { tab ->
+            val icon = when (tab) {
+                MainTab.Resolve -> MiuixIcons.Symbol.Link.toImageVector()
+                MainTab.Drive -> MiuixIcons.Symbol.CloudFill.toImageVector()
+                MainTab.Download -> MiuixIcons.Symbol.Download.toImageVector()
+                MainTab.Settings -> MiuixIcons.Symbol.AppSettings.toImageVector()
+            }
             GlassNavigationItem(
-                icon = tab.selectedIcon,
+                icon = icon,
                 label = tab.title,
                 contentDescription = tab.title,
             )
@@ -56,8 +68,9 @@ internal fun ShiyunLiquidBottomBar(
                 .widthIn(max = 400.dp),
             selectedColor = primary,
             unselectedColor = MiuixTheme.colorScheme.onBackground,
-            indicatorColor = primary.copy(alpha = 0.14f),
-            indicatorPressedColor = primary.copy(alpha = 0.26f),
+            // 与 KSU 在动态取色下的 GlassNavigationBarDefaults 保持一致：极淡主题色指示器。
+            indicatorColor = primary.copy(alpha = 0.06f),
+            indicatorPressedColor = primary.copy(alpha = 0.16f),
         )
     }
 }

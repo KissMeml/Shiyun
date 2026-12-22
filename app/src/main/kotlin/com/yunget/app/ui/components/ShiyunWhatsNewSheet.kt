@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.0.20 正式版更新条目列表（Android 底部栏改用 KernelSU 同款 MiuiX GlassNavigationBar）。
+ * 构建 1.0.21 正式版更新条目列表（Android 底部栏图标与配色对齐 KernelSU）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -106,8 +106,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Memory,
-        title = "三端 1.0.20 正式版",
-        description = "Android 底部导航与 KernelSU 同源；三端保持统一配色与自动更新提示。",
+        title = "三端 1.0.21 正式版",
+        description = "Android 底部栏图标改用 MiuiX Symbol，指示器改为 KSU 动态取色下的极淡主题色。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Palette,
