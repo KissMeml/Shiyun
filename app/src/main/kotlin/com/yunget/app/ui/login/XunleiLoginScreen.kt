@@ -474,5 +474,19 @@ private const val XUNLEI_ZOOM_FIX_JS = """
   var m=document.querySelector('meta[name="viewport"]');
   if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}
   m.setAttribute('content','width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
+  if(location.hostname==='pan.xunlei.com'){
+    var tries=0;
+    var timer=setInterval(function(){
+      if(location.hostname!=='pan.xunlei.com'){clearInterval(timer);return;}
+      var a=document.querySelector('.pan-mb__guide-login a');
+      if(a){a.click();clearInterval(timer);return;}
+      var nodes=document.querySelectorAll('a,button');
+      for(var i=0;i<nodes.length;i++){
+        var t=(nodes[i].innerText||nodes[i].textContent||'').trim();
+        if(t==='登录查看我的云盘'){nodes[i].click();clearInterval(timer);return;}
+      }
+      if(++tries>30)clearInterval(timer);
+    },400);
+  }
 }catch(e){}})()
 """

@@ -6,7 +6,7 @@
 
 - **iOS 双 UI 体系**：iOS 26+ 使用原生 Liquid Glass 卡片与悬浮底栏；iOS 26 以下使用第一版轻量原生 `TabView + List/Form` UI，去掉渐变与卡片阴影，旧设备更流畅；
 - **迅雷登录全面修复**：
-  - 网页登录改用手机 UA 打开 `pan.xunlei.com`（Android 手机 Chrome UA / iOS iPhone Safari UA），支持双指缩放；
+  - 网页登录改用手机 UA 打开 `pan.xunlei.com`（Android 手机 Chrome UA / iOS iPhone Safari UA），自动点击「登录查看我的云盘」直达官方登录页，支持双指缩放；
   - 账号密码触发安全验证后，Go 解析桥与 Android 仓库复用同一 deviceId 并透传 review creditkey/token，修复短信验证「身份信息已失效[13]」/「拉取验证页面[1007]」；
 - **下载反馈**：iOS / Android 点击下载入队后明确提示「已添加到下载」，iOS 提供底部轻提示；
 - **同步 YunGet v2.8.16 核心更新**：混合多链接识别去重与提取码配对、移动云盘/115 域名修复、夸克临时转存清理、缓存与图片内存上限、Snackbar 队列防死锁、预测性返回更新、Windows 写盘防抖/脏检查/更新缓存清理；
