@@ -1,24 +1,19 @@
-# 拾云 Shiyun 1.2.7 正式版
+# 拾云 Shiyun 1.2.8 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
 
-- **继续修复 iOS 下载保存失败（针对旧失败记录与分片下载）**：
-  - 从旧版本升级到 1.2.7 后，旧版本留下的“未能移动 CFNetworkDownload_*.tmp”失败记录会被自动重新入队下载，不再停留在旧报错卡片；
-  - 多连接分片下载落盘失败时不再直接判失败，而是自动清理分片并降级为单连接下载，最终仍保存到 `Documents/Downloads`；
-  - 保留 1.2.6 的移动 → 复制 → 流式复制三级保存兜底、后台可访问的文件保护级别；
-- **iOS 下载页保存与位置提示**：
-  - 已完成任务显示“已保存：文件 › 我的 iPhone › 拾云 Shiyun › Downloads/<文件名>”；
-  - 「保存到文件」调用系统文件选择器另存到任意文件夹，菜单保留「分享」；
-- **iOS 新增诊断日志导出**：
-  - 设置页新增「导出诊断日志」，记录版本、下载状态、保存路径与系统错误码，不包含 Cookie、登录令牌或完整下载链接；
-  - 下载失败时可通过系统分享面板导出日志文本，便于继续排查；
-- 保留 1.2.5 iOS 26 网盘子文件夹导航修复、1.2.4 迅雷取链与下载反馈、1.2.3 三端波浪进度条、1.2.2 迅雷登录修复；
-- 三端版本同步升级到 1.2.7（Android versionCode 41，iOS build 41）。
+- **修复 iOS 15 下载完成后无法保存的根因**：
+  - 诊断日志确认：后台 URLSession 把临时文件放在 `/var/mobile/Library/Caches/com.apple.nsurlsessiond/Downloads/...`，部分 iOS 15 设备/签名环境下 App 沙盒无权读取该文件，移动、复制、流式读取都会失败；
+  - iOS 下载会话切换为前台 URLSession，临时文件落在 App 自己容器内，完成后可正常移入 `Documents/Downloads`；
+  - 修复取消任务回调误判新任务失败的问题：旧分片任务被取消后返回 `-999 cancelled`，不再把刚降级启动的单连接任务标记失败；
+- **保留 1.2.7** 的旧失败记录自动重试、分片失败自动降级单连接、设置页诊断日志导出；
+- **保留 1.2.6** 的三级保存兜底与「保存到文件」入口、1.2.5 iOS 26 网盘子文件夹导航修复；
+- 三端版本同步升级到 1.2.8（Android versionCode 42，iOS build 42）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.2.7-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.2.7-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.7-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.2.7-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.2.8-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.2.8-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.2.8-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.2.8-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

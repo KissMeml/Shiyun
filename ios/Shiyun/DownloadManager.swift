@@ -105,9 +105,13 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         load()
         ShiyunLog.logLaunch()
         ShiyunLog.write("downloads loaded count=\(records.count) pendingLegacyRetries=\(pendingLegacyRetries.count)")
-        let config = URLSessionConfiguration.background(withIdentifier: "com.shiyun.app.downloads")
-        config.sessionSendsLaunchEvents = true
-        config.isDiscretionary = false
+        // iOS 15 的后台 URLSession 会把 DownloadTask 临时文件放到
+        // /var/mobile/Library/Caches/com.apple.nsurlsessiond/Downloads/...；
+        // 部分设备/签名环境下 App 沙盒无法读取该文件，导致下载完成却无法保存。
+        // 改用前台会话后临时文件位于 App 自己的 tmp 容器，可正常移动/复制。
+        let config = URLSessionConfiguration.default
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
         config.timeoutIntervalForRequest = 60
         config.timeoutIntervalForResource = 7 * 24 * 3600
         session = URLSession(configuration: config, delegate: self, delegateQueue: OperationQueue.main)
@@ -817,7 +821,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         guard let info = info(for: task), let index = records.firstIndex(where: { $0.id == info.id }) else { return }
         if let error {
             let nsError = error as NSError
-            if records[index].state == .paused && nsError.code == NSURLErrorCancelled {
+            // 主动暂停、删除、分片降级都会取消任务；取消回调必须忽略，
+            // 否则会误伤同一条记录刚启动的新任务（日志中的 -999 cancelled）。
+            if nsError.code == NSURLErrorCancelled {
                 return
             }
             if records[index].state == .completed || records[index].state == .failed {
