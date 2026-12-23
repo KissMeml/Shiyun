@@ -135,11 +135,11 @@ func (r *Resolver) RenameDriveItem(ctx context.Context, platform, cookie string,
 		return nil
 
 	case "xunlei":
-		xc := parseXunleiCred(cookie)
-		capTok := xc.CaptchaToken
-		if capTok == "" {
-			capTok = r.initXunleiCaptchaForCred(ctx, xc, "PATCH:/drive/v1/files/"+item.ID)
+		xc, credErr := xunleiAccountCred(cookie)
+		if credErr != nil {
+			return credErr
 		}
+		capTok := r.xunleiCaptchaForAction(ctx, xc, "PATCH:/drive/v1/files/"+item.ID)
 		raw, _ := json.Marshal(map[string]any{"name": newName})
 		req, _ := http.NewRequestWithContext(ctx, http.MethodPatch, "https://api-pan.xunlei.com/drive/v1/files/"+url.PathEscape(item.ID), bytes.NewReader(raw))
 		req.Header.Set("Content-Type", "application/json")
@@ -347,8 +347,11 @@ func (r *Resolver) CreateShareLink(ctx context.Context, platform, cookie string,
 		return &ShareCreatedResult{URL: u, Passcode: pr.Data.ReceiveCode}, nil
 
 	case "xunlei":
-		devID := "78a70629a2b17d0b4302317ffa94807a"
-		capTok := r.initXunleiCaptcha(ctx, devID, "POST:/drive/v1/share")
+		xc, credErr := xunleiAccountCred(cookie)
+		if credErr != nil {
+			return nil, credErr
+		}
+		capTok := r.xunleiCaptchaForAction(ctx, xc, "POST:/drive/v1/share")
 		ids := make([]string, 0, len(items))
 		for _, it := range items {
 			ids = append(ids, it.ID)
@@ -361,24 +364,30 @@ func (r *Resolver) CreateShareLink(ctx context.Context, platform, cookie string,
 		})
 		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://api-pan.xunlei.com/drive/v1/share", bytes.NewReader(raw))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("X-Client-Id", "Xp6vsxz_7IYVw2BB")
-		req.Header.Set("X-Device-Id", devID)
-		if capTok != "" {
-			req.Header.Set("X-Captcha-Token", capTok)
-		}
-		req.Header.Set("Authorization", "Bearer "+strings.TrimPrefix(strings.TrimSpace(cookie), "Bearer "))
+		applyXunleiHeaders(req, xc, capTok)
 		resp, err := r.Client.Do(req)
 		if err != nil {
 			return nil, err
 		}
 		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return nil, fmt.Errorf("迅雷创建分享失败：%s", xunleiAPIErrorMessage(resp.StatusCode, body))
+		}
 		var xr struct {
+			Error    string `json:"error"`
 			ShareURL string `json:"share_url"`
 			PassCode string `json:"pass_code"`
 		}
-		_ = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&xr)
-		if xr.ShareURL == "" {
-			return nil, fmt.Errorf("迅雷创建分享失败")
+		if err := json.Unmarshal(body, &xr); err != nil {
+			return nil, fmt.Errorf("迅雷创建分享响应解析失败（HTTP %d）", resp.StatusCode)
+		}
+		if xr.Error != "" || xr.ShareURL == "" {
+			msg := xunleiAPIErrorMessage(resp.StatusCode, body)
+			if msg == fmt.Sprintf("HTTP %d", resp.StatusCode) {
+				msg = "未返回分享链接"
+			}
+			return nil, fmt.Errorf("迅雷创建分享失败：%s", msg)
 		}
 		return &ShareCreatedResult{URL: xr.ShareURL, Passcode: xr.PassCode}, nil
 	default:
@@ -473,8 +482,11 @@ func (r *Resolver) SaveShareToDrive(ctx context.Context, platform, cookie string
 		return nil
 
 	case "xunlei":
-		devID := "78a70629a2b17d0b4302317ffa94807a"
-		capTok := r.initXunleiCaptcha(ctx, devID, "POST:/drive/v1/share/restore")
+		xc, credErr := xunleiAccountCred(cookie)
+		if credErr != nil {
+			return credErr
+		}
+		capTok := r.xunleiCaptchaForAction(ctx, xc, "POST:/drive/v1/share/restore")
 		raw, _ := json.Marshal(map[string]any{
 			"share_id":          item.ShareID,
 			"pass_code_token":   item.ShareToken,
@@ -485,19 +497,15 @@ func (r *Resolver) SaveShareToDrive(ctx context.Context, platform, cookie string
 		})
 		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://api-pan.xunlei.com/drive/v1/share/restore", bytes.NewReader(raw))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("X-Client-Id", "Xp6vsxz_7IYVw2BB")
-		req.Header.Set("X-Device-Id", devID)
-		if capTok != "" {
-			req.Header.Set("X-Captcha-Token", capTok)
-		}
-		req.Header.Set("Authorization", "Bearer "+strings.TrimPrefix(strings.TrimSpace(cookie), "Bearer "))
+		applyXunleiHeaders(req, xc, capTok)
 		resp, err := r.Client.Do(req)
 		if err != nil {
 			return err
 		}
 		defer resp.Body.Close()
-		if resp.StatusCode >= 300 {
-			return fmt.Errorf("迅雷转存失败（HTTP %d）", resp.StatusCode)
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return fmt.Errorf("迅雷转存失败：%s", xunleiAPIErrorMessage(resp.StatusCode, body))
 		}
 		return nil
 

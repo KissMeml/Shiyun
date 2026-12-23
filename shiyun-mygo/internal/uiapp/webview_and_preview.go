@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/egoist/mygo"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
@@ -94,7 +94,7 @@ func evalWebLoginLocalStorage(wv *mygo.WebView, platformKey string) string {
 	case "wopan":
 		js = `(function(){try{var out={};var aKeys=['accessToken','access_token','psToken','ps_token','wo_token','token','Authorization'];var rKeys=['refreshToken','refresh_token'];var storages=[window.localStorage,window.sessionStorage];for(var s=0;s<storages.length;s++){var st=storages[s];if(!st)continue;for(var j=0;j<aKeys.length&&!out.accessToken;j++){var dv=(st.getItem(aKeys[j])||'').replace(/^Bearer\s+/i,'').trim();if(dv&&dv.length>=16&&dv[0]!=='{'&&dv.indexOf(' ')<0)out.accessToken=dv;}for(var r=0;r<rKeys.length&&!out.refreshToken;r++){var rv=(st.getItem(rKeys[r])||'').trim();if(rv&&rv.length>=16&&rv[0]!=='{'&&rv.indexOf(' ')<0)out.refreshToken=rv;}}function scan(obj,d){if(!obj||d>6)return;if(typeof obj==='string'){if(obj.length>12&&obj[0]==='{'){try{scan(JSON.parse(obj),d+1);}catch(e){}}return;}if(typeof obj!=='object')return;for(var k in obj){var v=obj[k];if(typeof v==='string'){var c=v.replace(/^Bearer\s+/i,'').trim();if(!out.accessToken&&/(access_?token|ps_?token|wo_?token|^token$|authorization)/i.test(k)&&c.length>=16&&c.indexOf(' ')<0)out.accessToken=c;if(!out.refreshToken&&/refresh_?token/i.test(k)&&c.length>=16&&c.indexOf(' ')<0)out.refreshToken=c;}else{scan(v,d+1);}}}for(var s2=0;s2<storages.length;s2++){var st2=storages[s2];if(!st2)continue;for(var i=0;i<st2.length;i++){scan(st2.getItem(st2.key(i))||'',0);}}if(out.accessToken||out.refreshToken){out.clientId='1001000035';return JSON.stringify(out);}return '';}catch(e){return '';}})()`
 	case "xunlei":
-		js = `(function(){try{var cid='Xqp0kJBXWhwaTpB6';var sub=(localStorage.getItem('current_sub')||'').trim();var dev=(localStorage.getItem('deviceid')||'').trim();if(dev.length>32)dev=dev.slice(-32);var cap='';var rc=localStorage.getItem('captcha_'+cid);if(rc){try{var co=JSON.parse(rc);if(co&&co.captcha_token&&(!co.expires_at||co.expires_at>Date.now()+30000))cap=co.captcha_token;}catch(e){}}var cand=null;if(sub){var r1=localStorage.getItem('credentials_'+cid+'@'+sub);if(r1){try{cand=JSON.parse(r1);}catch(e){}}}if(!cand){var r2=localStorage.getItem('credentials_'+cid);if(r2){try{cand=JSON.parse(r2);}catch(e){}}}if(!cand){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(k.indexOf('credentials_')===0){try{var o=JSON.parse(localStorage.getItem(k)||'');if(o&&o.access_token&&o.access_token.length>20){cand=o;break;}}catch(e){}}}}if(cand&&cand.access_token&&cand.access_token.length>20){cand.client_id=cand.client_id||cid;if(dev&&!cand.device_id)cand.device_id=dev;if(cap&&!cand.captcha_token)cand.captcha_token=cap;if(sub&&!cand.sub)cand.sub=sub;return JSON.stringify(cand);}return '';}catch(e){return '';}})()`
+		js = `(function(){try{var cid='Xqp0kJBXWhwaTpB6';var sub=(localStorage.getItem('current_sub')||'').trim();var dev=(localStorage.getItem('deviceid')||'').trim();if(dev.indexOf('.')>-1&&dev.length>32)dev=dev.split('.')[1]||'';if(dev.length>32)dev=dev.slice(0,32);var cap='';var rc=localStorage.getItem('captcha_'+cid);if(rc){try{var co=JSON.parse(rc);if(co&&(co.captcha_token||co.token)&&(!co.expires_at||Date.parse(co.expires_at)>Date.now()+30000))cap=co.captcha_token||co.token;}catch(e){}}var cand=null;if(sub){var r1=localStorage.getItem('credentials_'+cid+'@'+sub);if(r1){try{cand=JSON.parse(r1);if(cand&&cand.sub&&String(cand.sub)!==sub)cand=null;}catch(e){}}}if(!cand){var r2=localStorage.getItem('credentials_'+cid);if(r2){try{cand=JSON.parse(r2);}catch(e){}}}if(!cand){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(k.indexOf('credentials_')===0){try{var o=JSON.parse(localStorage.getItem(k)||'');if(o&&o.access_token&&o.access_token.length>20){cand=o;break;}}catch(e){}}}}if(cand&&cand.access_token&&cand.access_token.length>20){cand.client_id=cand.client_id||cid;if(dev&&!cand.device_id)cand.device_id=dev;if(cap&&!cand.captcha_token)cand.captcha_token=cap;if(sub&&!cand.sub)cand.sub=sub;return JSON.stringify(cand);}return '';}catch(e){return '';}})()`
 	case "guangya", "ilanzou", "feijipan":
 		js = `(function(){try{
 			var keys=['accessToken','access_token','appToken','token','Authorization'];
@@ -172,8 +172,13 @@ func extractWebLoginCredential(wv *mygo.WebView, sess *mygo.Session, platformKey
 			if json.Unmarshal([]byte(lsRaw), &parsed) == nil {
 				if cur, _ := parsed["device_id"].(string); cur == "" {
 					dev := cm["deviceid"]
+					if strings.Contains(dev, ".") && len(dev) > 32 {
+						if parts := strings.SplitN(dev, ".", 2); len(parts) == 2 {
+							dev = parts[1]
+						}
+					}
 					if len(dev) > 32 {
-						dev = dev[len(dev)-32:]
+						dev = dev[:32]
 					}
 					parsed["device_id"] = dev
 					if b, err := json.Marshal(parsed); err == nil {

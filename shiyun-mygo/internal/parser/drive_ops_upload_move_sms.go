@@ -209,27 +209,26 @@ func (r *Resolver) MoveDriveItems(ctx context.Context, platform, cookie string, 
 		return nil
 
 	case "xunlei":
-		devID := "78a70629a2b17d0b4302317ffa94807a"
-		capTok := r.initXunleiCaptcha(ctx, devID, "POST:/drive/v1/files:batchMove")
+		xc, credErr := xunleiAccountCred(cookie)
+		if credErr != nil {
+			return credErr
+		}
+		capTok := r.xunleiCaptchaForAction(ctx, xc, "POST:/drive/v1/files:batchMove")
 		raw, _ := json.Marshal(map[string]any{
 			"ids": ids,
 			"to":  map[string]any{"parent_id": dest},
 		})
 		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://api-pan.xunlei.com/drive/v1/files:batchMove", bytes.NewReader(raw))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("X-Client-Id", "Xp6vsxz_7IYVw2BB")
-		req.Header.Set("X-Device-Id", devID)
-		if capTok != "" {
-			req.Header.Set("X-Captcha-Token", capTok)
-		}
-		req.Header.Set("Authorization", "Bearer "+strings.TrimPrefix(strings.TrimSpace(cookie), "Bearer "))
+		applyXunleiHeaders(req, xc, capTok)
 		resp, err := r.Client.Do(req)
 		if err != nil {
 			return err
 		}
 		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		if resp.StatusCode >= 300 {
-			return fmt.Errorf("迅雷移动失败（HTTP %d）", resp.StatusCode)
+			return fmt.Errorf("迅雷移动失败：%s", xunleiAPIErrorMessage(resp.StatusCode, body))
 		}
 		return nil
 

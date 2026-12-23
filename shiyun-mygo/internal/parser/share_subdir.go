@@ -271,8 +271,8 @@ func (r *Resolver) listBaiduShareDir(ctx context.Context, dir ResolvedItem, cook
 }
 
 func (r *Resolver) listXunleiShareDir(ctx context.Context, dir ResolvedItem, token string) ([]ResolvedItem, error) {
-	devID := "78a70629a2b17d0b4302317ffa94807a"
-	capTok := r.initXunleiCaptcha(ctx, devID, "GET:/drive/v1/share/detail")
+	xc, _ := xunleiShareCred(token)
+	capTok := r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/share/detail")
 	var items []ResolvedItem
 	pageToken := ""
 	for page := 0; page < 20; page++ {
@@ -283,26 +283,60 @@ func (r *Resolver) listXunleiShareDir(ctx context.Context, dir ResolvedItem, tok
 			url.QueryEscape(dir.ID),
 			url.QueryEscape(pageToken),
 		)
-		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-		req.Header.Set("User-Agent", uaChromeDesktop)
-		req.Header.Set("X-Client-Id", "Xp6vsxz_7IYVw2BB")
-		req.Header.Set("X-Device-Id", devID)
-		if capTok != "" {
-			req.Header.Set("X-Captcha-Token", capTok)
-		}
-		if strings.TrimSpace(token) != "" {
-			if strings.HasPrefix(strings.ToLower(token), "bearer ") {
-				req.Header.Set("Authorization", token)
-			} else {
-				req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(token))
+		var raw []byte
+		status := 0
+		var lastErr error
+		for attempt := 0; attempt < 3; attempt++ {
+			req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+			applyXunleiHeaders(req, xc, capTok)
+			resp, err := r.Client.Do(req)
+			if err != nil {
+				lastErr = err
+				if attempt < 2 {
+					select {
+					case <-ctx.Done():
+						return nil, ctx.Err()
+					case <-time.After(400 * time.Millisecond):
+					}
+				}
+				continue
 			}
+			b, readErr := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+			status = resp.StatusCode
+			resp.Body.Close()
+			if readErr != nil {
+				lastErr = readErr
+				break
+			}
+			lastErr = nil
+			raw = b
+			if status == 401 && xc.AccessToken != "" {
+				xc = xunleiCred{IsWeb: true, ClientID: xunleiWebClientID, DeviceID: xunleiShareDeviceID}
+				capTok = r.initXunleiCaptchaForCred(ctx, xc, "GET:/drive/v1/share/detail")
+				continue
+			}
+			if status == 400 && isXunleiCaptchaError(raw) && attempt < 2 {
+				capTok = r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/share/detail")
+				continue
+			}
+			if status == 429 || status == 502 || status == 503 || status == 504 {
+				if attempt < 2 {
+					select {
+					case <-ctx.Done():
+						return nil, ctx.Err()
+					case <-time.After(600 * time.Millisecond):
+					}
+					continue
+				}
+			}
+			break
 		}
-		resp, err := r.Client.Do(req)
-		if err != nil {
-			return nil, err
+		if lastErr != nil {
+			return nil, lastErr
 		}
-		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-		resp.Body.Close()
+		if status < 200 || status >= 300 {
+			return nil, fmt.Errorf("迅雷子目录失败：%s", xunleiAPIErrorMessage(status, raw))
+		}
 		var res struct {
 			Error         string `json:"error"`
 			Message       string `json:"error_description"`
@@ -316,14 +350,10 @@ func (r *Resolver) listXunleiShareDir(ctx context.Context, dir ResolvedItem, tok
 			} `json:"files"`
 		}
 		if err := json.Unmarshal(raw, &res); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("迅雷子目录响应解析失败（HTTP %d）", status)
 		}
 		if res.Error != "" {
-			msg := strings.TrimSpace(res.Message)
-			if msg == "" {
-				msg = res.Error
-			}
-			return nil, fmt.Errorf("迅雷子目录失败：%s", msg)
+			return nil, fmt.Errorf("迅雷子目录失败：%s", xunleiAPIErrorMessage(status, raw))
 		}
 		for _, f := range res.Files {
 			sz, _ := f.Size.Int64()

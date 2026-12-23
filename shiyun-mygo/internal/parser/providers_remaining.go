@@ -757,35 +757,73 @@ func (r *Resolver) initXunleiCaptcha(ctx context.Context, deviceID, action strin
 }
 
 func (r *Resolver) resolveXunleiShare(ctx context.Context, parsed *ParsedLink, token string) ([]ResolvedItem, string, error) {
-	devID := "78a70629a2b17d0b4302317ffa94807a"
-	capTok := r.initXunleiCaptcha(ctx, devID, "GET:/drive/v1/share")
+	xc, _ := xunleiShareCred(token)
+	capTok := r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/share")
 	u := fmt.Sprintf("https://api-pan.xunlei.com/drive/v1/share?share_id=%s&pass_code=%s&limit=100&page_token=&thumbnail_size=SIZE_SMALL",
 		url.QueryEscape(parsed.ShareID), url.QueryEscape(parsed.Password))
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-	req.Header.Set("User-Agent", uaChromeDesktop)
-	req.Header.Set("X-Client-Id", "Xp6vsxz_7IYVw2BB")
-	req.Header.Set("X-Device-Id", devID)
-	if capTok != "" {
-		req.Header.Set("X-Captcha-Token", capTok)
-	}
-	if strings.TrimSpace(token) != "" {
-		if strings.HasPrefix(strings.ToLower(token), "bearer ") {
-			req.Header.Set("Authorization", token)
-		} else {
-			req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(token))
+
+	var body []byte
+	status := 0
+	var lastErr error
+	for attempt := 0; attempt < 3; attempt++ {
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+		applyXunleiHeaders(req, xc, capTok)
+		resp, err := r.Client.Do(req)
+		if err != nil {
+			lastErr = err
+			if attempt < 2 {
+				select {
+				case <-ctx.Done():
+					return nil, "", ctx.Err()
+				case <-time.After(400 * time.Millisecond):
+				}
+			}
+			continue
 		}
+		raw, readErr := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+		status = resp.StatusCode
+		resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			break
+		}
+		lastErr = nil
+		body = raw
+		// 账号 token 失效时退回网页匿名通道：迅雷分享接口允许匿名访问，不能因为旧登录态把公开分享也解析失败。
+		if status == 401 && xc.AccessToken != "" {
+			xc = xunleiCred{IsWeb: true, ClientID: xunleiWebClientID, DeviceID: xunleiShareDeviceID}
+			capTok = r.initXunleiCaptchaForCred(ctx, xc, "GET:/drive/v1/share")
+			continue
+		}
+		if status == 400 && isXunleiCaptchaError(body) && attempt < 2 {
+			capTok = r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/share")
+			continue
+		}
+		if status == 429 || status == 502 || status == 503 || status == 504 {
+			if attempt < 2 {
+				select {
+				case <-ctx.Done():
+					return nil, "", ctx.Err()
+				case <-time.After(600 * time.Millisecond):
+				}
+				continue
+			}
+		}
+		break
 	}
-	resp, err := r.Client.Do(req)
-	if err != nil {
-		return nil, "", err
+	if lastErr != nil {
+		return nil, "", lastErr
 	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	if status < 200 || status >= 300 {
+		return nil, "", fmt.Errorf("迅雷分享解析失败：%s", xunleiAPIErrorMessage(status, body))
+	}
 	var res struct {
-		Title         string `json:"title"`
-		ShareStatus   string `json:"share_status"`
-		PassCodeToken string `json:"pass_code_token"`
-		Files         []struct {
+		Error            string `json:"error"`
+		ErrorDescription string `json:"error_description"`
+		Title            string `json:"title"`
+		ShareStatus      string `json:"share_status"`
+		PassCodeToken    string `json:"pass_code_token"`
+		Files            []struct {
 			ID   string      `json:"id"`
 			Name string      `json:"name"`
 			Size json.Number `json:"size"`
@@ -793,7 +831,10 @@ func (r *Resolver) resolveXunleiShare(ctx context.Context, parsed *ParsedLink, t
 		} `json:"files"`
 	}
 	if err := json.Unmarshal(body, &res); err != nil {
-		return nil, "", err
+		return nil, "", fmt.Errorf("迅雷分享响应解析失败（HTTP %d）", status)
+	}
+	if res.Error != "" {
+		return nil, "", fmt.Errorf("迅雷分享解析失败：%s", xunleiAPIErrorMessage(status, body))
 	}
 	switch res.ShareStatus {
 	case "PASS_CODE_EMPTY", "PASS_CODE_NEED":
@@ -2448,22 +2489,49 @@ func (r *Resolver) ListDriveDir(ctx context.Context, platform, cookie, parentID,
 		return items, nil
 
 	case "xunlei":
-		xc := parseXunleiCred(cookie)
-		capTok := xc.CaptchaToken
-		if capTok == "" {
-			capTok = r.initXunleiCaptchaForCred(ctx, xc, "GET:/drive/v1/files")
+		xc, credErr := xunleiAccountCred(cookie)
+		if credErr != nil {
+			return nil, credErr
 		}
+		capTok := r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/files")
 		var items []ResolvedItem
 		pageTok := ""
 		filters := url.QueryEscape(`{"trashed":{"eq":false}}`)
 		for page := 0; page < 30; page++ {
 			u := "https://api-pan.xunlei.com/drive/v1/files?limit=100&parent_id=" + url.QueryEscape(parentID) +
-				"&filters=" + filters + "&page_token=" + url.QueryEscape(pageTok)
-			req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-			applyXunleiHeaders(req, xc, capTok)
-			resp, err := r.Client.Do(req)
-			if err != nil {
-				return nil, err
+				"&filters=" + filters + "&page_token=" + url.QueryEscape(pageTok) +
+				"&with_audit=true&thumbnail_size=SIZE_SMALL"
+			var raw []byte
+			status := 0
+			for attempt := 0; attempt < 2; attempt++ {
+				req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+				applyXunleiHeaders(req, xc, capTok)
+				resp, err := r.Client.Do(req)
+				if err != nil {
+					return nil, err
+				}
+				var readErr error
+				raw, readErr = io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+				resp.Body.Close()
+				if readErr != nil {
+					return nil, readErr
+				}
+				status = resp.StatusCode
+				if attempt == 0 && status == 400 && isXunleiCaptchaError(raw) {
+					capTok = r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/files")
+					continue
+				}
+				break
+			}
+			if status < 200 || status >= 300 {
+				return nil, fmt.Errorf("迅雷云盘加载失败：%s", xunleiAPIErrorMessage(status, raw))
+			}
+			var probe struct {
+				Error string `json:"error"`
+			}
+			_ = json.Unmarshal(raw, &probe)
+			if probe.Error != "" {
+				return nil, fmt.Errorf("迅雷云盘加载失败：%s", xunleiAPIErrorMessage(status, raw))
 			}
 			var xr struct {
 				NextPageToken string `json:"next_page_token"`
@@ -2474,10 +2542,8 @@ func (r *Resolver) ListDriveDir(ctx context.Context, platform, cookie, parentID,
 					Kind string      `json:"kind"`
 				} `json:"files"`
 			}
-			err = json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&xr)
-			resp.Body.Close()
-			if err != nil {
-				return nil, err
+			if err := json.Unmarshal(raw, &xr); err != nil {
+				return nil, fmt.Errorf("迅雷云盘响应解析失败（HTTP %d）", status)
 			}
 			for _, f := range xr.Files {
 				if kw != "" && !strings.Contains(strings.ToLower(f.Name), strings.ToLower(kw)) {
@@ -2877,14 +2943,14 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 		return items[0].URL, items[0].Headers, nil
 
 	case "xunlei":
-		xc := parseXunleiCred(cookie)
+		xc, credErr := xunleiAccountCred(cookie)
+		if credErr != nil {
+			return "", nil, credErr
+		}
 		fileID := item.ID
 		// 分享文件先自动转存到个人网盘再取直链
 		if item.ShareID != "" && item.ShareToken != "" {
-			restCap := xc.CaptchaToken
-			if restCap == "" {
-				restCap = r.initXunleiCaptchaForCred(ctx, xc, "POST:/drive/v1/share/restore")
-			}
+			restCap := r.xunleiCaptchaForAction(ctx, xc, "POST:/drive/v1/share/restore")
 			restBody, _ := json.Marshal(map[string]any{
 				"share_id":          item.ShareID,
 				"pass_code_token":   item.ShareToken,
@@ -2915,10 +2981,7 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 				}
 			}
 		}
-		capTok := xc.CaptchaToken
-		if capTok == "" {
-			capTok = r.initXunleiCaptchaForCred(ctx, xc, "GET:/drive/v1/files/"+fileID)
-		}
+		capTok := r.xunleiCaptchaForAction(ctx, xc, "GET:/drive/v1/files/"+fileID)
 		u := fmt.Sprintf("https://api-pan.xunlei.com/drive/v1/files/%s?_magic=2021&usage=PLAY&thumbnail_size=SIZE_LARGE&with=hdr10&with=subtitle_files&with=task&with=public_share_tag", url.PathEscape(fileID))
 		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 		applyXunleiHeaders(req, xc, capTok)

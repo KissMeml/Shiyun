@@ -555,6 +555,87 @@ type xunleiCred struct {
 	CaptchaToken string
 	UserID       string
 	IsWeb        bool
+	// LegacyCookie 表示保存的是旧版网页原始 Cookie 字符串（deviceid=...; sessionid=...），
+	// 不是 OAuth access_token。此类凭据不能作为 Bearer 发送，需要引导用户重新网页登录。
+	LegacyCookie bool
+}
+
+const xunleiShareDeviceID = "78a70629a2b17d0b4302317ffa94807a"
+
+// looksLikeXunleiLegacyCookie 区分旧版原始 Cookie 与裸 access_token（JWT/不透明 token 不含 ; 或 =）。
+func looksLikeXunleiLegacyCookie(raw string) bool {
+	t := strings.TrimSpace(raw)
+	if t == "" || strings.HasPrefix(t, "{") {
+		return false
+	}
+	lower := strings.ToLower(t)
+	return strings.Contains(t, ";") || strings.Contains(lower, "deviceid=") || strings.Contains(lower, "sessionid=")
+}
+
+// xunleiShareCred 返回分享接口使用的凭据：登录态有效则沿用账号通道，否则走网页匿名通道
+// （与 Android 的 panCallAnonymous 一致：不带失效 Bearer，避免把公开分享误判为未登录/502）。
+func xunleiShareCred(raw string) (xunleiCred, bool) {
+	if strings.TrimSpace(raw) != "" {
+		if c := parseXunleiCred(raw); c.AccessToken != "" && !c.LegacyCookie {
+			return c, true
+		}
+	}
+	return xunleiCred{IsWeb: true, ClientID: xunleiWebClientID, DeviceID: xunleiShareDeviceID}, false
+}
+
+// xunleiAccountCred 校验个人网盘接口所需的有效登录态；旧版 Cookie 或缺失 token 时返回明确的重新登录提示。
+func xunleiAccountCred(raw string) (xunleiCred, error) {
+	c := parseXunleiCred(raw)
+	if c.LegacyCookie {
+		return c, fmt.Errorf("迅雷云盘登录态已失效（检测到旧版网页 Cookie），请重新登录迅雷云盘")
+	}
+	if c.AccessToken == "" {
+		if c.RefreshToken != "" {
+			return c, fmt.Errorf("迅雷云盘 access_token 已过期，请重新登录迅雷云盘")
+		}
+		return c, fmt.Errorf("迅雷云盘登录态缺失或已过期，请重新登录迅雷云盘")
+	}
+	return c, nil
+}
+
+// xunleiCaptchaForAction 为当前接口 action 初始化专用 captcha；初始化失败时才退回凭据里缓存的值。
+// 迅雷 captcha_token 与 action 绑定，跨接口复用旧 cookie/JSON 里的 captcha 容易被判 captcha_invalid。
+func (r *Resolver) xunleiCaptchaForAction(ctx context.Context, xc xunleiCred, action string) string {
+	if tok := r.initXunleiCaptchaForCred(ctx, xc, action); tok != "" {
+		return tok
+	}
+	return xc.CaptchaToken
+}
+
+// isXunleiCaptchaError 判断响应是否为 captcha 失效/需要重验，可重新初始化后重试。
+func isXunleiCaptchaError(body []byte) bool {
+	lower := strings.ToLower(string(body))
+	return strings.Contains(lower, "captcha_invalid") || strings.Contains(lower, "captcha_required") || strings.Contains(lower, "captcha_token_invalid")
+}
+
+// xunleiAPIErrorMessage 从 api-pan 错误响应中提取可读信息；认证失效给出重新登录提示。
+func xunleiAPIErrorMessage(status int, body []byte) string {
+	var e struct {
+		Error            string `json:"error"`
+		ErrorDescription string `json:"error_description"`
+		Message          string `json:"message"`
+		ErrorCode        int    `json:"error_code"`
+	}
+	_ = json.Unmarshal(body, &e)
+	if status == 401 || e.ErrorCode == 16 || strings.EqualFold(e.Error, "unauthenticated") {
+		return "迅雷登录态已失效，请重新登录迅雷云盘"
+	}
+	msg := strings.TrimSpace(e.ErrorDescription)
+	if msg == "" {
+		msg = strings.TrimSpace(e.Message)
+	}
+	if msg == "" {
+		msg = strings.TrimSpace(e.Error)
+	}
+	if msg == "" {
+		msg = fmt.Sprintf("HTTP %d", status)
+	}
+	return msg
 }
 
 func XunleiDeviceSign(devID string) string {
@@ -580,8 +661,14 @@ func parseXunleiCred(raw string) xunleiCred {
 		c.DeviceID = getS("device_id", "deviceId")
 		c.CaptchaToken = getS("captcha_token", "captchaToken")
 		c.UserID = getS("sub", "user_id")
+	} else if looksLikeXunleiLegacyCookie(trimmed) {
+		c.LegacyCookie = true
 	} else {
 		c.AccessToken = trimmed
+	}
+	if c.AccessToken != "" && looksLikeXunleiLegacyCookie(c.AccessToken) {
+		c.AccessToken = ""
+		c.LegacyCookie = true
 	}
 	if c.UserID == "" && c.AccessToken != "" {
 		c.UserID = extractJWTClaim(c.AccessToken, "sub")
