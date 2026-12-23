@@ -1,6 +1,12 @@
 import Foundation
 import UIKit
 
+enum ShiyunUpdateCheckResult {
+    case update(ShiyunUpdate)
+    case upToDate
+    case failed
+}
+
 struct ShiyunUpdate: Identifiable {
     let id = UUID()
     let version: String
@@ -29,6 +35,14 @@ enum ShiyunUpdateChecker {
     }
 
     static func check() async -> ShiyunUpdate? {
+        if case .update(let update) = await checkDetailed() {
+            return update
+        }
+        return nil
+    }
+
+    /// 手动/自动检测共用：区分「有新版本」「已是最新」「网络失败」。
+    static func checkDetailed() async -> ShiyunUpdateCheckResult {
         var request = URLRequest(url: latestReleaseURL)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 12
@@ -51,11 +65,11 @@ enum ShiyunUpdateChecker {
             object = json
             break
         }
-        guard let release = object else { return nil }
+        guard let release = object else { return .failed }
 
         let tag = release["tag_name"] as? String ?? ""
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        guard isNewer(tag, than: current) else { return nil }
+        guard isNewer(tag, than: current) else { return .upToDate }
 
         let page = (release["html_url"] as? String).flatMap(URL.init(string:)) ?? releasePageURL
         let rawNotes = (release["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -72,13 +86,13 @@ enum ShiyunUpdateChecker {
             }
         }
         let mirrorIPA = ipaURL.flatMap { mirroredURLs(for: $0).first }
-        return ShiyunUpdate(
+        return .update(ShiyunUpdate(
             version: tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV")),
             pageURL: page,
             notes: notes,
             ipaURL: ipaURL,
             mirrorIPAURL: mirrorIPA
-        )
+        ))
     }
 
     static func isNewer(_ candidate: String, than current: String) -> Bool {

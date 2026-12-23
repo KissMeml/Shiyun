@@ -1,9 +1,9 @@
 {
   "items": [
     {
-      "id": "2026-12-24-1.4.9",
-      "title": "拾云 1.4.9 更新公告",
-      "body": "本次更新三端同步：\n\n• 官方公告上线 Android / iOS / Windows，支持 GitHub 镜像加速与本机离线缓存。\n• Windows 修复下载中界面闪烁、按钮无响应；修复迅雷云盘文件夹与分享文案解析。\n• 三端统一从仓库 announcements.json 拉取最新公告，维护者更新该文件即可发布新公告。",
+      "id": "2026-12-24-1.4.10",
+      "title": "拾云 1.4.10 更新公告",
+      "body": "本次更新三端同步：\n\n• 官方公告上线 Android / iOS / Windows，支持 GitHub 镜像加速与本机离线缓存。\n• iOS 经典 UI 补齐自动检测更新弹窗与设置页「检测更新」入口，现代 UI 同步加入手动检测。\n• 新增三端官网入口与 GitHub Pages 官网；Windows 美化安装器与网盘官方图标。\n• Windows 修复下载中界面闪烁、按钮无响应；修复迅雷云盘文件夹与分享文案解析。",
       "date": "2026-12-24",
       "pinned": true,
       "important": true

@@ -1,4 +1,4 @@
-# 拾云 Shiyun 1.4.9 正式版
+# 拾云 Shiyun 1.4.10 正式版
 
 三端同步更新：Android、iOS、Windows。
 
@@ -17,11 +17,15 @@
   - 保留安装目录浏览、桌面快捷方式、静默安装 `/S` 与覆盖升级保留数据；
 - **Windows「我的网盘」平台图标**：
   - 左侧网盘列表改用官方平台图标（夸克、百度、UC、迅雷、139、123、115、光鸭、蓝奏等），无素材平台保留圆角字标兜底；
+- **iOS 检测更新补齐**：
+  - iOS 旧版（经典）UI 补齐启动/回前台自动检测更新与「发现新版本」弹窗；
+  - 现代与经典设置页均新增「检测更新」手动按钮，区分已是最新版本 / 检查失败并给出提示；
+  - 检测到新版本时沿用原下载入口，优先打开镜像未签名 IPA，供个人证书自签安装；
 - 包含 1.4.8 的下载中界面闪烁 / 按钮无响应修复，以及 1.4.6–1.4.7 的迅雷凭据、分享解析与 502 重试修复；
-- 三端版本同步升级到 1.4.9（Android versionCode 59，iOS build 59）。
+- 三端版本同步升级到 1.4.10（Android versionCode 60，iOS build 60）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.4.9-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.4.9-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.9-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.4.9-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.4.10-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.4.10-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.10-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.4.10-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

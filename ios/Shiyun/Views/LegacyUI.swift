@@ -5,6 +5,9 @@ import UIKit
 /// 不使用全屏渐变、玻璃卡片和自定义悬浮栏，减少旧设备滚动/切换时的 GPU 合成开销。
 /// 功能上保留当前版本的解析、网盘浏览、迅雷网页登录、下载队列与自动更新。
 struct LegacyRootView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         TabView {
             LegacyResolveView()
@@ -23,6 +26,30 @@ struct LegacyRootView: View {
                 .tabItem {
                     Label(L10n.t("设置", "Settings"), systemImage: "gearshape")
                 }
+        }
+        .task {
+            model.checkForUpdateIfNeeded()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                model.checkForUpdateIfNeeded()
+            }
+        }
+        .alert(item: $model.availableUpdate) { update in
+            Alert(
+                title: Text(L10n.t("发现新版本 v\(update.version)", "Update v\(update.version) available")),
+                message: Text(update.notes.isEmpty
+                              ? L10n.t("检测到新的拾云版本，前往 GitHub Release 下载更新。",
+                                       "A newer Shiyun release is available on GitHub.")
+                              : update.notes),
+                primaryButton: .default(Text(L10n.t("前往更新", "Update"))) {
+                    ShiyunUpdateChecker.openPreferred(update)
+                    model.availableUpdate = nil
+                },
+                secondaryButton: .cancel(Text(L10n.t("稍后", "Later"))) {
+                    model.availableUpdate = nil
+                }
+            )
         }
     }
 }
@@ -797,6 +824,17 @@ private struct LegacySettingsView: View {
                 )
 
                 Section(L10n.t("支持与关于", "Support & About")) {
+                    Button {
+                        model.checkForUpdateManually()
+                    } label: {
+                        Label(
+                            model.isCheckingUpdate
+                                ? L10n.t("正在检测更新…", "Checking for updates…")
+                                : L10n.t("检测更新", "Check for updates"),
+                            systemImage: "arrow.triangle.2.circlepath"
+                        )
+                    }
+                    .disabled(model.isCheckingUpdate)
                     Button {
                         showAnnouncements = true
                     } label: {

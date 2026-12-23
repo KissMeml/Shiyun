@@ -10,6 +10,7 @@ final class AppModel: ObservableObject {
     @Published var note = ""
     @Published var errorMessage: String?
     @Published var availableUpdate: ShiyunUpdate?
+    @Published var isCheckingUpdate = false
     @Published var preparingItemIDs: Set<String> = []
     @Published var toastMessage: String?
     @Published var accounts: [String: String] = [:]
@@ -99,12 +100,37 @@ final class AppModel: ObservableObject {
         let now = Date()
         guard now.timeIntervalSince(lastUpdateCheckAt) > 120 else { return }
         lastUpdateCheckAt = now
+        performUpdateCheck(manual: false)
+    }
+
+    /// 设置页「检测更新」手动入口：绕过节流，并给出已是最新 / 检查失败反馈。
+    func checkForUpdateManually() {
+        lastUpdateCheckAt = Date()
+        performUpdateCheck(manual: true)
+    }
+
+    private func performUpdateCheck(manual: Bool) {
+        guard !isCheckingUpdate else { return }
+        isCheckingUpdate = true
         Task.detached(priority: .utility) {
-            guard let update = await ShiyunUpdateChecker.check() else { return }
+            let result = await ShiyunUpdateChecker.checkDetailed()
             await MainActor.run {
-                guard self.promptedUpdateVersion != update.version else { return }
-                self.promptedUpdateVersion = update.version
-                self.availableUpdate = update
+                self.isCheckingUpdate = false
+                switch result {
+                case .update(let update):
+                    if manual || self.promptedUpdateVersion != update.version {
+                        self.promptedUpdateVersion = update.version
+                        self.availableUpdate = update
+                    }
+                case .upToDate:
+                    if manual {
+                        self.showToast(L10n.t("当前已是最新版本", "You're on the latest version"))
+                    }
+                case .failed:
+                    if manual {
+                        self.showToast(L10n.t("检查更新失败，请检查网络后重试", "Update check failed. Check your network and try again."))
+                    }
+                }
             }
         }
     }

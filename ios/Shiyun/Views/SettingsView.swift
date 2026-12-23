@@ -122,6 +122,17 @@ struct SettingsView: View {
 
                 Section {
                     Button {
+                        model.checkForUpdateManually()
+                    } label: {
+                        Label(
+                            model.isCheckingUpdate
+                                ? L10n.t("正在检测更新…", "Checking for updates…")
+                                : L10n.t("检测更新", "Check for updates"),
+                            systemImage: "arrow.triangle.2.circlepath"
+                        )
+                    }
+                    .disabled(model.isCheckingUpdate)
+                    Button {
                         showAnnouncements = true
                     } label: {
                         Label {
