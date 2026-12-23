@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/egoist/mygo"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
@@ -150,9 +150,10 @@ func (a *App) refreshDriveQuotaLocked(drv string) {
 }
 
 // renderDriveTab 1:1 复刻 DesktopDriveTab.kt 左右分栏，并在手机竖屏（<760dp）自动切换为顶部网盘切换栏 + 全宽文件区。
-func (a *App) renderDriveTab(c *ui.Context, p Palette, _ store.Settings) {
+func (a *App) renderDriveTab(c *ui.Context, p Palette, cfg store.Settings) {
 	vw, _ := c.Size()
 	compact := vw < 760
+	driveScheme := ResolveMobileSchemeWithDynamic(cfg, p.Dark, a.dynamicColorsCache)
 	if compact {
 		ui.Column(c).Fill().Children(func() {
 			ui.Box(c).FillWidth().Background(p.Surface).Children(func() {
@@ -233,19 +234,10 @@ func (a *App) renderDriveTab(c *ui.Context, p Palette, _ store.Settings) {
 										if selected {
 											ui.Box(c).Width(3).Height(16).Radius(2).Background(p.Primary).Shrink(0)
 										}
-										badgeBg, badgeFg := p.SurfaceContainer, p.OnSurfaceVariant
-										if selected {
-											badgeBg, badgeFg = p.PrimaryContainer, p.OnPrimaryContainer
-										}
 										mark := driveShortMark(kind.Key, kind.DisplayName)
-										markSize := float32(11)
-										if len([]rune(mark)) >= 3 {
-											markSize = 8.5
-										} else if len([]rune(mark)) == 2 {
-											markSize = 9.5
-										}
-										ui.Box(c).Size(22, 22).Radius(6).Background(badgeBg).Shrink(0).Center().Children(func() {
-											ui.Text(c, mark).FontSize(markSize).Bold().TextColor(badgeFg)
+										// 优先使用官方平台图标；无素材的平台再回退到圆角文字标。
+										ui.Row(c).Width(24).Height(24).Shrink(0).Children(func() {
+											RenderPlatformLogo(c, driveScheme, kind.Key, mark, 24)
 										})
 										t := ui.Text(c, kind.DisplayName).FontSize(14).TextColor(p.OnSurface).MaxLines(1)
 										if selected {
@@ -468,7 +460,7 @@ func (a *App) renderDriveDetailPane(c *ui.Context, p Palette) {
 					c, p, IconCloud,
 					"连接"+kind.DisplayName,
 					"登录后可以浏览文件、上传和下载。",
-					"立即登录" + kind.DisplayName,
+					"立即登录"+kind.DisplayName,
 					func() { a.openAccountDialogLocked(kind.Key) },
 				)
 				return

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$SkipWindows,
     [switch]$IncludeFrontend,
     [switch]$IncludeMyGoAndroid,
@@ -95,6 +95,9 @@ if (-not $SkipWindows) {
     $resDst = Join-Path $winOut "resources"
     New-Item -ItemType Directory -Force -Path $resDst | Out-Null
     Copy-Item -Force (Join-Path $Root "resources\icon.png") (Join-Path $resDst "icon.png")
+    if (Test-Path (Join-Path $Root "resources\installer-banner.bmp")) {
+        Copy-Item -Force (Join-Path $Root "resources\installer-banner.bmp") (Join-Path $resDst "installer-banner.bmp")
+    }
     if (Test-Path (Join-Path $Root "resources\icon.ico")) {
         Copy-Item -Force (Join-Path $Root "resources\icon.ico") (Join-Path $resDst "icon.ico")
     }

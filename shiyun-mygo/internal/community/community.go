@@ -19,13 +19,51 @@ import (
 
 const (
 	BaseURL          = "https://github.com/KissMeml/Shiyun"
-	AnnouncementsURL = BaseURL + "/api/announcements"
+	AnnouncementsURL = RawFallbackURL
 	PostsURL         = BaseURL + "/api/posts"
 	UnreadURL        = BaseURL + "/api/notifications/unread"
 	DeveloperURL     = BaseURL + "/admin"
 	RawFallbackURL   = "https://raw.githubusercontent.com/KissMeml/Shiyun/main/announcements.json"
 	maxAnnounceBytes = 512 * 1024
 )
+
+// defaultAnnouncementMirrorPrefixes 与更新下载使用同一组国内 GitHub 镜像候选。
+var defaultAnnouncementMirrorPrefixes = []string{
+	"https://cdn.gh-proxy.org/",
+	"https://gh-proxy.com/",
+	"https://ghproxy.net/",
+}
+
+// AnnouncementURLs 返回公告候选地址：自定义镜像优先，其次内置镜像，最后直连 raw.githubusercontent.com。
+func AnnouncementURLs(mirrorPrefix string) []string {
+	seen := map[string]bool{}
+	out := make([]string, 0, len(defaultAnnouncementMirrorPrefixes)+2)
+	add := func(raw string) {
+		raw = strings.TrimSpace(raw)
+		if raw == "" || seen[raw] {
+			return
+		}
+		seen[raw] = true
+		out = append(out, raw)
+	}
+	prefixes := make([]string, 0, len(defaultAnnouncementMirrorPrefixes)+1)
+	if custom := strings.TrimSpace(mirrorPrefix); custom != "" {
+		prefixes = append(prefixes, custom)
+	}
+	prefixes = append(prefixes, defaultAnnouncementMirrorPrefixes...)
+	for _, prefix := range prefixes {
+		p := strings.TrimSpace(prefix)
+		if p == "" {
+			continue
+		}
+		if !strings.HasSuffix(p, "/") {
+			p += "/"
+		}
+		add(p + RawFallbackURL)
+	}
+	add(RawFallbackURL)
+	return out
+}
 
 // Announcement 对应原版 AnnouncementApi.Item。
 type Announcement struct {
@@ -118,16 +156,30 @@ func FetchAnnouncementsWithClient(ctx context.Context, cl *http.Client, mirrorPr
 	if cl == nil {
 		cl = &http.Client{Timeout: 12 * time.Second}
 	}
-	return fetchAnnouncementsWithClient(ctx, cl, mirrorPrefix, cachePath, AnnouncementsURL)
+	return fetchAnnouncementsURLs(ctx, cl, cachePath, AnnouncementURLs(mirrorPrefix))
 }
 
+// fetchAnnouncementsWithClient 保留给单测：优先测试传入地址，再回退镜像与 raw 文件。
 func fetchAnnouncementsWithClient(ctx context.Context, cl *http.Client, mirrorPrefix, cachePath, primaryURL string) ([]Announcement, string, error) {
-	urls := []string{primaryURL}
-	if strings.TrimSpace(mirrorPrefix) != "" {
-		urls = append(urls, mirrorURL(RawFallbackURL, mirrorPrefix))
+	seen := map[string]bool{}
+	urls := make([]string, 0, 3)
+	add := func(u string) {
+		u = strings.TrimSpace(u)
+		if u == "" || seen[u] {
+			return
+		}
+		seen[u] = true
+		urls = append(urls, u)
 	}
-	urls = append(urls, RawFallbackURL)
+	add(primaryURL)
+	if strings.TrimSpace(mirrorPrefix) != "" {
+		add(mirrorURL(RawFallbackURL, mirrorPrefix))
+	}
+	add(RawFallbackURL)
+	return fetchAnnouncementsURLs(ctx, cl, cachePath, urls)
+}
 
+func fetchAnnouncementsURLs(ctx context.Context, cl *http.Client, cachePath string, urls []string) ([]Announcement, string, error) {
 	for _, u := range urls {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 		if err != nil {

@@ -2,6 +2,7 @@
 
 > 开源跨平台网盘分享链接解析与下载客户端：**Android · iOS · Windows**。
 > 基于 [YunGet](https://github.com/jiayuxuan123/YunGet)（AGPL-3.0）二次开发，界面核心支持中英双语。
+> 官网：[kissmeml.github.io/Shiyun](https://kissmeml.github.io/Shiyun/)（源码见 `docs/`，GitHub Pages 托管）。
 
 **Shiyun (拾云)** turns cloud-drive share links, video links, GitHub releases and direct URLs into local downloads on Android, iOS and Windows. Parsing and downloads stay on-device; Shiyun ships no upstream analytics, community, version-policy or update-CDN services.
 
@@ -46,7 +47,7 @@
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.4.8-iOS-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.4.9-iOS-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

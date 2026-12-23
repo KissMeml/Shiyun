@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/egoist/mygo"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/diagnostics"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
@@ -901,7 +901,7 @@ func (a *App) renderSettingsTab(c *ui.Context, p Palette, cfg store.Settings) {
 						}
 						for _, mt := range missingItems[:limit] {
 							item := mt
-							ui.Row(c.Key("mig-re-"+item.TaskID)).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
+							ui.Row(c.Key("mig-re-" + item.TaskID)).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 								ui.Text(c, item.DisplayName+" ("+item.SourcePlatform+")").FontSize(12).TextColor(p.OnSurface).Grow(1)
 								if OutlinedBtn(c.Key("mig-reb-"+item.TaskID), p, "重新关联文件").Clicked() {
 									go func() {
@@ -1066,7 +1066,7 @@ func (a *App) renderSettingsTab(c *ui.Context, p Palette, cfg store.Settings) {
 							a.invalidate()
 						}
 						if OutlinedBtn(c.Key("about-site"), p, "访问官网").Clicked() {
-							_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
+							_ = platform.OpenURL(OfficialSiteURL)
 						}
 					})
 					HDivider(c, p)
@@ -1124,7 +1124,7 @@ func (a *App) renderAccountGridCard(c *ui.Context, p Palette, kind DriveKind) {
 	if logged {
 		bg = p.PrimaryContainer
 	}
-	card := ui.ButtonBase(c.Key("sacc-"+kind.Key)).Width(190).Padding(12).Radius(10).Background(bg).HoverBackground(p.SurfaceContainerHigh).Children(func() {
+	card := ui.ButtonBase(c.Key("sacc-" + kind.Key)).Width(190).Padding(12).Radius(10).Background(bg).HoverBackground(p.SurfaceContainerHigh).Children(func() {
 		ui.Column(c).FillWidth().Gap(4).Children(func() {
 			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 				StatusDot(c, p, logged)

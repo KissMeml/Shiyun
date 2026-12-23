@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.4.8"
+  APP_VERSION: "1.4.9"
   TURBODL_VERSION: "0.8.1"
   # 修改 TurboDL iOS 依赖/引擎构建参数时手动递增，用于精确失效对应缓存。
   TURBODL_IOS_DEPS_REV: "1"
@@ -183,6 +183,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $res | Out-Null
           Copy-Item (Join-Path $root "resources/icon.png") $res -Force
           Copy-Item (Join-Path $root "resources/icon.ico") $res -Force
+          Copy-Item (Join-Path $root "resources/installer-banner.bmp") $res -Force
           $native = Join-Path $env:RUNNER_TEMP "turbodl-polyglot/platforms/windows-x86_64"
           Copy-Item (Join-Path $native "*.dll") $dist -Force
           if (-not (Test-Path (Join-Path $dist "turbodl_engine.dll"))) { throw "missing turbodl_engine.dll" }

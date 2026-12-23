@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
@@ -857,6 +858,13 @@ fun SettingsScreen(
                     onCheckedChange = null,
                 )
             },
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingsItem(
+            icon = Icons.Outlined.Public,
+            title = tr("拾云官网", "Official website"),
+            description = tr("三端下载、功能说明与官方公告", "Downloads, features and official announcements"),
+            onClick = { com.yunget.app.util.AppLinks.openWebsite(context) }
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingsItem(

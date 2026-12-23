@@ -20,9 +20,7 @@ package com.yunget.app.data.announcement
 
 import android.content.Context
 import com.yunget.app.data.network.HttpClients
-import com.yunget.app.data.prefs.SettingsRepository
 import com.yunget.app.data.update.UpdateChecker
-import com.yunget.app.data.community.CommunityApi
 import com.yunget.app.util.DiagLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -86,16 +84,13 @@ object AnnouncementApi {
      *         调用方据此区分「没有公告」与「拿不到」。
      */
     suspend fun fetch(context: Context): List<Item>? = withContext(Dispatchers.IO) {
-        val mirror = runCatching {
-            SettingsRepository(context).githubMirrorPrefix.orEmpty()
-        }.getOrDefault("")
-
-        // 社区接口是当前公告源；静态仓库文件保留为迁移期的只读降级通道。
+        // 公告源是仓库根目录 announcements.json：自定义镜像优先，其次内置默认镜像，最后直连 raw。
         val urls = buildList {
-            add(CommunityApi.announcementsUrl)
-            if (mirror.isNotBlank()) add(UpdateChecker.mirrorUrl(RAW_URL, mirror))
+            UpdateChecker.mirrorPrefixesFor(context).forEach { prefix ->
+                add(UpdateChecker.mirrorUrl(RAW_URL, prefix))
+            }
             add(RAW_URL)
-        }
+        }.distinct()
 
         for (url in urls) {
             val text = runCatching { httpGet(url) }.getOrNull()

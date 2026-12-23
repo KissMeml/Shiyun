@@ -54,8 +54,6 @@ Page custom SinglePage SinglePageLeave
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
 Var Dlg
-Var Ctl
-Var IconHandle
 Var PathEdit
 Var DesktopCheck
 Var FinishLaunchCheck
@@ -72,10 +70,13 @@ Var Ctl_DoneDesc
 Var PageState
 Var InstallFailed
 Var CreateDesktop
-Var FontTitle
 Var FontBody
 Var FontSection
 Var FontSmall
+Var BannerHandle
+Var Ctl_Banner
+Var Ctl_VerLabel
+Var Ctl_OptTitle
 
 Function .onInit
   SetShellVarContext current
@@ -113,6 +114,7 @@ FunctionEnd
 
 ; —— 状态切换：首页选项 / 安装进度 / 安装完成 ——
 Function ShowOptionsState
+  ShowWindow $Ctl_OptTitle ${SW_SHOW}
   ShowWindow $Ctl_OptionsDesc ${SW_SHOW}
   ShowWindow $Ctl_PathLabel ${SW_SHOW}
   ShowWindow $PathEdit ${SW_SHOW}
@@ -140,6 +142,7 @@ Function ShowOptionsState
 FunctionEnd
 
 Function ShowProgressState
+  ShowWindow $Ctl_OptTitle ${SW_HIDE}
   ShowWindow $Ctl_OptionsDesc ${SW_HIDE}
   ShowWindow $Ctl_PathLabel ${SW_HIDE}
   ShowWindow $PathEdit ${SW_HIDE}
@@ -165,6 +168,7 @@ Function ShowProgressState
 FunctionEnd
 
 Function ShowDoneState
+  ShowWindow $Ctl_OptTitle ${SW_HIDE}
   ShowWindow $Ctl_OptionsDesc ${SW_HIDE}
   ShowWindow $Ctl_PathLabel ${SW_HIDE}
   ShowWindow $PathEdit ${SW_HIDE}
@@ -192,6 +196,17 @@ Function ShowDoneState
   SendMessage $0 ${WM_SETTEXT} 0 "STR:完成(&F)"
 FunctionEnd
 
+Function ResizeInstallerWindow
+  System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i 660, i 460, i 0x0006)'
+  System::Call 'user32::SetWindowPos(p $Dlg, p 0, i 0, i 0, i 654, i 372, i 0x0004)'
+  GetDlgItem $0 $HWNDPARENT 1
+  System::Call 'user32::SetWindowPos(p $0, p 0, i 454, i 388, i 88, i 28, i 0x0014)'
+  GetDlgItem $0 $HWNDPARENT 2
+  System::Call 'user32::SetWindowPos(p $0, p 0, i 552, i 388, i 88, i 28, i 0x0014)'
+  GetDlgItem $0 $HWNDPARENT 3
+  System::Call 'user32::SetWindowPos(p $0, p 0, i 356, i 388, i 88, i 28, i 0x0014)'
+FunctionEnd
+
 Function SinglePage
   nsDialogs::Create 1044
   Pop $Dlg
@@ -200,105 +215,107 @@ Function SinglePage
   ${EndIf}
 
   Call HideFullWindowChrome
-  SetCtlColors $Dlg 0x202020 0xFFFFFF
+  Call ResizeInstallerWindow
+  SetCtlColors $Dlg 0x1F1F1F 0xFFFFFF
 
-  CreateFont $FontTitle "${UI_FONT}" "17" "700"
-  CreateFont $FontSection "${UI_FONT}" "14" "700"
+  CreateFont $FontSection "${UI_FONT}" "13" "700"
   CreateFont $FontBody "${UI_FONT}" "10" "400"
   CreateFont $FontSmall "${UI_FONT}" "9" "400"
 
-  ; —— 品牌头部 ——
-  ${NSD_CreateIcon} 14u 12u 36u 36u ""
-  Pop $Ctl
-  ${NSD_SetIcon} $Ctl "${DIST_DIR}\resources\icon.ico" $IconHandle
+  ; Branded gradient header (654x132 BMP), extracted to the installer temp dir only.
+  File /oname=$PLUGINSDIR\installer-banner.bmp "${DIST_DIR}\resources\installer-banner.bmp"
+  nsDialogs::CreateControl STATIC ${WS_VISIBLE}|${WS_CHILD}|${WS_CLIPSIBLINGS}|${SS_BITMAP} 0 0 0 654 132 ""
+  Pop $Ctl_Banner
+  StrCpy $0 "$PLUGINSDIR\installer-banner.bmp"
+  System::Call 'user32::LoadImage(p 0, t r0, i ${IMAGE_BITMAP}, i 0, i 0, i ${LR_LOADFROMFILE}) p .r1'
+  StrCpy $BannerHandle $1
+  SendMessage $Ctl_Banner ${STM_SETIMAGE} ${IMAGE_BITMAP} $1
 
-  ${NSD_CreateLabel} 60u 10u 235u 24u "${APP_NAME}"
-  Pop $Ctl
-  SetCtlColors $Ctl 0x202020 0xFFFFFF
-  SendMessage $Ctl ${WM_SETFONT} $FontTitle 1
+  ${NSD_CreateLabel} 36 146 582 18 "版本 ${VERSION}  ·  Windows 10/11 x64  ·  当前用户安装"
+  Pop $Ctl_VerLabel
+  SetCtlColors $Ctl_VerLabel 0x5A5A5A 0xFFFFFF
+  SendMessage $Ctl_VerLabel ${WM_SETFONT} $FontSmall 1
 
-  ${NSD_CreateLabel} 61u 36u 235u 14u "版本 ${VERSION}  ·  网盘链接解析与下载工具"
-  Pop $Ctl
-  SetCtlColors $Ctl 0x808080 0xFFFFFF
-  SendMessage $Ctl ${WM_SETFONT} $FontSmall 1
+  ${NSD_CreateLabel} 36 174 582 24 "准备好安装 拾云 Shiyun"
+  Pop $Ctl_OptTitle
+  SetCtlColors $Ctl_OptTitle 0x1F1F1F 0xFFFFFF
+  SendMessage $Ctl_OptTitle ${WM_SETFONT} $FontSection 1
 
-  ${NSD_CreateHLine} 14u 60u 287u 1u ""
-  Pop $Ctl
-
-  ; —— 首页：安装位置与选项 ——
-  ${NSD_CreateLabel} 16u 70u 283u 30u "内置 TurboDL 原生高速引擎，支持主流网盘、视频与直链解析下载。$\r$\n覆盖安装会自动关闭旧版，并完整保留账号、设置与下载记录。"
+  ${NSD_CreateLabel} 36 202 582 38 "内置 TurboDL 原生高速引擎，支持主流网盘、视频与直链解析下载。$\r$\n覆盖安装会自动关闭旧版，并完整保留账号、设置与下载记录。"
   Pop $Ctl_OptionsDesc
-  SetCtlColors $Ctl_OptionsDesc 0x404040 0xFFFFFF
+  SetCtlColors $Ctl_OptionsDesc 0x4A4A4A 0xFFFFFF
   SendMessage $Ctl_OptionsDesc ${WM_SETFONT} $FontBody 1
 
-  ${NSD_CreateLabel} 16u 108u 44u 14u "安装位置："
+  ${NSD_CreateLabel} 36 250 120 18 "安装位置"
   Pop $Ctl_PathLabel
-  SetCtlColors $Ctl_PathLabel 0x202020 0xFFFFFF
+  SetCtlColors $Ctl_PathLabel 0x1F1F1F 0xFFFFFF
   SendMessage $Ctl_PathLabel ${WM_SETFONT} $FontBody 1
 
-  ${NSD_CreateText} 62u 105u 178u 15u "$INSTDIR"
+  ${NSD_CreateText} 36 272 486 28 "$INSTDIR"
   Pop $PathEdit
   SendMessage $PathEdit ${WM_SETFONT} $FontBody 1
 
-  ${NSD_CreateButton} 246u 104u 55u 18u "浏览(&B)..."
+  ${NSD_CreateButton} 532 272 86 28 "浏览(&B)..."
   Pop $Ctl_BrowseBtn
   SendMessage $Ctl_BrowseBtn ${WM_SETFONT} $FontBody 1
   ${NSD_OnClick} $Ctl_BrowseBtn OnBrowseInstallDir
 
-  ${NSD_CreateCheckbox} 16u 132u 270u 14u "创建桌面快捷方式"
+  ${NSD_CreateCheckbox} 36 314 360 22 "创建桌面快捷方式"
   Pop $DesktopCheck
   ${NSD_Check} $DesktopCheck
-  SetCtlColors $DesktopCheck 0x202020 0xFFFFFF
+  SetCtlColors $DesktopCheck 0x1F1F1F 0xFFFFFF
   SendMessage $DesktopCheck ${WM_SETFONT} $FontBody 1
 
-  ${NSD_CreateLabel} 16u 166u 283u 14u "当前用户安装，无需管理员权限。卸载可在「Windows 设置 → 应用」中完成。"
+  ${NSD_CreateLabel} 36 344 582 18 "当前用户安装，无需管理员权限。卸载可在「Windows 设置 → 应用」中完成。"
   Pop $Ctl_Footer
-  SetCtlColors $Ctl_Footer 0x808080 0xFFFFFF
+  SetCtlColors $Ctl_Footer 0x6B6B6B 0xFFFFFF
   SendMessage $Ctl_Footer ${WM_SETFONT} $FontSmall 1
 
-  ; —— 进度页（安装时显示） ——
-  ${NSD_CreateLabel} 16u 82u 283u 18u "正在安装 拾云 Shiyun…"
+  ${NSD_CreateLabel} 36 184 582 24 "正在安装 拾云 Shiyun…"
   Pop $ProgStatus
-  SetCtlColors $ProgStatus 0x202020 0xFFFFFF
-  SendMessage $ProgStatus ${WM_SETFONT} $FontBody 1
+  SetCtlColors $ProgStatus 0x1F1F1F 0xFFFFFF
+  SendMessage $ProgStatus ${WM_SETFONT} $FontSection 1
 
-  ${NSD_CreateProgressBar} 16u 108u 283u 14u ""
+  ${NSD_CreateProgressBar} 36 222 582 18 ""
   Pop $ProgressBar
   SendMessage $ProgressBar ${PBM_SETRANGE32} 0 100
   SendMessage $ProgressBar ${PBM_SETPOS} 0 0
+  SendMessage $ProgressBar ${PBM_SETBARCOLOR} 0 0x00FF6B2B
+  SendMessage $ProgressBar ${PBM_SETBKCOLOR} 0 0x00F2F5FA
 
-  ${NSD_CreateLabel} 16u 132u 283u 14u "正在释放程序文件，请稍候，不要关闭此窗口。"
+  ${NSD_CreateLabel} 36 254 582 18 "正在释放程序文件，请稍候，不要关闭此窗口。"
   Pop $ProgHint
-  SetCtlColors $ProgHint 0x808080 0xFFFFFF
+  SetCtlColors $ProgHint 0x6B6B6B 0xFFFFFF
   SendMessage $ProgHint ${WM_SETFONT} $FontSmall 1
 
-  ; —— 完成页（安装成功后显示） ——
-  ${NSD_CreateLabel} 16u 74u 283u 22u "安装完成"
+  ${NSD_CreateLabel} 36 176 582 26 "安装完成"
   Pop $Ctl_DoneTitle
-  SetCtlColors $Ctl_DoneTitle 0x202020 0xFFFFFF
+  SetCtlColors $Ctl_DoneTitle 0x1F1F1F 0xFFFFFF
   SendMessage $Ctl_DoneTitle ${WM_SETFONT} $FontSection 1
 
-  ${NSD_CreateLabel} 16u 102u 283u 28u "拾云 Shiyun ${VERSION} 已成功安装到你的电脑。$\r$\n你的账号、设置与下载记录均已保留。"
+  ${NSD_CreateLabel} 36 210 582 44 "拾云 Shiyun ${VERSION} 已成功安装到你的电脑。$\r$\n你的账号、设置与下载记录均已保留。"
   Pop $Ctl_DoneDesc
-  SetCtlColors $Ctl_DoneDesc 0x404040 0xFFFFFF
+  SetCtlColors $Ctl_DoneDesc 0x4A4A4A 0xFFFFFF
   SendMessage $Ctl_DoneDesc ${WM_SETFONT} $FontBody 1
 
-  ${NSD_CreateLabel} 16u 134u 283u 14u "安装位置：$INSTDIR"
+  ${NSD_CreateLabel} 36 260 582 18 "安装位置：$INSTDIR"
   Pop $DonePath
-  SetCtlColors $DonePath 0x808080 0xFFFFFF
+  SetCtlColors $DonePath 0x5A5A5A 0xFFFFFF
   SendMessage $DonePath ${WM_SETFONT} $FontSmall 1
 
-  ${NSD_CreateCheckbox} 16u 156u 270u 14u "立即启动 拾云 Shiyun"
+  ${NSD_CreateCheckbox} 36 294 360 22 "立即启动 拾云 Shiyun"
   Pop $FinishLaunchCheck
   ${NSD_Check} $FinishLaunchCheck
-  SetCtlColors $FinishLaunchCheck 0x202020 0xFFFFFF
+  SetCtlColors $FinishLaunchCheck 0x1F1F1F 0xFFFFFF
   SendMessage $FinishLaunchCheck ${WM_SETFONT} $FontBody 1
 
   Call ShowOptionsState
 
   nsDialogs::Show
 
-  ${NSD_FreeIcon} $IconHandle
+  ${If} $BannerHandle P<> 0
+    System::Call 'gdi32::DeleteObject(p $BannerHandle)'
+  ${EndIf}
 FunctionEnd
 
 Function OnBrowseInstallDir
@@ -425,7 +442,8 @@ Function PerformInstallCore
 
   !insertmacro ProgressStep 75 "正在写入界面资源…"
   SetOutPath "$INSTDIR\resources"
-  File "${DIST_DIR}\resources\*.*"
+  File "${DIST_DIR}\resources\icon.ico"
+  File "${DIST_DIR}\resources\icon.png"
 
   ; 清理升级时留下的临时文件
   Delete "$INSTDIR\${APP_EXE}.old"

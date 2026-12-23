@@ -80,6 +80,7 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Notifications
@@ -870,6 +871,14 @@ fun SettingsScreen(
                         title = tr("支持开发与求星标", "Support development & star"),
                         description = tr("微信 / 支付宝扫码赞赏，或前往 GitHub 为拾云与 TurboDL 点亮 Star", "Tip via WeChat / Alipay QR code, or star Shiyun and TurboDL on GitHub"),
                         onClick = onSupportClick
+                    )
+                    SettingsDivider()
+                    SettingsItem(
+                        icon = Icons.Outlined.Public,
+                        title = tr("拾云官网", "Official website"),
+                        valueText = com.yunget.app.util.AppLinks.WEBSITE_DISPLAY,
+                        description = tr("查看三端下载、功能说明与官方公告", "Downloads for all platforms, features and announcements"),
+                        onClick = { com.yunget.app.util.AppLinks.openWebsite(context) }
                     )
                     SettingsDivider()
                     SettingsItem(

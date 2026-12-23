@@ -96,6 +96,7 @@ try {
   $sb = $sb.Replace("nsExec::Exec 'taskkill /IM `${APP_EXE}'", "nsExec::Exec 'cmd /c exit 0'")
   $sb = $sb.Replace("nsExec::Exec 'taskkill /F /IM `${APP_EXE} /T'", "nsExec::Exec 'cmd /c exit 0'")
   $sb = [regex]::Replace($sb, '(?m)^\s*ExecShell\s+"open".*$', '  StrCpy $$0 $$0')
+  $sb = $sb.Replace('${DIST_DIR}\resources\installer-banner.bmp', (Join-Path $RepoRoot 'resources\installer-banner.bmp'))
   $sandboxNsi = Join-Path $work "sandbox.nsi"
   [System.IO.File]::WriteAllText($sandboxNsi, $sb, (New-Object System.Text.UTF8Encoding -ArgumentList $true))
 

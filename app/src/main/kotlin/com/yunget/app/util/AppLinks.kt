@@ -39,9 +39,9 @@ object AppLinks {
     const val GITHUB_REPO = "https://github.com/KissMeml/Shiyun"
     const val GITHUB_REPO_DISPLAY = "github.com/KissMeml/Shiyun"
 
-    /** Shiyun has no separate marketing site; link to the repository instead. */
-    const val WEBSITE = GITHUB_REPO
-    const val WEBSITE_DISPLAY = GITHUB_REPO_DISPLAY
+    /** Official website hosted on GitHub Pages (docs/index.html). */
+    const val WEBSITE = "https://kissmeml.github.io/Shiyun/"
+    const val WEBSITE_DISPLAY = "kissmeml.github.io/Shiyun"
 
     /** FAQ currently lives in the repository README. */
     const val FAQ_URL = GITHUB_REPO

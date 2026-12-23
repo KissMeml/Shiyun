@@ -3,6 +3,7 @@ package uiapp
 import (
 	"fmt"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/turbodl"
 )
@@ -21,6 +22,7 @@ var (
 	deskPaste    = navIcon(`<rect x="8" y="2" width="8" height="4" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 11h8M8 15h6"/>`)
 	deskInfo     = navIcon(`<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>`)
 	deskOpen     = navIcon(`<path d="M13 4h7v7M10 14L20 4M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/>`)
+	deskGlobe    = navIcon(`<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>`)
 )
 
 func desktopPalette(p Palette, cfg store.Settings) Palette {
@@ -213,6 +215,9 @@ func (a *App) renderNavRail(c *ui.Context, p Palette, useGlass, vibrant bool, ac
 				if len(a.announcements) == 0 {
 					a.fetchAnnouncementsLocked()
 				}
+			}
+			if nav("rail-site", deskGlobe, "官网", "访问拾云官网", false, "") {
+				_ = platform.OpenURL(OfficialSiteURL)
 			}
 		}
 		ui.Box(c).Grow(1)

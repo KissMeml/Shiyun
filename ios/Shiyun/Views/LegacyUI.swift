@@ -34,6 +34,7 @@ private struct LegacyResolveView: View {
     @ObservedObject private var bookmarks = BookmarkStore.shared
     @State private var showScanner = false
     @State private var showBookmarks = false
+    @State private var showAnnouncements = false
     @State private var saveTarget: SaveToDriveRequest?
 
     private var isBookmarked: Bool {
@@ -150,6 +151,12 @@ private struct LegacyResolveView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button {
+                        showAnnouncements = true
+                    } label: {
+                        Image(systemName: "megaphone")
+                    }
+                    .accessibilityLabel(L10n.t("官方公告", "Announcements"))
+                    Button {
                         showBookmarks = true
                     } label: {
                         Image(systemName: "bookmarks")
@@ -184,6 +191,9 @@ private struct LegacyResolveView: View {
                 }
             }
             .navigationViewStyle(.stack)
+        }
+        .sheet(isPresented: $showAnnouncements) {
+            AnnouncementsView()
         }
         .sheet(isPresented: $showBookmarks) {
             BookmarkListView(store: bookmarks) { bookmark in
@@ -694,6 +704,7 @@ private struct LegacySettingsView: View {
     @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
     @State private var showLogSheet = false
     @State private var showSpeedProbe = false
+    @State private var showAnnouncements = false
 
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
@@ -787,6 +798,11 @@ private struct LegacySettingsView: View {
 
                 Section(L10n.t("支持与关于", "Support & About")) {
                     Button {
+                        showAnnouncements = true
+                    } label: {
+                        Label(L10n.t("官方公告", "Announcements"), systemImage: "megaphone.fill")
+                    }
+                    Button {
                         model.replayOnboarding()
                     } label: {
                         Label(L10n.t("重新查看新手引导", "Replay onboarding"), systemImage: "book")
@@ -794,7 +810,14 @@ private struct LegacySettingsView: View {
                     NavigationLink(destination: SupportView()) {
                         Label(L10n.t("支持开发与求星标", "Support development & star"), systemImage: "heart.fill")
                     }
-                    Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
+                    Link(destination: ShiyunLinks.website) {
+                        HStack {
+                            Label(L10n.t("拾云官网", "Official website"), systemImage: "globe")
+                            Spacer()
+                            Text("kissmeml.github.io/Shiyun").foregroundColor(.secondary)
+                        }
+                    }
+                    Link(destination: ShiyunLinks.repository) {
                         HStack {
                             Text(L10n.t("项目仓库", "Repository"))
                             Spacer()
@@ -835,6 +858,9 @@ private struct LegacySettingsView: View {
             .navigationTitle(L10n.t("设置", "Settings"))
         }
         .navigationViewStyle(.stack)
+        .sheet(isPresented: $showAnnouncements) {
+            AnnouncementsView()
+        }
         .sheet(isPresented: $showLogSheet) {
             ShareSheet(activityItems: [ShiyunLog.exportURL()])
         }

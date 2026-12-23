@@ -62,6 +62,7 @@ struct SupportView: View {
                     ))
                     .font(.footnote)
                     .foregroundColor(.secondary)
+                    websiteButton
                     githubStarButton
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,6 +73,16 @@ struct SupportView: View {
         }
         .navigationTitle(L10n.t("支持开发", "Support"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private var websiteButton: some View {
+        Link(destination: ShiyunLinks.website) {
+            Label(L10n.t("访问拾云官网", "Visit official website"), systemImage: "globe")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(ShiyunPalette.blue)
     }
 
     @ViewBuilder

@@ -76,3 +76,25 @@ func TestCommunityRequestsIncludePlatformAndVersionHeaders(t *testing.T) {
 		t.Fatalf("posts headers = (%q, %q), want (windows, %q)", postPlat, postVer, version.Current)
 	}
 }
+
+func TestAnnouncementURLsUseMirrorsBeforeRaw(t *testing.T) {
+	urls := AnnouncementURLs("https://custom.example/")
+	if len(urls) < 3 {
+		t.Fatalf("expected mirror candidates and raw fallback, got %v", urls)
+	}
+	if urls[0] != "https://custom.example/"+RawFallbackURL {
+		t.Fatalf("custom mirror must be first, got %q", urls[0])
+	}
+	foundDefault := false
+	for _, u := range urls {
+		if u == "https://cdn.gh-proxy.org/"+RawFallbackURL {
+			foundDefault = true
+		}
+	}
+	if !foundDefault {
+		t.Fatalf("default mirror missing from %v", urls)
+	}
+	if urls[len(urls)-1] != RawFallbackURL {
+		t.Fatalf("direct raw URL must be the last fallback, got %q", urls[len(urls)-1])
+	}
+}

@@ -10,6 +10,7 @@ struct ResolveView: View {
     @ObservedObject private var bookmarks = BookmarkStore.shared
     @State private var showScanner = false
     @State private var showBookmarks = false
+    @State private var showAnnouncements = false
     @State private var saveTarget: SaveToDriveRequest?
 
     private var isBookmarked: Bool {
@@ -131,6 +132,12 @@ struct ResolveView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
+                        showAnnouncements = true
+                    } label: {
+                        Image(systemName: "megaphone")
+                    }
+                    .accessibilityLabel(L10n.t("官方公告", "Announcements"))
+                    Button {
                         showBookmarks = true
                     } label: {
                         Image(systemName: "bookmarks")
@@ -147,6 +154,9 @@ struct ResolveView: View {
                         Button(L10n.t("清空", "Clear"), action: model.clearResult)
                     }
                 }
+            }
+            .sheet(isPresented: $showAnnouncements) {
+                AnnouncementsView()
             }
             .sheet(isPresented: $showBookmarks) {
                 BookmarkListView(store: bookmarks) { bookmark in

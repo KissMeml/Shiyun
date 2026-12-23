@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/egoist/mygo"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
@@ -57,16 +57,16 @@ func (a *App) renderMobileAboutPage(c *ui.Context, p Palette, dark bool) {
 						_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
 					}
 					M3Divider(c, s, 0, 0)
-					if MobileNavRow(c, p, "mab-web", MatPublic, "拾云官网", "github.com/KissMeml/Shiyun") {
-						_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
+					if MobileNavRow(c, p, "mab-web", MatPublic, "拾云官网", "kissmeml.github.io/Shiyun") {
+						_ = platform.OpenURL(OfficialSiteURL)
 					}
 					M3Divider(c, s, 0, 0)
 					if MobileNavRow(c, p, "mab-faq", MatInfo, "常见问题汇总", "平台限制与各版本已修复清单") {
 						_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
 					}
 					M3Divider(c, s, 0, 0)
-					if MobileNavRow(c, p, "mab-eng", MatMemory, "下载引擎官网（TurboDL）", "turbodl.yunl.us.ci") {
-						_ = platform.OpenURL("https://turbodl.yunl.us.ci/")
+					if MobileNavRow(c, p, "mab-eng", MatMemory, "下载引擎仓库（TurboDL）", "github.com/jiayuxuan123/TurboDL") {
+						_ = platform.OpenURL("https://github.com/jiayuxuan123/TurboDL")
 					}
 					M3Divider(c, s, 0, 0)
 					if MobileNavRow(c, p, "mab-onb", MatInfo, "重新预览欢迎界面", "首次启动引导") {
@@ -153,9 +153,9 @@ func (a *App) renderMobileSupportPage(c *ui.Context, p Palette, dark bool) {
 						_ = platform.OpenURL("https://github.com/jiayuxuan123/TurboDL")
 					}
 					M3Divider(c, s, 0, 0)
-					if MobileNavRow(c, p, "msup-cp", MatContentCopy, "复制官网分享链接", "github.com/KissMeml/Shiyun") {
-						mygo.Clipboard.WriteText("https://github.com/KissMeml/Shiyun")
-						a.setToastLocked("已复制官网地址：https://github.com/KissMeml/Shiyun")
+					if MobileNavRow(c, p, "msup-cp", MatContentCopy, "复制官网分享链接", "kissmeml.github.io/Shiyun") {
+						mygo.Clipboard.WriteText(OfficialSiteURL)
+						a.setToastLocked("已复制官网地址：" + OfficialSiteURL)
 					}
 				})
 			})
@@ -858,7 +858,7 @@ func (a *App) renderMobileUpdatePage(c *ui.Context, p Palette, dark bool) {
 					}
 					ui.Row(c).FillWidth().Gap(8).Children(func() {
 						if MobileTonalPillBtn(c.Key("mupd-web"), p, "打开官网下载").Grow(1).Clicked() {
-							_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
+							_ = platform.OpenURL(OfficialSiteURL)
 						}
 						if MobileSubtlePillBtn(c.Key("mupd-gh"), p, dark, "GitHub Release").Grow(1).Clicked() {
 							_ = platform.OpenURL("https://github.com/KissMeml/Shiyun/releases")

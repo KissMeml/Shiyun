@@ -362,11 +362,7 @@ func (a *App) renderUpdateModal(c *ui.Context, p Palette, cfg store.Settings) bo
 					a.showUpdateDialog = false
 				}
 				if OutlinedBtn(c.Key("upd-web"), p, "前往官网下载").Clicked() {
-					dlURL := strings.TrimSpace(a.versionPolicy.DownloadUrl)
-					if dlURL == "" {
-						dlURL = "https://github.com/KissMeml/Shiyun/releases"
-					}
-					_ = platform.OpenURL(dlURL)
+					_ = platform.OpenURL(OfficialSiteURL)
 				}
 				if OutlinedBtn(c.Key("upd-later"), p, "稍后再说").Clicked() {
 					a.showUpdateDialog = false

@@ -200,7 +200,7 @@ func (a *App) renderPhase2Modals(c *ui.Context, p Palette, cfg store.Settings) b
 		}
 		a.renderModalShell(c, p, "announcements", 640, "拾云官方公告", func() { a.showAnnouncements = false }, func() {
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-				ui.Text(c, "来源：github.com/KissMeml/Shiyun/issues（支持镜像与本机离线缓存）").FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
+				ui.Text(c, "来源：github.com/KissMeml/Shiyun（announcements.json · 支持镜像与本机离线缓存）").FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
 				if OutlinedBtn(c.Key("ann-ref"), p, "刷新公告").Disabled(a.announceBusy).Clicked() {
 					a.fetchAnnouncementsLocked()
 				}

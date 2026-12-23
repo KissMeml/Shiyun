@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
     @State private var showLogSheet = false
     @State private var showSpeedProbe = false
+    @State private var showAnnouncements = false
 
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
@@ -121,6 +122,21 @@ struct SettingsView: View {
 
                 Section {
                     Button {
+                        showAnnouncements = true
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L10n.t("官方公告", "Announcements"))
+                                Text(L10n.t("查看维护通知、更新说明与已知问题", "Maintenance notices, release notes and known issues"))
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "megaphone.fill")
+                                .foregroundStyle(ShiyunPalette.blue)
+                        }
+                    }
+                    Button {
                         model.replayOnboarding()
                     } label: {
                         Label(L10n.t("重新查看新手引导", "Replay onboarding"), systemImage: "book")
@@ -140,7 +156,20 @@ struct SettingsView: View {
                                 .foregroundStyle(ShiyunPalette.pink)
                         }
                     }
-                    Link(destination: URL(string: "https://github.com/KissMeml/Shiyun")!) {
+                    Link(destination: ShiyunLinks.website) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L10n.t("拾云官网", "Official website"))
+                                Text("kissmeml.github.io/Shiyun")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "globe")
+                                .foregroundStyle(ShiyunPalette.blue)
+                        }
+                    }
+                    Link(destination: ShiyunLinks.repository) {
                         Label {
                             Text(L10n.t("项目仓库", "Repository"))
                         } icon: {
@@ -191,6 +220,9 @@ struct SettingsView: View {
             .navigationTitle(L10n.t("设置", "Settings"))
             .navigationDestination(for: Provider.self) { provider in
                 AccountEditor(provider: provider).id(provider.key)
+            }
+            .sheet(isPresented: $showAnnouncements) {
+                AnnouncementsView()
             }
             .sheet(isPresented: $showLogSheet) {
                 ShareSheet(activityItems: [ShiyunLog.exportURL()])
