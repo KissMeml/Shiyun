@@ -151,28 +151,28 @@ type App struct {
 	lastNativeThemeMode store.ThemeMode
 	themeWatchOff       func()
 
-	currentTab       int
-	toastText        string
-	toastUntil       time.Time
-	mobileStack      []string
-	mobileRouter     *ui.Router
-	mobileShowPwd    bool
-	onboardingStep   int
+	currentTab     int
+	toastText      string
+	toastUntil     time.Time
+	mobileStack    []string
+	mobileRouter   *ui.Router
+	mobileShowPwd  bool
+	onboardingStep int
 	// 桌面端首次启动引导（4 页）
 	desktopOnboardingOpen bool
 	desktopOnboardingStep int
-	exportLinkItem         *parser.ResolvedItem
-	pcPushEndpointIn string
-	pcPushTokenIn    string
-	pcPushBusy       bool
-	communityTab     int // 0=应用内社区网页, 1=帖子直览
-	communityWebView *mygo.WebView
-	authBackupInput  string
-	authBackupStatus string
-	editRemarkAccID  string
-	editRemarkInput  string
-	supportTab       int // 0=微信赞赏, 1=支付宝赞赏
-	enginePane       int // 0=内置实现, 1=Gopeed 内核
+	exportLinkItem        *parser.ResolvedItem
+	pcPushEndpointIn      string
+	pcPushTokenIn         string
+	pcPushBusy            bool
+	communityTab          int // 0=应用内社区网页, 1=帖子直览
+	communityWebView      *mygo.WebView
+	authBackupInput       string
+	authBackupStatus      string
+	editRemarkAccID       string
+	editRemarkInput       string
+	supportTab            int // 0=微信赞赏, 1=支付宝赞赏
+	enginePane            int // 0=内置实现, 1=Gopeed 内核
 
 	// Clipboard banner
 	clipboardCandidate string
@@ -590,7 +590,8 @@ func NewApp() *App {
 
 	go a.taskSaveLoop()
 	go a.pollLoop()
-	go a.downloadWaveAnimLoop()
+	// 不再启动 80ms 整窗重绘循环：它会打断按钮悬停/按压状态，表现为界面与按钮持续闪烁、点击无响应。
+	// 进度与波浪相位由 pollLoop 的进度事件低频刷新即可。
 	if runtime.GOOS == "windows" && os.Getenv("YUNGET_DESKTOP_PREVIEWS") == "" {
 		go func() {
 			select {
@@ -775,31 +776,6 @@ func removeLocalFileWithRetry(path string) {
 			}
 		}
 	}(path)
-}
-
-// downloadWaveAnimLoop 在存在真正传输中的任务时以约 12fps 触发重绘，驱动进度条波浪动画。
-func (a *App) downloadWaveAnimLoop() {
-	ticker := time.NewTicker(80 * time.Millisecond)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-a.stopCh:
-			return
-		case <-ticker.C:
-			a.mu.Lock()
-			active := false
-			for _, t := range a.tasks {
-				if t.State == turbodl.StateTransferring {
-					active = true
-					break
-				}
-			}
-			a.mu.Unlock()
-			if active {
-				a.invalidate()
-			}
-		}
-	}
 }
 
 func (a *App) pollLoop() {
