@@ -679,6 +679,7 @@ private struct LegacySettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("ios_download_threads") private var downloadThreads = 0
     @State private var showLogSheet = false
+    @State private var showSpeedProbe = false
 
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
@@ -746,11 +747,14 @@ private struct LegacySettingsView: View {
                         Spacer()
                         Text("Shiyun 拾云").foregroundColor(.secondary)
                     }
+                    // 隐藏入口：长按版本行 1.2 秒打开连接数诊断。
                     HStack {
                         Text(L10n.t("版本", "Version"))
                         Spacer()
                         Text(appVersion).foregroundColor(.secondary)
                     }
+                    .contentShape(Rectangle())
+                    .onLongPressGesture(minimumDuration: 1.2) { showSpeedProbe = true }
                     Button {
                         showLogSheet = true
                     } label: {
@@ -774,6 +778,9 @@ private struct LegacySettingsView: View {
         .navigationViewStyle(.stack)
         .sheet(isPresented: $showLogSheet) {
             ShareSheet(activityItems: [ShiyunLog.exportURL()])
+        }
+        .sheet(isPresented: $showSpeedProbe) {
+            SpeedProbeView().environmentObject(model)
         }
     }
 

@@ -235,6 +235,29 @@ final class DownloadManager: NSObject, ObservableObject {
         return record.id
     }
 
+    /// 为连接数诊断获取任务的最新直链：优先用当前登录账号重新解析（避免过期直链），
+    /// 失败时退回任务里保存的直链。只读，不改写任务状态。
+    @MainActor
+    func freshProbeTarget(for id: UUID) async -> SpeedProbeTarget? {
+        guard let record = records.first(where: { $0.id == id }) else { return nil }
+        var url = record.directURL
+        var headers = record.headers ?? [:]
+        if let item = record.sourceItem, let resolver = linkResolver {
+            if let link = try? await resolver(item), !link.url.isEmpty {
+                url = link.url
+                headers = link.headers ?? headers
+            }
+        }
+        guard !url.isEmpty, URL(string: url) != nil else { return nil }
+        return SpeedProbeTarget(
+            name: record.name,
+            platform: record.platform,
+            url: url,
+            headers: headers,
+            knownSize: record.totalBytes
+        )
+    }
+
     func pause(_ id: UUID) {
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
         autoResumeOnForeground.remove(id)

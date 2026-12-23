@@ -7,6 +7,7 @@ struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("ios_download_threads") private var downloadThreads = 0
     @State private var showLogSheet = false
+    @State private var showSpeedProbe = false
 
     private var videoProviders: [Provider] { Providers.all.filter { $0.kind == .video } }
     private var githubProviders: [Provider] { Providers.all.filter { $0.kind == .github } }
@@ -101,7 +102,9 @@ struct SettingsView: View {
                 } header: {
                     Text(L10n.t("支持与关于", "Support & About"))
                 } footer: {
+                    // 隐藏入口：长按版本号 1.2 秒打开连接数诊断。
                     Text("Shiyun 拾云 v\(appVersion) · AGPL-3.0")
+                        .onLongPressGesture(minimumDuration: 1.2) { showSpeedProbe = true }
                 }
 
                 Section {
@@ -142,6 +145,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showLogSheet) {
                 ShareSheet(activityItems: [ShiyunLog.exportURL()])
+            }
+            .sheet(isPresented: $showSpeedProbe) {
+                SpeedProbeView().environmentObject(model)
             }
         }
     }
