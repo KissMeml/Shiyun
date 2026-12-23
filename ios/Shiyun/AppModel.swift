@@ -94,6 +94,7 @@ final class AppModel: ObservableObject {
     }
 
     /// 更新包的 iOS 处理：只把未签名 IPA 加入下载列表，不尝试自动安装（iOS 无法安装未签名 IPA）。
+    @MainActor
     func downloadUpdate(_ update: ShiyunUpdate) {
         let url = update.mirrorIPAURL ?? update.ipaURL
         guard let url else {
