@@ -1967,10 +1967,10 @@ func Run() {
 					}
 				}
 			}
-			if len(iconBytes) > 0 {
-				// 窗口标题栏 / 任务栏图标显式设置；即使 PE 资源缺失也不会显示默认空白图标。
-				_ = app.win.SetIcon(iconBytes)
-			}
+			// 任务栏/标题栏使用 PE 内嵌的多尺寸 icon.ico（go-winres / shiyun.rc）；
+			// 传 nil 让 mygo 回落到 LoadIconW(instance, 1) 的应用图标，避免用单张 PNG
+			// 临时构造 HICON 在小尺寸任务栏上失效、显示 Windows 默认白纸图标。
+			_ = app.win.SetIcon(nil)
 			trayMenu := mygo.NewMenu([]*mygo.MenuItem{
 				{
 					Label: "显示拾云主窗口",
