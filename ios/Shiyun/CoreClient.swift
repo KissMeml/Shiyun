@@ -117,8 +117,8 @@ final class CoreClient {
 
     func saveShareToDrive(item: ResolvedItem, platform: String, cookies: [String: String], targetDirID: String) throws {
         var err: NSError?
-        _ = try unwrap(core.saveShareToDrive(
-            try encodeItem(item),
+        _ = try unwrap(core.saveShare(
+            toDrive: try encodeItem(item),
             cookiesJSON: cookiesJSON(cookies),
             platform: platform,
             targetDirID: targetDirID,
