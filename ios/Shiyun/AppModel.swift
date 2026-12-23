@@ -93,6 +93,28 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// 更新包的 iOS 处理：只把未签名 IPA 加入下载列表，不尝试自动安装（iOS 无法安装未签名 IPA）。
+    func downloadUpdate(_ update: ShiyunUpdate) {
+        let url = update.mirrorIPAURL ?? update.ipaURL
+        guard let url else {
+            ShiyunUpdateChecker.openPreferred(update)
+            availableUpdate = nil
+            return
+        }
+        let baseName = "Shiyun-\(update.version)-iOS-unsigned.ipa"
+        if downloads.records.contains(where: { $0.name.hasPrefix("Shiyun-\(update.version)-iOS-unsigned") && $0.state != .failed }) {
+            showToast(L10n.t("该版本的更新 IPA 已在下载列表中", "This update IPA is already in Downloads"))
+            availableUpdate = nil
+            return
+        }
+        if downloads.enqueue(name: baseName, platform: "github", directURL: url.absoluteString, headers: nil) != nil {
+            showToast(L10n.t("已开始下载更新 IPA，完成后在「下载」中分享并用个人证书签名安装", "Downloading the update IPA — share it from Downloads and sign with your own certificate"))
+        } else {
+            ShiyunUpdateChecker.openPreferred(update)
+        }
+        availableUpdate = nil
+    }
+
     private var lastUpdateCheckAt: Date = .distantPast
     private var promptedUpdateVersion: String?
 

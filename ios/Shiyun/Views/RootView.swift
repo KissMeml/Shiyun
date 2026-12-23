@@ -122,13 +122,13 @@ private struct ModernRootView: View {
         .alert(item: $model.availableUpdate) { update in
             Alert(
                 title: Text(L10n.t("发现新版本 v\(update.version)", "Update v\(update.version) available")),
-                message: Text(update.notes.isEmpty
-                              ? L10n.t("检测到新的拾云版本，前往 GitHub Release 下载更新。",
-                                       "A newer Shiyun release is available on GitHub.")
-                              : update.notes),
-                primaryButton: .default(Text(L10n.t("前往更新", "Update"))) {
-                    ShiyunUpdateChecker.openPreferred(update)
-                    model.availableUpdate = nil
+                message: Text((update.notes.isEmpty
+                              ? L10n.t("检测到新的拾云版本。", "A newer Shiyun release is available.")
+                              : update.notes + "\n\n")
+                    + L10n.t("将下载未签名 IPA 到「下载」，不会自动安装；请下载后用个人证书签名安装。",
+                             "The unsigned IPA will be added to Downloads and will not install automatically; sign it with your own certificate.")),
+                primaryButton: .default(Text(L10n.t("下载更新", "Download Update"))) {
+                    model.downloadUpdate(update)
                 },
                 secondaryButton: .cancel(Text(L10n.t("稍后", "Later"))) {
                     model.availableUpdate = nil
