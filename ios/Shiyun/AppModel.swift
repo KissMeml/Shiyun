@@ -98,7 +98,7 @@ final class AppModel: ObservableObject {
     func downloadUpdate(_ update: ShiyunUpdate) {
         let url = update.mirrorIPAURL ?? update.ipaURL
         guard let url else {
-            ShiyunUpdateChecker.openPreferred(update)
+            showToast(L10n.t("未找到 iOS 更新包地址，请稍后重试", "No iOS update package URL found. Please try again later."))
             availableUpdate = nil
             return
         }
@@ -109,9 +109,9 @@ final class AppModel: ObservableObject {
             return
         }
         if downloads.enqueue(name: baseName, platform: "github", directURL: url.absoluteString, headers: nil) != nil {
-            showToast(L10n.t("已开始下载更新 IPA，完成后在「下载」中分享并用个人证书签名安装", "Downloading the update IPA — share it from Downloads and sign with your own certificate"))
+            showToast(L10n.t("已开始应用内下载更新 IPA，完成后在「下载」中分享并用个人证书签名安装", "Downloading the update IPA in-app — share it from Downloads and sign with your own certificate"))
         } else {
-            ShiyunUpdateChecker.openPreferred(update)
+            showToast(L10n.t("无法创建更新下载任务，请稍后重试", "Could not create the update download task. Please try again later."))
         }
         availableUpdate = nil
     }
