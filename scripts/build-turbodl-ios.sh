@@ -8,7 +8,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TURBODL_SRC="${TURBODL_SRC:-$ROOT_DIR/../TurboDL}"
-TURBODL_VERSION="${TURBODL_VERSION:-0.7.0}"
+TURBODL_VERSION="${TURBODL_VERSION:-0.8.1}"
 TD_DEPS_CACHE="${TD_DEPS_CACHE:-$ROOT_DIR/.cache/turbodl-ios}"
 OUT_DIR="${OUT_DIR:-$ROOT_DIR/ios/Frameworks}"
 IOS_MIN="${IOS_MIN:-15.0}"

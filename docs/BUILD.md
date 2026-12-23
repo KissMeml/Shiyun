@@ -18,9 +18,9 @@
 
 ## Android Job
 
-1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.7.0`；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
-2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.7.0`，与原生 0.7.0 引擎配套使用）；
-3. 下载 TurboDL Release 的 `TurboDL-v0.7.0-polyglot-local.zip`，把
+1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.8.1`；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
+2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.8.1`，与原生 0.8.1 引擎配套使用）；
+3. 下载 TurboDL Release 的 `TurboDL-v0.8.1-polyglot-local.zip`，把
    `shared-core/android/{arm64-v8a,armeabi-v7a,x86,x86_64}/libturbodl_engine.so`
    整理为 `android-jniLibs/<abi>/libturbodl_engine.so`，作为 `-PshiyunNativePreviewLibraries`；
 4. 校验仓库内固定发布证书 `keystore/shiyun-release.jks`（SHA-256 指纹固定，旧测试签名包需卸载一次；当前 Release APK 已核对与仓库 keystore 一致）；

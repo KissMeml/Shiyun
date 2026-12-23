@@ -241,7 +241,7 @@ object BuiltInFaqCatalog {
             category = FaqCategory.DOWNLOAD,
             badge = "引擎特性",
             question = "下载中断或重启手机后需要重头下吗？",
-            answer = "不需要。TurboDL 0.7.0 C++20 原生引擎会保存分片断点，重新打开点击「继续」会自动校验已写入字节并续传。",
+            answer = "不需要。TurboDL 0.8.1 C++20 原生引擎会保存分片断点，重新打开点击「继续」会自动校验已写入字节并续传。",
         ),
         FaqEntry(
             id = "dl-update-mirror",
