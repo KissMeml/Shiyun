@@ -276,10 +276,7 @@ jobs:
             .cache/turbodl-ios/downloads
             .cache/turbodl-ios/src
             .cache/turbodl-ios/slices/device-arm64/prefix
-          key: turbodl-ios-deps-v${{ env.TURBODL_IOS_DEPS_REV }}-${{ env.TURBODL_VERSION }}
-          restore-keys: |
-            turbodl-ios-deps-v${{ env.TURBODL_IOS_DEPS_REV }}-
-            turbodl-ios-${{ env.TURBODL_VERSION }}-
+          key: turbodl-fork-ios-deps-v${{ env.TURBODL_IOS_DEPS_REV }}-${{ env.TURBODL_VERSION }}
       - name: Cache TurboDL iOS engine build
         uses: actions/cache@v4
         with:
@@ -287,7 +284,7 @@ jobs:
             .cache/turbodl-ios/slices/device-arm64/build
             .cache/turbodl-ios/slices/device-arm64/engine-build
             .cache/turbodl-ios/slices/device-arm64/merged
-          key: turbodl-ios-engine-v${{ env.TURBODL_IOS_ENGINE_REV }}-${{ env.TURBODL_VERSION }}
+          key: turbodl-fork-ios-engine-v${{ env.TURBODL_IOS_ENGINE_REV }}-${{ env.TURBODL_VERSION }}
       - name: Build TurboDL full-protocol XCFramework
         env:
           TURBODL_SRC: ${{ github.workspace }}/TurboDL
