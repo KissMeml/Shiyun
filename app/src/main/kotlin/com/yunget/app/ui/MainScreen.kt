@@ -245,6 +245,7 @@ fun MainScreen(
 ) {
     var currentTab by rememberSaveable { mutableStateOf(MainTab.Resolve) }
     var activeDownloadTabRequest by rememberSaveable { mutableStateOf(0) }
+    var downloadSelectionMode by rememberSaveable { mutableStateOf(false) }
     fun openActiveDownloads() {
         activeDownloadTabRequest++
         currentTab = MainTab.Download
@@ -263,6 +264,9 @@ fun MainScreen(
     var showILanzouLogin by rememberSaveable { mutableStateOf(false) }
     var showLanzouLogin by rememberSaveable { mutableStateOf(false) }
     var loginAddNew by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(currentTab) {
+        if (currentTab != MainTab.Download) downloadSelectionMode = false
+    }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showFaq by rememberSaveable { mutableStateOf(false) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
@@ -1330,6 +1334,7 @@ fun MainScreen(
                         scrollBehavior,
                         downloadViewModel,
                         activeTabRequest = activeDownloadTabRequest,
+                        onSelectionModeChanged = { downloadSelectionMode = it },
                     )
                     MainTab.Settings -> {
                         val liveStats by downloadManager.stats.collectAsStateWithLifecycle()
@@ -1471,7 +1476,7 @@ fun MainScreen(
                         }
                     }
                 }
-                if (!settingsFullscreen) {
+                if (!settingsFullscreen && !(currentTab == MainTab.Download && downloadSelectionMode)) {
                     MainBottomBar(
                         currentTab = currentTab,
                         onTabSelected = {

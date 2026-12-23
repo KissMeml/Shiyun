@@ -76,6 +76,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -126,6 +127,7 @@ fun DownloadScreen(
     viewModel: DownloadViewModel,
     modifier: Modifier = Modifier,
     activeTabRequest: Int = 0,
+    onSelectionModeChanged: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -152,6 +154,10 @@ fun DownloadScreen(
     BackHandler(enabled = selectionMode) {
         selectionMode = false
         selectedIds = emptyList()
+    }
+    val currentOnSelectionModeChanged by rememberUpdatedState(onSelectionModeChanged)
+    LaunchedEffect(selectionMode) {
+        currentOnSelectionModeChanged(selectionMode)
     }
 
     LaunchedEffect(activeTabRequest) {

@@ -108,6 +108,7 @@ import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -184,6 +185,7 @@ fun DownloadScreen(
     viewModel: DownloadViewModel,
     modifier: Modifier = Modifier,
     activeTabRequest: Int = 0,
+    onSelectionModeChanged: (Boolean) -> Unit = {},
 ) {
     if (com.yunget.app.ui.theme.LocalAppUiStyle.current == com.yunget.app.ui.theme.AppUiStyle.CLASSIC) {
         com.yunget.app.ui.classic.DownloadScreen(
@@ -191,6 +193,7 @@ fun DownloadScreen(
             viewModel = viewModel,
             modifier = modifier,
             activeTabRequest = activeTabRequest,
+            onSelectionModeChanged = onSelectionModeChanged,
         )
         return
     }
@@ -264,6 +267,7 @@ fun DownloadScreen(
         onOpenDownloadFolder = { openDownloadFolder(context) },
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         activeTabRequest = activeTabRequest + localActiveTabRequest,
+        onSelectionModeChanged = onSelectionModeChanged,
     )
     if (showAddDialog) {
         AddDownloadDialog(
@@ -358,6 +362,7 @@ private fun DownloadPageContent(
     initialCompletedTab: Boolean = false,
     activeTabRequest: Int = 0,
     onCheckHash: (Long) -> Unit = {},
+    onSelectionModeChanged: (Boolean) -> Unit = {},
 ) {
     val ui = LocalUiMetrics.current
     val haptic = LocalHapticFeedback.current
@@ -397,6 +402,10 @@ private fun DownloadPageContent(
     BackHandler(enabled = selectionMode) {
         selectionMode = false
         selectedIds = emptyList()
+    }
+    val currentOnSelectionModeChanged by rememberUpdatedState(onSelectionModeChanged)
+    LaunchedEffect(selectionMode) {
+        currentOnSelectionModeChanged(selectionMode)
     }
     LaunchedEffect(listItems) {
         val valid = listItems.map { it.id }.toSet()
