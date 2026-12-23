@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.3.0 正式版更新条目列表（三端统一下载引擎、iOS 26 原生液态玻璃）。
+ * 构建 1.3.1 正式版更新条目列表（账号登录修复、线程上限提升与 CI 缓存优化）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -71,8 +71,8 @@ internal fun buildCurrentWhatsNewItems(
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.3.0 正式版",
-        description = "Android、iOS、Windows 同步升级；iOS 移除旧 URLSession 下载与 HlsDownloader。",
+        title = "三端 1.3.1 正式版",
+        description = "修复 iOS 账号登录串号，移除手动粘贴 CK 输入；线程自动按网盘上限、手动最高 256；修复双箭头等界面细节。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
