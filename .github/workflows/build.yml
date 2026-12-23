@@ -290,6 +290,7 @@ jobs:
           key: turbodl-ios-engine-v${{ env.TURBODL_IOS_ENGINE_REV }}-${{ env.TURBODL_VERSION }}
       - name: Build TurboDL full-protocol XCFramework
         env:
+          TURBODL_SRC: ${{ github.workspace }}/TurboDL
           TD_DEPS_CACHE: ${{ github.workspace }}/.cache/turbodl-ios
           OUT_DIR: ${{ github.workspace }}/ios/Frameworks
         run: bash scripts/build-turbodl-ios.sh
