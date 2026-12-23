@@ -23,17 +23,18 @@ struct SettingsView: View {
                 Section {
                     Picker(L10n.t("下载线程数", "Download threads"), selection: $downloadThreads) {
                         Text(L10n.t("自动", "Auto")).tag(0)
-                        Text("4").tag(4)
-                        Text("8").tag(8)
                         Text("16").tag(16)
+                        Text("32").tag(32)
+                        Text("64").tag(64)
+                        Text("128").tag(128)
+                        Text("256").tag(256)
                     }
-                    .pickerStyle(.segmented)
                 } header: {
                     Text(L10n.t("下载", "Downloads"))
                 } footer: {
                     Text(L10n.t(
-                        "自动模式最多 16 个分片连接；改小可降低网盘限流风险。修改只影响之后新添加的任务。",
-                        "Auto uses up to 16 segment connections; lower it if a provider rate-limits you. Applies to new downloads only."
+                        "自动模式按网盘安全上限：夸克/123/139 等 32，天翼/微云/沃盘 64，迅雷 8、百度 4；手动可选 16–256 线程（HLS/DASH 媒体仍最多 16 路）。修改只影响之后新添加的任务。",
+                        "Auto follows per-provider safe caps: Quark/123/139 up to 32, Tianyi/Weiyun/WoPan 64, Xunlei 8, Baidu 4; manual choices 16–256 threads (HLS/DASH media still max 16). Applies to new downloads only."
                     ))
                 }
 
@@ -49,32 +50,28 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    ForEach(Array(videoProviders.enumerated()), id: \.offset) { _, provider in
-                        NavigationLink {
-                            AccountEditor(provider: provider)
-                        } label: {
+                    ForEach(videoProviders, id: \.key) { provider in
+                        NavigationLink(value: provider) {
                             providerLabel(provider)
                         }
                     }
                 } header: {
                     Text(L10n.t("视频与社交平台", "Video & Social"))
                 } footer: {
-                    Text(L10n.t("多数视频链接无需登录即可解析，填写 Cookie 可解锁更高清晰度。",
-                                "Most video links resolve without login; cookies unlock higher quality."))
+                    Text(L10n.t("多数视频链接无需登录即可解析；小红书、哔哩哔哩支持网页登录获取高清。",
+                                "Most video links resolve without login; Xiaohongshu and Bilibili support web login for HD."))
                 }
 
                 Section {
-                    ForEach(Array(githubProviders.enumerated()), id: \.offset) { _, provider in
-                        NavigationLink {
-                            AccountEditor(provider: provider)
-                        } label: {
+                    ForEach(githubProviders, id: \.key) { provider in
+                        NavigationLink(value: provider) {
                             providerLabel(provider)
                         }
                     }
                 } header: {
                     Text("GitHub")
                 } footer: {
-                    Text(L10n.t("可选令牌用于提升 GitHub API 限额。", "Optional token raises the GitHub API rate limit."))
+                    Text(L10n.t("公开仓库与 Release 无需登录即可解析。", "Public repositories and releases resolve without signing in."))
                 }
 
                 Section {
@@ -140,6 +137,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle(L10n.t("设置", "Settings"))
+            .navigationDestination(for: Provider.self) { provider in
+                AccountEditor(provider: provider).id(provider.key)
+            }
             .sheet(isPresented: $showLogSheet) {
                 ShareSheet(activityItems: [ShiyunLog.exportURL()])
             }

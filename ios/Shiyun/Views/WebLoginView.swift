@@ -86,8 +86,9 @@ struct WebLoginView: View {
     @MainActor
     private func autoDetectTick() async {
         guard !checking, !saved else { return }
+        let platform = provider.key
         let credential = await extractCredential()
-        guard LoginConfig.isPlausible(platform: provider.key, credential: credential) else { return }
+        guard LoginConfig.isPlausible(platform: platform, credential: credential) else { return }
         if credential == lastFailedCredential && Date().timeIntervalSince(lastFailedAt) < 10 { return }
         await verifyAndStore(credential, manual: false)
     }
@@ -98,10 +99,11 @@ struct WebLoginView: View {
         checking = true
         if manual { message = nil }
         defer { checking = false }
+        let platform = provider.key
         do {
-            let payload = try await model.verifyCookie(platform: provider.key, value: credential)
+            let payload = try await model.verifyCookie(platform: platform, value: credential)
             if payload.ok {
-                model.saveAccount(platform: provider.key, value: credential)
+                model.saveAccount(platform: platform, value: credential)
                 saved = true
                 onSaved(credential)
                 presentationMode.wrappedValue.dismiss()

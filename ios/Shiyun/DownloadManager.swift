@@ -74,7 +74,8 @@ final class DownloadManager: NSObject, ObservableObject {
         static let errorAuth: UInt32 = 12
         static let errorRateLimited: UInt32 = 9
         static let mediaProtocolAuto: UInt32 = 0
-        static let maxConnectionsPerTask = 16
+        static let maxManualConnections = 256
+        static let mediaParallelSegments = 16
     }
 
     private struct SpeedState {
@@ -93,23 +94,30 @@ final class DownloadManager: NSObject, ObservableObject {
     private var autoRefreshing: Set<UUID> = []
     private let fileManager = FileManager.default
 
+    /// 用户显式设置：0 = 自动（按网盘安全上限），16–256 = 手动线程数。
     private var configuredSegmentConnections: Int {
         let configured = UserDefaults.standard.integer(forKey: "ios_download_threads")
-        if configured <= 0 { return TD.maxConnectionsPerTask }
-        return max(1, min(TD.maxConnectionsPerTask, configured))
+        if configured <= 0 { return 0 }
+        return max(1, min(TD.maxManualConnections, configured))
     }
 
     /// 与 Android/Windows 的 ProviderDownloadPolicy 对齐的网盘安全并发上限。
-    private func connectionCount(for platform: String) -> Int {
-        let cap: Int
+    private func providerSafeConnectionCap(for platform: String) -> Int {
         switch platform.lowercased() {
-        case "xunlei": cap = 8
-        case "baidu": cap = 4
-        case "pikpak", "aliyun", "ctfile": cap = 8
-        case "uc", "pan115": cap = 16
-        default: cap = 32
+        case "xunlei": return 8
+        case "baidu": return 4
+        case "pikpak", "aliyun", "ctfile": return 8
+        case "uc", "pan115": return 16
+        case "quark", "pan123", "c139", "guangya", "ilanzou", "lanzou", "feijipan": return 32
+        case "tianyi", "wopan", "weiyun": return 64
+        default: return 32
         }
-        return max(1, min(configuredSegmentConnections, cap))
+    }
+
+    private func connectionCount(for platform: String) -> Int {
+        let configured = configuredSegmentConnections
+        if configured > 0 { return configured }
+        return max(1, providerSafeConnectionCap(for: platform))
     }
 
     var downloadsDirectory: URL {
@@ -314,8 +322,8 @@ final class DownloadManager: NSObject, ObservableObject {
         let dirPtr = strdup(dir.path)
         options.checkpoint_directory = dirPtr.map { UnsafePointer($0) }
         options.max_active_tasks = 3
-        options.max_total_connections = 64
-        options.buffer_budget_bytes = 64 * 1024 * 1024
+        options.max_total_connections = 512
+        options.buffer_budget_bytes = 128 * 1024 * 1024
         options.flags = 0
         options.reserved = 0
         options.global_speed_limit_bytes_per_second = 0
@@ -587,7 +595,7 @@ final class DownloadManager: NSObject, ObservableObject {
         transfer.url = urlPtr.map { UnsafePointer($0) }
         transfer.destination = destPtr.map { UnsafePointer($0) }
         transfer.stable_key = keyPtr.map { UnsafePointer($0) }
-        let connections = max(1, min(16, connectionCount(for: record.platform)))
+        let connections = max(1, min(TD.mediaParallelSegments, connectionCount(for: record.platform)))
         transfer.connections = UInt32(connections)
         transfer.request_window_bytes = 64 * 1024 * 1024
         transfer.connect_timeout_ms = 15_000
@@ -667,7 +675,8 @@ final class DownloadManager: NSObject, ObservableObject {
         policy.struct_size = UInt32(MemoryLayout<td_transfer_policy>.size)
         policy.abi_version = TD.abiVersion
         policy.retry_count = 5
-        policy.max_connections_per_host = 64
+        // 0 = 不额外限制单 host 连接数（引擎默认上限 512），由任务 connections 控制。
+        policy.max_connections_per_host = 0
         policy.cooldown_group = nil
         return policy
     }

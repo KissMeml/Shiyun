@@ -38,24 +38,26 @@ struct ResolveView: View {
                     .autocorrectionDisabled()
                     .font(.subheadline)
 
-                    HStack(spacing: 10) {
-                        Button {
-                            if let pasted = UIPasteboard.general.string, !pasted.isEmpty {
-                                model.linkText = pasted
+                    GlassEffectContainer(spacing: 10) {
+                        HStack(spacing: 10) {
+                            Button {
+                                if let pasted = UIPasteboard.general.string, !pasted.isEmpty {
+                                    model.linkText = pasted
+                                }
+                            } label: {
+                                Label(L10n.t("粘贴", "Paste"), systemImage: "doc.on.clipboard")
+                                    .frame(maxWidth: .infinity)
                             }
-                        } label: {
-                            Label(L10n.t("粘贴", "Paste"), systemImage: "doc.on.clipboard")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.glass)
+                            .buttonStyle(.glass)
 
-                        Button {
-                            showScanner = true
-                        } label: {
-                            Label(L10n.t("扫码", "Scan"), systemImage: "qrcode.viewfinder")
-                                .frame(maxWidth: .infinity)
+                            Button {
+                                showScanner = true
+                            } label: {
+                                Label(L10n.t("扫码", "Scan"), systemImage: "qrcode.viewfinder")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glass)
                         }
-                        .buttonStyle(.glass)
                     }
                 } header: {
                     Label(L10n.t("分享链接 / 直链", "Share link / direct URL"), systemImage: "link")

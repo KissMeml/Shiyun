@@ -703,17 +703,18 @@ private struct LegacySettingsView: View {
                 Section {
                     Picker(L10n.t("下载线程数", "Download threads"), selection: $downloadThreads) {
                         Text(L10n.t("自动", "Auto")).tag(0)
-                        Text("4").tag(4)
-                        Text("8").tag(8)
                         Text("16").tag(16)
+                        Text("32").tag(32)
+                        Text("64").tag(64)
+                        Text("128").tag(128)
+                        Text("256").tag(256)
                     }
-                    .pickerStyle(.segmented)
                 } header: {
                     Text(L10n.t("下载", "Downloads"))
                 } footer: {
                     Text(L10n.t(
-                        "自动模式最多 16 个分片连接；修改只影响之后新添加的任务。",
-                        "Auto uses up to 16 segment connections; applies to new downloads only."
+                        "自动模式按网盘安全上限：夸克 32、迅雷 8、百度 4 等；手动可选 16–256 线程，修改只影响之后新添加的任务。",
+                        "Auto follows per-provider safe caps; manual 16–256 threads; applies to new downloads only."
                     ))
                 }
 

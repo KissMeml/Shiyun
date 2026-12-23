@@ -193,7 +193,9 @@ private struct DownloadsContent: View {
             }
 
             HStack(spacing: 9) {
-                actionButton(for: record)
+                GlassEffectContainer(spacing: 10) {
+                    actionButton(for: record)
+                }
                 Spacer()
             }
         }

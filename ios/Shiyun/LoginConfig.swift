@@ -122,6 +122,15 @@ enum LoginConfig {
 }catch(e){}})()
 """#
 
+    /// 小红书登录页固定 440px 宽容器且禁止缩放，手机宽度下确认按钮会被裁掉；按桌面宽度渲染并允许缩放。
+    private static let xhsPageScript = #"""
+(function(){try{
+  var m=document.querySelector('meta[name="viewport"]');
+  if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}
+  m.setAttribute('content','width=1280, initial-scale=0.30, minimum-scale=0.20, maximum-scale=5.0, user-scalable=yes');
+}catch(e){}})()
+"""#
+
     private static let wopanTokenScript = #"""
 (function(){try{var out={};var ak=['accessToken','access_token','psToken','ps_token','wo_token','token','Authorization'];var rk=['refreshToken','refresh_token'];var st=[window.localStorage,window.sessionStorage];for(var s=0;s<st.length;s++){var m=st[s];if(!m)continue;for(var i=0;i<ak.length&&!out.accessToken;i++){var v=(m.getItem(ak[i])||'').replace(/^Bearer\s+/i,'').trim();if(v.length>=16&&v.indexOf(' ')<0)out.accessToken=v;}for(var j=0;j<rk.length&&!out.refreshToken;j++){var r=(m.getItem(rk[j])||'').trim();if(r.length>=16&&r.indexOf(' ')<0)out.refreshToken=r;}}if(out.accessToken||out.refreshToken){out.clientId='1001000035';return JSON.stringify(out);}return '';}catch(e){return '';}})()
 """#
@@ -254,6 +263,25 @@ enum LoginConfig {
                 tokenScript: pikpakTokenScript,
                 tokenOnly: false,
                 userAgent: chrome131
+            )
+        case "bilibili":
+            return WebLoginSite(
+                loginURL: url("https://passport.bilibili.com/login"),
+                cookieHosts: ["bilibili.com"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: chrome131
+            )
+        case "xhs":
+            return WebLoginSite(
+                loginURL: url("https://www.xiaohongshu.com/login"),
+                cookieHosts: ["xiaohongshu.com"],
+                keepCookieKeys: nil,
+                tokenScript: nil,
+                tokenOnly: false,
+                userAgent: chrome131,
+                injectedScript: xhsPageScript
             )
         default:
             return nil

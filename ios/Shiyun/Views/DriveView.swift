@@ -52,7 +52,7 @@ struct DriveView: View {
                     }
                 } else {
                     Section {
-                        ForEach(Array(loggedIn.enumerated()), id: \.offset) { _, provider in
+                        ForEach(loggedIn, id: \.key) { provider in
                             HStack(spacing: 0) {
                                 NavigationLink(value: DriveFolderRoute(
                                     platform: provider.key,
@@ -84,17 +84,15 @@ struct DriveView: View {
 
                 if !loggedOut.isEmpty {
                     Section {
-                        ForEach(Array(loggedOut.enumerated()), id: \.offset) { _, provider in
-                            NavigationLink {
-                                AccountEditor(provider: provider)
-                            } label: {
-                                providerRow(provider, logged: false)
+                        ForEach(loggedOut, id: \.key) { provider in
+                            NavigationLink(value: provider) {
+                                providerRow(provider, logged: false, showChevron: false)
                             }
                         }
                     } header: {
                         Text(L10n.t("登录其他网盘", "Sign in to More Drives"))
                     } footer: {
-                        Text(L10n.t("支持网页登录、账号密码与手动粘贴 Cookie/Token", "Web login, password sign-in or paste Cookie/Token"))
+                        Text(L10n.t("支持网页登录或账号密码登录", "Web login or password sign-in"))
                     }
                 }
             }
@@ -106,6 +104,9 @@ struct DriveView: View {
                     parentID: route.parentID,
                     title: route.title
                 )
+            }
+            .navigationDestination(for: Provider.self) { provider in
+                AccountEditor(provider: provider).id(provider.key)
             }
             .sheet(item: $managingProvider) { provider in
                 NavigationStack {

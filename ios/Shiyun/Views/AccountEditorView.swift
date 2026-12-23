@@ -3,11 +3,6 @@ import SwiftUI
 struct AccountEditor: View {
     @EnvironmentObject private var model: AppModel
     let provider: Provider
-    @State private var value = ""
-    @State private var checking = false
-    @State private var result: String?
-    @State private var resultOK = false
-    @State private var saved = false
     @State private var username = ""
     @State private var loginPassword = ""
     @State private var loggingIn = false
@@ -20,20 +15,45 @@ struct AccountEditor: View {
 
     private var webSite: WebLoginSite? { LoginConfig.webSite(for: provider.key) }
     private var supportsPassword: Bool { LoginConfig.supportsPassword(provider.key) }
+    private var isLoggedIn: Bool { !model.cookie(for: provider.key).isEmpty }
 
     var body: some View {
         Form {
+            Section {
+                HStack(spacing: 12) {
+                    IconTile(systemName: isLoggedIn ? "checkmark.seal.fill" : "person.crop.circle", colors: providerColors(for: provider.key), size: 40)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(provider.displayName)
+                            .font(.headline)
+                        Text(isLoggedIn ? L10n.t("已登录", "Signed in") : L10n.t("未登录", "Not signed in"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    if isLoggedIn {
+                        StatusPill(text: L10n.t("已登录", "Signed in"), color: ShiyunPalette.green, icon: "checkmark")
+                    }
+                }
+                if isLoggedIn {
+                    Button(role: .destructive) {
+                        model.saveAccount(platform: provider.key, value: "")
+                        loginResult = nil
+                        smsMessage = nil
+                        xunleiNeedSms = false
+                    } label: {
+                        Label(L10n.t("退出登录", "Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
+                    }
+                }
+            } header: {
+                Text(L10n.t("当前账号", "Account"))
+            }
+
             if let site = webSite {
                 Section {
                     NavigationLink(destination: WebLoginView(
                         provider: provider,
                         site: site,
-                        onSaved: { credential in
-                            value = credential
-                            saved = true
-                            resultOK = true
-                            result = L10n.t("登录状态有效", "Login is valid")
-                        }
+                        onSaved: { _ in }
                     )) {
                         Label(L10n.t("网页登录（推荐）", "Web Login (recommended)"), systemImage: "globe")
                     }
@@ -65,51 +85,37 @@ struct AccountEditor: View {
                 }
             }
 
-            Section {
-                TextEditor(text: $value)
-                    .frame(minHeight: 130)
-                    .font(.system(.footnote, design: .monospaced))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .hideScrollContentBackground()
-            } header: {
-                Text(L10n.t("手动粘贴 Cookie / Token", "Paste Cookie / Token"))
-            } footer: {
-                Text(provider.hint)
-            }
-
-            Section {
-                Button {
-                    model.saveAccount(platform: provider.key, value: value)
-                    saved = true
-                    result = nil
-                } label: {
-                    Label(saved ? L10n.t("已保存", "Saved") : L10n.t("保存", "Save"), systemImage: "checkmark.circle")
-                }
-                Button {
-                    verify()
-                } label: {
-                    if checking {
-                        ProgressView()
-                    } else {
-                        Label(L10n.t("验证登录态", "Verify Login"), systemImage: "checkmark.shield")
-                    }
-                }
-                .disabled(checking || value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if let result {
-                    Label(result, systemImage: resultOK ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                        .foregroundStyle(resultOK ? .green : .orange)
+            if webSite == nil && !supportsPassword {
+                Section {
+                    Text(unavailableMessage)
                         .font(.footnote)
+                        .foregroundColor(.secondary)
+                } header: {
+                    Text(L10n.t("登录方式", "Sign-in"))
                 }
             }
         }
         .navigationTitle(provider.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            value = model.cookie(for: provider.key)
-        }
-        .onChange(of: value) { _ in
-            saved = false
+    }
+
+    private var unavailableMessage: String {
+        switch provider.kind {
+        case .video:
+            return L10n.t(
+                "多数视频链接无需登录即可解析公开内容；当前版本仅支持小红书、哔哩哔哩通过网页登录获取高清。",
+                "Most video links resolve publicly without signing in; this version supports web login for Xiaohongshu and Bilibili HD."
+            )
+        case .github:
+            return L10n.t(
+                "GitHub 无需登录即可解析公开仓库与 Release；当前版本已移除手动填写 Token。",
+                "Public GitHub repositories and releases resolve without signing in; manual Token input has been removed."
+            )
+        case .drive:
+            return L10n.t(
+                "该平台暂未提供应用内登录。",
+                "In-app sign-in is not available for this platform yet."
+            )
         }
     }
 
@@ -173,32 +179,6 @@ struct AccountEditor: View {
         .font(.footnote)
     }
 
-    private func verify() {
-        checking = true
-        result = nil
-        let cookie = value
-        let platform = provider.key
-        Task {
-            do {
-                let payload = try await model.verifyCookie(platform: platform, value: cookie)
-                resultOK = payload.ok
-                if payload.ok {
-                    result = payload.nickname.isEmpty
-                        ? L10n.t("登录状态有效", "Login is valid")
-                        : "\(L10n.t("已登录", "Signed in")): \(payload.nickname)"
-                    model.saveAccount(platform: platform, value: cookie)
-                    saved = true
-                } else {
-                    result = L10n.t("未通过登录验证", "Login check did not pass")
-                }
-            } catch {
-                resultOK = false
-                result = error.localizedDescription
-            }
-            checking = false
-        }
-    }
-
     private func passwordLogin() {
         let user = username.trimmingCharacters(in: .whitespacesAndNewlines)
         let pass = loginPassword
@@ -219,11 +199,11 @@ struct AccountEditor: View {
                             : L10n.t("已触发安全验证，请使用短信验证码登录", "Security verification required. Use SMS sign-in.")
                         loginPassword = ""
                     } else {
-                        finishLogin(secret: payload.security ?? "", nickname: payload.nickname ?? "")
+                        finishLogin(platform: platform, secret: payload.security ?? "", nickname: payload.nickname ?? "")
                     }
                 } else {
                     let payload = try await model.loginWithPassword(platform: platform, username: user, password: pass)
-                    finishLogin(secret: payload.security, nickname: payload.nickname)
+                    finishLogin(platform: platform, secret: payload.security, nickname: payload.nickname)
                 }
             } catch {
                 loginResultOK = false
@@ -233,22 +213,18 @@ struct AccountEditor: View {
         }
     }
 
-    private func finishLogin(secret: String, nickname: String) {
+    private func finishLogin(platform: String, secret: String, nickname: String) {
         let trimmed = secret.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
             loginResultOK = false
             loginResult = L10n.t("登录成功但未返回凭证", "Sign-in succeeded but returned no credential")
             return
         }
-        model.saveAccount(platform: provider.key, value: trimmed)
-        value = trimmed
-        saved = true
-        resultOK = true
-        result = nickname.isEmpty
+        model.saveAccount(platform: platform, value: trimmed)
+        loginResultOK = true
+        loginResult = nickname.isEmpty
             ? L10n.t("登录状态有效", "Login is valid")
             : "\(L10n.t("已登录", "Signed in")): \(nickname)"
-        loginResultOK = true
-        loginResult = L10n.t("登录成功", "Signed in")
         loginPassword = ""
         xunleiNeedSms = false
         smsCode = ""
@@ -281,7 +257,7 @@ struct AccountEditor: View {
         Task {
             do {
                 let payload = try await model.loginWithSms(platform: "xunlei", code: code)
-                finishLogin(secret: payload.security, nickname: payload.nickname)
+                finishLogin(platform: "xunlei", secret: payload.security, nickname: payload.nickname)
             } catch {
                 loginResultOK = false
                 loginResult = error.localizedDescription
