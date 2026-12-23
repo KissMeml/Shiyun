@@ -96,9 +96,9 @@ func TestCheckMultiSourceAndPrereleaseFilter(t *testing.T) {
 	if res.InstallMode != InstallModePortable || res.SelectedAsset == nil || !strings.HasSuffix(res.SelectedAsset.Name, "portable.zip") {
 		t.Fatalf("expected portable zip selected, got mode=%q asset=%+v", res.InstallMode, res.SelectedAsset)
 	}
-	if len(res.DownloadURLs) != 2 ||
+	if len(res.DownloadURLs) != 1+len(DefaultGitHubMirrorPrefixes)+1 ||
 		!strings.HasPrefix(res.DownloadURLs[0], "https://mirror.example.com/https://github.com/") ||
-		!strings.HasPrefix(res.DownloadURLs[1], "https://github.com/") {
+		!strings.HasPrefix(res.DownloadURLs[len(res.DownloadURLs)-1], "https://github.com/") {
 		t.Fatalf("unexpected download URLs order: %#v", res.DownloadURLs)
 	}
 
@@ -165,6 +165,31 @@ func TestCheckMultiSourceAndPrereleaseFilter(t *testing.T) {
 	})
 	if errRes.HasUpdate || errRes.Error == "" {
 		t.Fatalf("expected error when both sources fail, got %+v", errRes)
+	}
+}
+
+func TestBuildDownloadURLsUsesDefaultMirrorsWhenUnset(t *testing.T) {
+	asset := ReleaseAsset{
+		Name: "Shiyun-1.4.3-windows-x64-portable.zip",
+		URL:  "https://github.com/KissMeml/Shiyun/releases/download/v1.4.3/Shiyun-1.4.3-windows-x64-portable.zip",
+	}
+	urls := BuildDownloadURLs("v1.4.3", asset, "")
+	if len(urls) != len(DefaultGitHubMirrorPrefixes)+1 {
+		t.Fatalf("expected %d URLs, got %#v", len(DefaultGitHubMirrorPrefixes)+1, urls)
+	}
+	if !strings.HasPrefix(urls[0], DefaultGitHubMirrorPrefixes[0]) {
+		t.Fatalf("first URL should use first default mirror, got %#v", urls)
+	}
+	if urls[len(urls)-1] != asset.URL {
+		t.Fatalf("last URL should be direct GitHub, got %#v", urls)
+	}
+	// 自定义前缀优先，并补齐默认镜像，最后仍是直链
+	custom := BuildDownloadURLs("v1.4.3", asset, "https://mirror.example.com")
+	if !strings.HasPrefix(custom[0], "https://mirror.example.com/https://github.com/") {
+		t.Fatalf("custom prefix should be first, got %#v", custom)
+	}
+	if custom[len(custom)-1] != asset.URL {
+		t.Fatalf("last URL should be direct GitHub, got %#v", custom)
 	}
 }
 

@@ -68,6 +68,27 @@ object UpdateChecker {
     /** GitHub 下载加速镜像站前缀（国内直连 GitHub 慢/失败时的兜底下载通道） */
     const val MIRROR_PREFIX = "https://cdn.gh-proxy.org/"
 
+    /** 默认镜像候选（按顺序尝试）：用户自定义前缀优先，其后依次为内置镜像，最后回退 GitHub 原链 */
+    val DEFAULT_MIRROR_PREFIXES: List<String> = listOf(
+        "https://cdn.gh-proxy.org/",
+        "https://gh-proxy.com/",
+        "https://ghproxy.net/",
+    )
+
+    /** 返回生效的镜像前缀列表：设置里的 github_mirror_prefix 放最前，再补内置默认候选 */
+    fun mirrorPrefixesFor(context: Context? = null): List<String> {
+        val custom = context
+            ?.getSharedPreferences("yunget_prefs", Context.MODE_PRIVATE)
+            ?.getString("github_mirror_prefix", null)
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            .orEmpty()
+        return (listOf(custom).filter { it.isNotBlank() } + DEFAULT_MIRROR_PREFIXES)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+    }
+
     /** 把 GitHub 链接转成镜像站直链：`<前缀><原链接>`；前缀未配置时用内置默认 */
     fun mirrorUrl(url: String, prefix: String = MIRROR_PREFIX): String {
         val base = prefix.trim().ifBlank { MIRROR_PREFIX }
@@ -100,14 +121,19 @@ object UpdateChecker {
         release: Release,
         asset: Asset,
         preferGhProxy: Boolean = false,
+        mirrorPrefixes: List<String> = DEFAULT_MIRROR_PREFIXES,
     ): UpdateDownloadPlan {
         val edge = edgeDownloadUrl(release.tagName, asset.name)
-        val ghProxy = asset.downloadUrl.takeIf { it.isNotBlank() }?.let { mirrorUrl(it) }.orEmpty()
         val direct = asset.downloadUrl.trim()
-        val ordered = if (preferGhProxy) {
-            listOf(ghProxy, edge, direct)
+        val mirrored = if (direct.isNotBlank()) {
+            mirrorPrefixes.map { prefix -> mirrorUrl(direct, prefix) }
         } else {
-            listOf(edge, ghProxy, direct)
+            emptyList()
+        }
+        val ordered = if (preferGhProxy) {
+            (mirrored + listOf(edge, direct))
+        } else {
+            (listOf(edge) + mirrored + listOf(direct))
         }.filter { it.isNotBlank() }.distinct()
         return UpdateDownloadPlan(
             primaryUrl = ordered.firstOrNull().orEmpty(),
@@ -271,7 +297,12 @@ object UpdateChecker {
         val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
         val patchFile = File(updateDir, "${delta.name}.part")
         val mergedApk = File(updateDir, targetApk.name)
-        val plan = buildDownloadPlan(release, delta, preferGhProxy = preferGhProxy)
+        val plan = buildDownloadPlan(
+            release,
+            delta,
+            preferGhProxy = preferGhProxy,
+            mirrorPrefixes = mirrorPrefixesFor(context),
+        )
         val candidates = buildList {
             if (plan.primaryUrl.isNotBlank()) add(plan.primaryUrl)
             if (plan.fallbackUrl.isNotBlank()) add(plan.fallbackUrl)
@@ -611,14 +642,9 @@ object UpdateChecker {
             runCatching { GitHubTokenStore.getToken(ctx) }.getOrNull()
         }?.takeIf { it.isNotBlank() }
 
-        // 直连 api.github.com 失败（限流 / 网络不可达）时回退 GitHub 镜像前缀，避免自动更新静默失败。
-        val configuredMirror = effectiveContext
-            ?.getSharedPreferences("yunget_prefs", Context.MODE_PRIVATE)
-            ?.getString("github_mirror_prefix", null)
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-        val prefix = configuredMirror ?: MIRROR_PREFIX
-        val endpoints = listOf(endpoint, mirrorUrl(endpoint, prefix)).distinct()
+        // 直连 api.github.com 失败（限流 / 网络不可达）时按镜像候选列表依次回退，避免自动更新静默失败。
+        val endpoints = (listOf(endpoint) + mirrorPrefixesFor(effectiveContext).map { mirrorUrl(endpoint, it) })
+            .distinct()
 
         for (url in endpoints) {
             val release = fetchFromGitHubEndpoint(url, includePrerelease, token)

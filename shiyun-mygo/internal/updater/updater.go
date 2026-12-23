@@ -27,6 +27,38 @@ const (
 	InstallModePortable  = "portable"
 )
 
+// DefaultGitHubMirrorPrefixes 国内默认 GitHub Release 下载镜像候选（按顺序尝试；自定义前缀优先）。
+var DefaultGitHubMirrorPrefixes = []string{
+	"https://cdn.gh-proxy.org/",
+	"https://gh-proxy.com/",
+	"https://ghproxy.net/",
+}
+
+// githubMirrorPrefixes 返回生效的镜像前缀：用户自定义优先，其次内置默认候选，去重。
+func githubMirrorPrefixes(custom string) []string {
+	out := make([]string, 0, len(DefaultGitHubMirrorPrefixes)+1)
+	seen := map[string]bool{}
+	add := func(p string) {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			return
+		}
+		if !strings.HasSuffix(p, "/") {
+			p += "/"
+		}
+		if seen[p] {
+			return
+		}
+		seen[p] = true
+		out = append(out, p)
+	}
+	add(custom)
+	for _, p := range DefaultGitHubMirrorPrefixes {
+		add(p)
+	}
+	return out
+}
+
 type ReleaseAsset struct {
 	Name   string `json:"name"`
 	Size   int64  `json:"size"`
@@ -115,14 +147,13 @@ func checkReleases(ctx context.Context, opts CheckOptions, ep checkEndpoints) Ch
 	if len(releases) == 0 && ep.fallbackURL != "" {
 		releases, fallbackErr = fetchGitHubReleases(ctx, cl, ep.fallbackURL)
 		if len(releases) == 0 {
-			prefix := strings.TrimSpace(opts.GitHubMirrorPrefix)
-			if prefix == "" {
-				prefix = "https://cdn.gh-proxy.org/"
-			}
-			mirrorURL := strings.TrimRight(prefix, "/") + "/" + ep.fallbackURL
-			if mirrored, err := fetchGitHubReleases(ctx, cl, mirrorURL); err == nil && len(mirrored) > 0 {
-				releases = mirrored
-				fallbackErr = nil
+			for _, prefix := range githubMirrorPrefixes(opts.GitHubMirrorPrefix) {
+				mirrorURL := prefix + ep.fallbackURL
+				if mirrored, err := fetchGitHubReleases(ctx, cl, mirrorURL); err == nil && len(mirrored) > 0 {
+					releases = mirrored
+					fallbackErr = nil
+					break
+				}
 			}
 		}
 	}
@@ -390,7 +421,7 @@ func SelectAsset(rel ReleaseInfo, mode string) *ReleaseAsset {
 	return nil
 }
 
-// BuildDownloadURLs 按优先级构造下载候选列表：dl.yunl.us.ci CDN -> GitHub 镜像前缀 -> 原链。
+// BuildDownloadURLs 按优先级构造下载候选列表：官方 CDN（若配置）-> 自定义/内置 GitHub 镜像 -> 原链。
 func BuildDownloadURLs(tag string, asset ReleaseAsset, githubMirrorPrefix string) []string {
 	return buildDownloadURLsWithBase(OfficialDownloadCDN, tag, asset, githubMirrorPrefix)
 }
@@ -409,10 +440,12 @@ func buildDownloadURLsWithBase(cdnBase, tag string, asset ReleaseAsset, githubMi
 	if cdnBase != "" && strings.TrimSpace(tag) != "" && strings.TrimSpace(asset.Name) != "" {
 		add(strings.TrimRight(cdnBase, "/") + "/" + url.PathEscape(strings.TrimSpace(tag)) + "/" + url.PathEscape(strings.TrimSpace(asset.Name)))
 	}
-	if prefix := strings.TrimSpace(githubMirrorPrefix); prefix != "" && strings.TrimSpace(asset.URL) != "" {
-		add(strings.TrimRight(prefix, "/") + "/" + strings.TrimSpace(asset.URL))
+	if direct := strings.TrimSpace(asset.URL); direct != "" {
+		for _, prefix := range githubMirrorPrefixes(githubMirrorPrefix) {
+			add(strings.TrimRight(prefix, "/") + "/" + direct)
+		}
+		add(direct)
 	}
-	add(asset.URL)
 	return out
 }
 

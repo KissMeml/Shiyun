@@ -127,7 +127,7 @@ private struct ModernRootView: View {
                                        "A newer Shiyun release is available on GitHub.")
                               : update.notes),
                 primaryButton: .default(Text(L10n.t("前往更新", "Update"))) {
-                    ShiyunUpdateChecker.open(update.pageURL)
+                    ShiyunUpdateChecker.openPreferred(update)
                     model.availableUpdate = nil
                 },
                 secondaryButton: .cancel(Text(L10n.t("稍后", "Later"))) {

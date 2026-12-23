@@ -2045,7 +2045,7 @@ fun MainScreen(
                     val apk = UpdateChecker.selectApk(release, Build.SUPPORTED_ABIS.toList())
                     if (apk != null) {
                         val deltaAvailable = UpdateChecker.selectDeltaPatch(release, apk, UpdateChecker.currentVersion(context)) != null
-                        val plan = UpdateChecker.buildDownloadPlan(release, apk, preferGhProxy = false)
+                        val plan = UpdateChecker.buildDownloadPlan(release, apk, preferGhProxy = false, mirrorPrefixes = UpdateChecker.mirrorPrefixesFor(context))
                         val enqueueFull: (String?) -> Unit = { fallbackReason ->
                             scope.launch {
                                 if (!fallbackReason.isNullOrBlank()) {
@@ -2090,7 +2090,7 @@ fun MainScreen(
                     val apk = UpdateChecker.selectApk(release, Build.SUPPORTED_ABIS.toList())
                     if (apk != null) {
                         val deltaAvailable = UpdateChecker.selectDeltaPatch(release, apk, UpdateChecker.currentVersion(context)) != null
-                        val plan = UpdateChecker.buildDownloadPlan(release, apk, preferGhProxy = true)
+                        val plan = UpdateChecker.buildDownloadPlan(release, apk, preferGhProxy = true, mirrorPrefixes = UpdateChecker.mirrorPrefixesFor(context))
                         val enqueueFull: (String?) -> Unit = { fallbackReason ->
                             scope.launch {
                                 if (!fallbackReason.isNullOrBlank()) {

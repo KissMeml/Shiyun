@@ -6,12 +6,27 @@ struct ShiyunUpdate: Identifiable {
     let version: String
     let pageURL: URL
     let notes: String
+    let ipaURL: URL?
+    let mirrorIPAURL: URL?
 }
 
 /// 打开应用时查询 GitHub 最新正式版；发现更高版本时由根视图弹出提示。
 enum ShiyunUpdateChecker {
     private static let latestReleaseURL = URL(string: "https://api.github.com/repos/KissMeml/Shiyun/releases/latest")!
     private static let releasePageURL = URL(string: "https://github.com/KissMeml/Shiyun/releases")!
+
+    /// 默认 GitHub 下载镜像候选（国内直连 GitHub 慢/失败时的兜底通道）
+    static let mirrorPrefixes = [
+        "https://cdn.gh-proxy.org/",
+        "https://gh-proxy.com/",
+        "https://ghproxy.net/",
+    ]
+
+    /// 把 GitHub 链接转换成镜像候选列表
+    static func mirroredURLs(for url: URL) -> [URL] {
+        let raw = url.absoluteString
+        return mirrorPrefixes.compactMap { URL(string: $0 + raw) }
+    }
 
     static func check() async -> ShiyunUpdate? {
         var request = URLRequest(url: latestReleaseURL)
@@ -20,10 +35,7 @@ enum ShiyunUpdateChecker {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         request.setValue("Shiyun-iOS/\(build)", forHTTPHeaderField: "User-Agent")
 
-        let candidates = [
-            latestReleaseURL,
-            URL(string: "https://cdn.gh-proxy.org/https://api.github.com/repos/KissMeml/Shiyun/releases/latest"),
-        ].compactMap { $0 }
+        let candidates = [latestReleaseURL] + mirroredURLs(for: latestReleaseURL)
         var object: [String: Any]?
         for url in candidates {
             var attempt = request
@@ -48,10 +60,24 @@ enum ShiyunUpdateChecker {
         let page = (release["html_url"] as? String).flatMap(URL.init(string:)) ?? releasePageURL
         let rawNotes = (release["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let notes = rawNotes.count > 600 ? String(rawNotes.prefix(600)) + "…" : rawNotes
+        var ipaURL: URL?
+        if let assets = release["assets"] as? [[String: Any]] {
+            for asset in assets {
+                let name = asset["name"] as? String ?? ""
+                let urlString = asset["browser_download_url"] as? String ?? ""
+                if name.hasSuffix("-iOS-unsigned.ipa"), let url = URL(string: urlString) {
+                    ipaURL = url
+                    break
+                }
+            }
+        }
+        let mirrorIPA = ipaURL.flatMap { mirroredURLs(for: $0).first }
         return ShiyunUpdate(
             version: tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV")),
             pageURL: page,
-            notes: notes
+            notes: notes,
+            ipaURL: ipaURL,
+            mirrorIPAURL: mirrorIPA
         )
     }
 
@@ -78,5 +104,17 @@ enum ShiyunUpdateChecker {
     @MainActor
     static func open(_ url: URL) {
         UIApplication.shared.open(url)
+    }
+
+    /// 优先使用镜像 IPA 下载链接（国内可用性更好），没有 IPA 资产时回退 GitHub Release 页面。
+    @MainActor
+    static func openPreferred(_ update: ShiyunUpdate) {
+        if let mirror = update.mirrorIPAURL {
+            UIApplication.shared.open(mirror)
+        } else if let ipa = update.ipaURL {
+            UIApplication.shared.open(ipa)
+        } else {
+            UIApplication.shared.open(update.pageURL)
+        }
     }
 }
