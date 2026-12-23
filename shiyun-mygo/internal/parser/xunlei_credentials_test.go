@@ -215,3 +215,25 @@ func TestListDriveDirXunleiRetriesCaptchaInvalidWithFreshActionToken(t *testing.
 		t.Fatalf("expected captcha init per action plus retry, capInits=%d fileCalls=%d", capInits, fileCalls)
 	}
 }
+
+func TestXunleiShareTextLinesAreNotMisdetectedAsKouling(t *testing.T) {
+	for _, line := range []string{
+		"提取码: cidk",
+		"复制这段内容后打开手机迅雷App，查看更方便",
+	} {
+		if p := Detect(line); p != nil {
+			t.Fatalf("line %q must not be detected as a command: %+v", line, p)
+		}
+		if LooksLikeStarSeaCommand(line) {
+			t.Fatalf("line %q must not be sent to StarSea kouling API", line)
+		}
+	}
+}
+
+func TestXunleiShareTextSplitsAsSingleResolve(t *testing.T) {
+	text := "分享文件: 叮叮猫\n链接: https://pan.xunlei.com/s/VP9OAG7UMaOVAclDzMALjk6NA1\n提取码: cidk\n复制这段内容后打开手机迅雷App，查看更方便"
+	all := DetectAll(text)
+	if len(all) != 1 || all[0].Platform != "xunlei" || all[0].Password != "cidk" {
+		t.Fatalf("expected single xunlei share with pwd, got %+v", all)
+	}
+}

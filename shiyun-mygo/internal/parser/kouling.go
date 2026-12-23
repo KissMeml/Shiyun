@@ -45,6 +45,8 @@ var (
 	reUCToken            = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])uc(?:[^a-z0-9]|$)`)
 	reQuarkMachCode      = regexp.MustCompile(`(?:/~|\~/)?[A-Za-z0-9_-]{6,}(?:~/|/~)?`)
 	reQuarkDelimCode     = regexp.MustCompile(`/~[A-Za-z0-9_-]{4,}~/`)
+	// 分享文案里的独立「提取码: xxxx」是说明行，不是夸克/UC 中文口令。
+	reKoulingPwdOnlyLine = regexp.MustCompile(`(?i)^(?:提取码|访问码|密码)\s*[：:]?\s*[A-Za-z0-9]{0,12}$`)
 )
 
 func hasUCToken(s string) bool {
@@ -218,6 +220,14 @@ func LooksLikeStarSeaCommand(text string) bool {
 	}
 	low := strings.ToLower(t)
 	if strings.Contains(low, "http://") || strings.Contains(low, "https://") {
+		return false
+	}
+	if reKoulingPwdOnlyLine.MatchString(t) {
+		return false
+	}
+	// 迅雷分享文案尾部的通用提示（无口令本体），不能送进夸克/UC 口令接口。
+	if (strings.Contains(t, "手机迅雷") || strings.Contains(t, "迅雷App") || strings.Contains(t, "迅雷APP")) &&
+		(strings.Contains(t, "查看更方便") || strings.Contains(t, "打开") && strings.Contains(t, "方便")) {
 		return false
 	}
 	if !hasStarSeaKoulingSignal(t) {
