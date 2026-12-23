@@ -18,8 +18,8 @@
 
 ## Android Job
 
-1. checkout 本仓库与 `jiayuxuan123/TurboDL` 标签 `v0.8.1`；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
-2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前标签发布为 `dev.turbodl:*:0.8.1`，与原生 0.8.1 引擎配套使用）；
+1. checkout 本仓库与 `KissMeml/TurboDL` 的 `main`（基于上游 `v0.8.1`，含 iOS 原生构建支持）；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
+2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前版本发布为 `dev.turbodl:*:0.8.1`，与原生 0.8.1 引擎配套使用）；
 3. 下载 TurboDL Release 的 `TurboDL-v0.8.1-polyglot-local.zip`，把
    `shared-core/android/{arm64-v8a,armeabi-v7a,x86,x86_64}/libturbodl_engine.so`
    整理为 `android-jniLibs/<abi>/libturbodl_engine.so`，作为 `-PshiyunNativePreviewLibraries`；
@@ -48,6 +48,8 @@ Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参�
 `native/engine/build-windows.ps1`。
 
 ## iOS Job
+
+TurboDL 的 iOS 框架由 `scripts/build-turbodl-ios.sh` 产出：脚本只负责 CA 证书与缓存/输出路径，实际交叉编译和 XCFramework 打包调用 `KissMeml/TurboDL` fork 的 `native/engine/build-ios.sh`（依赖版本取自 `native/engine/dependencies.lock.json`）。
 
 1. `go install golang.org/x/mobile/cmd/{gomobile,gobind}@latest`，`brew install xcodegen`；
 2. 在 `shiyun-mygo/` 执行：
