@@ -3,6 +3,7 @@ import WebKit
 
 /// 清理某平台在 WKWebView 里残留的登录状态（Cookie / localStorage / sessionStorage 等）。
 /// 用于退出登录和重新打开网页登录前，避免网页自动恢复上一个账号。
+@MainActor
 enum WebSessionCleaner {
     static func hosts(for site: WebLoginSite) -> [String] {
         var result = site.cookieHosts
@@ -19,6 +20,10 @@ enum WebSessionCleaner {
     static func clear(hosts: [String]) async {
         let targets = hosts.map(normalize)
         guard !targets.isEmpty else { return }
+        // 旧系统（如 iOS 15）在尚未创建过 WKWebView 时直接 fetchDataRecords
+        // 可能触发 WebKit allDataStores 断言崩溃；先在主线程初始化默认数据存储。
+        let warmup = WKWebView(frame: .zero)
+        defer { _ = warmup }
         let store = WKWebsiteDataStore.default()
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
 

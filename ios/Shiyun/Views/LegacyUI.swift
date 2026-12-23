@@ -362,7 +362,8 @@ private struct LegacyDriveView: View {
                         ForEach(loggedIn) { provider in
                             HStack(spacing: 0) {
                                 NavigationLink(destination: LegacyDriveFolderView(platform: provider.key, title: provider.displayName)) {
-                                    HStack {
+                                    HStack(spacing: 12) {
+                                        ProviderLogoTile(platform: provider.key, size: 30, fallbackSystemName: "externaldrive.fill")
                                         Text(provider.displayName)
                                         Spacer()
                                         Image(systemName: "checkmark.circle.fill")
@@ -389,7 +390,10 @@ private struct LegacyDriveView: View {
                     Section(L10n.t("登录其他网盘", "Sign in to More Drives")) {
                         ForEach(loggedOut) { provider in
                             NavigationLink(destination: AccountEditor(provider: provider)) {
-                                Text(provider.displayName)
+                                HStack(spacing: 12) {
+                                    ProviderLogoTile(platform: provider.key, size: 30, fallbackSystemName: "externaldrive.fill")
+                                    Text(provider.displayName)
+                                }
                             }
                         }
                     }
@@ -912,7 +916,8 @@ private struct LegacySettingsView: View {
         Section {
             ForEach(providers) { provider in
                 NavigationLink(destination: AccountEditor(provider: provider)) {
-                    HStack {
+                    HStack(spacing: 12) {
+                        ProviderLogoTile(platform: provider.key, size: 30, fallbackSystemName: "externaldrive.fill")
                         Text(provider.displayName)
                         Spacer()
                         if !model.cookie(for: provider.key).isEmpty {
