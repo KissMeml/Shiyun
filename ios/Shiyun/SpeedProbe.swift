@@ -30,7 +30,7 @@ struct SpeedProbeReport: Sendable {
     let fileURL: URL?
 }
 
-/// iOS 连接数诊断：复用 TurboDL C-ABI 原生引擎，对同一个下载任务按 1/4/8/16/32/64
+/// iOS 连接数诊断：复用 TurboDL C-ABI 原生引擎，对同一个下载任务按 1–512
 /// 连接逐档测一段稳定时间的吞吐，用来判断服务端是「每连接限速」「账号/IP 聚合限速」
 /// 还是「对高并发有惩罚」。
 ///
@@ -47,7 +47,7 @@ enum SpeedProbeEngine {
         static let commandCancel: UInt32 = 3
     }
 
-    static let defaultTiers: [Int] = [1, 4, 8, 16, 32, 64]
+    static let defaultTiers: [Int] = [1, 4, 8, 16, 32, 64, 128, 256, 512]
     static let defaultWarmupMs: Int = 3_000
     static let defaultWindowMs: Int = 12_000
 
@@ -277,7 +277,7 @@ enum SpeedProbeEngine {
         opts.url = urlPtr.map { UnsafePointer($0) }
         opts.destination = destPtr.map { UnsafePointer($0) }
         opts.stable_key = keyPtr.map { UnsafePointer($0) }
-        opts.connections = UInt32(max(1, min(256, connections)))
+        opts.connections = UInt32(max(1, min(512, connections)))
         opts.request_window_bytes = 16 * 1024 * 1024
         opts.connect_timeout_ms = 15_000
         opts.read_timeout_ms = 60_000
@@ -545,8 +545,8 @@ struct SpeedProbeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(L10n.t(
-                        "选一个已添加的下载任务（建议 ≥200MB、非 HLS），用当前登录账号按 1/4/8/16/32/64 连接逐档测速。每档独立临时文件，测完自动删除，不影响原任务。",
-                        "Pick an existing download task (≥200 MB, non-HLS). It tests 1/4/8/16/32/64 connections with the current account. Each tier uses a temporary file that is deleted afterwards; your tasks are untouched."
+                        "选一个已添加的下载任务（建议 ≥200MB、非 HLS），用当前登录账号按 1–512 连接逐档测速。每档独立临时文件，测完自动删除，不影响原任务。",
+                        "Pick an existing download task (≥200 MB, non-HLS). It tests 1–512 connections with the current account. Each tier uses a temporary file that is deleted afterwards; your tasks are untouched."
                     ))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -603,7 +603,7 @@ struct SpeedProbeView: View {
                         Button {
                             start()
                         } label: {
-                            Label(L10n.t("开始连接数诊断（1/4/8/16/32/64）", "Start connection sweep (1/4/8/16/32/64)"), systemImage: "speedometer")
+                            Label(L10n.t("开始连接数诊断（1–512）", "Start connection sweep (1–512)"), systemImage: "speedometer")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)

@@ -29,13 +29,26 @@ struct SettingsView: View {
                         Text("64").tag(64)
                         Text("128").tag(128)
                         Text("256").tag(256)
+                        Text("512").tag(512)
+                    }
+                    NavigationLink(destination: ProviderConcurrencyView()) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L10n.t("分网盘并发", "Per-drive concurrency"))
+                                Text(L10n.t("按网盘单独调高/调低，或关闭安全兜底", "Tune each drive or disable safe caps"))
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "slider.horizontal.3")
+                        }
                     }
                 } header: {
                     Text(L10n.t("下载", "Downloads"))
                 } footer: {
                     Text(L10n.t(
-                        "自动模式按网盘安全上限：夸克/123/139 等 32，天翼/微云/沃盘 64，迅雷 8、百度 4；手动可选 16–256 线程（HLS/DASH 媒体仍最多 16 路）。修改只影响之后新添加的任务。",
-                        "Auto follows per-provider safe caps: Quark/123/139 up to 32, Tianyi/Weiyun/WoPan 64, Xunlei 8, Baidu 4; manual choices 16–256 threads (HLS/DASH media still max 16). Applies to new downloads only."
+                        "自动模式按网盘安全上限：夸克/123/139 等 32，天翼/微云/沃盘 64，迅雷 8、百度 4；手动可选 16–512 线程，并可在「分网盘并发」里按单个网盘覆盖或关闭安全兜底（HLS/DASH 媒体仍最多 16 路）。修改只影响之后新添加的任务。",
+                        "Auto follows per-provider safe caps: Quark/123/139 up to 32, Tianyi/Weiyun/WoPan 64, Xunlei 8, Baidu 4; manual choices 16–512 threads, with per-drive overrides or safe-cap toggle under Per-drive concurrency (HLS/DASH media still max 16). Applies to new downloads only."
                     ))
                 }
 

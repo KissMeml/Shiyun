@@ -74,7 +74,7 @@ final class DownloadManager: NSObject, ObservableObject {
         static let errorAuth: UInt32 = 12
         static let errorRateLimited: UInt32 = 9
         static let mediaProtocolAuto: UInt32 = 0
-        static let maxManualConnections = 256
+        static let maxManualConnections = 512
         static let mediaParallelSegments = 16
     }
 
@@ -94,30 +94,16 @@ final class DownloadManager: NSObject, ObservableObject {
     private var autoRefreshing: Set<UUID> = []
     private let fileManager = FileManager.default
 
-    /// 用户显式设置：0 = 自动（按网盘安全上限），16–256 = 手动线程数。
-    private var configuredSegmentConnections: Int {
-        let configured = UserDefaults.standard.integer(forKey: "ios_download_threads")
-        if configured <= 0 { return 0 }
-        return max(1, min(TD.maxManualConnections, configured))
-    }
-
-    /// 与 Android/Windows 的 ProviderDownloadPolicy 对齐的网盘安全并发上限。
-    private func providerSafeConnectionCap(for platform: String) -> Int {
-        switch platform.lowercased() {
-        case "xunlei": return 8
-        case "baidu": return 4
-        case "pikpak", "aliyun", "ctfile": return 8
-        case "uc", "pan115": return 16
-        case "quark", "pan123", "c139", "guangya", "ilanzou", "lanzou", "feijipan": return 32
-        case "tianyi", "wopan", "weiyun": return 64
-        default: return 32
-        }
-    }
-
+    /// 与 Android `ProviderDownloadPolicy` 对齐的并发计算：
+    /// 全局「自动」(0) 按网盘默认；手动全局值受分网盘安全封顶约束（可关）；
+    /// 单个网盘可自定义 1–512 或设为跟随全局。每次入队/提交时实时读取设置。
     private func connectionCount(for platform: String) -> Int {
-        let configured = configuredSegmentConnections
-        if configured > 0 { return configured }
-        return max(1, providerSafeConnectionCap(for: platform))
+        ProviderConcurrencyPolicy.effectiveConnections(
+            platform: platform,
+            globalThreads: UserDefaults.standard.integer(forKey: ProviderConcurrencySettings.globalThreadsKey),
+            safeCapEnabled: ProviderConcurrencySettings.safeCapEnabled(),
+            overrides: ProviderConcurrencySettings.overrides()
+        )
     }
 
     var downloadsDirectory: URL {
