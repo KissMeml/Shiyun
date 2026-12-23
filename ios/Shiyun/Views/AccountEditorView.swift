@@ -21,7 +21,7 @@ struct AccountEditor: View {
         Form {
             Section {
                 HStack(spacing: 12) {
-                    IconTile(systemName: isLoggedIn ? "checkmark.seal.fill" : "person.crop.circle", colors: providerColors(for: provider.key), size: 40)
+                    ProviderLogoTile(platform: provider.key, size: 40, fallbackSystemName: isLoggedIn ? "checkmark.seal.fill" : "person.crop.circle")
                     VStack(alignment: .leading, spacing: 3) {
                         Text(provider.displayName)
                             .font(.headline)

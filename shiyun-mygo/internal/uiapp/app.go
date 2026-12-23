@@ -158,7 +158,10 @@ type App struct {
 	mobileRouter     *ui.Router
 	mobileShowPwd    bool
 	onboardingStep   int
-	exportLinkItem   *parser.ResolvedItem
+	// 桌面端首次启动引导（4 页）
+	desktopOnboardingOpen bool
+	desktopOnboardingStep int
+	exportLinkItem         *parser.ResolvedItem
 	pcPushEndpointIn string
 	pcPushTokenIn    string
 	pcPushBusy       bool
@@ -512,6 +515,7 @@ func NewApp() *App {
 		marketIndexes:         map[string]*plugin.MarketIndex{},
 		tasks:                 loadedTasks,
 		desktopSettingsFilter: "下载与引擎",
+		desktopOnboardingOpen: !cfg.OnboardingDone,
 		speedHistory:          map[string][]uint64{},
 		pendingForget:         map[uint64]*pendingForgetEntry{},
 		pendingDeleteLocal:    map[string]string{},
@@ -1439,7 +1443,7 @@ func (a *App) view(c *ui.Context) {
 	blockedByPolicy := a.isPolicyBlockedLocked()
 
 	// 原版快捷键 1:1 复刻：Ctrl+K / Ctrl+1..4 / Ctrl+N / Esc
-	if !blockedByPolicy {
+	if !blockedByPolicy && !a.desktopOnboardingOpen {
 		if c.Shortcut(ui.Ctrl, ui.KeyK) && !c.ShortcutRepeated() {
 			a.toggleCommandPaletteLocked()
 		}
@@ -1473,6 +1477,8 @@ func (a *App) view(c *ui.Context) {
 			}
 		} else {
 			switch {
+			case a.desktopOnboardingOpen:
+				// 首次启动引导打开时忽略 Esc，避免误关后找不到入口
 			case a.webLoginKind != "":
 				a.closeInAppWebLoginLocked()
 			case a.previewItem != nil:
@@ -1628,6 +1634,9 @@ func (a *App) view(c *ui.Context) {
 				// 全部原版弹窗覆盖层
 				a.renderModals(c, p, cfg)
 			}
+		}
+		if a.desktopOnboardingOpen {
+			a.renderDesktopOnboarding(c, p, cfg)
 		}
 	})
 }

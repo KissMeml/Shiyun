@@ -1060,6 +1060,11 @@ func (a *App) renderSettingsTab(c *ui.Context, p Palette, cfg store.Settings) {
 						if OutlinedBtn(c.Key("about-faq"), p, "常见问题").Clicked() {
 							_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
 						}
+						if OutlinedBtn(c.Key("about-onboarding"), p, "重新查看新手引导").Clicked() {
+							a.desktopOnboardingOpen = true
+							a.desktopOnboardingStep = 0
+							a.invalidate()
+						}
 						if OutlinedBtn(c.Key("about-site"), p, "访问官网").Clicked() {
 							_ = platform.OpenURL("https://github.com/KissMeml/Shiyun")
 						}

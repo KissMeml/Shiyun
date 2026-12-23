@@ -348,14 +348,20 @@ private fun WelcomePage(context: Context, previewVersionName: String? = null) {
             ) {
                 WelcomeBulletRow(
                     icon = Icons.Outlined.Cloud,
-                    title = "多网盘分享聚合解析",
-                    desc = "支持夸克、百度、123、迅雷、蓝奏、115 等 17+ 平台与多账号切换",
+                    title = "17+ 网盘与多平台解析",
+                    desc = "夸克、UC、百度、115、123、139、迅雷、阿里云、天翼等 17+ 网盘，以及视频/社交链接与 GitHub",
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 WelcomeBulletRow(
                     icon = Icons.Outlined.Speed,
-                    title = "TurboDL C++20 多线程引擎",
-                    desc = "动态分片、慢连接接管与局部修复，最高 512 并发",
+                    title = "TurboDL 0.8.1 原生引擎",
+                    desc = "动态分片、慢连接接管与局部修复，支持最大同时任务数、限速、失败重试与慢启动",
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                WelcomeBulletRow(
+                    icon = Icons.Outlined.CloudDownload,
+                    title = "转存、收藏与应用内预览",
+                    desc = "文件可转存到 8 大网盘，支持收藏链接与提取码、应用内视频/图片预览",
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 WelcomeBulletRow(
@@ -546,7 +552,7 @@ private fun FeatureEnginePage() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        OnboardingFeatureHeader(icon = Icons.Outlined.Speed, badge = "TurboDL C++20 引擎")
+        OnboardingFeatureHeader(icon = Icons.Outlined.Speed, badge = "TurboDL 0.8.1 引擎")
         Spacer(modifier = Modifier.height(18.dp))
         // 真实拾云风格下载卡片 + M3E 波浪进度条演示
         Surface(

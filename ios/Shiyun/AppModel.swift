@@ -13,6 +13,7 @@ final class AppModel: ObservableObject {
     @Published var preparingItemIDs: Set<String> = []
     @Published var toastMessage: String?
     @Published var accounts: [String: String] = [:]
+    @Published var showOnboarding = false
     @Published var language: AppLanguage {
         didSet {
             UserDefaults.standard.set(language.rawValue, forKey: "app_language")
@@ -23,6 +24,7 @@ final class AppModel: ObservableObject {
     let downloads = DownloadManager()
     private let core: CoreClient? = CoreClient()
     private let keychain = KeychainStore()
+    private let onboardingKey = "ios_onboarding_done"
 
     init() {
         let saved = UserDefaults.standard.string(forKey: "app_language") ?? AppLanguage.system.rawValue
@@ -42,6 +44,21 @@ final class AppModel: ObservableObject {
         return try await Task.detached(priority: .userInitiated) {
             try client.resolveDownloadLink(item: item, cookies: cookies)
         }.value
+    }
+
+    func showOnboardingIfNeeded() {
+        if !UserDefaults.standard.bool(forKey: onboardingKey) {
+            showOnboarding = true
+        }
+    }
+
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: onboardingKey)
+        showOnboarding = false
+    }
+
+    func replayOnboarding() {
+        showOnboarding = true
     }
 
     func cookie(for platform: String) -> String {

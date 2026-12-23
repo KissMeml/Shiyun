@@ -49,6 +49,14 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.toastMessage)
+        .onAppear {
+            model.showOnboardingIfNeeded()
+        }
+        .fullScreenCover(isPresented: $model.showOnboarding) {
+            OnboardingView {
+                model.finishOnboarding()
+            }
+        }
     }
 
     @ViewBuilder

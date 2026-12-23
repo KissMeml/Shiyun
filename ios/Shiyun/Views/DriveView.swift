@@ -126,11 +126,8 @@ struct DriveView: View {
 
     private func providerRow(_ provider: Provider, logged: Bool, showChevron: Bool = true) -> some View {
         HStack(spacing: 12) {
-            IconTile(
-                systemName: logged ? "externaldrive.fill" : "plus",
-                colors: providerColors(for: provider.key),
-                size: 40
-            )
+            ProviderLogoTile(platform: provider.key, size: 40, fallbackSystemName: logged ? "externaldrive.fill" : "plus")
+                .opacity(logged ? 1 : 0.45)
             VStack(alignment: .leading, spacing: 3) {
                 Text(provider.displayName)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))

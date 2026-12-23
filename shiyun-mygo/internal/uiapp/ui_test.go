@@ -45,12 +45,14 @@ func newTestApp(t *testing.T) *App {
 	_ = st.UpdateSettings(func(s *store.Settings) {
 		s.ConcurrencyNoticeSeenVer = policy.ConcurrencyNoticeVersion
 		s.LastSeenWhatsNewVersion = version.Current
+		s.OnboardingDone = true
 	})
 	a := NewApp()
 	a.mu.Lock()
 	a.store = st
 	a.tasks = nil
 	a.showWhatsNew = false
+	a.desktopOnboardingOpen = false
 	a.mu.Unlock()
 	return a
 }

@@ -480,11 +480,6 @@ private struct LegacyShareItem: Identifiable {
     let url: URL
 }
 
-private struct LegacyExportItem: Identifiable {
-    let id = UUID()
-    let url: URL
-}
-
 private struct LegacyDownloadsView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -496,8 +491,6 @@ private struct LegacyDownloadsView: View {
 private struct LegacyDownloadsList: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: LegacyShareItem?
-    @State private var exportItem: LegacyExportItem?
-    @State private var previewItem: LegacyExportItem?
 
     var body: some View {
         NavigationView {
@@ -518,18 +511,11 @@ private struct LegacyDownloadsList: View {
                     Section {
                         ForEach(downloads.records) { record in
                             recordRow(record)
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
-                                        downloads.remove(record.id)
-                                    } label: {
-                                        Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
-                                    }
-                                }
                         }
                     } footer: {
                         Text(L10n.t(
-                            "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后可点「打开文件夹」前往「文件」App，或从右上角菜单另存/分享。",
-                            "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Tap Open Folder, or use the top-right menu to save or share a completed file."
+                            "下载保存在「文件」App：我的 iPhone › 拾云 Shiyun › Downloads。完成后的任务可直接在卡片下方「打开文件夹」「分享」或「删除任务」。",
+                            "Downloads are saved in Files › On My iPhone › 拾云 Shiyun › Downloads. Use Open Folder, Share or Delete directly on each completed task."
                         ))
                     }
                 }
@@ -541,23 +527,13 @@ private struct LegacyDownloadsList: View {
         .sheet(item: $shareItem) { item in
             ShareSheet(activityItems: [item.url])
         }
-        .sheet(item: $exportItem) { item in
-            SaveToFilesSheet(url: item.url) {
-                exportItem = nil
-            }
-        }
-        .sheet(item: $previewItem) { item in
-            FilePreviewSheet(url: item.url)
-        }
     }
 
     @ViewBuilder
     private func recordRow(_ record: DownloadRecord) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Image(systemName: icon(for: record))
-                    .foregroundColor(.accentColor)
-                    .frame(width: 24)
+                ProviderLogoTile(platform: record.platform, size: 34, fallbackSystemName: icon(for: record))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(record.name)
                         .font(.subheadline.weight(.semibold))
@@ -567,47 +543,6 @@ private struct LegacyDownloadsList: View {
                         .foregroundColor(.secondary)
                 }
                 Spacer(minLength: 4)
-                HStack(spacing: 4) {
-                    Button(role: .destructive) {
-                        downloads.remove(record.id)
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: 15, weight: .semibold))
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(L10n.t("移除任务", "Remove"))
-                    Menu {
-                        if let url = downloads.localURL(for: record) {
-                            Button {
-                                previewItem = LegacyExportItem(url: url)
-                            } label: {
-                                Label(L10n.t("预览", "Preview"), systemImage: "eye")
-                            }
-                            Button {
-                                exportItem = LegacyExportItem(url: url)
-                            } label: {
-                                Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
-                            }
-                            Button {
-                                shareItem = LegacyShareItem(url: url)
-                            } label: {
-                                Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up")
-                            }
-                        }
-                        Button(role: .destructive) {
-                            downloads.remove(record.id)
-                        } label: {
-                            Label(L10n.t("移除任务", "Remove"), systemImage: "trash")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(L10n.t("更多操作", "More"))
-                }
             }
 
             if record.state == .running || record.state == .paused || record.state == .queued {
@@ -675,53 +610,56 @@ private struct LegacyDownloadsList: View {
 
     @ViewBuilder
     private func actionButtons(for record: DownloadRecord) -> some View {
-        HStack(spacing: 10) {
-            switch record.state {
-            case .running:
-                Button {
+        switch record.state {
+        case .running:
+            HStack(spacing: 10) {
+                DownloadActionButton(title: L10n.t("暂停", "Pause"), systemImage: "pause.fill", style: .primary) {
                     downloads.pause(record.id)
-                } label: {
-                    Label(L10n.t("暂停", "Pause"), systemImage: "pause.fill")
                 }
-                .buttonStyle(.bordered)
-            case .paused:
-                Button {
-                    downloads.resume(record.id)
-                } label: {
-                    Label(L10n.t("继续", "Resume"), systemImage: "play.fill")
+                DownloadActionButton(title: L10n.t("删除任务", "Delete"), systemImage: "trash", style: .destructive) {
+                    downloads.remove(record.id)
                 }
-                .buttonStyle(.bordered)
-            case .failed:
-                Button {
-                    downloads.retry(record.id)
-                } label: {
-                    Label(L10n.t("重试", "Retry"), systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.borderedProminent)
-            case .completed:
-                if let url = downloads.localURL(for: record) {
-                    Button {
-                        previewItem = LegacyExportItem(url: url)
-                    } label: {
-                        Label(L10n.t("预览", "Preview"), systemImage: "eye")
-                    }
-                    .buttonStyle(.bordered)
-                    Button {
-                        FilesAppOpener.open(directory: url.deletingLastPathComponent()) {
-                            previewItem = LegacyExportItem(url: url)
-                        }
-                    } label: {
-                        Label(L10n.t("打开文件夹", "Open Folder"), systemImage: "folder")
-                    }
-                    .buttonStyle(.bordered)
-                }
-            case .queued:
-                ProgressView()
-                Text(L10n.t("排队中", "Queued"))
-                    .font(.caption)
-                    .foregroundColor(.secondary)
             }
-            Spacer(minLength: 0)
+        case .paused:
+            HStack(spacing: 10) {
+                DownloadActionButton(title: L10n.t("继续", "Resume"), systemImage: "play.fill", style: .primary) {
+                    downloads.resume(record.id)
+                }
+                DownloadActionButton(title: L10n.t("删除任务", "Delete"), systemImage: "trash", style: .destructive) {
+                    downloads.remove(record.id)
+                }
+            }
+        case .failed:
+            HStack(spacing: 10) {
+                DownloadActionButton(title: L10n.t("重试", "Retry"), systemImage: "arrow.clockwise", style: .primary) {
+                    downloads.retry(record.id)
+                }
+                DownloadActionButton(title: L10n.t("删除任务", "Delete"), systemImage: "trash", style: .destructive) {
+                    downloads.remove(record.id)
+                }
+            }
+        case .completed:
+            if let url = downloads.localURL(for: record) {
+                HStack(spacing: 10) {
+                    DownloadActionButton(title: L10n.t("打开文件夹", "Open Folder"), systemImage: "folder.fill", style: .primary) {
+                        FilesAppOpener.open(directory: url.deletingLastPathComponent()) {}
+                    }
+                    DownloadActionButton(title: L10n.t("分享", "Share"), systemImage: "square.and.arrow.up", style: .normal) {
+                        shareItem = LegacyShareItem(url: url)
+                    }
+                    DownloadActionButton(title: L10n.t("删除任务", "Delete"), systemImage: "trash", style: .destructive) {
+                        downloads.remove(record.id)
+                    }
+                }
+            } else {
+                DownloadActionButton(title: L10n.t("删除任务", "Delete"), systemImage: "trash", style: .destructive) {
+                    downloads.remove(record.id)
+                }
+            }
+        case .queued:
+            DownloadActionButton(title: L10n.t("删除任务", "Delete"), systemImage: "trash", style: .destructive) {
+                downloads.remove(record.id)
+            }
         }
     }
 
@@ -848,6 +786,11 @@ private struct LegacySettingsView: View {
                 )
 
                 Section(L10n.t("支持与关于", "Support & About")) {
+                    Button {
+                        model.replayOnboarding()
+                    } label: {
+                        Label(L10n.t("重新查看新手引导", "Replay onboarding"), systemImage: "book")
+                    }
                     NavigationLink(destination: SupportView()) {
                         Label(L10n.t("支持开发与求星标", "Support development & star"), systemImage: "heart.fill")
                     }

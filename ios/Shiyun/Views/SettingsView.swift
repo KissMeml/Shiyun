@@ -120,6 +120,11 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button {
+                        model.replayOnboarding()
+                    } label: {
+                        Label(L10n.t("重新查看新手引导", "Replay onboarding"), systemImage: "book")
+                    }
                     NavigationLink {
                         SupportView()
                     } label: {
@@ -198,7 +203,7 @@ struct SettingsView: View {
 
     private func providerLabel(_ provider: Provider) -> some View {
         HStack(spacing: 11) {
-            IconTile(systemName: "externaldrive.fill", colors: providerColors(for: provider.key), size: 36)
+            ProviderLogoTile(platform: provider.key, size: 36)
             Text(provider.displayName)
                 .font(.system(size: 14.5, weight: .medium, design: .rounded))
                 .lineLimit(2)
