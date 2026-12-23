@@ -221,6 +221,12 @@ rm -rf "$ENGINE_SRC"
 mkdir -p "$ENGINE_SRC"
 cp -R "$TURBODL_SRC/native/engine/." "$ENGINE_SRC/"
 
+ENGINE_READY="$TD_DEPS_CACHE/engine-ready"
+ENGINE_FINGERPRINT="${TURBODL_VERSION}-${TD_ENGINE_CACHE_REV:-1}"
+ENGINE_BUILD="$TD_DEPS_CACHE/build-ios-arm64/engine"
+MERGED_DIR="$TD_DEPS_CACHE/merged"
+MERGED_LIB="$MERGED_DIR/libCTurboDL.a"
+
 python3 - "$ENGINE_SRC/CMakeLists.txt" <<'PY'
 import re
 import sys
@@ -248,8 +254,10 @@ text = text.replace(
 open(path, "w", encoding="utf-8").write(text)
 PY
 
-ENGINE_BUILD="$BUILD_ROOT/engine"
-rm -rf "$ENGINE_BUILD"
+if [[ -f "$ENGINE_READY" && "$(cat "$ENGINE_READY")" == "$ENGINE_FINGERPRINT" && -f "$MERGED_LIB" ]]; then
+    log "Using cached TurboDL engine ($ENGINE_FINGERPRINT)"
+else
+rm -rf "$ENGINE_BUILD" "$MERGED_DIR"
 log "Building TurboDL engine (full protocol, iOS arm64)"
 cmake -S "$ENGINE_SRC" -B "$ENGINE_BUILD" -G "Unix Makefiles" \
     -DCMAKE_SYSTEM_NAME=iOS \
@@ -310,11 +318,10 @@ TORRENT_LIB="$(find "$ENGINE_BUILD" -name 'libtorrent-rasterbar.a' -print -quit)
 LIBS+=("$TORRENT_LIB")
 
 log "Merging static libraries into libCTurboDL.a"
-MERGED_DIR="$BUILD_ROOT/merged"
-rm -rf "$MERGED_DIR"
 mkdir -p "$MERGED_DIR"
-MERGED_LIB="$MERGED_DIR/libCTurboDL.a"
 /usr/bin/libtool -static -o "$MERGED_LIB" "${LIBS[@]}"
+printf '%s\n' "$ENGINE_FINGERPRINT" > "$ENGINE_READY"
+fi
 
 HEADERS_DIR="$BUILD_ROOT/xcfw-headers"
 rm -rf "$HEADERS_DIR"
