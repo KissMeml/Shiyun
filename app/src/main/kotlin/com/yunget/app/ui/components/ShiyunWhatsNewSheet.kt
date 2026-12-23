@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.2.13 正式版更新条目列表（下载速度剩余时间、线程设置与设置页清理）。
+ * 构建 1.3.0 正式版更新条目列表（三端统一下载引擎、iOS 26 原生液态玻璃）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,29 +60,19 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Bolt,
+        title = "三端统一下载引擎",
+        description = "iOS 接入 TurboDL 0.7.0 完整协议：支持 HLS/DASH、磁力/BT、FTP/SFTP、断点续传与分片重试；修复 iOS 网盘下载只有 KB/s 的问题。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Palette,
-        title = "iOS 双 UI 体系",
-        description = "iOS 26+ 原生 Liquid Glass；iOS 26 以下第一版轻量原生 TabView + List UI，旧设备更流畅。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Shield,
-        title = "迅雷登录全面修复",
-        description = "网页登录使用手机 UA 并支持双指缩放；短信验证复用登录 deviceId 与 review creditkey，修复身份信息失效[13]。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Notifications,
-        title = "下载入队明确提示",
-        description = "iOS / Android 点击下载后都会显示「已添加到下载」提示。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Build,
-        title = "同步 YunGet v2.8.16 核心",
-        description = "混合多链接识别、网盘域名修复、缓存与图片内存上限、Snackbar 防死锁、Windows 写盘防抖与更新缓存清理。",
+        title = "iOS 26 原生液态玻璃",
+        description = "iOS 26 全面改用系统原生 TabView、NavigationStack、工具栏与玻璃按钮，移除自绘底部栏和手写玻璃卡片。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.2.13 正式版",
-        description = "iOS 下载新增实时速度与剩余时间、可选下载线程数；设置页移除重复网盘账号入口，网盘账号统一在网盘页管理。",
+        title = "三端 1.3.0 正式版",
+        description = "Android、iOS、Windows 同步升级；iOS 移除旧 URLSession 下载与 HlsDownloader。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,
