@@ -2632,6 +2632,12 @@ func (r *Resolver) ListDriveDir(ctx context.Context, platform, cookie, parentID,
 	case "aliyun", "tianyi", "pikpak", "weiyun", "wopan", "ctfile":
 		return r.listExternalDriveDir(ctx, platform, cookie, parentID, kw)
 
+	case "ilanzou":
+		return r.listILanzouDriveDir(ctx, cookie, parentID, kw)
+
+	case "feijipan":
+		return r.listFeijipanDriveDir(ctx, cookie, parentID, kw)
+
 	default:
 		return nil, fmt.Errorf("%s 暂不支持服务端目录列表，请使用分享链接解析", platform)
 	}
@@ -2676,6 +2682,9 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 		return dl, hdrs, nil
 
 	case "feijipan":
+		if strings.TrimSpace(item.ShareID) == "" {
+			return r.resolveFeijipanPersonalDownload(ctx, cookie, item)
+		}
 		rawID := strings.TrimPrefix(strings.TrimPrefix(item.ID, "f:"), "d:")
 		parts := strings.SplitN(item.ShareToken, "|", 2)
 		uuid := ""
@@ -2718,6 +2727,9 @@ func (r *Resolver) ResolveDownloadLink(ctx context.Context, cookie string, item 
 		return plainURL, map[string]string{"User-Agent": uaChromeDesktop, "Referer": "https://www.feijipan.com/"}, nil
 
 	case "ilanzou":
+		if strings.TrimSpace(item.ShareID) == "" {
+			return r.resolveILanzouPersonalDownload(ctx, cookie, item)
+		}
 		rawID := strings.TrimPrefix(strings.TrimPrefix(item.ID, "f:"), "d:")
 		now := time.Now().UnixMilli()
 		dlID, _ := ILanzouEncrypt(rawID + "|")

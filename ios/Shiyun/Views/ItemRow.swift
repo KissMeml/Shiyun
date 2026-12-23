@@ -29,6 +29,7 @@ struct ItemRow: View {
     let item: ResolvedItem
     let isPreparing: Bool
     let onDownload: () -> Void
+    var onSave: (() -> Void)? = nil
 
     private var icon: String {
         if item.isFolder { return "folder.fill" }
@@ -87,6 +88,16 @@ struct ItemRow: View {
             }
             Spacer(minLength: 8)
             if !item.isFolder {
+                if let onSave {
+                    Button(action: onSave) {
+                        Image(systemName: "externaldrive.badge.plus")
+                            .font(.system(size: 14, weight: .bold))
+                            .frame(width: 38, height: 38)
+                    }
+                    .buttonStyle(.glass)
+                    .disabled(isPreparing)
+                    .accessibilityLabel(L10n.t("转存到网盘", "Save to Drive"))
+                }
                 Button(action: onDownload) {
                     Group {
                         if isPreparing {

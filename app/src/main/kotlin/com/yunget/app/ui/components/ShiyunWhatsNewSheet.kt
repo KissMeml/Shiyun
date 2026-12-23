@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.3.1 正式版更新条目列表（账号登录修复、线程上限提升与 CI 缓存优化）。
+ * 构建 1.4.0 正式版更新条目列表（iOS 功能对齐 Android、TurboDL 0.8.1 与 iOS 原生构建）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,19 +60,24 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Backup,
+        title = "iOS 转存到网盘",
+        description = "分享文件可转存到自己的夸克、UC、百度、139、123、115、迅雷、光鸭网盘，支持目录选择，与 Android 对齐。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.FavoriteBorder,
+        title = "iOS 收藏与媒体预览",
+        description = "解析页可收藏链接和提取码，随时回填并重新解析；下载完成的视频与图片支持应用内预览。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Tune,
+        title = "iOS 传输参数与目录浏览补齐",
+        description = "新增最大同时任务数、全局限速、失败重试与慢启动设置；个人网盘目录浏览补齐蓝奏优享与小飞机网盘。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
-        title = "三端统一下载引擎",
-        description = "iOS 接入 TurboDL 0.7.0 完整协议：支持 HLS/DASH、磁力/BT、FTP/SFTP、断点续传与分片重试；修复 iOS 网盘下载只有 KB/s 的问题。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Palette,
-        title = "iOS 26 原生液态玻璃",
-        description = "iOS 26 全面改用系统原生 TabView、NavigationStack、工具栏与玻璃按钮，移除自绘底部栏和手写玻璃卡片。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.SystemUpdate,
-        title = "三端 1.3.1 正式版",
-        description = "修复 iOS 账号登录串号，移除手动粘贴 CK 输入；线程自动按网盘上限、手动最高 256；修复双箭头等界面细节。",
+        title = "TurboDL 0.8.1 与 iOS 原生构建",
+        description = "三端升级 TurboDL 0.8.1（高并发吞吐与内存优化）；iOS 改用自维护 fork 的 build-ios.sh 原生产出 CTurboDL.xcframework。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.FavoriteBorder,

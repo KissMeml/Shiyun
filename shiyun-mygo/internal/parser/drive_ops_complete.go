@@ -386,16 +386,20 @@ func (r *Resolver) CreateShareLink(ctx context.Context, platform, cookie string,
 	}
 }
 
-// SaveShareToDrive 将分享解析结果转存到用户自己的个人网盘根目录/指定目录（夸克 / 115 / 迅雷 / 光鸭）。
+// SaveShareToDrive 将分享解析结果转存到用户自己的个人网盘根目录/指定目录（夸克 / UC / 百度 / 139 / 123 / 115 / 迅雷 / 光鸭）。
 func (r *Resolver) SaveShareToDrive(ctx context.Context, platform, cookie string, item ResolvedItem, targetDirID string) error {
 	if strings.TrimSpace(cookie) == "" {
 		return fmt.Errorf("请先登录 %s 账号后再转存", platform)
 	}
 	switch platform {
 	case "quark":
-		toDir := targetDirID
+		toDir := strings.TrimSpace(targetDirID)
 		if toDir == "" {
 			toDir = "0"
+		}
+		pdir := strings.TrimSpace(item.ParentID)
+		if pdir == "" {
+			pdir = "0"
 		}
 		raw, _ := json.Marshal(map[string]any{
 			"fid_list":       []string{item.ID},
@@ -403,7 +407,7 @@ func (r *Resolver) SaveShareToDrive(ctx context.Context, platform, cookie string
 			"to_pdir_fid":    toDir,
 			"pwd_id":         item.ShareID,
 			"stoken":         item.ShareToken,
-			"pdir_fid":       "0",
+			"pdir_fid":       pdir,
 			"scene":          "link",
 		})
 		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://drive-pc.quark.cn/1/clouddrive/share/sharepage/save?pr=ucpro&fr=pc", bytes.NewReader(raw))
@@ -424,6 +428,18 @@ func (r *Resolver) SaveShareToDrive(ctx context.Context, platform, cookie string
 			return fmt.Errorf("夸克转存失败（code=%d %s）", qr.Code, qr.Message)
 		}
 		return nil
+
+	case "uc":
+		return r.saveUCShareToDrive(ctx, cookie, item, targetDirID)
+
+	case "baidu":
+		return r.saveBaiduShareToDrive(ctx, cookie, item, targetDirID)
+
+	case "c139":
+		return r.saveC139ShareToDrive(ctx, cookie, item, targetDirID)
+
+	case "pan123":
+		return r.savePan123ShareToDrive(ctx, cookie, item, targetDirID)
 
 	case "pan115":
 		cid := targetDirID

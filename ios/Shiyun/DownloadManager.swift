@@ -330,12 +330,12 @@ final class DownloadManager: NSObject, ObservableObject {
         options.abi_version = TD.abiVersion
         let dirPtr = strdup(dir.path)
         options.checkpoint_directory = dirPtr.map { UnsafePointer($0) }
-        options.max_active_tasks = 3
+        options.max_active_tasks = UInt32(DownloadSettings.maxActiveTasks)
         options.max_total_connections = 512
         options.buffer_budget_bytes = 128 * 1024 * 1024
         options.flags = 0
         options.reserved = 0
-        options.global_speed_limit_bytes_per_second = 0
+        options.global_speed_limit_bytes_per_second = DownloadSettings.speedLimitBytesPerSecond
         var created: OpaquePointer?
         let rc = td_engine_create(&options, &created)
         if let dirPtr { free(dirPtr) }
@@ -487,6 +487,9 @@ final class DownloadManager: NSObject, ObservableObject {
             failTask(id: id, message: L10n.t("下载引擎初始化失败", "Download engine failed to start"))
             return
         }
+        // 立刻应用最新的传输参数设置，不必重建引擎。
+        _ = td_engine_set_max_active_tasks(engine, UInt32(DownloadSettings.maxActiveTasks))
+        _ = td_engine_set_speed_limit(engine, DownloadSettings.speedLimitBytesPerSecond)
         let record = records[index]
         let taskId: UInt64
         let rc: Int32
@@ -535,7 +538,7 @@ final class DownloadManager: NSObject, ObservableObject {
         opts.request_window_bytes = 64 * 1024 * 1024
         opts.connect_timeout_ms = 15_000
         opts.read_timeout_ms = 60_000
-        opts.transfer_flags = 0
+        opts.transfer_flags = DownloadSettings.slowStart ? 64 : 0 // TransferSlowStart
 
         var headerPtrs: [UnsafeMutablePointer<CChar>] = []
         var headerArray: UnsafeMutablePointer<td_header>?
@@ -683,7 +686,7 @@ final class DownloadManager: NSObject, ObservableObject {
         var policy = td_transfer_policy()
         policy.struct_size = UInt32(MemoryLayout<td_transfer_policy>.size)
         policy.abi_version = TD.abiVersion
-        policy.retry_count = 5
+        policy.retry_count = UInt32(DownloadSettings.retryCount)
         // 0 = 不额外限制单 host 连接数（引擎默认上限 512），由任务 connections 控制。
         policy.max_connections_per_host = 0
         policy.cooldown_group = nil

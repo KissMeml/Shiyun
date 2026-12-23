@@ -6,6 +6,10 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("ios_download_threads") private var downloadThreads = 0
+    @AppStorage(DownloadSettings.maxActiveTasksKey) private var maxActiveTasks = 3
+    @AppStorage(DownloadSettings.speedLimitKBpsKey) private var speedLimitKBps = 0
+    @AppStorage(DownloadSettings.retryCountKey) private var retryCount = 5
+    @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
     @State private var showLogSheet = false
     @State private var showSpeedProbe = false
 
@@ -49,6 +53,33 @@ struct SettingsView: View {
                     Text(L10n.t(
                         "自动模式按网盘安全上限：夸克/123/139 等 32，天翼/微云/沃盘 64，迅雷 8、百度 4；手动可选 16–512 线程，并可在「分网盘并发」里按单个网盘覆盖或关闭安全兜底（HLS/DASH 媒体仍最多 16 路）。修改只影响之后新添加的任务。",
                         "Auto follows per-provider safe caps: Quark/123/139 up to 32, Tianyi/Weiyun/WoPan 64, Xunlei 8, Baidu 4; manual choices 16–512 threads, with per-drive overrides or safe-cap toggle under Per-drive concurrency (HLS/DASH media still max 16). Applies to new downloads only."
+                    ))
+                }
+
+                Section {
+                    Picker(L10n.t("最大同时下载任务数", "Max concurrent downloads"), selection: $maxActiveTasks) {
+                        ForEach(DownloadSettings.maxActiveTasksOptions, id: \.self) { value in
+                            Text("\(value)").tag(value)
+                        }
+                    }
+                    Picker(L10n.t("下载速度限制", "Speed limit"), selection: $speedLimitKBps) {
+                        Text(L10n.t("不限速", "Unlimited")).tag(0)
+                        ForEach(DownloadSettings.speedLimitKBpsOptions.filter { $0 > 0 }, id: \.self) { value in
+                            Text("\(value) KB/s").tag(value)
+                        }
+                    }
+                    Picker(L10n.t("失败自动重试", "Auto-retry on failure"), selection: $retryCount) {
+                        ForEach(DownloadSettings.retryCountOptions, id: \.self) { value in
+                            Text("\(value)").tag(value)
+                        }
+                    }
+                    Toggle(L10n.t("慢启动（先少连接再并发）", "Slow start (fewer connections first)"), isOn: $slowStart)
+                } header: {
+                    Text(L10n.t("传输", "Transfer"))
+                } footer: {
+                    Text(L10n.t(
+                        "同时任务数、全局限速与重试次数立即作用于新提交的任务；慢启动只影响 HTTP 直链任务。",
+                        "Concurrency, speed limit and retries apply to newly submitted tasks; slow start affects HTTP direct-link tasks only."
                     ))
                 }
 

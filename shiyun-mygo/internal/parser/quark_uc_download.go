@@ -391,7 +391,11 @@ func (r *Resolver) transferQuarkUCShareFile(ctx context.Context, apiBase, pr, re
 		saveParent = subDir
 		subDirFID = subDir
 	}
-	taskID, err := r.saveQuarkUCShareFile(ctx, apiBase, pr, referer, ua, cookie, item.ShareID, item.ShareToken, targetFID, item.FIDToken, saveParent)
+	pdirFID := strings.TrimSpace(item.ParentID)
+	if pdirFID == "" {
+		pdirFID = "0"
+	}
+	taskID, err := r.saveQuarkUCShareFile(ctx, apiBase, pr, referer, ua, cookie, pdirFID, item.ShareID, item.ShareToken, targetFID, item.FIDToken, saveParent)
 	if err != nil {
 		return baseDirFID, subDirFID, "", err
 	}
@@ -602,11 +606,14 @@ func (r *Resolver) ensureQuarkUCTempDir(ctx context.Context, apiBase, pr, refere
 	return baseDirFID, subDirFID, nil
 }
 
-func (r *Resolver) saveQuarkUCShareFile(ctx context.Context, apiBase, pr, referer, ua, cookie, shareID, stoken, fid, fidToken, toPdirFID string) (string, error) {
+func (r *Resolver) saveQuarkUCShareFile(ctx context.Context, apiBase, pr, referer, ua, cookie, pdirFID, shareID, stoken, fid, fidToken, toPdirFID string) (string, error) {
+	if strings.TrimSpace(pdirFID) == "" {
+		pdirFID = "0"
+	}
 	body, _ := json.Marshal(map[string]any{
 		"pwd_id":         shareID,
 		"stoken":         stoken,
-		"pdir_fid":       "0",
+		"pdir_fid":       pdirFID,
 		"to_pdir_fid":    toPdirFID,
 		"fid_list":       []string{fid},
 		"fid_token_list": []string{fidToken},

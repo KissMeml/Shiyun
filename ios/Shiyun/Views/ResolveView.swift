@@ -7,7 +7,27 @@ import UIKit
 @available(iOS 26.0, *)
 struct ResolveView: View {
     @EnvironmentObject private var model: AppModel
+    @ObservedObject private var bookmarks = BookmarkStore.shared
     @State private var showScanner = false
+    @State private var showBookmarks = false
+    @State private var saveTarget: SaveToDriveRequest?
+
+    private var isBookmarked: Bool {
+        bookmarks.contains(text: model.linkText, password: model.password)
+    }
+
+    private func toggleBookmark() {
+        let platform = model.parsed?.platform ?? ""
+        let title = model.items.first(where: { !$0.isFolder })?.safeName
+            ?? model.linkText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let added = bookmarks.toggle(
+            text: model.linkText,
+            password: model.password,
+            title: title,
+            platform: platform
+        )
+        model.showToast(added ? L10n.t("已收藏链接", "Link saved") : L10n.t("已取消收藏", "Link removed"))
+    }
 
     var body: some View {
         NavigationStack {
@@ -109,11 +129,36 @@ struct ResolveView: View {
                 ShareFolderView(folder: folder)
             }
             .toolbar {
-                if model.parsed != nil || !model.items.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showBookmarks = true
+                    } label: {
+                        Image(systemName: "bookmarks")
+                    }
+                    .accessibilityLabel(L10n.t("收藏的链接", "Saved links"))
+                    Button {
+                        toggleBookmark()
+                    } label: {
+                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                    }
+                    .disabled(model.linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel(isBookmarked ? L10n.t("取消收藏", "Remove bookmark") : L10n.t("收藏链接", "Save link"))
+                    if model.parsed != nil || !model.items.isEmpty {
                         Button(L10n.t("清空", "Clear"), action: model.clearResult)
                     }
                 }
+            }
+            .sheet(isPresented: $showBookmarks) {
+                BookmarkListView(store: bookmarks) { bookmark in
+                    showBookmarks = false
+                    model.linkText = bookmark.text
+                    model.password = bookmark.password
+                    model.resolve()
+                }
+            }
+            .sheet(item: $saveTarget) { request in
+                SaveToDriveSheet(item: request.item, platform: request.platform)
+                    .environmentObject(model)
             }
             .sheet(isPresented: $showScanner) {
                 NavigationStack {
@@ -178,9 +223,14 @@ struct ResolveView: View {
             }
         } else {
             let preparing = model.preparingItemIDs.contains(item.id)
-            ItemRow(item: item, isPreparing: preparing) {
-                model.download(item)
-            }
+            let platform = item.provider.isEmpty ? (model.parsed?.platform ?? "") : item.provider
+            let canSave = SaveToDriveSheet.supports(platform)
+            ItemRow(
+                item: item,
+                isPreparing: preparing,
+                onDownload: { model.download(item) },
+                onSave: canSave ? { saveTarget = SaveToDriveRequest(item: item, platform: platform) } : nil
+            )
         }
     }
 }
@@ -192,6 +242,7 @@ struct ShareFolderView: View {
     @State private var items: [ResolvedItem] = []
     @State private var loading = true
     @State private var message: String?
+    @State private var saveTarget: SaveToDriveRequest?
 
     var body: some View {
         List {
@@ -239,6 +290,10 @@ struct ShareFolderView: View {
                 .accessibilityLabel(L10n.t("刷新", "Refresh"))
             }
         }
+        .sheet(item: $saveTarget) { request in
+            SaveToDriveSheet(item: request.item, platform: request.platform)
+                .environmentObject(model)
+        }
     }
 
     @ViewBuilder
@@ -249,9 +304,14 @@ struct ShareFolderView: View {
             }
         } else {
             let preparing = model.preparingItemIDs.contains(item.id)
-            ItemRow(item: item, isPreparing: preparing) {
-                model.download(item)
-            }
+            let platform = item.provider.isEmpty ? folder.provider : item.provider
+            let canSave = SaveToDriveSheet.supports(platform)
+            ItemRow(
+                item: item,
+                isPreparing: preparing,
+                onDownload: { model.download(item) },
+                onSave: canSave ? { saveTarget = SaveToDriveRequest(item: item, platform: platform) } : nil
+            )
         }
     }
 

@@ -31,7 +31,27 @@ struct LegacyRootView: View {
 
 private struct LegacyResolveView: View {
     @EnvironmentObject private var model: AppModel
+    @ObservedObject private var bookmarks = BookmarkStore.shared
     @State private var showScanner = false
+    @State private var showBookmarks = false
+    @State private var saveTarget: SaveToDriveRequest?
+
+    private var isBookmarked: Bool {
+        bookmarks.contains(text: model.linkText, password: model.password)
+    }
+
+    private func toggleBookmark() {
+        let platform = model.parsed?.platform ?? ""
+        let title = model.items.first(where: { !$0.isFolder })?.safeName
+            ?? model.linkText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let added = bookmarks.toggle(
+            text: model.linkText,
+            password: model.password,
+            title: title,
+            platform: platform
+        )
+        model.showToast(added ? L10n.t("已收藏链接", "Link saved") : L10n.t("已取消收藏", "Link removed"))
+    }
 
     var body: some View {
         NavigationView {
@@ -128,7 +148,20 @@ private struct LegacyResolveView: View {
             .navigationTitle("拾云 Shiyun")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Button {
+                        showBookmarks = true
+                    } label: {
+                        Image(systemName: "bookmarks")
+                    }
+                    .accessibilityLabel(L10n.t("收藏的链接", "Saved links"))
+                    Button {
+                        toggleBookmark()
+                    } label: {
+                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                    }
+                    .disabled(model.linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel(isBookmarked ? L10n.t("取消收藏", "Remove bookmark") : L10n.t("收藏链接", "Save link"))
                     Button(L10n.t("清空", "Clear"), action: model.clearResult)
                         .disabled(model.parsed == nil && model.items.isEmpty)
                 }
@@ -152,6 +185,18 @@ private struct LegacyResolveView: View {
             }
             .navigationViewStyle(.stack)
         }
+        .sheet(isPresented: $showBookmarks) {
+            BookmarkListView(store: bookmarks) { bookmark in
+                showBookmarks = false
+                model.linkText = bookmark.text
+                model.password = bookmark.password
+                model.resolve()
+            }
+        }
+        .sheet(item: $saveTarget) { request in
+            SaveToDriveSheet(item: request.item, platform: request.platform)
+                .environmentObject(model)
+        }
     }
 
     @ViewBuilder
@@ -161,9 +206,14 @@ private struct LegacyResolveView: View {
                 LegacyItemRow(item: item, isPreparing: false, onDownload: {})
             }
         } else {
-            LegacyItemRow(item: item, isPreparing: model.preparingItemIDs.contains(item.id)) {
-                model.download(item)
-            }
+            let platform = item.provider.isEmpty ? (model.parsed?.platform ?? "") : item.provider
+            let canSave = SaveToDriveSheet.supports(platform)
+            LegacyItemRow(
+                item: item,
+                isPreparing: model.preparingItemIDs.contains(item.id),
+                onDownload: { model.download(item) },
+                onSave: canSave ? { saveTarget = SaveToDriveRequest(item: item, platform: platform) } : nil
+            )
         }
     }
 }
@@ -175,6 +225,7 @@ private struct LegacyShareFolderView: View {
     @State private var loading = true
     @State private var message: String?
     @State private var reloadNonce = 0
+    @State private var saveTarget: SaveToDriveRequest?
 
     var body: some View {
         List {
@@ -200,9 +251,14 @@ private struct LegacyShareFolderView: View {
                             LegacyItemRow(item: item, isPreparing: false, onDownload: {})
                         }
                     } else {
-                        LegacyItemRow(item: item, isPreparing: model.preparingItemIDs.contains(item.id)) {
-                            model.download(item)
-                        }
+                        let platform = item.provider.isEmpty ? folder.provider : item.provider
+                        let canSave = SaveToDriveSheet.supports(platform)
+                        LegacyItemRow(
+                            item: item,
+                            isPreparing: model.preparingItemIDs.contains(item.id),
+                            onDownload: { model.download(item) },
+                            onSave: canSave ? { saveTarget = SaveToDriveRequest(item: item, platform: platform) } : nil
+                        )
                     }
                 }
             }
@@ -217,6 +273,10 @@ private struct LegacyShareFolderView: View {
             }
         }
         .task(id: reloadNonce) { await load() }
+        .sheet(item: $saveTarget) { request in
+            SaveToDriveSheet(item: request.item, platform: request.platform)
+                .environmentObject(model)
+        }
     }
 
     @MainActor
@@ -241,6 +301,7 @@ private struct LegacyDriveView: View {
     private static let browsablePlatforms: Set<String> = [
         "quark", "uc", "xunlei", "baidu", "pan123", "c139", "pan115",
         "aliyun", "tianyi", "weiyun", "wopan", "ctfile", "guangya", "lanzou", "pikpak",
+        "ilanzou", "feijipan",
     ]
     private var driveProviders: [Provider] {
         Providers.all.filter { $0.kind == .drive && Self.browsablePlatforms.contains($0.key) }
@@ -354,9 +415,9 @@ private struct LegacyDriveFolderView: View {
                             LegacyItemRow(item: item, isPreparing: false, onDownload: {})
                         }
                     } else {
-                        LegacyItemRow(item: item, isPreparing: model.preparingItemIDs.contains(item.id)) {
+                        LegacyItemRow(item: item, isPreparing: model.preparingItemIDs.contains(item.id), onDownload: {
                             model.download(item)
-                        }
+                        })
                     }
                 }
             }
@@ -486,7 +547,7 @@ private struct LegacyDownloadsList: View {
             }
         }
         .sheet(item: $previewItem) { item in
-            QuickLookSheet(url: item.url)
+            FilePreviewSheet(url: item.url)
         }
     }
 
@@ -519,6 +580,11 @@ private struct LegacyDownloadsList: View {
                     .accessibilityLabel(L10n.t("移除任务", "Remove"))
                     Menu {
                         if let url = downloads.localURL(for: record) {
+                            Button {
+                                previewItem = LegacyExportItem(url: url)
+                            } label: {
+                                Label(L10n.t("预览", "Preview"), systemImage: "eye")
+                            }
                             Button {
                                 exportItem = LegacyExportItem(url: url)
                             } label: {
@@ -635,6 +701,12 @@ private struct LegacyDownloadsList: View {
             case .completed:
                 if let url = downloads.localURL(for: record) {
                     Button {
+                        previewItem = LegacyExportItem(url: url)
+                    } label: {
+                        Label(L10n.t("预览", "Preview"), systemImage: "eye")
+                    }
+                    .buttonStyle(.bordered)
+                    Button {
                         FilesAppOpener.open(directory: url.deletingLastPathComponent()) {
                             previewItem = LegacyExportItem(url: url)
                         }
@@ -678,6 +750,10 @@ private struct LegacyDownloadsList: View {
 private struct LegacySettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("ios_download_threads") private var downloadThreads = 0
+    @AppStorage(DownloadSettings.maxActiveTasksKey) private var maxActiveTasks = 3
+    @AppStorage(DownloadSettings.speedLimitKBpsKey) private var speedLimitKBps = 0
+    @AppStorage(DownloadSettings.retryCountKey) private var retryCount = 5
+    @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
     @State private var showLogSheet = false
     @State private var showSpeedProbe = false
 
@@ -729,6 +805,33 @@ private struct LegacySettingsView: View {
                     Text(L10n.t(
                         "自动模式按网盘安全上限：夸克 32、迅雷 8、百度 4 等；手动可选 16–512 线程，并可在「分网盘并发」里按单个网盘覆盖或关闭安全兜底，修改只影响之后新添加的任务。",
                         "Auto follows per-provider safe caps; manual 16–512 threads, with per-drive overrides or safe-cap toggle; applies to new downloads only."
+                    ))
+                }
+
+                Section {
+                    Picker(L10n.t("最大同时下载任务数", "Max concurrent downloads"), selection: $maxActiveTasks) {
+                        ForEach(DownloadSettings.maxActiveTasksOptions, id: \.self) { value in
+                            Text("\(value)").tag(value)
+                        }
+                    }
+                    Picker(L10n.t("下载速度限制", "Speed limit"), selection: $speedLimitKBps) {
+                        Text(L10n.t("不限速", "Unlimited")).tag(0)
+                        ForEach(DownloadSettings.speedLimitKBpsOptions.filter { $0 > 0 }, id: \.self) { value in
+                            Text("\(value) KB/s").tag(value)
+                        }
+                    }
+                    Picker(L10n.t("失败自动重试", "Auto-retry on failure"), selection: $retryCount) {
+                        ForEach(DownloadSettings.retryCountOptions, id: \.self) { value in
+                            Text("\(value)").tag(value)
+                        }
+                    }
+                    Toggle(L10n.t("慢启动（先少连接再并发）", "Slow start (fewer connections first)"), isOn: $slowStart)
+                } header: {
+                    Text(L10n.t("传输", "Transfer"))
+                } footer: {
+                    Text(L10n.t(
+                        "同时任务数、全局限速与重试次数立即作用于新提交的任务；慢启动只影响 HTTP 直链任务。",
+                        "Concurrency, speed limit and retries apply to newly submitted tasks; slow start affects HTTP direct-link tasks only."
                     ))
                 }
 
@@ -826,6 +929,7 @@ private struct LegacyItemRow: View {
     let item: ResolvedItem
     let isPreparing: Bool
     let onDownload: () -> Void
+    var onSave: (() -> Void)? = nil
 
     private var icon: String {
         if item.isFolder { return "folder.fill" }
@@ -867,6 +971,15 @@ private struct LegacyItemRow: View {
             }
             Spacer(minLength: 6)
             if !item.isFolder {
+                if let onSave {
+                    Button(action: onSave) {
+                        Image(systemName: "externaldrive.badge.plus")
+                            .font(.system(size: 20))
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(isPreparing)
+                    .accessibilityLabel(L10n.t("转存到网盘", "Save to Drive"))
+                }
                 Button(action: onDownload) {
                     if isPreparing {
                         ProgressView()

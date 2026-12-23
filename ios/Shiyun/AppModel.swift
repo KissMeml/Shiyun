@@ -183,6 +183,14 @@ final class AppModel: ObservableObject {
         }.value
     }
 
+    func saveShareToDrive(item: ResolvedItem, platform: String, targetDirID: String) async throws {
+        guard let client = core else { throw CoreError.unavailable }
+        let cookies = accounts
+        try await Task.detached(priority: .userInitiated) {
+            try client.saveShareToDrive(item: item, platform: platform, cookies: cookies, targetDirID: targetDirID)
+        }.value
+    }
+
     func download(_ item: ResolvedItem) {
         guard !preparingItemIDs.contains(item.id) else { return }
         preparingItemIDs = preparingItemIDs.union([item.id])

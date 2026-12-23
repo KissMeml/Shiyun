@@ -18,6 +18,7 @@ struct DriveView: View {
     private static let browsablePlatforms: Set<String> = [
         "quark", "uc", "xunlei", "baidu", "pan123", "c139", "pan115",
         "aliyun", "tianyi", "weiyun", "wopan", "ctfile", "guangya", "lanzou", "pikpak",
+        "ilanzou", "feijipan",
     ]
     private var driveProviders: [Provider] {
         Providers.all.filter { $0.kind == .drive && Self.browsablePlatforms.contains($0.key) }
@@ -260,9 +261,9 @@ struct DriveFolderView: View {
             }
         } else {
             let preparing = model.preparingItemIDs.contains(item.id)
-            ItemRow(item: item, isPreparing: preparing) {
+            ItemRow(item: item, isPreparing: preparing, onDownload: {
                 model.download(item)
-            }
+            })
         }
     }
 

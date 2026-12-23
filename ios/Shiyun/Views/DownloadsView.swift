@@ -78,7 +78,7 @@ private struct DownloadsContent: View {
                 }
             }
             .sheet(item: $previewItem) { item in
-                QuickLookSheet(url: item.url)
+                FilePreviewSheet(url: item.url)
             }
         }
     }
@@ -109,6 +109,11 @@ private struct DownloadsContent: View {
                 Spacer(minLength: 4)
                 Menu {
                     if let url = downloads.localURL(for: record) {
+                        Button {
+                            previewItem = ExportItem(url: url)
+                        } label: {
+                            Label(L10n.t("预览", "Preview"), systemImage: "eye")
+                        }
                         Button {
                             exportItem = ExportItem(url: url)
                         } label: {
@@ -203,6 +208,11 @@ private struct DownloadsContent: View {
         .contextMenu {
             if let url = downloads.localURL(for: record) {
                 Button {
+                    previewItem = ExportItem(url: url)
+                } label: {
+                    Label(L10n.t("预览", "Preview"), systemImage: "eye")
+                }
+                Button {
                     exportItem = ExportItem(url: url)
                 } label: {
                     Label(L10n.t("保存到文件", "Save to Files"), systemImage: "square.and.arrow.down")
@@ -257,6 +267,12 @@ private struct DownloadsContent: View {
             .tint(ShiyunPalette.blue)
         case .completed:
             if let url = downloads.localURL(for: record) {
+                Button {
+                    previewItem = ExportItem(url: url)
+                } label: {
+                    Label(L10n.t("预览", "Preview"), systemImage: "eye")
+                }
+                .buttonStyle(.glass)
                 Button {
                     FilesAppOpener.open(directory: url.deletingLastPathComponent()) {
                         previewItem = ExportItem(url: url)

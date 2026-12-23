@@ -114,4 +114,15 @@ final class CoreClient {
         let raw = core.login(withSms: platform, code: code, error: &err)
         return try decode(LoginPayload.self, from: try unwrap(raw, err))
     }
+
+    func saveShareToDrive(item: ResolvedItem, platform: String, cookies: [String: String], targetDirID: String) throws {
+        var err: NSError?
+        _ = try unwrap(core.saveShareToDrive(
+            try encodeItem(item),
+            cookiesJSON: cookiesJSON(cookies),
+            platform: platform,
+            targetDirID: targetDirID,
+            error: &err
+        ), err)
+    }
 }

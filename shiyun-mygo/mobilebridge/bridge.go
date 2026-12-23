@@ -216,6 +216,39 @@ func (c *Core) ListDriveDir(platform, cookie, parentID, keyword string) (string,
 	return encode(itemsPayload{Items: nonNilItems(items)})
 }
 
+// SaveShareToDrive copies one resolved share item into the signed-in user's
+// own drive folder. targetDirID is platform-specific: a directory ID for most
+// drives, a folder path for Baidu and 139 (empty means the root folder).
+func (c *Core) SaveShareToDrive(itemJSON, cookiesJSON, platform, targetDirID string) (string, error) {
+	item, err := decodeItem(itemJSON)
+	if err != nil {
+		return "", err
+	}
+	cookies, err := decodeCookies(cookiesJSON)
+	if err != nil {
+		return "", err
+	}
+	platform = strings.ToLower(strings.TrimSpace(platform))
+	if platform == "" {
+		platform = strings.ToLower(strings.TrimSpace(item.Platform))
+	}
+	if platform == "" {
+		return "", errors.New("missing platform for save")
+	}
+	item.Platform = platform
+	cookie := cookies[platform]
+	if cookie == "" {
+		cookie = cookies[strings.ToLower(strings.TrimSpace(item.Platform))]
+	}
+	ctx, cancel := withTimeout(60)
+	defer cancel()
+	r := parser.NewResolver()
+	if err := r.SaveShareToDrive(ctx, platform, cookie, item, strings.TrimSpace(targetDirID)); err != nil {
+		return "", err
+	}
+	return "{}", nil
+}
+
 // VerifyLoginCookie checks whether a pasted Cookie/Token is accepted.
 func (c *Core) VerifyLoginCookie(platform, cookie string) (string, error) {
 	ctx, cancel := withTimeout(25)
