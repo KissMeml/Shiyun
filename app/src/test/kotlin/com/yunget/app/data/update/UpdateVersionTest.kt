@@ -363,16 +363,14 @@ class UpdateVersionTest {
         )
         val plan = UpdateChecker.buildDownloadPlan(rel, asset, preferGhProxy = false)
         // Shiyun removed the upstream dl.yunl.us.ci edge CDN and official mirror;
-        // the GH proxy stays first and the GitHub release URL is the fallback.
+        // default mirrors are tried in order before falling back to the GitHub URL.
+        val direct = "https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk"
+        assertEquals("https://cdn.gh-proxy.org/$direct", plan.primaryUrl)
+        assertEquals("https://gh-proxy.com/$direct", plan.fallbackUrl)
         assertEquals(
-            "https://cdn.gh-proxy.org/https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
-            plan.primaryUrl,
+            listOf("https://ghproxy.net/$direct", direct),
+            plan.altSources.map { it.url },
         )
-        assertEquals(
-            "https://github.com/KissMeml/Shiyun/releases/download/v2.7.55/app-arm64-v8a-release.apk",
-            plan.fallbackUrl,
-        )
-        assertEquals(emptyList<String>(), plan.altSources.map { it.url })
         assertEquals(validSha, plan.expectedSha256)
     }
 }
