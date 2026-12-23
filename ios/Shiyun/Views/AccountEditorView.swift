@@ -36,10 +36,14 @@ struct AccountEditor: View {
                 }
                 if isLoggedIn {
                     Button(role: .destructive) {
+                        let site = webSite
                         model.saveAccount(platform: provider.key, value: "")
                         loginResult = nil
                         smsMessage = nil
                         xunleiNeedSms = false
+                        if let site {
+                            Task { await WebSessionCleaner.clear(for: site) }
+                        }
                     } label: {
                         Label(L10n.t("退出登录", "Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
                     }

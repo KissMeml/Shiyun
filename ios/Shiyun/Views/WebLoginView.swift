@@ -20,19 +20,22 @@ struct WebLoginView: View {
     @State private var message: String?
     @State private var lastFailedCredential = ""
     @State private var lastFailedAt = Date.distantPast
+    @State private var sessionReady = false
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                LoginWebView(
-                    url: site.loginURL,
-                    userAgent: site.userAgent,
-                    injectedScript: site.injectedScript,
-                    handle: handle,
-                    isLoading: $isLoading
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if isLoading {
+                if sessionReady {
+                    LoginWebView(
+                        url: site.loginURL,
+                        userAgent: site.userAgent,
+                        injectedScript: site.injectedScript,
+                        handle: handle,
+                        isLoading: $isLoading
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                if !sessionReady || isLoading {
                     ProgressView()
                 }
             }
@@ -63,6 +66,10 @@ struct WebLoginView: View {
             }
         }
         .task {
+            if !sessionReady {
+                await WebSessionCleaner.clear(for: site)
+                sessionReady = true
+            }
             while !Task.isCancelled && !saved {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 if Task.isCancelled || saved { break }
