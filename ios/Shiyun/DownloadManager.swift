@@ -92,6 +92,7 @@ final class DownloadManager: NSObject, ObservableObject {
     private var lastPersistAt = Date.distantPast
     private var speedStates: [UUID: SpeedState] = [:]
     private var lastProgressLogAt: [UUID: Date] = [:]
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private var pendingResume: Set<UUID> = []
     private var autoResumeOnForeground: Set<UUID> = []
     private var refreshing: Set<UUID> = []
@@ -261,6 +262,7 @@ final class DownloadManager: NSObject, ObservableObject {
         speedStates.removeValue(forKey: id)
         ShiyunLog.info("download", "pause id=\(id.uuidString) received=\(records[index].receivedBytes)")
         persist()
+        updateBackgroundTask()
     }
 
     func resume(_ id: UUID) {
@@ -280,6 +282,7 @@ final class DownloadManager: NSObject, ObservableObject {
                 pendingResume.remove(id)
                 ShiyunLog.info("download", "resume id=\(id.uuidString) received=\(records[index].receivedBytes)")
                 persist()
+                updateBackgroundTask()
             } else {
                 // 引擎还在 PAUSING，稍后由轮询重试。
                 pendingResume.insert(id)
@@ -321,6 +324,25 @@ final class DownloadManager: NSObject, ObservableObject {
         if let index = records.firstIndex(where: { $0.id == id }) {
             records.remove(at: index)
             persist()
+        }
+        updateBackgroundTask()
+    }
+
+    private func updateBackgroundTask() {
+        let active = records.contains { $0.state == .running || $0.state == .queued }
+        if active && backgroundTask == .invalid {
+            backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Shiyun Download") { [weak self] in
+                guard let self else { return }
+                if self.backgroundTask != .invalid {
+                    UIApplication.shared.endBackgroundTask(self.backgroundTask)
+                    self.backgroundTask = .invalid
+                }
+            }
+            ShiyunLog.info("download", "begin background task")
+        } else if !active && backgroundTask != .invalid {
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+            ShiyunLog.info("download", "end background task")
         }
     }
 
@@ -459,6 +481,7 @@ final class DownloadManager: NSObject, ObservableObject {
         if previousState != records[index].state {
             ShiyunLog.info("download", "state id=\(id.uuidString) \(previousState.rawValue)->\(records[index].state.rawValue) engineState=\(engineState) http=\(snapshot.http_status) err=\(snapshot.error) active=\(snapshot.active_requests) received=\(records[index].receivedBytes) total=\(records[index].totalBytes)")
             persist()
+            updateBackgroundTask()
         } else if records[index].state == .running {
             maybePersistProgress()
             let now = Date()
@@ -520,8 +543,9 @@ final class DownloadManager: NSObject, ObservableObject {
             records[index].state = .running
             records[index].error = nil
             resetSpeed(for: id, index: index)
-            ShiyunLog.info("download", "startTask id=\(id.uuidString) platform=\(record.platform) kind=\(record.kind?.rawValue ?? "http") taskId=\(taskId) connections=\(record.segmentCount ?? 1) windowMB=64 readTimeoutMs=60000 http=1")
+            ShiyunLog.info("download", "startTask id=\(id.uuidString) platform=\(record.platform) kind=\(record.kind?.rawValue ?? "http") taskId=\(taskId) connections=\(record.segmentCount ?? 1) windowMB=16 readTimeoutMs=30000 http=auto")
             persist()
+            updateBackgroundTask()
         } else {
             let detail = lastEngineError()
             failTask(id: id, message: detail.isEmpty
@@ -549,10 +573,11 @@ final class DownloadManager: NSObject, ObservableObject {
         opts.destination = destPtr.map { UnsafePointer($0) }
         opts.stable_key = keyPtr.map { UnsafePointer($0) }
         opts.connections = UInt32(max(1, connectionCount(for: record.platform)))
-        opts.request_window_bytes = 64 * 1024 * 1024
+        // 与 Android 对齐：16MB 分片窗口、30 秒读超时、跳过临时文件最终哈希。
+        opts.request_window_bytes = 16 * 1024 * 1024
         opts.connect_timeout_ms = 15_000
-        opts.read_timeout_ms = 60_000
-        opts.transfer_flags = DownloadSettings.slowStart ? 64 : 0 // TransferSlowStart
+        opts.read_timeout_ms = 30_000
+        opts.transfer_flags = (DownloadSettings.slowStart ? 64 : 0) | 4 // TransferSlowStart | TransferSkipFinalHash
 
         var headerPtrs: [UnsafeMutablePointer<CChar>] = []
         var headerArray: UnsafeMutablePointer<td_header>?
@@ -623,9 +648,9 @@ final class DownloadManager: NSObject, ObservableObject {
         transfer.stable_key = keyPtr.map { UnsafePointer($0) }
         let connections = max(1, min(TD.mediaParallelSegments, connectionCount(for: record.platform)))
         transfer.connections = UInt32(connections)
-        transfer.request_window_bytes = 64 * 1024 * 1024
+        transfer.request_window_bytes = 16 * 1024 * 1024
         transfer.connect_timeout_ms = 15_000
-        transfer.read_timeout_ms = 60_000
+        transfer.read_timeout_ms = 30_000
 
         let caPtr = currentCACertPointer()
         defer { if let caPtr { free(caPtr) } }
@@ -689,8 +714,8 @@ final class DownloadManager: NSObject, ObservableObject {
         var net = td_network_options()
         net.struct_size = UInt32(MemoryLayout<td_network_options>.size)
         net.abi_version = TD.abiVersion
-        // 分片并发强制 HTTP/1.1：避免 HTTP/2 多路复用退化成单连接速度。
-        net.http_version = 1
+        // 与 Android 默认一致：AUTO（并发分片由引擎按 HTTP/1.1 调度）。
+        net.http_version = 0
         net.reserved = 0
         net.ca_bundle = caPtr.map { UnsafePointer($0) }
         return net

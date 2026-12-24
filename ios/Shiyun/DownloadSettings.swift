@@ -14,7 +14,7 @@ enum DownloadSettings {
     static let retryCountOptions = [0, 1, 2, 3, 5, 10]
 
     static var maxActiveTasks: Int {
-        guard UserDefaults.standard.object(forKey: maxActiveTasksKey) != nil else { return 3 }
+        guard UserDefaults.standard.object(forKey: maxActiveTasksKey) != nil else { return 1 }
         return max(1, min(8, UserDefaults.standard.integer(forKey: maxActiveTasksKey)))
     }
 

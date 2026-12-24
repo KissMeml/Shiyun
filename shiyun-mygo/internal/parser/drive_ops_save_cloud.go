@@ -28,14 +28,14 @@ func (r *Resolver) saveUCShareToDrive(ctx context.Context, cookie string, item R
 	if parent == "" {
 		parent = "0"
 	}
-	taskID, err := r.saveQuarkUCShareFile(ctx, cfg.apiBase, cfg.pr, cfg.referer, cfg.ua, cookie, parent, item.ShareID, item.ShareToken, item.ID, item.FIDToken, toDir)
+	taskID, err := r.saveQuarkUCShareFile(ctx, cfg.apiBase, cfg.pr, cfg.referer, cfg.apiUA, cookie, parent, item.ShareID, item.ShareToken, item.ID, item.FIDToken, toDir)
 	if err != nil {
 		return fmt.Errorf("UC 转存失败：%w", err)
 	}
 	if strings.TrimSpace(taskID) == "" {
 		return nil
 	}
-	if _, err := r.pollQuarkUCTask(ctx, cfg.apiBase, cfg.pr, cfg.referer, cfg.ua, cookie, taskID); err != nil {
+	if _, err := r.pollQuarkUCTask(ctx, cfg.apiBase, cfg.pr, cfg.referer, cfg.apiUA, cookie, taskID); err != nil {
 		return fmt.Errorf("等待 UC 转存完成失败：%w", err)
 	}
 	return nil

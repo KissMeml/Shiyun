@@ -13,6 +13,7 @@ func TestQuarkAndUCShareDownloadSavesToTempDirFirst(t *testing.T) {
 	for _, plat := range []string{"quark", "uc"} {
 		t.Run(plat, func(t *testing.T) {
 			var downloadedFID string
+			var usedAPIUA string
 			r := &Resolver{
 				Client: &http.Client{
 					Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
@@ -24,6 +25,7 @@ func TestQuarkAndUCShareDownloadSavesToTempDirFirst(t *testing.T) {
 						case strings.Contains(req.URL.Path, "/clouddrive/task"):
 							return jsonResp(200, `{"status":200,"data":{"status":2,"finished_at":1700000000,"save_as":{"save_as_top_fids":["saved_own_fid_999"]}}}`), nil
 						case strings.Contains(req.URL.Path, "/file/download"):
+							usedAPIUA = req.Header.Get("User-Agent")
 							raw, _ := io.ReadAll(req.Body)
 							var body struct {
 								FIDs []string `json:"fids"`
@@ -64,6 +66,16 @@ func TestQuarkAndUCShareDownloadSavesToTempDirFirst(t *testing.T) {
 			}
 			if !strings.Contains(hdrs["Cookie"], "__puus=refreshed_puus_val") {
 				t.Fatalf("expected refreshed __puus in Cookie header, got %q", hdrs["Cookie"])
+			}
+			if plat == "uc" {
+				if usedAPIUA != ucCloudAPIUA {
+					t.Fatalf("UC API request must use logged-in cloud UA, got %q", usedAPIUA)
+				}
+				if hdrs["User-Agent"] != ucBrowserUA || hdrs["Origin"] != "https://drive.uc.cn" {
+					t.Fatalf("UC download headers mismatch: ua=%q origin=%q", hdrs["User-Agent"], hdrs["Origin"])
+				}
+			} else if hdrs["Origin"] != "" {
+				t.Fatalf("quark download must not send UC Origin, got %q", hdrs["Origin"])
 			}
 		})
 	}

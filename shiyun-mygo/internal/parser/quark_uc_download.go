@@ -14,7 +14,9 @@ import (
 
 const (
 	quarkDownloadUA            = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) quark-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch"
-	ucDownloadUA               = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) uc-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch"
+	ucGuestUA                  = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) uc-cloud-drive/2.5.20 Chrome/100.0.4896.160 Electron/18.3.5.4-b478491100 Safari/537.36 Channel/pckk_other_ch"
+	ucCloudAPIUA               = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) uc-cloud-drive/1.6.1 Chrome/100.0.4896.160 Electron/18.3.5.16-b62cf9c50d Safari/537.36 Channel/ucpan_other_ch"
+	ucBrowserUA                = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 	tempSaveDirName            = "Shiyun临时转存"
 	quarkGuestFallbackMaxBytes = 50 * 1024 * 1024
 )
@@ -25,7 +27,8 @@ type quarkUCConfig struct {
 	apiBase    string
 	pr         string
 	referer    string
-	ua         string
+	apiUA      string
+	downloadUA string
 	dlEndpoint string
 }
 
@@ -39,7 +42,8 @@ func quarkUCPlatformConfig(platform string) (quarkUCConfig, bool) {
 			apiBase:    apiBase,
 			pr:         "ucpro",
 			referer:    "https://pan.quark.cn/",
-			ua:         quarkDownloadUA,
+			apiUA:      quarkDownloadUA,
+			downloadUA: quarkDownloadUA,
 			dlEndpoint: apiBase + "/1/clouddrive/file/download?pr=ucpro&fr=pc&sys=win32&ve=3.23.2",
 		}, true
 	case "uc":
@@ -50,7 +54,8 @@ func quarkUCPlatformConfig(platform string) (quarkUCConfig, bool) {
 			apiBase:    apiBase,
 			pr:         "UCBrowser",
 			referer:    "https://drive.uc.cn/",
-			ua:         ucDownloadUA,
+			apiUA:      ucCloudAPIUA,
+			downloadUA: ucBrowserUA,
 			dlEndpoint: apiBase + "/1/clouddrive/file/download?pr=UCBrowser&fr=pc&sys=win32&ve=1.6.1",
 		}, true
 	default:
@@ -158,7 +163,8 @@ func (r *Resolver) resolveQuarkOrUCDownload(ctx context.Context, platform, cooki
 	apiBase := cfg.apiBase
 	pr := cfg.pr
 	referer := cfg.referer
-	ua := cfg.ua
+	apiUA := cfg.apiUA
+	downloadUA := cfg.downloadUA
 	dlEndpoint := cfg.dlEndpoint
 
 	targetFID := strings.TrimSpace(item.ID)
@@ -187,7 +193,7 @@ func (r *Resolver) resolveQuarkOrUCDownload(ctx context.Context, platform, cooki
 		}
 		cleanCtx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
 		defer cancel()
-		r.deleteQuarkUCTempDir(cleanCtx, apiBase, pr, referer, ua, cleanCookie, target, cleanupBaseDirFID)
+		r.deleteQuarkUCTempDir(cleanCtx, apiBase, pr, referer, apiUA, cleanCookie, target, cleanupBaseDirFID)
 	}()
 	if item.ShareID != "" && item.ShareToken != "" {
 		if strings.TrimSpace(cookie) == "" {
@@ -196,7 +202,7 @@ func (r *Resolver) resolveQuarkOrUCDownload(ctx context.Context, platform, cooki
 			}
 			isGuestShare = true
 		} else {
-			baseDir, subDir, newFID, transferErr := r.transferQuarkUCShareFile(ctx, apiBase, pr, referer, ua, cookie, item, targetFID)
+			baseDir, subDir, newFID, transferErr := r.transferQuarkUCShareFile(ctx, apiBase, pr, referer, apiUA, cookie, item, targetFID)
 			if baseDir != "" {
 				cleanupBaseDirFID = baseDir
 			}
@@ -235,7 +241,7 @@ func (r *Resolver) resolveQuarkOrUCDownload(ctx context.Context, platform, cooki
 	raw, _ := json.Marshal(payloadMap)
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, dlEndpoint, bytes.NewReader(raw))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", ua)
+	req.Header.Set("User-Agent", apiUA)
 	req.Header.Set("Referer", referer)
 	req.Header.Set("Origin", strings.TrimSuffix(referer, "/"))
 	if !isGuestShare && cookie != "" {
@@ -307,13 +313,16 @@ func (r *Resolver) resolveQuarkOrUCDownload(ctx context.Context, platform, cooki
 			}
 			cleanCtx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
 			defer cancel()
-			r.deleteQuarkUCTempDir(cleanCtx, apiBase, pr, referer, ua, ckCopy, fidToClean, cleanupBaseDirFID)
+			r.deleteQuarkUCTempDir(cleanCtx, apiBase, pr, referer, apiUA, ckCopy, fidToClean, cleanupBaseDirFID)
 		}()
 	}
 
 	hdrs := map[string]string{
-		"User-Agent": ua,
+		"User-Agent": downloadUA,
 		"Referer":    referer,
+	}
+	if cfg.isUC && !isGuestShare {
+		hdrs["Origin"] = "https://drive.uc.cn"
 	}
 	if mergedCookie != "" {
 		hdrs["Cookie"] = mergedCookie
@@ -429,7 +438,7 @@ func (r *Resolver) CleanupQuarkUCStaleTempDirs(ctx context.Context, platform, co
 			return nil, false
 		}
 		req.Header.Set("Cookie", cookie)
-		req.Header.Set("User-Agent", cfg.ua)
+		req.Header.Set("User-Agent", cfg.apiUA)
 		req.Header.Set("Referer", cfg.referer)
 		resp, err := r.Client.Do(req)
 		if err != nil {
@@ -466,7 +475,7 @@ func (r *Resolver) CleanupQuarkUCStaleTempDirs(ctx context.Context, platform, co
 		}
 		delReq.Header.Set("Content-Type", "application/json")
 		delReq.Header.Set("Cookie", cookie)
-		delReq.Header.Set("User-Agent", cfg.ua)
+		delReq.Header.Set("User-Agent", cfg.apiUA)
 		delReq.Header.Set("Referer", cfg.referer)
 		delResp, err := r.Client.Do(delReq)
 		if err != nil {

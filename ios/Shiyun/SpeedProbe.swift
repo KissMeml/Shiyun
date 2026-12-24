@@ -285,7 +285,7 @@ enum SpeedProbeEngine {
         opts.connections = UInt32(max(1, min(512, connections)))
         opts.request_window_bytes = 16 * 1024 * 1024
         opts.connect_timeout_ms = 15_000
-        opts.read_timeout_ms = 60_000
+        opts.read_timeout_ms = 30_000
         // Skip final hash for the temporary probe file; expected_size lets the engine
         // skip the probing round-trip on providers that throttle HEAD/probe requests.
         opts.transfer_flags = 4
@@ -323,7 +323,7 @@ enum SpeedProbeEngine {
         var net = td_network_options()
         net.struct_size = UInt32(MemoryLayout<td_network_options>.size)
         net.abi_version = TD.abiVersion
-        net.http_version = 1 // 分片并发走 HTTP/1.1，避免 HTTP/2 复用成单连接
+        net.http_version = 0 // 与 Android 默认 AUTO 一致
         net.reserved = 0
         net.ca_bundle = caPtr.map { UnsafePointer($0) }
 
