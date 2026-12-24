@@ -40,11 +40,10 @@ private struct PadDownloadsContent: View {
             HStack(spacing: 0) {
                 taskListPane
                     .frame(width: max(256, min(342, geo.size.width * 0.42)))
-                    .background(Color(UIColor.secondarySystemGroupedBackground))
+                    .background(.ultraThinMaterial)
                 Divider()
                 detailScroll
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(UIColor.systemGroupedBackground))
             }
         }
         .onAppear { syncSelection() }
@@ -166,11 +165,12 @@ private struct PadDownloadsContent: View {
         .padding(11)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(selected ? ShiyunPalette.blue.opacity(0.11) : Color(UIColor.systemBackground))
+                .fill(selected ? ShiyunPalette.blue.opacity(0.16) : Color.clear)
         )
+        .padGlassSurface(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(selected ? ShiyunPalette.blue.opacity(0.35) : Color.primary.opacity(0.06), lineWidth: 1)
+                .stroke(selected ? ShiyunPalette.blue.opacity(0.35) : Color.clear, lineWidth: 1)
         )
         .contentShape(Rectangle())
     }
@@ -230,8 +230,7 @@ private struct PadDownloadsContent: View {
                     }
                 }
                 .padding(16)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(UIColor.systemBackground)))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+                .padGlassSurface(14)
             }
 
             actionRow(record)
@@ -290,42 +289,42 @@ private struct PadDownloadsContent: View {
                 } label: {
                     Label(L10n.t("暂停", "Pause"), systemImage: "pause.fill").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .padButtonStyle(prominent: true)
                 .tint(ShiyunPalette.blue)
                 Button(role: .destructive) {
                     downloads.remove(record.id)
                 } label: {
                     Label(L10n.t("删除任务", "Delete"), systemImage: "trash").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .padButtonStyle()
             case .paused:
                 Button {
                     downloads.resume(record.id)
                 } label: {
                     Label(L10n.t("继续", "Resume"), systemImage: "play.fill").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .padButtonStyle(prominent: true)
                 .tint(ShiyunPalette.blue)
                 Button(role: .destructive) {
                     downloads.remove(record.id)
                 } label: {
                     Label(L10n.t("删除任务", "Delete"), systemImage: "trash").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .padButtonStyle()
             case .failed:
                 Button {
                     downloads.retry(record.id)
                 } label: {
                     Label(L10n.t("重试", "Retry"), systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .padButtonStyle(prominent: true)
                 .tint(ShiyunPalette.blue)
                 Button(role: .destructive) {
                     downloads.remove(record.id)
                 } label: {
                     Label(L10n.t("删除任务", "Delete"), systemImage: "trash").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .padButtonStyle()
             case .completed:
                 if let url = downloads.localURL(for: record) {
                     Button {
@@ -333,28 +332,28 @@ private struct PadDownloadsContent: View {
                     } label: {
                         Label(L10n.t("打开文件夹", "Open Folder"), systemImage: "folder.fill").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .padButtonStyle(prominent: true)
                     .tint(ShiyunPalette.blue)
                     Button {
                         shareItem = PadShareItem(url: url)
                     } label: {
                         Label(L10n.t("分享", "Share"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .padButtonStyle()
                 }
                 Button(role: .destructive) {
                     downloads.remove(record.id)
                 } label: {
                     Label(L10n.t("删除任务", "Delete"), systemImage: "trash").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .padButtonStyle()
             case .queued:
                 Button(role: .destructive) {
                     downloads.remove(record.id)
                 } label: {
                     Label(L10n.t("删除任务", "Delete"), systemImage: "trash").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .padButtonStyle()
             }
         }
     }
@@ -390,8 +389,7 @@ private struct PadDownloadsContent: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(UIColor.systemBackground)))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+        .padGlassSurface(14)
     }
 
     private func detailRow(_ title: String, _ value: String) -> some View {

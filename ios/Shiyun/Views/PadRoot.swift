@@ -62,7 +62,18 @@ struct PadRootView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea())
+        .background(
+            LinearGradient(
+                colors: [
+                    ShiyunPalette.blue.opacity(0.22),
+                    ShiyunPalette.mint.opacity(0.12),
+                    Color(UIColor.systemGroupedBackground),
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+        )
         .task {
             model.checkForUpdateIfNeeded()
         }
@@ -103,6 +114,35 @@ private struct PadSidebar: View {
 
     private var activeCount: Int {
         downloads.records.filter { $0.state == .running || $0.state == .queued || $0.state == .paused }.count
+    }
+
+    private var runningTasks: [DownloadRecord] {
+        downloads.records.filter { $0.state == .running }
+    }
+
+    private var liveSpeed: Double {
+        runningTasks.reduce(0) { $0 + ($1.speedBytesPerSecond ?? 0) }
+    }
+
+    private var pausedTasks: [DownloadRecord] {
+        downloads.records.filter { $0.state == .paused || $0.state == .queued }
+    }
+
+    private var completedCount: Int {
+        downloads.records.filter { $0.state == .completed }.count
+    }
+
+    private var sidebarSummary: String {
+        let running = runningTasks.count
+        let paused = pausedTasks.count
+        if running > 0 {
+            var parts = [L10n.t("\(running) 个进行中", "\(running) active")]
+            if paused > 0 { parts.append(L10n.t("\(paused) 个等待", "\(paused) waiting")) }
+            return parts.joined(separator: " · ")
+        }
+        if paused > 0 { return L10n.t("\(paused) 个任务已暂停", "\(paused) paused") }
+        if completedCount > 0 { return L10n.t("空闲 · 已完成 \(completedCount) 个", "Idle · \(completedCount) done") }
+        return L10n.t("空闲 · 暂无下载任务", "Idle · no downloads")
     }
 
     var body: some View {
@@ -161,6 +201,16 @@ private struct PadSidebar: View {
                     }
                 }
                 .padding(.horizontal, 10)
+
+                sidebarSpeedCard
+                    .padding(.horizontal, 10)
+                    .padding(.top, 14)
+
+                if !downloads.records.isEmpty {
+                    sidebarRecentCard
+                        .padding(.horizontal, 10)
+                        .padding(.top, 10)
+                }
             }
 
             Spacer(minLength: 0)
@@ -193,7 +243,135 @@ private struct PadSidebar: View {
             .padding(.horizontal, 6)
             .padding(.bottom, 16)
         }
-        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .background(.ultraThinMaterial)
+    }
+
+    private var sidebarSpeedCard: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 6) {
+                Image(systemName: "speedometer")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(ShiyunPalette.blue)
+                Text(L10n.t("实时下载速度", "Live Speed"))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.secondary)
+                Spacer(minLength: 0)
+                Circle()
+                    .fill(runningTasks.isEmpty ? Color.secondary.opacity(0.35) : ShiyunPalette.green)
+                    .frame(width: 7, height: 7)
+            }
+            Text(formatSpeed(runningTasks.isEmpty ? 0 : liveSpeed))
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(sidebarSummary)
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+
+            if let current = runningTasks.first {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(current.name)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                    PadMiniProgress(progress: current.progress, active: true)
+                    HStack(spacing: 4) {
+                        Text("\(Int(current.progress * 100))%")
+                        Spacer(minLength: 0)
+                        if current.totalBytes > 0 {
+                            Text("\(formatBytes(current.receivedBytes)) / \(formatBytes(current.totalBytes))")
+                        }
+                    }
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                }
+                .padding(.top, 2)
+            } else if let paused = pausedTasks.first {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(paused.name)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                    PadMiniProgress(progress: paused.progress, active: false)
+                }
+                .padding(.top, 2)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padGlassSurface(14)
+    }
+
+    private var sidebarRecentCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(L10n.t("最近任务", "Recent"))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.secondary)
+                Spacer(minLength: 0)
+                Button {
+                    section = .downloads
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("打开下载管理", "Open Downloads"))
+            }
+            ForEach(Array(downloads.records.prefix(3))) { record in
+                Button {
+                    section = .downloads
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: padStateIcon(record.state))
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundColor(padStateColor(record.state))
+                            .frame(width: 14)
+                        Text(record.name)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                        Spacer(minLength: 2)
+                        if record.state == .completed {
+                            Text(L10n.t("完成", "Done"))
+                                .font(.system(size: 10))
+                                .foregroundColor(ShiyunPalette.green)
+                        } else if record.totalBytes > 0 {
+                            Text("\(Int(record.progress * 100))%")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padGlassSurface(14)
+    }
+}
+
+struct PadMiniProgress: View {
+    let progress: Double
+    let active: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.08))
+                Capsule()
+                    .fill(active ? ShiyunPalette.blue : ShiyunPalette.amber)
+                    .frame(width: max(4, geo.size.width * CGFloat(min(max(progress, 0), 1))))
+            }
+        }
+        .frame(height: 5)
     }
 }
 
@@ -262,7 +440,7 @@ struct PadItemRow: View {
                         Image(systemName: "externaldrive.badge.plus")
                             .frame(width: 34, height: 34)
                     }
-                    .buttonStyle(.bordered)
+                    .padButtonStyle().tint(ShiyunPalette.blue)
                     .disabled(isPreparing)
                     .accessibilityLabel(L10n.t("转存到网盘", "Save to Drive"))
                 }
@@ -281,7 +459,9 @@ struct PadItemRow: View {
                 .accessibilityLabel(L10n.t("下载", "Download"))
             }
         }
-        .padding(.vertical, 5)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .padGlassSurface(13)
         .contentShape(Rectangle())
     }
 }
@@ -334,7 +514,7 @@ struct PadShareFolderView: View {
                         .foregroundColor(ShiyunPalette.red)
                         .font(.footnote)
                     Button(L10n.t("重试", "Retry")) { Task { await load() } }
-                        .buttonStyle(.bordered)
+                        .padButtonStyle().tint(ShiyunPalette.blue)
                 }
             } else if items.isEmpty {
                 PadEmptyState(icon: "folder", title: L10n.t("文件夹为空", "Folder is empty"), message: L10n.t("这个分享目录里没有可解析的文件。", "This shared folder has no files."))
@@ -342,6 +522,8 @@ struct PadShareFolderView: View {
                 Section {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                         row(for: item)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
                 } header: {
                     Text(L10n.t("\(items.count) 个项目", "\(items.count) items"))
@@ -349,6 +531,7 @@ struct PadShareFolderView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .padTransparentList()
         .navigationTitle(folder.safeName)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

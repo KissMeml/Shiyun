@@ -82,7 +82,7 @@ struct PadDriveView: View {
                 }
                 .padding(18)
             }
-            .background(Color(UIColor.secondarySystemGroupedBackground))
+            .background(.ultraThinMaterial)
     }
 
     @ViewBuilder
@@ -106,7 +106,6 @@ struct PadDriveView: View {
                 title: L10n.t("选择一个网盘", "Select a drive"),
                 message: L10n.t("从左侧选择已登录网盘即可浏览目录并下载文件。", "Choose a signed-in drive on the left to browse folders and download files.")
             )
-            .background(Color(UIColor.systemGroupedBackground))
         }
     }
 
@@ -146,11 +145,12 @@ struct PadDriveView: View {
                 .padding(.vertical, 9)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(selected ? ShiyunPalette.blue.opacity(0.12) : Color(UIColor.systemBackground))
+                        .fill(selected ? ShiyunPalette.blue.opacity(0.15) : Color.clear)
                 )
+                .padGlassSurface(11)
                 .overlay(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .stroke(selected ? ShiyunPalette.blue.opacity(0.35) : Color.primary.opacity(0.06), lineWidth: 1)
+                        .stroke(selected ? ShiyunPalette.blue.opacity(0.35) : Color.clear, lineWidth: 1)
                 )
                 .contentShape(Rectangle())
             }
@@ -202,7 +202,7 @@ struct PadDriveFolderView: View {
                         .foregroundColor(ShiyunPalette.red)
                         .font(.footnote)
                     Button(L10n.t("重试", "Retry")) { reloadNonce += 1 }
-                        .buttonStyle(.bordered)
+                        .padButtonStyle().tint(ShiyunPalette.blue)
                 }
             } else if items.isEmpty {
                 PadEmptyState(
@@ -218,6 +218,8 @@ struct PadDriveFolderView: View {
                 Section {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                         row(for: item)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
                 } header: {
                     Text(L10n.t("\(items.count) 个项目", "\(items.count) items"))
@@ -225,6 +227,7 @@ struct PadDriveFolderView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .padTransparentList()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $keyword, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.t("搜索当前网盘文件", "Search this drive"))

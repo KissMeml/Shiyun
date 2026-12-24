@@ -1,20 +1,18 @@
-# 拾云 Shiyun 1.4.22 正式版
+# 拾云 Shiyun 1.4.23 正式版
 
-## iOS iPad 大屏适配
+## iPad 液态玻璃与信息密度优化
 
-- 新增 iPad 专属界面：iPad 全屏或常规宽度时自动启用左侧常驻导航栏（链接解析 / 我的网盘 / 下载管理 / 设置），支持 ⌘1–⌘4 切换；分屏或窄窗口自动回退手机 Tab 界面。
-- 解析页：左侧固定输入与操作卡片、右侧解析结果列表双栏；保留扫码、收藏、公告、转存到网盘与分享目录下钻。
-- 我的网盘：左侧网盘/账号列表、右侧登录表单或目录浏览双栏；可切换账号、管理/退出登录，目录支持搜索与逐级进入。
-- 下载管理：左侧任务列表、右侧实时详情与操作面板，展示进度、速度、ETA、配置/活动/峰值连接数、引擎任务 ID 与错误信息，并支持暂停、继续、重试、删除、打开文件夹和分享。
-- 设置页复用完整设置表单；新手引导限制内容列宽居中；Info.plist 增加 iPad 四方向旋转支持。
-- 包含 1.4.21 的 iOS 限流并发自动恢复与 1.4.20 的 Windows 下载页响应式修复。
+- iOS 26 下 iPad 界面启用系统 Liquid Glass：按钮使用 `glass` / `glassProminent`，卡片、侧栏与任务行使用 `glassEffect`，底层增加品牌蓝/薄荷渐变；iOS 15–25 自动回退 `ultraThinMaterial` 与描边按钮。
+- 侧边栏新增「实时下载速度」玻璃卡片：实时总速度（B/s 随任务刷新）、进行中/等待数量、当前任务进度条与百分比；并新增「最近任务」快捷入口，点击切到下载管理。
+- 解析页左侧新增支持网盘网格与使用提示；右侧空态改为欢迎面板：一键从剪贴板粘贴并解析、三张功能卡片和最近收藏快捷解析。
+- 网盘列表、解析/网盘目录行、下载任务行与详情卡片统一玻璃化，列表透出渐变背景，页面不再大面积纯白空旷。
 
 ## 下载
 
-- **Android**：`Shiyun-1.4.22-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.4.22-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.22-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.4.22-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.4.23-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.4.23-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.23-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.4.23-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.4.22（Android versionCode 72，iOS build 72）。
+- 三端版本同步升级到 1.4.23（Android versionCode 73，iOS build 73）。
