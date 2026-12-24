@@ -260,6 +260,7 @@ func (a *App) buildNativeCommandItems() []command.Item {
 		{ID: "zoom-in", Title: "界面放大 +10%", Detail: "高清无损缩放原生界面", Keywords: "zoom in scale 放大 缩放", Shortcut: command.Shortcut{Mods: realui.Ctrl, Key: realui.KeyEqual}},
 		{ID: "zoom-out", Title: "界面缩小 -10%", Detail: "高清无损缩放原生界面", Keywords: "zoom out scale 缩小 缩放", Shortcut: command.Shortcut{Mods: realui.Ctrl, Key: realui.KeyMinus}},
 		{ID: "zoom-reset", Title: "重置界面缩放（100%）", Detail: "恢复默认 DPI 比例", Keywords: "zoom reset 100 重置 缩放", Shortcut: command.Shortcut{Mods: realui.Ctrl, Key: realui.Key0}},
+		{ID: "check-update", Title: "检查更新", Detail: "检测是否有新版本（优先官网镜像，失败回退 GitHub）", Keywords: "update upgrade version check 更新 升级 新版本"},
 		{ID: "diag-zip", Title: "导出诊断包", Detail: "生成脱敏系统信息、配置、任务摘要与最新 300 条日志 ZIP", Keywords: "diagnostics zip bundle export debug 诊断"},
 		{ID: "logs", Title: "打开运行日志查看器", Detail: "查看、过滤并复制诊断日志", Keywords: "log debug 日志"},
 		{ID: "webdav", Title: "打开 WebDAV 加密备份", Detail: "上传或恢复跨端配置与账号", Keywords: "webdav backup 备份"},
@@ -298,6 +299,10 @@ func (a *App) runNativeCommand(id string, adjustZoom func(delta float32, reset b
 		a.currentTab = TabSettings
 	case "new-dl":
 		a.showNewDownload = true
+	case "check-update":
+		a.currentTab = TabSettings
+		a.desktopSettingsFilter = "关于拾云"
+		a.checkUpdateLocked()
 	case "diag-zip":
 		a.startExportDiagnosticsBundleLocked()
 	case "toggle-cat":

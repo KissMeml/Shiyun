@@ -1036,19 +1036,34 @@ func (a *App) renderSettingsTab(c *ui.Context, p Palette, cfg store.Settings) {
 
 				// 10. 全新「关于拾云」区块
 				section("关于拾云", "关于拾云", "开源免费、本地直连的多网盘高速下载客户端，搭载 TurboDL C++20 原生内核与 YunUI 规范。", func() {
-					ui.Row(c).FillWidth().Gap(14).Padding(4, 0, 8, 0).AlignItems(ui.Center).Children(func() {
+					ui.Row(c).FillWidth().Gap(14).Padding(4, 0, 8, 0).AlignItems(ui.Center).Wrap().Children(func() {
 						RenderAppMark(c, ResolveMobileScheme(cfg, p.Dark), 52)
 						ui.Column(c).Grow(1).Gap(3).Children(func() {
 							ui.Text(c, "拾云 Shiyun v"+version.Current).FontSize(16).Bold().TextColor(p.OnSurface)
 							ui.Text(c, "聚合 17 大主流网盘解析、影音直链提取与高速多线程下载").FontSize(12).TextColor(p.OnSurfaceVariant)
 						})
+						updLbl := "检查更新"
+						if a.checkingUpdate {
+							updLbl = "检查中…"
+						}
+						if TonalButton(c.Key("about-check-update"), p, updLbl).Disabled(a.checkingUpdate).Clicked() {
+							a.checkUpdateLocked()
+						}
 						if PrimaryBtn(c.Key("about-whatsnew"), p, "更新内容").Clicked() {
 							a.showWhatsNew = true
 						}
-						if TonalButton(c.Key("about-support"), p, "赞助与求星标").Clicked() {
+						if OutlinedBtn(c.Key("about-support"), p, "赞助与求星标").Clicked() {
 							a.showSupport = true
 						}
 					})
+					if a.updateStatus != "" {
+						ui.Text(c, a.updateStatus).FontSize(12).TextColor(p.Primary)
+					}
+					if a.updateResult != nil && a.updateResult.HasUpdate && a.updateResult.Latest != nil {
+						if PrimaryBtn(c.Key("about-update-now"), p, "立即查看并更新至 v"+a.updateResult.Latest.Version).Clicked() {
+							a.showUpdateDialog = true
+						}
+					}
 					HDivider(c, p)
 					ui.Row(c).FillWidth().Gap(8).Wrap().Children(func() {
 						if OutlinedBtn(c.Key("about-gh"), p, "GitHub 仓库").Clicked() {
