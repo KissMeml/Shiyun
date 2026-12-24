@@ -29,29 +29,33 @@ struct PadResolveView: View {
                     .frame(width: max(280, min(364, geo.size.width * 0.42)))
                 Divider()
                 NavigationView {
-                    resultsPane
-                        .navigationTitle(L10n.t("解析结果", "Results"))
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar {
-                            ToolbarItemGroup(placement: .navigationBarTrailing) {
-                                Button { showAnnouncements = true } label: { Image(systemName: "megaphone") }
-                                    .accessibilityLabel(L10n.t("官方公告", "Announcements"))
-                                Button { showBookmarks = true } label: { Image(systemName: "bookmarks") }
-                                    .accessibilityLabel(L10n.t("收藏的链接", "Saved links"))
-                                Button { toggleBookmark() } label: {
-                                    Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                                }
-                                .disabled(model.linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                                .accessibilityLabel(isBookmarked ? L10n.t("取消收藏", "Remove bookmark") : L10n.t("收藏链接", "Save link"))
-                                if model.parsed != nil || !model.items.isEmpty {
-                                    Button(L10n.t("清空", "Clear"), action: model.clearResult)
-                                }
+                    ZStack {
+                        PadBackdrop()
+                        resultsPane
+                    }
+                    .navigationTitle(L10n.t("解析结果", "Results"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .navigationBarTrailing) {
+                            Button { showAnnouncements = true } label: { Image(systemName: "megaphone") }
+                                .accessibilityLabel(L10n.t("官方公告", "Announcements"))
+                            Button { showBookmarks = true } label: { Image(systemName: "bookmarks") }
+                                .accessibilityLabel(L10n.t("收藏的链接", "Saved links"))
+                            Button { toggleBookmark() } label: {
+                                Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                            }
+                            .disabled(model.linkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .accessibilityLabel(isBookmarked ? L10n.t("取消收藏", "Remove bookmark") : L10n.t("收藏链接", "Save link"))
+                            if model.parsed != nil || !model.items.isEmpty {
+                                Button(L10n.t("清空", "Clear"), action: model.clearResult)
                             }
                         }
+                    }
                 }
                 .navigationViewStyle(.stack)
             }
         }
+        .background(PadBackdrop())
         .sheet(isPresented: $showAnnouncements) { AnnouncementsView() }
         .sheet(isPresented: $showBookmarks) {
             BookmarkListView(store: bookmarks) { bookmark in

@@ -99,6 +99,7 @@ struct AccountEditor: View {
                 }
             }
         }
+        .hideScrollContentBackground()
         .navigationTitle(provider.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }

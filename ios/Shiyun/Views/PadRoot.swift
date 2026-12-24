@@ -43,37 +43,31 @@ struct PadRootView: View {
 
     var body: some View {
         GeometryReader { geo in
-            HStack(spacing: 0) {
-                PadSidebar(model: model, section: $section)
-                    .frame(width: geo.size.width >= 1000 ? 216 : 188)
-                Divider()
-                Group {
-                    switch section {
-                    case .resolve:
-                        PadResolveView()
-                    case .drive:
-                        PadDriveView()
-                    case .downloads:
-                        PadDownloadsView()
-                    case .settings:
-                        PadSettingsView()
+            ZStack {
+                PadBackdrop()
+                HStack(spacing: 0) {
+                    PadSidebar(model: model, section: $section)
+                        .frame(width: geo.size.width >= 1000 ? 208 : 182)
+                        .padGlassSurface(24)
+                        .padding(.vertical, 10)
+                        .padding(.leading, 10)
+                        .padding(.trailing, 8)
+                    Group {
+                        switch section {
+                        case .resolve:
+                            PadResolveView()
+                        case .drive:
+                            PadDriveView()
+                        case .downloads:
+                            PadDownloadsView()
+                        case .settings:
+                            PadSettingsView()
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(
-            LinearGradient(
-                colors: [
-                    ShiyunPalette.blue.opacity(0.22),
-                    ShiyunPalette.mint.opacity(0.12),
-                    Color(UIColor.systemGroupedBackground),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-        )
         .task {
             model.checkForUpdateIfNeeded()
         }
@@ -243,7 +237,7 @@ private struct PadSidebar: View {
             .padding(.horizontal, 6)
             .padding(.bottom, 16)
         }
-        .background(.ultraThinMaterial)
+        .background(Color.clear)
     }
 
     private var sidebarSpeedCard: some View {
@@ -584,14 +578,20 @@ struct PadShareFolderView: View {
 
 struct PadSettingsView: View {
     var body: some View {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *) {
-            SettingsView()
-        } else {
+        ZStack {
+            PadBackdrop()
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                SettingsView()
+                    .frame(maxWidth: 860)
+            } else {
+                LegacySettingsView()
+                    .frame(maxWidth: 860)
+            }
+            #else
             LegacySettingsView()
+                .frame(maxWidth: 860)
+            #endif
         }
-        #else
-        LegacySettingsView()
-        #endif
     }
 }

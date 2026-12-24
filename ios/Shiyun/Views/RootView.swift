@@ -39,7 +39,15 @@ struct RootView: View {
         ZStack {
             Group {
                 if usesPadLayout {
+                    #if compiler(>=6.2)
+                    if #available(iOS 18.0, *) {
+                        PadNativeRootView()
+                    } else {
+                        PadRootView()
+                    }
+                    #else
                     PadRootView()
+                    #endif
                 } else {
                     #if compiler(>=6.2)
                     if #available(iOS 26.0, *) {

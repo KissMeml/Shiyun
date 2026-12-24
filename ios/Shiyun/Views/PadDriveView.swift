@@ -32,6 +32,7 @@ struct PadDriveView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(PadBackdrop())
         .onAppear { ensureSelection() }
         .onChange(of: accountSignature) { _ in ensureSelection() }
         .sheet(item: $managingProvider) { provider in
@@ -82,7 +83,7 @@ struct PadDriveView: View {
                 }
                 .padding(18)
             }
-            .background(.ultraThinMaterial)
+            .background(Color.clear)
     }
 
     @ViewBuilder
@@ -90,13 +91,19 @@ struct PadDriveView: View {
         if let provider = currentProvider {
             if model.cookie(for: provider.key).isEmpty {
                 NavigationView {
-                    AccountEditor(provider: provider)
+                    ZStack {
+                        PadBackdrop()
+                        AccountEditor(provider: provider)
+                    }
                 }
                 .navigationViewStyle(.stack)
             } else {
                 NavigationView {
-                    PadDriveFolderView(platform: provider.key, parentID: "", title: provider.displayName)
-                        .id("\(provider.key)-\(accountSignature)")
+                    ZStack {
+                        PadBackdrop()
+                        PadDriveFolderView(platform: provider.key, parentID: "", title: provider.displayName)
+                            .id("\(provider.key)-\(accountSignature)")
+                    }
                 }
                 .navigationViewStyle(.stack)
             }

@@ -61,3 +61,22 @@ extension View {
             .background(Color.clear)
     }
 }
+
+/// iPad 全页统一背景：左右两栏共用同一张浅色渐变底，避免一侧材质一侧纯白的割裂感。
+struct PadBackdrop: View {
+    var body: some View {
+        ZStack {
+            Color(UIColor.systemGroupedBackground)
+            LinearGradient(
+                colors: [
+                    ShiyunPalette.blue.opacity(0.16),
+                    ShiyunPalette.mint.opacity(0.10),
+                    Color.clear,
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+        .ignoresSafeArea()
+    }
+}

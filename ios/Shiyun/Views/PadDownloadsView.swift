@@ -40,12 +40,12 @@ private struct PadDownloadsContent: View {
             HStack(spacing: 0) {
                 taskListPane
                     .frame(width: max(256, min(342, geo.size.width * 0.42)))
-                    .background(.ultraThinMaterial)
                 Divider()
                 detailScroll
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(PadBackdrop())
         .onAppear { syncSelection() }
         .onChange(of: downloads.records.map { $0.id }) { _ in syncSelection() }
         .sheet(item: $shareItem) { item in
