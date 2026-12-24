@@ -17,14 +17,21 @@ struct ShiyunSplashView: View {
         ZStack {
             (colorScheme == .dark ? Color(red: 0.07, green: 0.07, blue: 0.07) : Color(red: 0.98, green: 0.98, blue: 0.98))
                 .ignoresSafeArea()
-            ZStack {
+            ZStack(alignment: .topLeading) {
                 ForEach(0..<4, id: \.self) { index in
+                    let row = index / 2
+                    let col = index % 2
+                    let half = iconSize / 2
+                    let gridX = CGFloat(col) * half
+                    let gridY = CGFloat(row) * half
+                    let enterX = (col == 0 ? -1 : 1) * CGFloat(62)
+                    let enterY = (row == 0 ? -1 : 1) * CGFloat(62)
                     piece(index)
-                        .frame(width: iconSize / 2, height: iconSize / 2)
+                        .frame(width: half, height: half)
                         .clipped()
                         .offset(
-                            x: assembled ? 0 : CGFloat(index % 2 == 0 ? -1 : 1) * 62,
-                            y: assembled ? 0 : CGFloat(index / 2 == 0 ? -1 : 1) * 62
+                            x: assembled ? gridX : gridX + enterX,
+                            y: assembled ? gridY : gridY + enterY
                         )
                         .rotationEffect(.degrees(assembled ? 0 : rotations[index]))
                         .scaleEffect(assembled ? 1 : 0.58)
@@ -42,6 +49,7 @@ struct ShiyunSplashView: View {
                     .opacity(showFull ? 1 : 0)
                     .animation(.easeOut(duration: 0.18), value: showFull)
             }
+            .frame(width: iconSize, height: iconSize, alignment: .topLeading)
         }
         .accessibilityHidden(true)
         .onAppear {

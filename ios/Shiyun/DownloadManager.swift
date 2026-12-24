@@ -314,7 +314,16 @@ final class DownloadManager: NSObject, ObservableObject {
     func remove(_ id: UUID) {
         if let index = records.firstIndex(where: { $0.id == id }),
            let tid = records[index].engineTaskId, let engine {
-            _ = td_task_control(engine, tid, TD.commandCancel)
+            let state = records[index].state
+            if state == .completed || state == .failed {
+                // 终态任务不能再 cancel（引擎返回 busy），直接回收引擎任务表项，
+                // 避免旧任务 ID 残留；同时绝不能拿它去取消别的运行中任务。
+                _ = td_task_forget(engine, tid)
+            } else {
+                _ = td_task_control(engine, tid, TD.commandCancel)
+                // 引擎任务进入 CANCELLED 后才能 forget；若此刻仍忙，pollEngine 会兜底回收。
+                _ = td_task_forget(engine, tid)
+            }
         }
         speedStates.removeValue(forKey: id)
         pendingResume.remove(id)
@@ -372,6 +381,11 @@ final class DownloadManager: NSObject, ObservableObject {
         }
     }
 
+    private func forgetTerminalTask(_ taskId: UInt64) {
+        guard let engine else { return }
+        _ = td_task_forget(engine, taskId)
+    }
+
     private func lastEngineError() -> String {
         guard let ptr = td_last_error() else { return "" }
         return String(cString: ptr)
@@ -412,7 +426,13 @@ final class DownloadManager: NSObject, ObservableObject {
     }
 
     private func applySnapshot(_ snapshot: td_snapshot) {
-        guard let index = records.firstIndex(where: { $0.engineTaskId == snapshot.task_id }) else { return }
+        guard let index = records.firstIndex(where: { $0.engineTaskId == snapshot.task_id }) else {
+            // 记录已删除的任务：终态后回收引擎任务表项。
+            if snapshot.state == TD.stateCompleted || snapshot.state == TD.stateFailed || snapshot.state == TD.stateCancelled {
+                forgetTerminalTask(snapshot.task_id)
+            }
+            return
+        }
         let id = records[index].id
         let previousState = records[index].state
         let downloaded = Int64(max(0, snapshot.downloaded_bytes))
@@ -890,10 +910,16 @@ final class DownloadManager: NSObject, ObservableObject {
     private func recoverInterruptedTasks() {
         var changed = false
         for index in records.indices {
+            // 引擎每次启动都会重建，任务 ID 从 1 重新递增；历史记录里保存的
+            // engineTaskId 已失效，若保留会与新任务 ID 撞车（删除旧任务时
+            // 误取消正在下载的新任务）。启动时统一清空，重试/恢复时重新提交。
+            if records[index].engineTaskId != nil {
+                records[index].engineTaskId = nil
+                changed = true
+            }
             let state = records[index].state
             if state == .running || state == .queued {
                 records[index].state = .paused
-                records[index].engineTaskId = nil
                 records[index].error = nil
                 records[index].speedBytesPerSecond = nil
                 records[index].etaSeconds = nil
