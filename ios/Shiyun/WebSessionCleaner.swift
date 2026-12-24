@@ -26,6 +26,7 @@ enum WebSessionCleaner {
         defer { _ = warmup }
         let store = WKWebsiteDataStore.default()
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        ShiyunLog.info("web", "clear session hosts=\(targets.sorted().joined(separator: ","))")
 
         let records: [WKWebsiteDataRecord] = await withCheckedContinuation { continuation in
             store.fetchDataRecords(ofTypes: types) { dataRecords in

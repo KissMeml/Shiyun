@@ -1,9 +1,17 @@
-# 拾云 Shiyun 1.4.14 正式版
+# 拾云 Shiyun 1.4.15 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
 
+- **iOS 开屏动画**：
+  - 冷启动显示薄荷墨镜云图标的 2×2 拼块滑入动画，拼合后淡出进入主界面；首次引导在开屏结束后再弹出；
+- **iOS 连接数诊断修复**：
+  - 提交测速任务时传入已知文件大小，避免 UC 等直链卡在探测阶段直到超时；每档记录状态、HTTP 状态与错误原因；
+- **iOS / Android 日志重做**：
+  - iOS 新增分级、分类、完整落盘日志与「查看全部日志」页，支持自动刷新、复制、清空、一键导出完整日志文件（含设备/版本/下载设置头部）；
+  - 下载任务状态切换、每 2 秒进度与活动连接数、解析、取链、登录、连接数诊断全过程写入日志；不记录 Cookie/令牌/密码，直链仅记录主机；
+  - Android 实时日志环形缓冲扩到 2000 行、默认展示全部级别（含调试），落盘日志默认包含 DEBUG，日志页新增「导出并分享全部日志」按钮；日志文件上限提升到 2MB；
 - **iOS 下载任务详情**：
   - 现代与经典下载卡片右上角新增 ⓘ 入口，实时查看配置/活动/峰值连接数、速度、剩余时间、引擎任务 ID、直链主机、请求头字段与错误信息，便于和 Android 对照下载速度；
 - - **Android 开屏与内置图标同步**：
@@ -36,10 +44,10 @@
   - 旧版网盘列表与账号列表改用官方平台图标，不再缺图标或显示错误字标；
   - 修复旧版 UI 登录 UC 网盘闪退：WebSessionCleaner 回到主线程并在旧系统上先初始化 WebKit 数据存储再清理会话；
 - 包含 1.4.8 的下载中界面闪烁 / 按钮无响应修复，以及 1.4.6–1.4.7 的迅雷凭据、分享解析与 502 重试修复；
-- 三端版本同步升级到 1.4.14（Android versionCode 64，iOS build 64）。
+- 三端版本同步升级到 1.4.15（Android versionCode 65，iOS build 65）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.4.14-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.4.14-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.14-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.4.14-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.4.15-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.4.15-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.15-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.4.15-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

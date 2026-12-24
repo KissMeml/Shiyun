@@ -173,6 +173,7 @@ final class AppModel: ObservableObject {
         isResolving = true
         errorMessage = nil
         note = ""
+        ShiyunLog.info("resolve", "start text=\(text.prefix(120)) cookies=\(cookies.keys.sorted().joined(separator: ","))")
         Task.detached(priority: .userInitiated) {
             do {
                 let payload = try client.resolve(text: text, manualPwd: pwd, cookies: cookies)
@@ -182,11 +183,13 @@ final class AppModel: ObservableObject {
                     self.note = payload.note
                     self.password = ""
                     self.isResolving = false
+                    ShiyunLog.info("resolve", "ok platform=\(payload.parsed?.platform ?? "-") items=\(payload.items.count) note=\(payload.note)")
                 }
             } catch {
                 await MainActor.run {
                     self.errorMessage = error.localizedDescription
                     self.isResolving = false
+                    ShiyunLog.error("resolve", "failed error=\(ShiyunLog.describe(error))")
                 }
             }
         }
@@ -289,9 +292,11 @@ final class AppModel: ObservableObject {
             return
         }
         let downloads = downloads
+        ShiyunLog.info("download", "prepare item=\(item.safeName) platform=\(item.provider) size=\(item.byteSize) host=\(URL(string: item.url ?? "")?.host ?? "-")")
         Task.detached(priority: .userInitiated) {
             do {
                 let link = try client.resolveDownloadLink(item: item, cookies: cookies)
+                ShiyunLog.info("download", "link ok item=\(item.safeName) host=\(URL(string: link.url)?.host ?? "-") headers=\(link.headers?.keys.sorted().joined(separator: ",") ?? "-")")
                 await MainActor.run {
                     if downloads.enqueue(
                         name: item.safeName,
@@ -310,6 +315,7 @@ final class AppModel: ObservableObject {
                     self.preparingItemIDs = self.preparingItemIDs.subtracting([item.id])
                 }
             } catch {
+                ShiyunLog.error("download", "link failed item=\(item.safeName) error=\(ShiyunLog.describe(error))")
                 await MainActor.run {
                     self.errorMessage = error.localizedDescription
                     self.showToast(L10n.t("下载失败：\(error.localizedDescription)", "Download failed: \(error.localizedDescription)"))

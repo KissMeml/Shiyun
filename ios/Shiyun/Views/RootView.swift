@@ -27,30 +27,43 @@ private enum MainTab: Int, CaseIterable, Hashable {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var showSplash = true
 
     var body: some View {
-        Group {
-            #if compiler(>=6.2)
-            if #available(iOS 26.0, *) {
-                ModernRootView()
-            } else {
+        ZStack {
+            Group {
+                #if compiler(>=6.2)
+                if #available(iOS 26.0, *) {
+                    ModernRootView()
+                } else {
+                    LegacyRootView()
+                }
+                #else
                 LegacyRootView()
+                #endif
             }
-            #else
-            LegacyRootView()
-            #endif
-        }
-        .overlay(alignment: .bottom) {
-            if let message = model.toastMessage {
-                toast(message)
-                    .padding(.horizontal, 28)
-                    .padding(.bottom, 78)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            .overlay(alignment: .bottom) {
+                if let message = model.toastMessage {
+                    toast(message)
+                        .padding(.horizontal, 28)
+                        .padding(.bottom, 78)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
-        }
-        .animation(.easeOut(duration: 0.2), value: model.toastMessage)
-        .onAppear {
-            model.showOnboardingIfNeeded()
+            .animation(.easeOut(duration: 0.2), value: model.toastMessage)
+
+            if showSplash {
+                ShiyunSplashView {
+                    withAnimation(.easeOut(duration: 0.28)) {
+                        showSplash = false
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                        model.showOnboardingIfNeeded()
+                    }
+                }
+                .transition(.opacity)
+                .zIndex(20)
+            }
         }
         .fullScreenCover(isPresented: $model.showOnboarding) {
             OnboardingView {

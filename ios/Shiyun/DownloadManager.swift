@@ -91,6 +91,7 @@ final class DownloadManager: NSObject, ObservableObject {
     private var pollTimer: Timer?
     private var lastPersistAt = Date.distantPast
     private var speedStates: [UUID: SpeedState] = [:]
+    private var lastProgressLogAt: [UUID: Date] = [:]
     private var pendingResume: Set<UUID> = []
     private var autoResumeOnForeground: Set<UUID> = []
     private var refreshing: Set<UUID> = []
@@ -218,7 +219,7 @@ final class DownloadManager: NSObject, ObservableObject {
             record.segmentCount = connectionCount(for: platform)
         }
         records.insert(record, at: 0)
-        ShiyunLog.write("enqueue name=\(record.name) platform=\(platform) expectedSize=\(expectedSize) segments=\(record.segmentCount ?? 1) kind=\(record.kind?.rawValue ?? "http")")
+        ShiyunLog.info("download", "enqueue name=\(record.name) platform=\(platform) host=\(URL(string: directURL)?.host ?? "-") expectedSize=\(expectedSize) segments=\(record.segmentCount ?? 1) kind=\(record.kind?.rawValue ?? "http") headers=\(headers?.keys.sorted().joined(separator: ",") ?? "-")")
         persist()
         startTask(id: record.id)
         return record.id
@@ -258,7 +259,7 @@ final class DownloadManager: NSObject, ObservableObject {
         records[index].speedBytesPerSecond = nil
         records[index].etaSeconds = nil
         speedStates.removeValue(forKey: id)
-        ShiyunLog.write("pause id=\(id.uuidString) received=\(records[index].receivedBytes)")
+        ShiyunLog.info("download", "pause id=\(id.uuidString) received=\(records[index].receivedBytes)")
         persist()
     }
 
@@ -277,7 +278,7 @@ final class DownloadManager: NSObject, ObservableObject {
                 records[index].error = nil
                 resetSpeed(for: id, index: index)
                 pendingResume.remove(id)
-                ShiyunLog.write("resume id=\(id.uuidString) received=\(records[index].receivedBytes)")
+                ShiyunLog.info("download", "resume id=\(id.uuidString) received=\(records[index].receivedBytes)")
                 persist()
             } else {
                 // 引擎还在 PAUSING，稍后由轮询重试。
@@ -456,10 +457,18 @@ final class DownloadManager: NSObject, ObservableObject {
         }
 
         if previousState != records[index].state {
-            ShiyunLog.write("state id=\(id.uuidString) \(previousState.rawValue)->\(records[index].state.rawValue) received=\(records[index].receivedBytes) total=\(records[index].totalBytes)")
+            ShiyunLog.info("download", "state id=\(id.uuidString) \(previousState.rawValue)->\(records[index].state.rawValue) engineState=\(engineState) http=\(snapshot.http_status) err=\(snapshot.error) active=\(snapshot.active_requests) received=\(records[index].receivedBytes) total=\(records[index].totalBytes)")
             persist()
         } else if records[index].state == .running {
             maybePersistProgress()
+            let now = Date()
+            if let last = lastProgressLogAt[id], now.timeIntervalSince(last) < 2.0 {
+                // 2 秒采样一次，避免进度回调刷屏
+            } else {
+                lastProgressLogAt[id] = now
+                let speed = records[index].speedBytesPerSecond ?? 0
+                ShiyunLog.debug("download", String(format: "progress id=%@ active=%u peak=%u received=%lld total=%lld speed=%.0fB/s engineState=%u", id.uuidString, snapshot.active_requests, snapshot.peak_active_requests, records[index].receivedBytes, records[index].totalBytes, speed, engineState))
+            }
         }
     }
 
@@ -511,7 +520,7 @@ final class DownloadManager: NSObject, ObservableObject {
             records[index].state = .running
             records[index].error = nil
             resetSpeed(for: id, index: index)
-            ShiyunLog.write("startTask id=\(id.uuidString) kind=\(record.kind?.rawValue ?? "http") taskId=\(taskId) connections=\(record.segmentCount ?? 1)")
+            ShiyunLog.info("download", "startTask id=\(id.uuidString) platform=\(record.platform) kind=\(record.kind?.rawValue ?? "http") taskId=\(taskId) connections=\(record.segmentCount ?? 1) windowMB=64 readTimeoutMs=60000 http=1")
             persist()
         } else {
             let detail = lastEngineError()
@@ -703,7 +712,7 @@ final class DownloadManager: NSObject, ObservableObject {
         records[index].state = .failed
         records[index].error = message
         clearSpeed(at: index)
-        ShiyunLog.write("fail id=\(id.uuidString) error=\(message)")
+        ShiyunLog.error("download", "fail id=\(id.uuidString) error=\(message)")
         persist()
     }
 

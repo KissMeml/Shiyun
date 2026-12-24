@@ -61,10 +61,10 @@ object DiagLog {
     private const val TAG = "Shiyun-Diag"
 
     /** 单个分类文件的上限：超出后保留后半（丢弃最旧一半）。 */
-    private const val MAX_BYTES_PER_CATEGORY = 512L * 1024
+    private const val MAX_BYTES_PER_CATEGORY = 2L * 1024 * 1024
 
     /** 进程内环形缓冲保留的行数（设置页实时查看用）。 */
-    private const val RING_CAPACITY = 400
+    private const val RING_CAPACITY = 2000
 
     private const val DIR = "diag"
 
@@ -159,7 +159,7 @@ object DiagLog {
      * 排查时可以从设置页临时调到 DEBUG（见 [setMinLevel]），下一次复现就带上细节。
      */
     @Volatile
-    private var minLevel: Level = Level.INFO
+    private var minLevel: Level = Level.DEBUG
 
     /** 调整落盘级别（设置页的"详细日志"开关）。 */
     fun setMinLevel(level: Level) {
@@ -275,7 +275,7 @@ object DiagLog {
      * 按 [minLevel] 过滤：界面默认只看 INFO 以上，避免被 DEBUG 刷屏。
      * 传 `null` 看全部。
      */
-    fun recent(minLevel: Level? = null, limit: Int = 200): List<String> {
+    fun recent(minLevel: Level? = null, limit: Int = 2000): List<String> {
         val n = ringCursor.get()
         val count = minOf(n, RING_CAPACITY.toLong()).toInt()
         val start = (n - count).coerceAtLeast(0)

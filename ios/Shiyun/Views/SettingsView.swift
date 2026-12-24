@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(DownloadSettings.retryCountKey) private var retryCount = 5
     @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
     @State private var showLogSheet = false
+    @State private var showLogViewer = false
     @State private var showSpeedProbe = false
     @State private var showAnnouncements = false
 
@@ -198,16 +199,21 @@ struct SettingsView: View {
 
                 Section {
                     Button {
+                        showLogViewer = true
+                    } label: {
+                        Label(L10n.t("查看全部日志", "View All Logs"), systemImage: "doc.text.magnifyingglass")
+                    }
+                    Button {
                         showLogSheet = true
                     } label: {
-                        Label(L10n.t("导出诊断日志", "Export Diagnostics"), systemImage: "square.and.arrow.up")
+                        Label(L10n.t("导出全部日志", "Export All Logs"), systemImage: "square.and.arrow.up")
                     }
                 } header: {
-                    Text(L10n.t("诊断", "Diagnostics"))
+                    Text(L10n.t("诊断与日志", "Diagnostics & Logs"))
                 } footer: {
                     Text(L10n.t(
-                        "下载失败时可导出日志排查；日志只包含下载状态、保存路径和系统错误码，不含 Cookie 或登录令牌。",
-                        "Export logs when a download fails. Logs include download states, save paths and system error codes only, never cookies or tokens."
+                        "日志记录解析、下载、登录与诊断全过程；不包含 Cookie、令牌或密码，直链只记录主机名。可在日志页实时查看并一键分享导出。",
+                        "Logs cover resolve, downloads, login and diagnostics. Cookies, tokens and passwords are never logged; direct links are reduced to host names. View live logs in-app and export with one tap."
                     ))
                 }
 
@@ -237,6 +243,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showLogSheet) {
                 ShareSheet(activityItems: [ShiyunLog.exportURL()])
+            }
+            .sheet(isPresented: $showLogViewer) {
+                LogViewerView()
             }
             .sheet(isPresented: $showSpeedProbe) {
                 SpeedProbeView().environmentObject(model)

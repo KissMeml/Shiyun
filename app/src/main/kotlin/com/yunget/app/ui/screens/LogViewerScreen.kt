@@ -45,6 +45,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +88,7 @@ import com.yunget.app.ui.miuix.TopAppBar
  *
  * 两个来源，用户可切：
  *
- *  - **实时**：[DiagLog.recent] 读进程内环形缓冲（400 行）。它不读文件，因为：
+ *  - **实时**：[DiagLog.recent] 读进程内环形缓冲（2000 行）。它不读文件，因为：
  *    文件里只有 INFO 以上，而现场排查常常需要 DEBUG 细节。
  *  - **落盘**：读已写盘的日志文件（错误汇总 / 全部分类）。环形缓冲重启就空，
  *    "上次为什么崩了、刚才哪一步报错了"必须看落盘 —— 崩溃报告由
@@ -101,7 +102,7 @@ fun LogViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
 
     var lines by remember { mutableStateOf<List<String>>(emptyList()) }
-    var minLevel by remember { mutableStateOf(DiagLog.Level.INFO) }
+    var minLevel by remember { mutableStateOf(DiagLog.Level.VERBOSE) }
     var autoRefresh by remember { mutableStateOf(true) }
     var source by remember { mutableStateOf(Source.LIVE) }
     var liveBaselineTotal by remember { mutableStateOf(0L) }
@@ -150,6 +151,15 @@ fun LogViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
+                    }
+                    IconButton(onClick = {
+                        scope.launch {
+                            val file = withContext(Dispatchers.IO) { com.yunget.app.util.LogExporter.export(context) }
+                            val ok = file != null && com.yunget.app.util.LogExporter.share(context, file)
+                            SnackbarController.show(if (ok) "已导出全部日志" else "导出失败")
+                        }
+                    }) {
+                        Icon(Icons.Outlined.Share, contentDescription = "导出并分享全部日志")
                     }
                     IconButton(onClick = {
                         scope.launch {
@@ -255,7 +265,7 @@ fun LogViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     append("显示 ${lines.size} 行")
                     if (source == Source.LIVE) {
                         if (!autoRefresh) append("（已暂停自动刷新）")
-                        append(" · 仅本次运行 · 历史上限 400 行")
+                        append(" · 仅本次运行 · 历史上限 2000 行")
                     } else {
                         append(" · 来自落盘日志文件（重启后仍可查看）")
                     }
@@ -330,22 +340,22 @@ private suspend fun loadLines(
 ): List<String> = withContext(Dispatchers.IO) {
     if (source == Source.LIVE) {
         if (liveBaselineTotal <= 0L) {
-            return@withContext DiagLog.recent(minLevel = minLevel, limit = 300)
+            return@withContext DiagLog.recent(minLevel = minLevel, limit = 2000)
         }
         val delta = (DiagLog.totalLines() - liveBaselineTotal).toInt().coerceAtLeast(0)
         if (delta == 0) return@withContext emptyList()
-        val rawAll = DiagLog.recent(minLevel = null, limit = 400)
+        val rawAll = DiagLog.recent(minLevel = null, limit = 2000)
         return@withContext rawAll
             .takeLast(minOf(delta, rawAll.size))
             .filter { passesLevel(it, minLevel) }
-            .takeLast(300)
+            .takeLast(2000)
     }
     val raw = when (source) {
         Source.LIVE -> emptyList()
         Source.ERRORS_FILE -> (DiagLog.readErrors(context) ?: "").lines()
         Source.ALL_FILES -> (DiagLog.readAll(context) ?: "").lines()
     }
-    raw.filter { passesLevel(it, minLevel) }.takeLast(300)
+    raw.filter { passesLevel(it, minLevel) }.takeLast(2000)
 }
 
 /**

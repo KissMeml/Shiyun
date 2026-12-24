@@ -748,6 +748,7 @@ private struct LegacySettingsView: View {
     @AppStorage(DownloadSettings.retryCountKey) private var retryCount = 5
     @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
     @State private var showLogSheet = false
+    @State private var showLogViewer = false
     @State private var showSpeedProbe = false
     @State private var showAnnouncements = false
 
@@ -894,9 +895,14 @@ private struct LegacySettingsView: View {
                     .contentShape(Rectangle())
                     .onLongPressGesture(minimumDuration: 1.2) { showSpeedProbe = true }
                     Button {
+                        showLogViewer = true
+                    } label: {
+                        Label(L10n.t("查看全部日志", "View All Logs"), systemImage: "doc.text.magnifyingglass")
+                    }
+                    Button {
                         showLogSheet = true
                     } label: {
-                        Label(L10n.t("导出诊断日志", "Export Diagnostics"), systemImage: "doc.text")
+                        Label(L10n.t("导出全部日志", "Export All Logs"), systemImage: "doc.text")
                     }
                 }
 
@@ -919,6 +925,9 @@ private struct LegacySettingsView: View {
         }
         .sheet(isPresented: $showLogSheet) {
             ShareSheet(activityItems: [ShiyunLog.exportURL()])
+        }
+        .sheet(isPresented: $showLogViewer) {
+            LogViewerView()
         }
         .sheet(isPresented: $showSpeedProbe) {
             SpeedProbeView().environmentObject(model)

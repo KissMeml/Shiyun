@@ -125,11 +125,13 @@ enum SpeedProbeEngine {
             stableKey: "speedprobe-\(connections)-\(UUID().uuidString)"
         )
         guard rc == TD.ok else {
+            ShiyunLog.error("probe", "tier \(connections) submit failed rc=\(rc) err=\(lastError())")
             return SpeedProbeTier(
                 connections: connections, mibPerSec: nil, peakActive: 0, httpStatus: 0,
                 completed: false, error: "提交任务失败(\(rc))：\(lastError())", note: ""
             )
         }
+        ShiyunLog.info("probe", "tier \(connections) submit ok task=\(taskId) host=\(URL(string: target.url)?.host ?? "-") knownSize=\(target.knownSize) headers=\(target.headers.keys.sorted().joined(separator: ","))")
 
         var lastSnap = td_snapshot()
         var transferStart: Date?
@@ -184,7 +186,9 @@ enum SpeedProbeEngine {
                 break
             }
             if now.timeIntervalSince(startedAt) * 1000 >= Double(maxWaitMs) {
-                failure = "超过最长等待时间，已中止"
+                let msg = fixedCString(snap.message)
+                failure = "超过最长等待时间，已中止（state=\(lastSnap.state) http=\(lastSnap.http_status)" + (msg.isEmpty ? "" : " msg=\(msg)") + "）"
+                ShiyunLog.warn("probe", "tier \(connections) timeout state=\(lastSnap.state) http=\(lastSnap.http_status) active=\(lastSnap.active_requests) received=\(lastSnap.downloaded_bytes) msg=\(msg)")
                 break
             }
             try? await Task.sleep(nanoseconds: 200_000_000)
@@ -223,6 +227,7 @@ enum SpeedProbeEngine {
         let speed: Double? = windowSeconds > 0 && windowBytes > 0
             ? Double(windowBytes) / 1_048_576.0 / windowSeconds
             : nil
+        ShiyunLog.info("probe", String(format: "tier %d result speed=%@ MiB/s peak=%u http=%u completed=%d err=%@", connections, speed.map { String(format: "%.2f", $0) } ?? "nil", peakActive, lastSnap.http_status, completed ? 1 : 0, failure ?? "-"))
         return SpeedProbeTier(
             connections: connections,
             mibPerSec: speed,
@@ -281,7 +286,9 @@ enum SpeedProbeEngine {
         opts.request_window_bytes = 16 * 1024 * 1024
         opts.connect_timeout_ms = 15_000
         opts.read_timeout_ms = 60_000
-        opts.transfer_flags = 0
+        // Skip final hash for the temporary probe file; expected_size lets the engine
+        // skip the probing round-trip on providers that throttle HEAD/probe requests.
+        opts.transfer_flags = 4
 
         var headerPtrs: [UnsafeMutablePointer<CChar>] = []
         var headerArray: UnsafeMutablePointer<td_header>?
@@ -327,10 +334,19 @@ enum SpeedProbeEngine {
         policy.max_connections_per_host = 0
         policy.cooldown_group = nil
 
+        var expected = target.knownSize
         return withUnsafePointer(to: &net) { netPtr in
             withUnsafePointer(to: &policy) { policyPtr in
                 opts.network = netPtr
                 opts.policy = policyPtr
+                if expected > 0 {
+                    return withUnsafePointer(to: &expected) { expectedPtr in
+                        opts.expected_size = expectedPtr
+                        var taskId: UInt64 = 0
+                        let rc = td_task_submit(engine, &opts, &taskId)
+                        return (rc, taskId)
+                    }
+                }
                 var taskId: UInt64 = 0
                 let rc = td_task_submit(engine, &opts, &taskId)
                 return (rc, taskId)
