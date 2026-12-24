@@ -92,7 +92,7 @@ func (a *App) renderDesktopOnboarding(c *ui.Context, p Palette, cfg store.Settin
 					bullet(IconBoltIcon(), "三端统一内核",
 						"HTTP/1.1–3、FTP/SFTP、HLS/DASH、Metalink、磁力/BT")
 					bullet(IconSettings, "按网盘自动收敛并发",
-						"夸克/123/139 32、UC/115 16、迅雷 8、百度 4，可在「分网盘并发」里单独覆盖")
+						"夸克/123/139 32、UC 128、115 16、迅雷 8、百度 4，可在「分网盘并发」里单独覆盖")
 					bullet(IconDownload, "传输参数可调",
 						"最大同时任务数、全局限速、失败重试次数与慢启动")
 					bullet(IconInfo, "小提示",

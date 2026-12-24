@@ -24,7 +24,7 @@ var enMore = map[string]string{
 	"HTTP 分片上限取决于服务器的 Range 支持和实际传输情况": "HTTP chunk limit depends on server Range support and transfer conditions",
 	"线程":           "threads",
 	"分网盘安全并发与快捷调节": "Per-drive safe concurrency & quick tuning",
-	"默认开启（百度 4 / 迅雷 8 / UC·115 16 / 123·139·夸克等 32；已自定义 %d 项），可随时调高或关闭": "Enabled by default (Baidu 4 / Xunlei 8 / UC·115 16 / 123·139·Quark etc. 32; %d customized); raise or disable anytime",
+	"默认开启（百度 4 / 迅雷 8 / 115 16 / UC 128 / 123·139·夸克等 32；已自定义 %d 项），可随时调高或关闭": "Enabled by default (Baidu 4 / Xunlei 8 / 115 16 / UC 128 / 123·139·Quark etc. 32; %d customized); raise or disable anytime",
 	"已关闭默认兜底：未单独设置的网盘全部跟随全局 %d 线程":                                      "Default fallback off: all drives without overrides follow global %d threads",
 	"快捷调节":   "Quick tuning",
 	"全局下载限速": "Global download speed limit",

@@ -266,7 +266,7 @@ func (a *App) renderSettingsTab(c *ui.Context, p Palette, cfg store.Settings) {
 					ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
 						ui.Column(c).Grow(1).Gap(2).Children(func() {
 							ui.Text(c, "分网盘安全并发与快捷调节").FontSize(14).Bold().TextColor(p.OnSurface)
-							sub := fmt.Sprintf("默认开启（百度 4 / 迅雷 8 / UC·115 16 / 123·139·夸克等 32；已自定义 %d 项），可随时调高或关闭", len(cfg.ProviderThreadOverrides))
+							sub := fmt.Sprintf("默认开启（百度 4 / 迅雷 8 / 115 16 / UC 128 / 123·139·夸克等 32；已自定义 %d 项），可随时调高或关闭", len(cfg.ProviderThreadOverrides))
 							if !cfg.ProviderSafeCapEnabled {
 								sub = fmt.Sprintf("已关闭默认兜底：未单独设置的网盘全部跟随全局 %d 线程", cfg.GlobalThreads)
 							}

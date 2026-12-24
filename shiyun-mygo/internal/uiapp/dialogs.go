@@ -285,7 +285,7 @@ func (a *App) renderModals(c *ui.Context, p Palette, cfg store.Settings) {
 		a.renderModalShell(c, p, "conc-notice", 560, "分网盘安全并发策略说明", func() {
 			_ = a.store.UpdateSettings(func(s *store.Settings) { s.ConcurrencyNoticeSeenVer = policy.ConcurrencyNoticeVersion })
 		}, func() {
-			ui.Textf(c, "普通直链与 GitHub 继续放行至你的全局设定（当前 %d 线程，最高 512）；已知网盘已自动套用默认安全上限以减少 429/503 与账号风控（百度 4、迅雷 8、UC/115 16、123/139/光鸭/蓝奏/小飞机/城通/夸克 32）。", cfg.GlobalThreads).FontSize(13).TextColor(p.OnSurface)
+			ui.Textf(c, "普通直链与 GitHub 继续放行至你的全局设定（当前 %d 线程，最高 512）；已知网盘已自动套用默认安全上限以减少 429/503 与账号风控（百度 4、迅雷 8、115 16、UC 128、123/139/光鸭/蓝奏/小飞机/城通/夸克 32）。", cfg.GlobalThreads).FontSize(13).TextColor(p.OnSurface)
 			ui.Text(c, "这些上限全部是可编辑默认值：你可以随时针对单个网盘调高、调低、设为跟随全局，或一键关闭兜底。").FontSize(12).TextColor(p.OnSurfaceVariant)
 			ui.Row(c).FillWidth().Justify(ui.End).Gap(10).Children(func() {
 				if OutlinedBtn(c.Key("cn-ok"), p, "我知道了").Clicked() {

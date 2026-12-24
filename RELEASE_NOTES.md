@@ -1,10 +1,17 @@
-# 拾云 Shiyun 1.4.11 正式版
+# 拾云 Shiyun 1.4.12 正式版
 
 三端同步更新：Android、iOS、Windows。
 
 ## 本版更新
 
-- **新增三端官网入口与官网**：
+- **全新卡通应用图标**：
+  - 薄荷绿底 + 墨镜小云朵 + 橙黄下载徽章，替换 Android 自适应/传统图标、iOS AppIcon、Windows ICO/PNG、官网图标与安装器头图；
+- **UC 网盘默认 128 线程**：
+  - Android / iOS / Windows 的 UC 默认并发从 16 提升到 128，仍可在「分网盘并发」中自定义或恢复跟随全局；
+- **iOS 旧版 UI 继续修复**：
+  - 经典 UI 网盘列表与账号列表显示官方平台图标；
+  - 修复旧版 UI 登录 UC 时 WebKit 会话清理导致的闪退；
+- - **新增三端官网入口与官网**：
   - 官网使用 GitHub Pages 静态托管（源码位于仓库 `docs/`），包含三端下载、功能说明与官方公告；
   - Android、iOS、Windows 均在设置/关于页提供「拾云官网」按钮，Windows 侧边栏同时增加官网快捷入口；
   - 三端统一链接：`https://kissmeml.github.io/Shiyun/`。
@@ -25,10 +32,10 @@
   - 旧版网盘列表与账号列表改用官方平台图标，不再缺图标或显示错误字标；
   - 修复旧版 UI 登录 UC 网盘闪退：WebSessionCleaner 回到主线程并在旧系统上先初始化 WebKit 数据存储再清理会话；
 - 包含 1.4.8 的下载中界面闪烁 / 按钮无响应修复，以及 1.4.6–1.4.7 的迅雷凭据、分享解析与 502 重试修复；
-- 三端版本同步升级到 1.4.11（Android versionCode 61，iOS build 61）。
+- 三端版本同步升级到 1.4.12（Android versionCode 62，iOS build 62）。
 
 ## 下载说明
 
-- **Android**：`Shiyun-1.4.11-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
-- **Windows 10/11 x64**：`Shiyun-1.4.11-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.11-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.4.11-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.4.12-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名）
+- **Windows 10/11 x64**：`Shiyun-1.4.12-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.4.12-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.4.12-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）

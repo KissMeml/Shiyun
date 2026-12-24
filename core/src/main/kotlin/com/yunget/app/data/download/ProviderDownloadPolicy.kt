@@ -30,7 +30,7 @@ object ProviderDownloadPolicy {
         ProviderProfile("pikpak", "PikPak", 8, strictThrottle = true),
         ProviderProfile("aliyun", "阿里云盘", 8, strictThrottle = true),
         ProviderProfile("ctfile", "城通网盘", 8, strictThrottle = true),
-        ProviderProfile("uc", "UC 网盘", 16, strictThrottle = true),
+        ProviderProfile("uc", "UC 网盘", 128, strictThrottle = true),
         ProviderProfile("pan115", "115 网盘", 16, strictThrottle = true),
         ProviderProfile("pan123", "123 云盘", 32),
         ProviderProfile("c139", "139 移动云盘", 32),
@@ -78,6 +78,7 @@ object ProviderDownloadPolicy {
         val resolved = when {
             override != null && override == FOLLOW_GLOBAL -> base
             override != null && override > 0 -> override.coerceIn(1, ceiling)
+            enforceSafeCap && source == "uc" -> safeConnectionCap(source)?.coerceAtMost(ceiling) ?: base
             enforceSafeCap -> safeConnectionCap(source)?.let { minOf(base, it) } ?: base
             else -> base
         }

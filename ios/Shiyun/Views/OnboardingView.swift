@@ -218,8 +218,8 @@ struct OnboardingView: View {
                            L10n.t("三端统一内核：HTTP/1.1–3、FTP/SFTP、HLS/DASH、Metalink、磁力/BT",
                                   "One native core across platforms: HTTP/1.1–3, FTP/SFTP, HLS/DASH, Metalink, magnet/BT"))
                     bullet("slider.horizontal.3", ShiyunPalette.blue,
-                           L10n.t("按网盘自动收敛并发：夸克/123/139 32、UC/115 16、迅雷 8、百度 4，可在「分网盘并发」里单独覆盖",
-                                  "Per-drive safe concurrency: Quark/123/139 32, UC/115 16, Xunlei 8, Baidu 4 — override any drive in Per-drive concurrency"))
+                           L10n.t("按网盘自动收敛并发：夸克/123/139 32、UC 128、115 16、迅雷 8、百度 4，可在「分网盘并发」里单独覆盖",
+                                  "Per-drive safe concurrency: Quark/123/139 32, UC 128, 115 16, Xunlei 8, Baidu 4 — override any drive in Per-drive concurrency"))
                     bullet("gauge.with.dots.needle.67percent", ShiyunPalette.amber,
                            L10n.t("可调最大同时下载任务数、全局限速、失败重试次数与慢启动",
                                   "Tune max concurrent downloads, global speed limit, retries and slow start"))

@@ -47,7 +47,7 @@
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.4.11-iOS-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.4.12-iOS-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

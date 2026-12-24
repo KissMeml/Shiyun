@@ -31,7 +31,7 @@ var ManagedProviders = []ProviderProfile{
 	{Key: "pikpak", DisplayName: "PikPak", DefaultSafeCap: 8, StrictThrottle: true},
 	{Key: "aliyun", DisplayName: "阿里云盘", DefaultSafeCap: 8, StrictThrottle: true},
 	{Key: "ctfile", DisplayName: "城通网盘", DefaultSafeCap: 8, StrictThrottle: true},
-	{Key: "uc", DisplayName: "UC 网盘", DefaultSafeCap: 16, StrictThrottle: true},
+	{Key: "uc", DisplayName: "UC 网盘", DefaultSafeCap: 128, StrictThrottle: true},
 	{Key: "pan115", DisplayName: "115 网盘", DefaultSafeCap: 16, StrictThrottle: true},
 	{Key: "pan123", DisplayName: "123 云盘", DefaultSafeCap: 32},
 	{Key: "c139", DisplayName: "139 移动云盘", DefaultSafeCap: 32},
@@ -92,13 +92,21 @@ func EffectiveConnections(
 				resolved = clamp(ov, 1, maxAllowed)
 			}
 		} else if enforceSafeCap {
-			if capVal, ok := SafeConnectionCap(source); ok && capVal < resolved {
-				resolved = capVal
+			if capVal, ok := SafeConnectionCap(source); ok {
+				if source == "uc" {
+					resolved = capVal
+				} else if capVal < resolved {
+					resolved = capVal
+				}
 			}
 		}
 	} else if source != "" && enforceSafeCap {
-		if capVal, ok := SafeConnectionCap(source); ok && capVal < resolved {
-			resolved = capVal
+		if capVal, ok := SafeConnectionCap(source); ok {
+			if source == "uc" {
+				resolved = capVal
+			} else if capVal < resolved {
+				resolved = capVal
+			}
 		}
 	}
 

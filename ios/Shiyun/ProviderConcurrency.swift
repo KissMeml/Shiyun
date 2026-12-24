@@ -22,7 +22,7 @@ enum ProviderConcurrencyPolicy {
         ManagedProvider(key: "pikpak", zhName: "PikPak", enName: "PikPak", defaultSafeCap: 8),
         ManagedProvider(key: "aliyun", zhName: "阿里云盘", enName: "Aliyun Drive", defaultSafeCap: 8),
         ManagedProvider(key: "ctfile", zhName: "城通网盘", enName: "Ctfile", defaultSafeCap: 8),
-        ManagedProvider(key: "uc", zhName: "UC 网盘", enName: "UC Drive", defaultSafeCap: 16),
+        ManagedProvider(key: "uc", zhName: "UC 网盘", enName: "UC Drive", defaultSafeCap: 128),
         ManagedProvider(key: "pan115", zhName: "115 网盘", enName: "115 Drive", defaultSafeCap: 16),
         ManagedProvider(key: "pan123", zhName: "123 云盘", enName: "123 Pan", defaultSafeCap: 32),
         ManagedProvider(key: "c139", zhName: "139 移动云盘", enName: "China Mobile 139", defaultSafeCap: 32),
@@ -76,6 +76,9 @@ enum ProviderConcurrencyPolicy {
                 return global > 0 ? global : cap
             }
             return max(1, min(maxConnections, custom))
+        }
+        if key == "uc" && safeCapEnabled {
+            return max(1, min(maxConnections, cap))
         }
         if global > 0 {
             return safeCapEnabled ? max(1, min(global, cap)) : global
