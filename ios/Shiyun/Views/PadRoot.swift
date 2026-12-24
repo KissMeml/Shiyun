@@ -126,7 +126,7 @@ private struct PadSidebar: View {
 
             ScrollView {
                 VStack(spacing: 4) {
-                    ForEach(Array(PadSection.allCases.enumerated()), id: \.element.id) { index, item in
+                    ForEach(PadSection.allCases) { item in
                         Button {
                             section = item
                         } label: {
@@ -156,7 +156,7 @@ private struct PadSidebar: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command])
+                        .keyboardShortcut(KeyEquivalent(Character("\((PadSection.allCases.firstIndex(of: item) ?? 0) + 1)")), modifiers: [.command])
                         .accessibilityLabel(item.title)
                     }
                 }
