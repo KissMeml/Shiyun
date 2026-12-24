@@ -183,7 +183,7 @@ final class AppModel: ObservableObject {
                     self.note = payload.note
                     self.password = ""
                     self.isResolving = false
-                    ShiyunLog.info("resolve", "ok platform=\(payload.parsed?.platform ?? "-") items=\(payload.items.count) note=\(payload.note)")
+                    ShiyunLog.info("resolve", "ok platform=\(payload.parsed.platform) items=\(payload.items.count) note=\(payload.note)")
                 }
             } catch {
                 await MainActor.run {

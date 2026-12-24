@@ -87,11 +87,11 @@ class DiagLogTest {
     }
 
     @Test
-    fun `默认落盘级别是 INFO`() {
-        // VERBOSE/DEBUG 默认不落盘：否则每次进度回调一次写盘，IO 放大到不可接受
+    fun `默认落盘级别是 DEBUG`() {
+        // 日志排查需要保留调试级流程节点；VERBOSE 仍只进内存环形缓冲，避免刷盘过量。
         assertEquals(
-            "默认应当只落盘 INFO 及以上",
-            DiagLog.Level.INFO,
+            "默认应当落盘 DEBUG 及以上",
+            DiagLog.Level.DEBUG,
             DiagLog.minLevel(),
         )
     }
