@@ -24,6 +24,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -242,6 +243,8 @@ type StateFile struct {
 
 type Store struct {
 	mu            sync.RWMutex
+	logMu         sync.Mutex
+	settingsSnap  atomic.Pointer[Settings]
 	dir           string
 	key           []byte
 	portable      bool
@@ -312,6 +315,9 @@ func Open(dataDir string) (*Store, error) {
 	if err := s.load(); err != nil && !errors.Is(err, os.ErrNotExist) {
 		s.AddLog("WARN", "store", "加载状态文件异常（已保留原始备份）："+err.Error())
 	}
+	s.mu.Lock()
+	s.publishSettingsLocked()
+	s.mu.Unlock()
 	s.AddLog("INFO", "app", "Shiyun 数据存储已初始化："+dataDir)
 	return s, nil
 }
@@ -415,8 +421,8 @@ func loadOrCreateKey(path string) ([]byte, error) {
 func (s *Store) DataDir() string { return s.dir }
 
 func (s *Store) AddLog(level, category, msg string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.logMu.Lock()
+	defer s.logMu.Unlock()
 	s.logs = append(s.logs, LogEntry{
 		Time:     time.Now().Format("15:04:05"),
 		Level:    level,
@@ -431,17 +437,17 @@ func (s *Store) AddLog(level, category, msg string) {
 }
 
 func (s *Store) Logs() []LogEntry {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	s.logMu.Lock()
+	defer s.logMu.Unlock()
 	out := make([]LogEntry, len(s.logs))
 	copy(out, s.logs)
 	return out
 }
 
 func (s *Store) ClearLogs() {
-	s.mu.Lock()
+	s.logMu.Lock()
 	s.logs = nil
-	s.mu.Unlock()
+	s.logMu.Unlock()
 }
 
 func (s *Store) Encrypt(plain, aad string) (string, error) {
@@ -495,23 +501,20 @@ func (s *Store) Decrypt(stored, aad string) (string, error) {
 	return string(plain), nil
 }
 
+func (s *Store) publishSettingsLocked() {
+	cp := cloneSettings(s.state.Settings)
+	s.settingsSnap.Store(&cp)
+}
+
+// Settings 返回当前设置的独立副本。快照通过原子指针发布，读取不拿 store 写锁，
+// 后台保存任务进度（fsync）不会阻塞 UI 渲染帧读取设置。
 func (s *Store) Settings() Settings {
+	if snap := s.settingsSnap.Load(); snap != nil {
+		return cloneSettings(*snap)
+	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	cp := s.state.Settings
-	cp.ProviderThreadOverrides = make(map[string]int, len(s.state.Settings.ProviderThreadOverrides))
-	for k, v := range s.state.Settings.ProviderThreadOverrides {
-		cp.ProviderThreadOverrides[k] = v
-	}
-	if s.state.Settings.DriveOrder != nil {
-		cp.DriveOrder = make([]string, len(s.state.Settings.DriveOrder))
-		copy(cp.DriveOrder, s.state.Settings.DriveOrder)
-	}
-	if s.state.Settings.CompletedMigrationIDs != nil {
-		cp.CompletedMigrationIDs = make([]string, len(s.state.Settings.CompletedMigrationIDs))
-		copy(cp.CompletedMigrationIDs, s.state.Settings.CompletedMigrationIDs)
-	}
-	return cp
+	return cloneSettings(s.state.Settings)
 }
 
 func (s *Store) UpdateSettings(fn func(*Settings)) error {
@@ -548,6 +551,7 @@ func (s *Store) UpdateSettings(fn func(*Settings)) error {
 	}
 	st.UpdateCheckFrequency = normalizeUpdateCheckFrequency(st.UpdateCheckFrequency)
 	st.UpdateRemindWindow = normalizeUpdateRemindWindow(st.UpdateRemindWindow)
+	s.publishSettingsLocked()
 	err := s.saveLocked()
 	s.mu.Unlock()
 	return err
@@ -2141,6 +2145,7 @@ func (s *Store) restoreAndroidSnapshot(plain []byte) error {
 		}
 	}
 
+	s.publishSettingsLocked()
 	return s.saveLocked()
 }
 
@@ -2181,6 +2186,7 @@ func (s *Store) restoreLegacyState(plain []byte) error {
 	if len(loaded.Bookmarks) > 0 {
 		s.state.Bookmarks = loaded.Bookmarks
 	}
+	s.publishSettingsLocked()
 	err := s.saveLocked()
 	s.mu.Unlock()
 	return err

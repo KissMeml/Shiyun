@@ -435,6 +435,11 @@ func (a *App) startResolveLocked(inputOverride string) {
 	}()
 }
 
+const (
+	resolvePageSize = 60
+	resolvePageStep = 120
+)
+
 // renderResolveTab 1:1 复刻 DesktopResolveTab.kt 全部布局与交互。
 func (a *App) renderResolveTab(c *ui.Context, p Palette, cfg store.Settings) {
 	history := a.store.History()
@@ -870,12 +875,31 @@ func (a *App) renderResolveTab(c *ui.Context, p Palette, cfg store.Settings) {
 					}
 					q := strings.ToLower(strings.TrimSpace(a.resolveFilter))
 					sortedOrder := SortedResolvedIndices(a.resolvedItems, a.resolveSort)
+					visibleOrder := make([]int, 0, len(sortedOrder))
 					for _, origIdx := range sortedOrder {
-						idx := origIdx
-						item := a.resolvedItems[idx]
-						if q != "" && !strings.Contains(strings.ToLower(item.Name), q) {
+						if q != "" && !strings.Contains(strings.ToLower(a.resolvedItems[origIdx].Name), q) {
 							continue
 						}
+						visibleOrder = append(visibleOrder, origIdx)
+					}
+					matchedTotal := len(visibleOrder)
+					firstID := ""
+					if len(a.resolvedItems) > 0 {
+						firstID = a.resolvedItems[0].ID
+					}
+					limitKey := fmt.Sprintf("%s|%d|%d|%s|%s", a.resolvedSource, len(a.resolvedItems), len(a.resolveCrumbs), q, firstID)
+					if a.resolveLimitKey != limitKey {
+						a.resolveLimitKey = limitKey
+						a.resolveRenderLimit = resolvePageSize
+					}
+					if a.resolveRenderLimit < resolvePageSize {
+						a.resolveRenderLimit = resolvePageSize
+					}
+					if len(visibleOrder) > a.resolveRenderLimit {
+						visibleOrder = visibleOrder[:a.resolveRenderLimit]
+					}
+					for _, idx := range visibleOrder {
+						item := a.resolvedItems[idx]
 						selKey := resItemSelectKey(idx, item)
 						downloadable := isDownloadableResolvedItem(item)
 						checked := downloadable && a.selectedResIDs[selKey]
@@ -1017,6 +1041,17 @@ func (a *App) renderResolveTab(c *ui.Context, p Palette, cfg store.Settings) {
 								a.mu.Unlock()
 								a.invalidate()
 							})
+						})
+					}
+					if matchedTotal > len(visibleOrder) {
+						ui.Row(c).FillWidth().Padding(10, 12).Gap(10).AlignItems(ui.Center).Wrap().Children(func() {
+							ui.Textf(c, "为保持界面流畅，已显示 %d / %d 项", len(visibleOrder), matchedTotal).FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
+							if OutlinedBtn(c.Key("res-show-more"), p, fmt.Sprintf("再显示 %d 项", resolvePageStep)).Clicked() {
+								a.resolveRenderLimit += resolvePageStep
+							}
+							if OutlinedBtn(c.Key("res-show-all"), p, fmt.Sprintf("显示全部 (%d)", matchedTotal)).Clicked() {
+								a.resolveRenderLimit = matchedTotal
+							}
 						})
 					}
 				})

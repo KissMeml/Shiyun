@@ -255,13 +255,19 @@ func (st *viewState) bumpFromHandler() {
 		return
 	}
 	st.draining = true
-	defer func() { st.draining = false }()
-
 	st.rev.Update(func(v uint64) uint64 { return v + 1 })
-	for i := 0; i < 3 && st.needsFollowUp; i++ {
+	st.draining = false
+	if !st.needsFollowUp {
+		return
+	}
+	// 第一次重建已执行动作并刷新状态；后续同步重建会连续卡住输入线程，
+	// 这里合并成一次异步补帧，让本次交互先绘制出来，避免点击/切换发涩。
+	if st.inTester {
 		st.needsFollowUp = false
 		st.rev.Update(func(v uint64) uint64 { return v + 1 })
+		return
 	}
+	st.scheduleFollowUp()
 }
 
 func (st *viewState) setPendingBool(key string, val bool) {

@@ -906,8 +906,10 @@ func (s *Store) RestoreSettingsFromSnapshot(rawJSON string) SnapshotRestoreResul
 		cur.ScheduleEndHour = src.ScheduleEndHour
 	}
 
+	s.publishSettingsLocked()
 	if err := s.saveLocked(); err != nil {
 		s.state.Settings = backup
+		s.publishSettingsLocked()
 		s.mu.Unlock()
 		return SnapshotRestoreResult{
 			OK:            false,

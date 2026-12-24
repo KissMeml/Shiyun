@@ -735,8 +735,27 @@ func (a *App) renderDriveDetailPane(c *ui.Context, p Palette) {
 					}
 					HDivider(c, p)
 					sortedDriveOrder := SortedResolvedIndices(a.driveFiles, a.driveSort)
-					for _, origIdx := range sortedDriveOrder {
-						i := origIdx
+					totalDriveRows := len(sortedDriveOrder)
+					seriesKey := ""
+					if len(a.driveBreadcrumbs) > 0 {
+						seriesKey = a.driveBreadcrumbs[len(a.driveBreadcrumbs)-1].ID
+					}
+					firstDriveID := ""
+					if len(a.driveFiles) > 0 {
+						firstDriveID = a.driveFiles[0].ID
+					}
+					limitKey := fmt.Sprintf("%s|%s|%d|%s|%s", kind.Key, seriesKey, len(a.driveFiles), firstDriveID, a.driveFileSearch)
+					if a.driveLimitKey != limitKey {
+						a.driveLimitKey = limitKey
+						a.driveRenderLimit = drivePageSize
+					}
+					if a.driveRenderLimit < drivePageSize {
+						a.driveRenderLimit = drivePageSize
+					}
+					if len(sortedDriveOrder) > a.driveRenderLimit {
+						sortedDriveOrder = sortedDriveOrder[:a.driveRenderLimit]
+					}
+					for _, i := range sortedDriveOrder {
 						item := a.driveFiles[i]
 						checked := a.driveSelectedIDs[item.ID]
 						rowEl := ui.Row(c.Key(fmt.Sprintf("df-%d", i))).FillWidth().Padding(8, 8).Gap(10).AlignItems(ui.Center).Wrap().Radius(10).Background(p.Surface).Border(1, p.OutlineVariant).Children(func() {
@@ -880,11 +899,27 @@ func (a *App) renderDriveDetailPane(c *ui.Context, p Palette) {
 							})
 						})
 					}
+					if totalDriveRows > len(sortedDriveOrder) {
+						ui.Row(c).FillWidth().Padding(10, 12).Gap(10).AlignItems(ui.Center).Wrap().Children(func() {
+							ui.Textf(c, "为保持界面流畅，已显示 %d / %d 项", len(sortedDriveOrder), totalDriveRows).FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
+							if OutlinedBtn(c.Key("drv-show-more"), p, fmt.Sprintf("再显示 %d 项", drivePageStep)).Clicked() {
+								a.driveRenderLimit += drivePageStep
+							}
+							if OutlinedBtn(c.Key("drv-show-all"), p, fmt.Sprintf("显示全部 (%d)", totalDriveRows)).Clicked() {
+								a.driveRenderLimit = totalDriveRows
+							}
+						})
+					}
 				})
 			}
 		})
 	})
 }
+
+const (
+	drivePageSize = 60
+	drivePageStep = 120
+)
 
 func driveShortMark(key, displayName string) string {
 	switch strings.ToLower(strings.TrimSpace(key)) {

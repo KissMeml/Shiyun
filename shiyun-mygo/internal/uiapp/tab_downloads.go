@@ -581,10 +581,18 @@ func (a *App) resumeTaskLocked(idx int) {
 	if rec.EngineTaskID > 0 {
 		if err := a.engine.Control(rec.EngineTaskID, turbodl.CmdResume); err == nil {
 			rec.State = turbodl.StateQueued
+			delete(a.pendingResume, rec.ID)
 			return
 		}
-		_ = a.engine.Forget(rec.EngineTaskID)
-		a.setTaskEngineIDLocked(idx, 0)
+		// 引擎可能仍在 PAUSING：先记下待恢复，等轮询看到 PAUSED 再发 Resume；
+		// 立即 Forget 重提会打断正在收尾的引擎任务，导致进度丢失或任务错乱。
+		if a.pendingResume == nil {
+			a.pendingResume = map[string]time.Time{}
+		}
+		a.pendingResume[rec.ID] = time.Now().Add(5 * time.Second)
+		rec.State = turbodl.StateQueued
+		a.saveTasksAsyncLocked()
+		return
 	}
 	if len(rec.SourceMeta) > 0 {
 		a.refreshAndResumeTaskLocked(idx)

@@ -179,18 +179,20 @@ type App struct {
 	lastClipboardSeen  string
 
 	// Resolve tab state
-	rawInput       string
-	passcode       string
-	resolveBusy    bool
-	resolveNotice  string
-	resolveErr     string
-	resolvedItems  []parser.ResolvedItem
-	resolveCrumbs  []resolveCrumb
-	resolveSort    FileSortOption
-	resolvedSource string
-	resolveFilter  string
-	selectedResIDs map[string]bool
-	historyTab     int // 0=最近解析, 1=收藏夹
+	resolveRenderLimit int
+	resolveLimitKey    string
+	rawInput           string
+	passcode           string
+	resolveBusy        bool
+	resolveNotice      string
+	resolveErr         string
+	resolvedItems      []parser.ResolvedItem
+	resolveCrumbs      []resolveCrumb
+	resolveSort        FileSortOption
+	resolvedSource     string
+	resolveFilter      string
+	selectedResIDs     map[string]bool
+	historyTab         int // 0=最近解析, 1=收藏夹
 
 	// Drive tab state
 	selectedDrive    string
@@ -201,6 +203,8 @@ type App struct {
 	driveBusy        bool
 	driveErr         string
 	driveFiles       []parser.ResolvedItem
+	driveRenderLimit int
+	driveLimitKey    string
 	driveSelectedIDs map[string]bool
 	driveBreadcrumbs []driveCrumb
 	showNewFolder    bool
@@ -300,7 +304,10 @@ type App struct {
 	autoRefreshed      map[string]int
 	autoStallRecovered map[string]int
 	rangeFallbackUsed  map[string]bool
+	pendingResume      map[string]time.Time
 	driveAutoInit      bool
+	preventSleepActive bool
+	preventSleepSet    bool
 
 	detailTaskID      string
 	removeTaskID      string
@@ -522,6 +529,7 @@ func NewApp() *App {
 		autoRefreshed:         map[string]int{},
 		autoStallRecovered:    map[string]int{},
 		rangeFallbackUsed:     map[string]bool{},
+		pendingResume:         map[string]time.Time{},
 		dlSelectedIDs:         map[string]bool{},
 		extractedZipIDs:       map[string]bool{},
 		stopCh:                make(chan struct{}),
@@ -782,10 +790,12 @@ func (a *App) pollLoop() {
 	ticker := time.NewTicker(400 * time.Millisecond)
 	defer ticker.Stop()
 	lastBytes := map[uint64]uint64{}
+	speedEMA := map[uint64]float64{}
 	stallSince := map[string]time.Time{}
 	stallBytes := map[string]uint64{}
 	lastTick := time.Now()
 	var lastFGUpdate time.Time
+	var lastBackgroundUI time.Time
 	var lastScheduleCheck time.Time
 	var lastWatchdogCheck time.Time
 	var fgNotif *mygo.Notification
@@ -814,6 +824,7 @@ func (a *App) pollLoop() {
 		default:
 		}
 		changed := false
+		structuralChanged := false
 		saveTasksNow := false
 		// 合并同一轮 Poll 中同一 TaskID 的多次进度事件，取最新快照再算速率，避免速度剧烈抖动/归零
 		latestByTask := map[uint64]turbodl.Snapshot{}
@@ -839,10 +850,35 @@ func (a *App) pollLoop() {
 				}
 			}
 			if i, ok := a.findTaskByEngineIDLocked(tid); ok {
+				// 暂停态任务若存在待续传标记（慢启动/停滞自愈的 pause→resume），
+				// 等引擎真正进入 PAUSED 后再恢复，避免紧跟 Pause 的 Resume 返回 busy 后任务永久卡在暂停。
+				if snap.State == turbodl.StatePaused {
+					if until, pending := a.pendingResume[a.tasks[i].ID]; pending {
+						if time.Now().After(until) {
+							delete(a.pendingResume, a.tasks[i].ID)
+						} else if a.engine.Control(tid, turbodl.CmdResume) == nil {
+							delete(a.pendingResume, a.tasks[i].ID)
+							snap.State = turbodl.StateQueued
+						}
+					}
+				}
 				prev, seen := lastBytes[tid]
 				var spd uint64
 				if seen && snap.DownloadedBytes >= prev && snap.State == turbodl.StateTransferring {
-					spd = uint64(float64(snap.DownloadedBytes-prev) / dt)
+					instant := float64(snap.DownloadedBytes-prev) / dt
+					ema, hasEMA := speedEMA[tid]
+					if !hasEMA || instant > 0 || ema == 0 {
+						if !hasEMA {
+							ema = instant
+						} else {
+							ema = ema*0.65 + instant*0.35
+						}
+					} else {
+						// 停顿 tick 温和衰减，避免测速在 0 与峰值之间来回跳。
+						ema *= 0.5
+					}
+					speedEMA[tid] = ema
+					spd = uint64(ema)
 				}
 				lastBytes[tid] = snap.DownloadedBytes
 				a.tasks[i].SpeedBytesSec = spd
@@ -856,6 +892,9 @@ func (a *App) pollLoop() {
 				}
 				prevState := a.tasks[i].State
 				a.tasks[i].State = snap.State
+				if prevState != snap.State {
+					structuralChanged = true
+				}
 				saveTasksNow = saveTasksNow || prevState != snap.State
 				if snap.State == turbodl.StateTransferring || snap.State == turbodl.StateCompleted {
 					a.tasks[i].ErrorMessage = ""
@@ -883,6 +922,8 @@ func (a *App) pollLoop() {
 				}
 				if isTerminalState(snap.State) {
 					delete(lastBytes, tid)
+					delete(speedEMA, tid)
+					delete(a.pendingResume, a.tasks[i].ID)
 					delete(a.speedHistory, a.tasks[i].ID)
 					if snap.State == turbodl.StateCompleted {
 						delete(a.autoStallRecovered, a.tasks[i].ID)
@@ -1007,8 +1048,14 @@ func (a *App) pollLoop() {
 					if len(rec.SourceMeta) > 0 {
 						autoRefreshIdx = append(autoRefreshIdx, i)
 					} else if rec.EngineTaskID > 0 {
-						_ = a.engine.Control(rec.EngineTaskID, turbodl.CmdPause)
-						_ = a.engine.Control(rec.EngineTaskID, turbodl.CmdResume)
+						if err := a.engine.Control(rec.EngineTaskID, turbodl.CmdPause); err == nil {
+							// 引擎需要时间从 PAUSING 进入 PAUSED；等实际暂停后再由轮询恢复，
+							// 直接连发 Resume 会因 command 忙返回 TD_BUSY，把任务永久留在暂停态。
+							if a.pendingResume == nil {
+								a.pendingResume = map[string]time.Time{}
+							}
+							a.pendingResume[rec.ID] = now.Add(5 * time.Second)
+						}
 					}
 				}
 			} else {
@@ -1082,10 +1129,11 @@ func (a *App) pollLoop() {
 				go old.Close()
 			}
 		}
-		if cfg.PreventSleepWhileDL {
-			platform.SetPreventSleep(active > 0)
-		} else {
-			platform.SetPreventSleep(false)
+		wantPreventSleep := cfg.PreventSleepWhileDL && active > 0
+		if !a.preventSleepSet || a.preventSleepActive != wantPreventSleep {
+			platform.SetPreventSleep(wantPreventSleep)
+			a.preventSleepActive = wantPreventSleep
+			a.preventSleepSet = true
 		}
 		if a.handlePostDownloadCompletionLocked(active, schedulePaused, cfg) {
 			changed = true
@@ -1103,9 +1151,17 @@ func (a *App) pollLoop() {
 			a.toastText = ""
 			changed = true
 		}
+		onDownloadTab := a.currentTab == TabDownload
 		a.mu.Unlock()
 		if changed {
-			a.invalidate()
+			// 仅进度变化时，非下载页不必每 400ms 重绘整页，限制为 1 秒刷新一次侧栏总速度，
+			// 避免用户浏览网盘/解析结果或调设置时被后台下载进度反复打断。
+			if structuralChanged || onDownloadTab || time.Since(lastBackgroundUI) >= time.Second {
+				if !structuralChanged && !onDownloadTab {
+					lastBackgroundUI = now
+				}
+				a.invalidate()
+			}
 		}
 	}
 }
@@ -1286,6 +1342,7 @@ func (a *App) cancelAndScheduleCleanupLocked(row store.DownloadRecord, deleteLoc
 	delete(a.autoRefreshed, row.ID)
 	delete(a.autoStallRecovered, row.ID)
 	delete(a.rangeFallbackUsed, row.ID)
+	delete(a.pendingResume, row.ID)
 	delete(a.dlSelectedIDs, row.ID)
 	delete(a.extractedZipIDs, row.ID)
 	if row.EngineTaskID == 0 {
@@ -2019,6 +2076,7 @@ func Run() {
 			app.themeWatchOff()
 		}
 		platform.SetPreventSleep(false)
+		app.preventSleepSet = false
 		if app.relaySrv != nil {
 			app.relaySrv.Stop()
 		}
