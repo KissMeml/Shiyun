@@ -36,6 +36,9 @@ struct DownloadRecord: Codable, Identifiable {
     var kind: Kind? = nil
     /// 原始解析条目，用于直链过期后重新解析。
     var sourceItem: ResolvedItem? = nil
+    /// 当前活动连接数与本次任务峰值连接数（来自 TurboDL snapshot，仅用于诊断展示）。
+    var activeConnections: Int? = nil
+    var peakConnections: Int? = nil
     /// TurboDL 内部 task id（运行时映射，重启后重新提交）。
     var engineTaskId: UInt64? = nil
     /// 直链自动刷新次数，避免失败循环。
@@ -398,6 +401,8 @@ final class DownloadManager: NSObject, ObservableObject {
         if records[index].totalBytes > 0 {
             records[index].receivedBytes = min(records[index].receivedBytes, records[index].totalBytes)
         }
+        records[index].activeConnections = Int(snapshot.active_requests)
+        records[index].peakConnections = max(records[index].peakConnections ?? 0, Int(snapshot.peak_active_requests))
 
         let engineState = snapshot.state
         if engineState == TD.statePaused {

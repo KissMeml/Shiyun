@@ -20,6 +20,7 @@ private struct ShareItem: Identifiable {
 private struct DownloadsContent: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: ShareItem?
+    @State private var detailSelection: TaskDetailSelection?
 
     private var activeCount: Int {
         downloads.records.filter { $0.state == .running || $0.state == .queued || $0.state == .paused }.count
@@ -65,6 +66,9 @@ private struct DownloadsContent: View {
             .sheet(item: $shareItem) { item in
                 ShareSheet(activityItems: [item.url])
             }
+            .sheet(item: $detailSelection) { selection in
+                TaskDetailView(downloads: downloads, recordID: selection.id)
+            }
         }
     }
 
@@ -91,6 +95,17 @@ private struct DownloadsContent: View {
                         }
                     }
                 }
+                Spacer(minLength: 4)
+                Button {
+                    detailSelection = TaskDetailSelection(id: record.id)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .frame(width: 34, height: 34)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("任务详情", "Task Details"))
             }
 
             if record.state == .running || record.state == .paused || record.state == .queued {

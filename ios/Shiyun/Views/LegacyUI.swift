@@ -532,6 +532,7 @@ private struct LegacyDownloadsView: View {
 private struct LegacyDownloadsList: View {
     @ObservedObject var downloads: DownloadManager
     @State private var shareItem: LegacyShareItem?
+    @State private var detailSelection: TaskDetailSelection?
 
     var body: some View {
         NavigationView {
@@ -568,6 +569,9 @@ private struct LegacyDownloadsList: View {
         .sheet(item: $shareItem) { item in
             ShareSheet(activityItems: [item.url])
         }
+        .sheet(item: $detailSelection) { selection in
+            TaskDetailView(downloads: downloads, recordID: selection.id)
+        }
     }
 
     @ViewBuilder
@@ -584,6 +588,16 @@ private struct LegacyDownloadsList: View {
                         .foregroundColor(.secondary)
                 }
                 Spacer(minLength: 4)
+                Button {
+                    detailSelection = TaskDetailSelection(id: record.id)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .frame(width: 34, height: 34)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("任务详情", "Task Details"))
             }
 
             if record.state == .running || record.state == .paused || record.state == .queued {
