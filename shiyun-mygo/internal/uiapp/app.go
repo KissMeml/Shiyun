@@ -178,6 +178,13 @@ type App struct {
 	clipboardCandidate string
 	lastClipboardSeen  string
 
+	// Windows 桌面实时进度信号（避免为了刷新进度重建整树导致按钮闪烁/丢点击）
+	liveTasks         map[string]*taskLiveSignals
+	liveSpeedSig      *ui.Signal[string]
+	liveChart         *ui.Signal[throughputData]
+	livePostScheduled bool
+	desktopViewActive bool
+
 	// Resolve tab state
 	resolveRenderLimit int
 	resolveLimitKey    string
@@ -530,6 +537,9 @@ func NewApp() *App {
 		autoStallRecovered:    map[string]int{},
 		rangeFallbackUsed:     map[string]bool{},
 		pendingResume:         map[string]time.Time{},
+		liveTasks:             map[string]*taskLiveSignals{},
+		liveSpeedSig:          ui.NewSignal("0 B/s"),
+		liveChart:             ui.NewSignal(throughputData{}),
 		dlSelectedIDs:         map[string]bool{},
 		extractedZipIDs:       map[string]bool{},
 		stopCh:                make(chan struct{}),
@@ -795,7 +805,6 @@ func (a *App) pollLoop() {
 	stallBytes := map[string]uint64{}
 	lastTick := time.Now()
 	var lastFGUpdate time.Time
-	var lastBackgroundUI time.Time
 	var lastScheduleCheck time.Time
 	var lastWatchdogCheck time.Time
 	var fgNotif *mygo.Notification
@@ -824,7 +833,7 @@ func (a *App) pollLoop() {
 		default:
 		}
 		changed := false
-		structuralChanged := false
+		rootDirty := false
 		saveTasksNow := false
 		// 合并同一轮 Poll 中同一 TaskID 的多次进度事件，取最新快照再算速率，避免速度剧烈抖动/归零
 		latestByTask := map[uint64]turbodl.Snapshot{}
@@ -893,7 +902,7 @@ func (a *App) pollLoop() {
 				prevState := a.tasks[i].State
 				a.tasks[i].State = snap.State
 				if prevState != snap.State {
-					structuralChanged = true
+					rootDirty = true
 				}
 				saveTasksNow = saveTasksNow || prevState != snap.State
 				if snap.State == turbodl.StateTransferring || snap.State == turbodl.StateCompleted {
@@ -1044,6 +1053,7 @@ func (a *App) pollLoop() {
 					}
 					a.autoStallRecovered[rec.ID]++
 					stallSince[rec.ID] = now
+					rootDirty = true
 					a.store.AddLog("WARN", "download", fmt.Sprintf("检测到任务停滞 >=45s，触发第 %d 次自动恢复：%s", a.autoStallRecovered[rec.ID], rec.FileName))
 					if len(rec.SourceMeta) > 0 {
 						autoRefreshIdx = append(autoRefreshIdx, i)
@@ -1063,6 +1073,9 @@ func (a *App) pollLoop() {
 				delete(stallBytes, rec.ID)
 			}
 		}
+		if len(autoRefreshIdx) > 0 || len(rangeFallbackIdx) > 0 {
+			rootDirty = true
+		}
 		for _, idx := range autoRefreshIdx {
 			a.refreshAndResumeTaskLocked(idx)
 		}
@@ -1077,6 +1090,7 @@ func (a *App) pollLoop() {
 				a.tasks[i].RetryAfterUnix = 0
 				a.resumeTaskLocked(i)
 				changed = true
+				rootDirty = true
 			}
 		}
 
@@ -1103,6 +1117,7 @@ func (a *App) pollLoop() {
 			act, trig := a.checkScheduledQueueActionLocked(now, cfg)
 			if trig {
 				changed = true
+				rootDirty = true
 				saveTasksNow = true
 			}
 			if act == "end" {
@@ -1137,6 +1152,7 @@ func (a *App) pollLoop() {
 		}
 		if a.handlePostDownloadCompletionLocked(active, schedulePaused, cfg) {
 			changed = true
+			rootDirty = true
 			saveTasksNow = true
 		}
 		if runtime.GOOS == "windows" && !a.versionPolicyCheckedAt.IsZero() && !a.versionPolicyChecking {
@@ -1150,16 +1166,19 @@ func (a *App) pollLoop() {
 		if toastExpired {
 			a.toastText = ""
 			changed = true
+			rootDirty = true
 		}
-		onDownloadTab := a.currentTab == TabDownload
+		desktopLive := a.desktopViewActive
+		var liveSnap liveUISnapshot
+		if changed && desktopLive {
+			liveSnap = a.buildLiveUISnapshotLocked(totalSpd)
+			a.scheduleLiveUIApplyLocked(liveSnap)
+		}
 		a.mu.Unlock()
 		if changed {
-			// 仅进度变化时，非下载页不必每 400ms 重绘整页，限制为 1 秒刷新一次侧栏总速度，
-			// 避免用户浏览网盘/解析结果或调设置时被后台下载进度反复打断。
-			if structuralChanged || onDownloadTab || time.Since(lastBackgroundUI) >= time.Second {
-				if !structuralChanged && !onDownloadTab {
-					lastBackgroundUI = now
-				}
+			// 桌面端纯进度更新只推送响应式信号（进度文本/波浪条/侧栏速度与曲线），
+			// 不重建整棵视图树：否则下载中每 400ms 重建会重播悬停过渡并打断点击。
+			if rootDirty || !desktopLive {
 				a.invalidate()
 			}
 		}
@@ -1382,6 +1401,7 @@ func (a *App) cancelAndScheduleCleanupLocked(row store.DownloadRecord, deleteLoc
 func (a *App) replaceTasksLocked(tasks []store.DownloadRecord) {
 	a.tasks = tasks
 	a.taskIndexByEngineID = nil
+	a.pruneLiveTasksLocked()
 }
 
 func (a *App) findTaskByEngineIDLocked(id uint64) (int, bool) {
@@ -1589,9 +1609,11 @@ func (a *App) view(c *ui.Context) {
 
 	// Android 真机或移动端窄视口：1:1 渲染原版 Android 2.7.39+ Material 3 专属移动界面，与 Windows 桌面界面完全解耦
 	if runtime.GOOS == "android" || vw < 680 {
+		a.desktopViewActive = false
 		a.renderMobileShell(c, p, cfg, p.Dark, activeCount)
 		return
 	}
+	a.desktopViewActive = true
 
 	useRail := vw >= 720
 

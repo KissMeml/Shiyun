@@ -529,6 +529,11 @@ func (p *Painter) Fill(r Rect, c Color, radius float32) {
 	p.raw.Fill(r, ToStyleColor(c), radius)
 }
 
+// AnimationFrameRate 为该绘制节点安排 fps 帧率的局部重绘（不重建视图）。
+func (p *Painter) AnimationFrameRate(fps float32) {
+	p.raw.AnimationFrameRate(fps)
+}
+
 func (p *Painter) Shadow(r Rect, radius, x, y, blur, spread float32, c Color) {
 	p.raw.Shadow(r, radius, x, y, blur, spread, ToStyleColor(c))
 }

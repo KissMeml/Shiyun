@@ -3,12 +3,13 @@ package uiapp
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/egoist/mygo"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/cdp"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
@@ -648,7 +649,12 @@ func (a *App) renderModals(c *ui.Context, p Palette, cfg store.Settings) {
 			samples := a.speedHistory[found.ID]
 			a.renderModalShell(c, p, "tdet", 620, "任务详情："+found.FileName, func() { a.detailTaskID = "" }, func() {
 				ui.Textf(c, "状态：%s · 来源：%s · 目标并发：%d 线程", turbodl.StateLabel(found.State), found.SourceLabel, found.Connections).FontSize(13).TextColor(p.OnSurface)
-				ui.Textf(c, "进度：%s / %s · 实时速率：%s", FormatBytes(int64(found.Downloaded)), FormatBytes(found.TotalBytes), FormatSpeed(found.SpeedBytesSec)).FontSize(12).TextColor(p.Primary)
+				if found.State == turbodl.StateTransferring && runtime.GOOS == "windows" {
+					live := a.taskLiveLocked(*found)
+					ui.ReactiveTextf(c, "进度：%s · 实时速率：%s", live.progress, live.status).FontSize(12).TextColor(p.Primary)
+				} else {
+					ui.Textf(c, "进度：%s / %s · 实时速率：%s", FormatBytes(int64(found.Downloaded)), FormatBytes(found.TotalBytes), FormatSpeed(found.SpeedBytesSec)).FontSize(12).TextColor(p.Primary)
+				}
 				if found.EngineTaskID > 0 {
 					ts, errTS := a.engine.QueryTransferStats(found.EngineTaskID)
 					hm, errHM := a.engine.QueryHTTPMetrics(found.EngineTaskID)

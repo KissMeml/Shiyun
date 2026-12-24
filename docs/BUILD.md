@@ -12,9 +12,9 @@
 
 | Job | Artifact |
 |---|---|
-| Android APK | `shiyun-android-1.4.19`（`Shiyun-1.4.19-Android-arm64-v8a.apk`） |
-| Windows | `shiyun-windows-x64-1.4.19`（`Shiyun-1.4.19-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.4.19-Windows-x64-portable.zip` 便携版） |
-| iOS Unsigned IPA | `shiyun-ios-ipa-1.4.19`（`Shiyun-1.4.19-iOS-unsigned.ipa`） |
+| Android APK | `shiyun-android-1.4.20`（`Shiyun-1.4.20-Android-arm64-v8a.apk`） |
+| Windows | `shiyun-windows-x64-1.4.20`（`Shiyun-1.4.20-Windows-x64-Setup.exe` 安装版 + `Shiyun-1.4.20-Windows-x64-portable.zip` 便携版） |
+| iOS Unsigned IPA | `shiyun-ios-ipa-1.4.20`（`Shiyun-1.4.20-iOS-unsigned.ipa`） |
 
 ## Android Job
 
@@ -36,7 +36,7 @@
 4. 通过 `go install github.com/tc-hib/go-winres@v0.3.3` 调用 `go-winres make`，从
    `resources/winres.json` 生成 `yunget_windows_amd64.syso`，嵌入图标（`RT_GROUP_ICON #1`）、
    `resources/shiyun.manifest` 与版本信息资源；
-5. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.4.19`，自动嵌入上述 `.syso`），
+5. `go build` 生成 `Shiyun.exe`（注入 `internal/version.Current=1.4.20`，自动嵌入上述 `.syso`），
    校验 PE 版本号与图标资源，复制 DLL 与 `resources/`，打包便携 ZIP；
 6. 用 NSIS 编译 `shiyun-mygo/resources/shiyun-installer.nsi`，产出 `Shiyun-<版本>-Windows-x64-Setup.exe`：
    现代简体中文单窗口安装器（同一窗口内完成安装位置选择 → 立即安装 → 进度 → 完成并启动），

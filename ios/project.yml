@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.4.19"
-    CURRENT_PROJECT_VERSION: "69"
+    MARKETING_VERSION: "1.4.20"
+    CURRENT_PROJECT_VERSION: "70"
 targets:
   Shiyun:
     type: application

@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo"
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
+	"github.com/egoist/mygo"
 
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/parser"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
@@ -886,6 +886,10 @@ func (a *App) renderTaskCard(c *ui.Context, p Palette, compact bool, idx int, ro
 		color = p.Error
 	}
 	expanded := a.desktopTaskTools == row.ID
+	var live *taskLiveSignals
+	if row.State == turbodl.StateTransferring && runtime.GOOS == "windows" {
+		live = a.taskLiveLocked(row)
+	}
 	card := ui.Column(c.Key("tcard-"+row.ID)).FillWidth().Padding(15, 12, 16, 12).Gap(10).Radius(8).HoverBackground(p.SurfaceContainerLow)
 	if expanded {
 		card.Background(p.SurfaceContainerLow)
@@ -940,17 +944,21 @@ func (a *App) renderTaskCard(c *ui.Context, p Palette, compact bool, idx int, ro
 				})
 			})
 			if !compact {
-				taskProgress(c, p, row, color, 186)
+				if live != nil {
+					reactiveTaskProgress(c, p, row, color, 186, live)
+				} else {
+					taskProgress(c, p, row, color, 186)
+				}
 			}
 			ui.Column(c).Width(116).Gap(4).Children(func() {
+				if live != nil {
+					ui.ReactiveText(c, live.status).FontSize(13).Bold().TextColor(color)
+					ui.ReactiveText(c, live.extra).FontSize(12).TextColor(p.OnSurfaceVariant)
+					return
+				}
 				status := turbodl.StateLabel(row.State)
 				extra := ""
-				if row.State == turbodl.StateTransferring && row.SpeedBytesSec > 0 {
-					status = FormatSpeed(row.SpeedBytesSec)
-					if row.TotalBytes > int64(row.Downloaded) {
-						extra = "剩余 " + FormatETA((row.TotalBytes-int64(row.Downloaded))/int64(row.SpeedBytesSec))
-					}
-				} else if row.State == turbodl.StateFailed {
+				if row.State == turbodl.StateFailed {
 					fi := ClassifyTaskFailure(row, time.Now())
 					status = fi.Label
 					if fi.RetryAfterSec > 0 {
@@ -998,7 +1006,11 @@ func (a *App) renderTaskCard(c *ui.Context, p Palette, compact bool, idx int, ro
 			})
 		})
 		if compact {
-			taskProgress(c, p, row, color, 0)
+			if live != nil {
+				reactiveTaskProgress(c, p, row, color, 0, live)
+			} else {
+				taskProgress(c, p, row, color, 0)
+			}
 		}
 		if row.State == turbodl.StateFailed {
 			fi := ClassifyTaskFailure(row, time.Now())

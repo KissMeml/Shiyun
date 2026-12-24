@@ -5,7 +5,6 @@ import (
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
-	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/turbodl"
 )
 
 var (
@@ -231,7 +230,7 @@ func (a *App) renderNavRail(c *ui.Context, p Palette, useGlass, vibrant bool, ac
 					ui.Icon(c, IconDownload).Size(15, 15).TextColor(p.Primary)
 					ui.Text(c, "下载速度").FontSize(13).TextColor(p.OnSurfaceVariant)
 				})
-				ui.Text(c, FormatSpeed(totalSpeed)).FontSize(20).Bold().TextColor(p.OnSurface)
+				ui.ReactiveText(c, a.liveSpeedSig).FontSize(20).Bold().TextColor(p.OnSurface)
 				a.drawThroughput(c, p)
 			})
 		}
@@ -250,38 +249,23 @@ func (a *App) renderNavRail(c *ui.Context, p Palette, useGlass, vibrant bool, ac
 	})
 }
 
-// Right-align samples so tasks started at different times share the same latest tick.
+// drawThroughput 订阅 liveChart 信号：仅下载曲线区域随进度重绘，不触发整页重建。
 func (a *App) drawThroughput(c *ui.Context, p Palette) {
-	var samples [36]uint64
-	var peak uint64
-	for _, task := range a.tasks {
-		if task.State != turbodl.StateTransferring {
-			continue
+	ui.Box(c).FillWidth().Height(34).DynamicChildren(func() {
+		data := a.liveChart.Get()
+		if data.Peak == 0 {
+			return
 		}
-		h := a.speedHistory[task.ID]
-		if len(h) > len(samples) {
-			h = h[len(h)-len(samples):]
-		}
-		for i, bps := range h {
-			at := len(samples) - len(h) + i
-			samples[at] += bps
-			if samples[at] > peak {
-				peak = samples[at]
+		ui.Box(c).FillWidth().Height(34).Draw(func(pt *ui.Painter, r ui.Rect) {
+			step := r.W / float32(len(data.Bars))
+			for i, bps := range data.Bars {
+				height := max(float32(2), float32(bps)/float32(data.Peak)*r.H)
+				color := p.Primary
+				if bps == 0 {
+					color = p.SurfaceContainerHighest
+				}
+				pt.Fill(ui.Rect{X: r.X + float32(i)*step, Y: r.Y + r.H - height, W: step - 1, H: height}, color, 1)
 			}
-		}
-	}
-	if peak == 0 {
-		return
-	}
-	ui.Box(c).FillWidth().Height(34).Draw(func(pt *ui.Painter, r ui.Rect) {
-		step := r.W / float32(len(samples))
-		for i, bps := range samples {
-			height := max(float32(2), float32(bps)/float32(peak)*r.H)
-			color := p.Primary
-			if bps == 0 {
-				color = p.SurfaceContainerHighest
-			}
-			pt.Fill(ui.Rect{X: r.X + float32(i)*step, Y: r.Y + r.H - height, W: step - 1, H: height}, color, 1)
-		}
+		})
 	})
 }
