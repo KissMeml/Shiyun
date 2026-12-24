@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private enum MainTab: Int, CaseIterable, Hashable {
     case resolve
@@ -27,20 +28,29 @@ private enum MainTab: Int, CaseIterable, Hashable {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showSplash = true
+
+    private var usesPadLayout: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular
+    }
 
     var body: some View {
         ZStack {
             Group {
-                #if compiler(>=6.2)
-                if #available(iOS 26.0, *) {
-                    ModernRootView()
+                if usesPadLayout {
+                    PadRootView()
                 } else {
+                    #if compiler(>=6.2)
+                    if #available(iOS 26.0, *) {
+                        ModernRootView()
+                    } else {
+                        LegacyRootView()
+                    }
+                    #else
                     LegacyRootView()
+                    #endif
                 }
-                #else
-                LegacyRootView()
-                #endif
             }
             .overlay(alignment: .bottom) {
                 if let message = model.toastMessage {

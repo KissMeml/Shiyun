@@ -740,7 +740,7 @@ private struct LegacyDownloadsList: View {
 
 // MARK: - 设置
 
-private struct LegacySettingsView: View {
+struct LegacySettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("ios_download_threads") private var downloadThreads = 0
     @AppStorage(DownloadSettings.maxActiveTasksKey) private var maxActiveTasks = 3
