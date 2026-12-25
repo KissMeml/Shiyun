@@ -1,7 +1,7 @@
 # 拾云 Android 平板 / 大屏适配方案
 
-> 状态：Phase 0–3 与补充细节已并入 1.5.0 正式版（2026-12-25），待 CI 编译与 AVD/真机验证；Phase 4 真机 QA 持续进行。
-> 目标版本：待定（建议并入 1.4.28 或作为独立大版本）。
+> 状态：Phase 0–3 与补充细节已并入 1.5.0 正式版并随 1.5.1 修复版继续交付；1.5.1（2026-12-25）修复 Phase 4 验收发现的跨 600dp 断点状态丢失。Phase 4 折叠铰链/真正外接键盘/分屏等真机项持续 QA。
+> 目标版本：1.5.0（Phase 0–3）；1.5.1（Phase 4 状态保持修复）。
 > 适用范围：Android 手机以外的所有大屏 Android 设备（小米 Pad、华为 MatePad HarmonyOS 4、荣耀 Pad、OPPO/vivo Pad、三星 Tab、折叠屏展开态、Chromebook / 自由窗口）。
 > 不按厂商写分支：各厂商都遵循 Android 窗口尺寸与配置变化标准，统一按窗口宽高与折叠状态自适应。
 
@@ -14,7 +14,7 @@
 | Phase 2：解析 + 网盘双栏 | 已实现，待编译/真机验证 | Resolve 拆为 `ResolveTwoPaneContent`（左 360dp 输入常驻 + 右结果/ShareDetail/视频 pane）；ShareDetail 支持嵌入模式并隐藏右栏顶栏返回；Drive 左 280dp 网盘账号列 + 右嵌入 CloudScreen；10 个云盘页新增 `embeddedInPane`（隐藏返回、保留面包屑/搜索/多选/操作、切换网盘不重置目录）；Feijipan/NativeExternalDrive 保持全屏覆盖但自带顶栏/返回并接入自适应底部留白。 |
 | Phase 3：设置与细节 | 已实现，待编译/真机验证 | 现代 SettingsScreen 在 Expanded 使用左 220dp 分类栏（5 个分类）+ 右侧选中分组，内容最大宽度 860dp；经典设置、Modern Medium 保持居中限宽；关于/主题/FAQ/账号管理/日志/公告/收藏/引擎高级参数/支持/引导/迁移向导内容限宽。`LocalDialogMaxWidth` 将 AlertDialog 与 ModalBottomSheet 在平板上限宽 600dp 并居中；Compact 不变。硬件键盘 Ctrl+1..4 切主 Tab，Esc 关闭可安全关闭的登录/关于/FAQ/支持/主题/日志/公告/收藏/账号管理/外置网盘覆盖层与解析详情（文本编辑中不拦截）。 |
 | Phase 3 补充（1.4.27 后） | 已实现，待 CI/真机验证 | 显式依赖 `androidx.window:window:1.5.0`（与已解析运行时版本一致）；`MainActivity` 在 `STARTED` 期间用 `WindowInfoTracker` 收集 `FoldingFeature`，`WindowLayout` 新增 `WindowHinge` / `twoPaneHingeSpec`：垂直分离铰链把 Expanded 双栏左栏收到铰链左缘、右栏从铰链右缘开始，水平铰链只上报不强行上下拆分；无折叠特性时保持 `WindowHinge.None`。剩余全屏页限宽：`ExternalDriveLoginScreen` 主内容 860dp、原生 WebView 登录弹窗 600dp；`QrScannerActivity` 预览/取景框与权限页 860dp；`DownloadEngineScreen` / `PluginsScreen` / `PluginEditorScreen` 内容 860dp。硬件 Esc 扩展到下载页详情/多选/弹窗、网盘云盘页多选与子目录返回（含经典网盘页）、设置全屏子页（插件页逐层收编辑器/详情）；Rail 模式 Snackbar 避开 Rail 并加系统导航栏留白。经典设置保持 860dp 居中（不强行复用现代分类，见 §4.5）。 |
-| Phase 4：多设备 QA | 未开始 | 按第 6 节矩阵做 AVD/真机验证；折叠屏铰链/悬停模式需真机验证。 |
+| Phase 4：多设备 QA | 进行中（手机合成 + 旋转已验证，平板真机缺设备） | 2026-12-25 在 realme GT Neo5（Android 16）上对 1.5.0 做验收：`wm size/density` 合成 Compact/Medium/Expanded，验证 599/600dp、839/840dp 断点、解析/网盘/下载/设置双栏与单列、弹窗 600dp、关于页 860dp 居中、Ctrl+1..4 与 Esc 关闭弹窗/子页；真机旋转复现 1.5.0 跨 600dp 丢失解析输入与页面状态。1.5.1 已将 Rail/底栏两套分支合并为同一 `Scaffold + Row` 结构（内容组合位置稳定），待 1.5.1 真机回归。折叠铰链/悬停、真正外接键盘、分屏/自由窗口与需登录网盘目录仍未覆盖。 |
 
 > 折叠屏说明：窗口断点随 `LocalConfiguration` / `calculateWindowSizeClass` 在旋转、分屏、自由窗口拖动时更新。`androidx.window:window` 1.5.0 已显式加入编译依赖（此前仅作为 `material3-window-size-class` 的运行时传递依赖）；`MainActivity` 在 `lifecycleScope` + `repeatOnLifecycle(STARTED)` 内收集 `WindowInfoTracker.windowLayoutInfo`，停止时自动取消，不持有 Activity 泄漏。只有 `isSeparating` 的 `FoldingFeature` 才视为需要避让的铰链；垂直铰链进入 Rail 右侧内容坐标后调整双栏左栏宽度与分隔线前间距，水平铰链只作为状态暴露（不把单列/列表强行上下拆分），普通平板/无折叠特性设备保持原布局。铰链行为仍需折叠屏真机验证。
 

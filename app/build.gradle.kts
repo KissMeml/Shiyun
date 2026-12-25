@@ -56,7 +56,7 @@ android {
         // Android 7.0 发布于 2016 年，覆盖率早已 >99%。
         minSdk = 24
         targetSdk = 34
-        versionCode = 78
+        versionCode = 79
         versionName = providers.gradleProperty("shiyunVersion").get()
         buildConfigField("String", "GA_MEASUREMENT_ID", "\"$gaMeasurementId\"")
         buildConfigField("String", "GA_API_SECRET", "\"$gaApiSecret\"")

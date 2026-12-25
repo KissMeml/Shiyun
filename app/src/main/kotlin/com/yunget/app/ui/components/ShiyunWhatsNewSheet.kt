@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.SystemUpdate,
+        title = "旋转 / 折叠切换状态保持（1.5.1）",
+        description = "统一 Rail 与悬浮底栏外壳结构：手机竖屏↔横屏、折叠屏展开/折叠或分屏宽度变化时，解析页已输入链接、提取码和页面状态不再丢失。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Memory,
         title = "Android 平板大屏适配（1.5.0 正式版）",
         description = "宽屏自动切换左侧导航栏与双栏布局：解析左输入右结果、网盘左账号右目录、下载左列表右实时详情、设置左分类右内容；平板弹窗限宽居中，并支持折叠屏铰链避让、外接键盘 Ctrl+1..4 切页与 Esc 返回。",

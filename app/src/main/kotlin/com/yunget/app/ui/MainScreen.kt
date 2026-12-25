@@ -2804,82 +2804,86 @@ private fun MainAppShell(
                 }
             }
         }
-        if (layout.useRail) {
-            // 平板 / 折叠屏 / 自由窗口：左侧 NavigationRail + 右侧顶栏与内容
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    // 竖屏由 Scaffold 提供主题背景；Rail 手动布局需显式设置，否则露出窗口默认白色
-                    .background(MiuixTheme.colorScheme.surface)
-            ) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    if (!settingsFullscreen) {
-                        Box(
-                            modifier = Modifier.onSizeChanged {
-                                railWidthDp = with(density) { it.width.toDp().value.roundToInt() }
-                            }
-                        ) {
-                            MainNavigationRail(
-                                currentTab = currentTab,
-                                onTabSelected = onTabSelected,
-                            )
-                        }
-                    }
+        // Rail 与悬浮底栏共用同一套 Scaffold + Row 结构，只切换 Rail 与顶栏/底栏的挂载位置。
+        // 这样跨 600dp（旋转、分屏、折叠展开）时 shellBody 始终在同一组合位置，输入与页面状态不会重置。
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = if (layout.useRail) {
+                MiuixTheme.colorScheme.surface
+            } else {
+                androidx.compose.ui.graphics.Color.Transparent
+            },
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = if (layout.useRail) {
+                        Modifier
+                            .padding(start = if (settingsFullscreen) 0.dp else railWidthDp.dp)
+                            .navigationBarsPadding()
+                            .padding(bottom = 16.dp)
+                    } else {
+                        Modifier.padding(bottom = if (settingsFullscreen) 0.dp else 84.dp)
+                    },
+                )
+            },
+            topBar = { if (!layout.useRail && !settingsFullscreen) topBar() },
+            contentWindowInsets = if (layout.useRail || settingsFullscreen) {
+                WindowInsets(0, 0, 0, 0)
+            } else {
+                WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            },
+        ) { innerPadding ->
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (layout.useRail && !settingsFullscreen) {
                     Box(
-                        modifier = if (settingsFullscreen) {
+                        modifier = Modifier.onSizeChanged {
+                            railWidthDp = with(density) { it.width.toDp().value.roundToInt() }
+                        }
+                    ) {
+                        MainNavigationRail(
+                            currentTab = currentTab,
+                            onTabSelected = onTabSelected,
+                        )
+                    }
+                }
+                Box(
+                    modifier = if (layout.useRail && !settingsFullscreen) {
+                        Modifier.weight(1f).fillMaxSize()
+                    } else {
+                        Modifier.fillMaxSize()
+                    }
+                ) {
+                    // 底栏模式的内容层铺满区域并位于悬浮底栏下方，液态玻璃才能实时采样、模糊背后的列表内容。
+                    Box(
+                        modifier = if (layout.useRail) {
                             Modifier.fillMaxSize()
                         } else {
-                            Modifier.weight(1f).fillMaxSize()
+                            Modifier
+                                .fillMaxSize()
+                                .layerBackdrop(liquidBottomBackdrop)
+                                .background(MiuixTheme.colorScheme.surface)
                         }
                     ) {
                         // 铰链的窗口坐标换算到 Rail 右侧的内容区坐标，双栏页面据此避让。
-                        val contentLayout = remember(layout, railWidthDp, settingsFullscreen) {
-                            if (settingsFullscreen) layout else layout.relativeToContent(railWidthDp)
+                        val contentLayout = remember(layout, railWidthDp, settingsFullscreen, layout.useRail) {
+                            if (layout.useRail && !settingsFullscreen) {
+                                layout.relativeToContent(railWidthDp)
+                            } else {
+                                layout
+                            }
                         }
                         CompositionLocalProvider(LocalWindowLayout provides contentLayout) {
-                            shellBody(Modifier.fillMaxSize(), true)
+                            shellBody(
+                                modifier = if (layout.useRail) {
+                                    Modifier.fillMaxSize()
+                                } else {
+                                    Modifier.fillMaxSize().padding(innerPadding)
+                                },
+                                includeTopBar = layout.useRail,
+                            )
                         }
                     }
-                }
-                // 全局 Snackbar（Rail 模式无底部栏）：在内容区内居中，避开侧边 Rail 与系统导航栏。
-                SnackbarHost(
-                    hostState = snackbarHostState,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(start = if (settingsFullscreen) 0.dp else railWidthDp.dp)
-                        .navigationBarsPadding()
-                        .padding(bottom = 16.dp),
-                )
-            }
-        } else {
-            // 手机竖屏：Scaffold + 悬浮底栏。始终保持同一组合结构，避免切换全屏子页时重置设置页内部状态。
-            Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                snackbarHost = {
-                    SnackbarHost(
-                        snackbarHostState,
-                        modifier = Modifier.padding(bottom = if (settingsFullscreen) 0.dp else 84.dp),
-                    )
-                },
-                topBar = { if (!settingsFullscreen) topBar() },
-                contentWindowInsets = if (settingsFullscreen) {
-                    WindowInsets(0, 0, 0, 0)
-                } else {
-                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
-                },
-            ) { innerPadding ->
-                Box(modifier = Modifier.fillMaxSize()) {
-                    // 内容层铺满整个区域并位于悬浮底栏下方，液态玻璃才能实时采样、模糊背后的列表内容。
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .layerBackdrop(liquidBottomBackdrop)
-                            .background(MiuixTheme.colorScheme.surface)
-                    ) {
-                        shellBody(Modifier.fillMaxSize().padding(innerPadding), false)
-                    }
-                    if (!settingsFullscreen && !hideBottomBar) {
+                    if (!layout.useRail && !settingsFullscreen && !hideBottomBar) {
                         MainBottomBar(
                             currentTab = currentTab,
                             onTabSelected = onTabSelected,
