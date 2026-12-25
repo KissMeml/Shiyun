@@ -95,12 +95,17 @@ class QuarkAccountRepository(
             if (!force && now - (lastRefreshByAccount[accountId] ?: 0L) <= QuarkConstants.PUUS_REFRESH_INTERVAL_MS) {
                 return acc.cookie
             }
-            val refreshed = api.refreshSession(acc.cookie) ?: return acc.cookie
+            val refreshed = api.refreshSession(acc.cookie)
+            // 记录这次尝试（失败也记）：失效 Cookie 的 /config 必然 401，
+            // 不记录会导致每次刷新目录都先白打一次 config 再吃 401。
+            lastRefreshByAccount[accountId] = now
+            if (refreshed == null) return acc.cookie
             val current = dao.getById(accountId) ?: return null
             // A late refresh must not resurrect a logged-out account or overwrite a new login.
             if (current.cookie != acc.cookie) return current.cookie
-            dao.upsert(current.copy(cookie = refreshed, updatedAt = now))
-            lastRefreshByAccount[accountId] = now
+            if (current.cookie != refreshed) {
+                dao.upsert(current.copy(cookie = refreshed, updatedAt = now))
+            }
             return refreshed
         } finally {
             lock.unlock()
@@ -135,7 +140,9 @@ class QuarkAccountRepository(
      */
     suspend fun saveQuarkAccount(cookie: String, addNew: Boolean = false): Boolean {
         if (!QuarkConstants.isValidCookie(cookie)) return false
-        val nickname = api.fetchNickname(cookie) ?: "夸克用户"
+        // 游客 Cookie 也会带 __pus/__puus；必须经 /account/info 确认是真实登录态才能落库，
+        // 否则会出现「已登录 · 夸克用户」但打开网盘 require login [guest] / 401。
+        val nickname = api.fetchNickname(cookie) ?: return false
 
         val existing = dao.count()
         // 首个账号沿用平台常量主键（与老数据同形，导出/导入兼容）；

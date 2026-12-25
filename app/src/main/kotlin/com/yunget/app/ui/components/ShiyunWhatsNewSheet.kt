@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Shield,
+        title = "UC / 夸克登录态校验与 401 提示修复（1.5.2）",
+        description = "游客 Cookie 不再被保存成「UC用户 / 夸克用户」假账号：保存前先验证真实登录态，失败会明确提示先完成登录；会话刷新与列表 401 会提示登录已过期，请删除旧假账号后重新登录。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
         title = "旋转 / 折叠切换状态保持（1.5.1）",
         description = "统一 Rail 与悬浮底栏外壳结构：手机竖屏↔横屏、折叠屏展开/折叠或分屏宽度变化时，解析页已输入链接、提取码和页面状态不再丢失。",

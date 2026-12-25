@@ -105,22 +105,16 @@ class QuarkApi(
 
     suspend fun fetchNickname(cookie: String): String? = withContext(Dispatchers.IO) {
         val request = Request.Builder()
-            .url(QuarkConstants.ACCOUNT_INFO_URL)
+            .url("${QuarkConstants.ACCOUNT_INFO_URL}?fr=pc&platform=pc")
             .header("Cookie", cookie)
             .header("User-Agent", QuarkConstants.API_USER_AGENT)
+            .header("Referer", "https://pan.quark.cn/")
             .get()
             .build()
         runCatching {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@use null
-                val body = response.body?.string() ?: return@use null
-                val json = JSONObject(body)
-                // 该接口无 status 字段，成功标志为 success:true / code:"OK"
-                if (json.optBoolean("success", false)) {
-                    json.optJSONObject("data")
-                        ?.optString("nickname")
-                        ?.takeIf { it.isNotBlank() }
-                } else null
+                parseQuarkUcAccountInfo(response.body?.string(), "夸克用户")
             }
         }.getOrNull()
     }
@@ -442,6 +436,7 @@ class QuarkApi(
             .build()
         runCatching {
             client.newCall(request).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
                 val merged = QuarkCookieUtil.mergeFromSetCookies(cookie, resp.headers("Set-Cookie"))
                 if (merged != cookie) cookieSink?.invoke(merged, cookie)
                 merged
@@ -801,6 +796,9 @@ class QuarkApi(
         val body = response.use {
             mergeCookieFromResponse(request, it)
             it.body?.string() ?: throw QuarkApiException("请求失败：响应为空")
+        }
+        if (response.code == 401) {
+            throw QuarkApiException("登录已过期，请重新登录（HTTP 401）")
         }
         val json = runCatching { JSONObject(body) }.getOrElse {
             // 服务端返回非 JSON（多半是 HTML 错误页/风控页）时带上 HTTP 状态码，

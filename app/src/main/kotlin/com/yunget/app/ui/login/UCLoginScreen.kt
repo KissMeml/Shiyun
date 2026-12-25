@@ -232,7 +232,7 @@ fun UCLoginScreen(
                                 showCookieDialog = false
                                 onSaved()
                             } else {
-                                SnackbarController.show("Cookie 无效，请检查是否包含 __pus= 与 __puus=")
+                                SnackbarController.show("Cookie 未登录或已过期，请完成登录后再保存")
                             }
                         }
                     },

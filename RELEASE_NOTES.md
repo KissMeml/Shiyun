@@ -1,10 +1,16 @@
-# 拾云 Shiyun 1.5.1 正式版
+# 拾云 Shiyun 1.5.2 修复版
 
-## 1.5.1 修复
+## 1.5.2 修复
+
+- 修复 UC / 夸克网盘登录保存不校验真实登录态：游客 Cookie 也带 `__pus`/`__puus`，旧版会兜底保存成「UC用户 / 夸克用户」，账号显示已登录，但打开网盘全部 401 / `require login [guest]`。
+- `saveUCAccount` / `saveQuarkAccount` 现在必须通过 `/account/info` 验证为真实登录态（拿到昵称，或有效账号 ID/容量）才落库；游客/未登录 Cookie 会直接提示“未检测到登录态，请先完成登录”，不再产生假账号。
+- 刷新会话 `refreshSession` 不再把 401/403 当成功；Cloud 列表遇到 HTTP 401 直接提示“登录已过期，请重新登录（HTTP 401）”。
+- 已存在旧版保存的“UC用户/夸克用户”假账号需要到「我的网盘 → 账号管理」退出/删除后重新登录一次；重新登录后的账号在 1.5.2 下不会再出现该问题。
+
+## 1.5.1 修复（沿用）
 
 - 修复 Android 跨 600dp 宽度断点（手机竖屏 ↔ 横屏、折叠屏展开/折叠、分屏/自由窗口拖拽）时，解析页已输入链接、提取码及页面内可保存状态丢失的问题。
-- 统一 Rail 与悬浮底栏两套外壳的 `Scaffold + Row` 内容组合结构，内容始终位于同一组合位置，配置重建后可正确恢复输入与页面状态。
-- 修复后 Android 旋转/窗口尺寸变化时不再清空输入；下载任务与登录状态不受影响。
+- 统一 Rail 与悬浮底栏两套外壳的 `Scaffold + Row` 内容组合结构，配置重建后可正确恢复输入与页面状态。
 
 ## Android 平板 / 大屏适配（沿用 1.5.0）
 
@@ -32,11 +38,11 @@
 
 ## 下载
 
-- **Android**：`Shiyun-1.5.1-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
-- **Windows 10/11 x64**：`Shiyun-1.5.1-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.1-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.5.1-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.5.2-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
+- **Windows 10/11 x64**：`Shiyun-1.5.2-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.2-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.5.2-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.5.1（Android versionCode 79，iOS build 79）。
-- iOS 与 Windows 沿用 1.5.0 功能内容，仅同步版本号与发布附件。
+- 三端版本同步升级到 1.5.2（Android versionCode 80，iOS build 80）。
+- iOS 与 Windows 沿用 1.5.0/1.5.1 功能内容，仅同步版本号与发布附件。

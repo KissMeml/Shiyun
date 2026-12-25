@@ -107,17 +107,18 @@ class UCAccountRepository(
         val lock = refreshLocks.computeIfAbsent(acc.id) { kotlinx.coroutines.sync.Mutex() }
         return lock.lockAndRun {
             val latest = dao.getById(acc.id) ?: acc
+            val now = System.currentTimeMillis()
             val lastTs = lastRefreshTsByAccount[latest.id] ?: 0L
-            val need = System.currentTimeMillis() - lastTs > UCConstants.PUUS_REFRESH_INTERVAL_MS
+            val need = now - lastTs > UCConstants.PUUS_REFRESH_INTERVAL_MS
             if (!need) return@lockAndRun latest.cookie
             val refreshed = api.refreshSession(latest.cookie)
-            if (refreshed != null) {
-                dao.upsert(latest.copy(cookie = refreshed, updatedAt = System.currentTimeMillis()))
-                lastRefreshTsByAccount[latest.id] = System.currentTimeMillis()
-                refreshed
-            } else {
-                latest.cookie
+            // 无论刷新成功与否都记录本次尝试：失效 Cookie 刷新必然 401，
+            // 不能因为返回 null 就让每次列目录都先打一次 /config 再吃 401。
+            lastRefreshTsByAccount[latest.id] = now
+            if (refreshed != null && refreshed != latest.cookie) {
+                dao.upsert(latest.copy(cookie = refreshed, updatedAt = now))
             }
+            refreshed ?: latest.cookie
         }
     }
 
@@ -160,7 +161,9 @@ class UCAccountRepository(
 
     suspend fun saveUCAccount(cookie: String, addNew: Boolean = false): Boolean {
         if (!UCConstants.isValidCookie(cookie)) return false
-        val nickname = api.fetchNickname(cookie) ?: "UC用户"
+        // 游客 Cookie 也会带 __pus/__puus；必须经 /account/info 确认是真实登录态才能落库，
+        // 否则会出现「已登录 · UC用户」但打开网盘全部 401 / require login [guest]。
+        val nickname = api.fetchNickname(cookie) ?: return false
         val isFirst = dao.count() == 0
         val id = when {
             isFirst -> "uc"
