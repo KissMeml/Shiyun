@@ -94,18 +94,24 @@ jobs:
           test "$ACTUAL" = "$EXPECTED"
       - name: Build Huawei side-by-side test APK
         run: |
+          # assembleRelease 会重建/清理 outputs/apk/release，先把正式包移到独立目录，
+          # 避免第二次构建把刚重命名的正式 APK 覆盖删掉。
+          OUT_DIR="$RUNNER_TEMP/android-apk"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
+          cp "app/build/outputs/apk/release/Shiyun-${APP_VERSION}-Android-arm64-v8a.apk" "$OUT_DIR/"
           bash ./gradlew --no-daemon -Dmaven.repo.local="$MAVEN_LOCAL" :app:assembleRelease \
             -PshiyunApplicationId=com.shiyun.app.hw \
             -PshiyunNativePreviewLibraries="$RUNNER_TEMP/turbodl-native/android-jniLibs"
-          SRC="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name 'Shiyun-*' -print -quit)"
+          SRC="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$SRC"
-          mv "$SRC" "app/build/outputs/apk/release/Shiyun-${APP_VERSION}-Android-arm64-v8a-HuaweiTest.apk"
-          ls -lh app/build/outputs/apk/release/*.apk
+          cp "$SRC" "$OUT_DIR/Shiyun-${APP_VERSION}-Android-arm64-v8a-HuaweiTest.apk"
+          ls -lh "$OUT_DIR"/*.apk
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
           name: shiyun-android-${{ env.APP_VERSION }}
-          path: app/build/outputs/apk/release/*.apk
+          path: ${{ runner.temp }}/android-apk/*.apk
           if-no-files-found: error
       - name: Publish Android APK to Release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -113,7 +119,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "v${APP_VERSION}" >/dev/null 2>&1 || gh release create "v${APP_VERSION}" --title "拾云 Shiyun ${APP_VERSION}" --notes-file RELEASE_NOTES.md
-          gh release upload "v${APP_VERSION}" app/build/outputs/apk/release/*.apk --clobber
+          gh release upload "v${APP_VERSION}" "$RUNNER_TEMP/android-apk"/*.apk --clobber
 
   windows:
     name: Windows Portable
