@@ -1,9 +1,9 @@
 {
   "items": [
     {
-      "id": "2026-12-24-1.4.24",
-      "title": "拾云 1.4.24 更新公告",
-      "body": "本次更新三端同步：\n\n• iPad（iPadOS 18+）改用系统原生 TabView(.sidebarAdaptable) 侧栏：系统原生 Liquid Glass 侧栏，顶部品牌、底部常驻实时下载速度与当前任务进度。\n• 统一 iPad 页面背景：左右两栏共用同一张浅色渐变底，去掉左侧整块材质与右侧纯白的割裂；侧栏改为独立悬浮玻璃面板（旧版 iPadOS 回退）。\n• 解析结果、网盘目录、下载列表与详情卡片统一透出同一背景；设置页限制列宽居中。",
+      "id": "2026-12-24-1.4.25",
+      "title": "拾云 1.4.25 更新公告",
+      "body": "本次更新三端同步：\n\n• 新增 Android 华为并存测试包：applicationId 为 com.shiyun.app.hw，可与正式包同时安装，用于验证华为安装器对 com.shiyun.app 的云端误报；正式包仍为 com.shiyun.app。\n• 包含 1.4.24 的 iPad 原生侧栏与统一背景、1.4.23 的 iPad 液态玻璃、1.4.21 的 iOS 限流恢复。",
       "date": "2026-12-24",
       "pinned": true,
       "important": true

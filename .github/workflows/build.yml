@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "1.4.24"
+  APP_VERSION: "1.4.25"
   TURBODL_VERSION: "0.8.1"
   # 修改 TurboDL iOS 依赖/引擎构建参数时手动递增，用于精确失效对应缓存。
   TURBODL_IOS_DEPS_REV: "1"
@@ -92,6 +92,15 @@ jobs:
           EXPECTED="97:80:A3:19:AB:83:DB:0A:BB:22:65:BF:F2:A1:46:13:0E:FF:6F:C9:98:23:CF:8A:F0:1A:F9:AB:32:B3:B5:23"
           echo "APK signing SHA256: $ACTUAL"
           test "$ACTUAL" = "$EXPECTED"
+      - name: Build Huawei side-by-side test APK
+        run: |
+          bash ./gradlew --no-daemon -Dmaven.repo.local="$MAVEN_LOCAL" :app:assembleRelease \
+            -PshiyunApplicationId=com.shiyun.app.hw \
+            -PshiyunNativePreviewLibraries="$RUNNER_TEMP/turbodl-native/android-jniLibs"
+          SRC="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name 'Shiyun-*' -print -quit)"
+          test -n "$SRC"
+          mv "$SRC" "app/build/outputs/apk/release/Shiyun-${APP_VERSION}-Android-arm64-v8a-HuaweiTest.apk"
+          ls -lh app/build/outputs/apk/release/*.apk
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
