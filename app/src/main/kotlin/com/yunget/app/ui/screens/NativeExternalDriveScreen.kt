@@ -559,7 +559,7 @@ fun NativeExternalDriveScreen(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 84.dp),
+                            contentPadding = PaddingValues(bottom = 112.dp),
                         ) {
                             itemsIndexed(displayFiles, key = { _, f -> f.fid }) { _, file ->
                                 val isChecked = selected.containsKey(file.fid)

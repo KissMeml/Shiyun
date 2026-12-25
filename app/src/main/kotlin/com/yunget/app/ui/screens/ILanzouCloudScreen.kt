@@ -280,7 +280,7 @@ fun ILanzouCloudScreen(
                                 .nestedScroll(scrollBehavior.nestedScrollConnection),
                             contentPadding = PaddingValues(
                                 start = 16.dp, end = 16.dp, top = 16.dp,
-                                bottom = if (viewModel.multiSelectMode) 96.dp else 16.dp
+                                bottom = if (viewModel.multiSelectMode) 96.dp else 112.dp
                             ),
                             verticalArrangement = Arrangement.spacedBy(ListGroupGap)
                         ) {

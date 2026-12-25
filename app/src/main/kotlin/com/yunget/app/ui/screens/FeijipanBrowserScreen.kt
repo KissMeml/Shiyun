@@ -143,6 +143,7 @@ fun FeijipanBrowserScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (loading) {

@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Tune,
+        title = "网盘与分享目录底部遮挡修复",
+        description = "网盘目录、夸克/UC/百度/115/123/139/迅雷/光鸭/蓝奏等网盘详情页与分享目录列表增加底部留白，最后一项不再被悬浮底栏遮挡。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Shield,
         title = "Android 包名更换，规避华为误报",
         description = "正式包 applicationId 由 com.shiyun.app 更换为 com.kissmeml.shiyun：旧包名会被华为安装器误报为诈骗应用。旧版用户需卸载旧包后安装本版，重新登录即可；之后可正常覆盖升级。",
