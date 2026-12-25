@@ -20,6 +20,7 @@ package com.yunget.app.ui.screens
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.SnackbarController
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -123,17 +124,19 @@ fun C139CloudScreen(
     scrollBehavior: TopAppBarScrollBehavior,
     onExit: () -> Unit,
     onDownloadStarted: () -> Unit = {},
+    /** 平板右栏嵌入模式：隐藏全屏返回按钮，保留面包屑/搜索/多选/操作；切换网盘不重置当前目录。 */
+    embeddedInPane: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // 系统返回键：多选模式下先退出多选；否则子目录返回上一级，根目录返回账号列表
-    BackHandler {
-        if (viewModel.multiSelectMode) {
-            viewModel.exitMultiSelect()
-        } else {
-            val s = state
-            if (s is C139CloudUiState.Loaded && s.pathNames.isNotEmpty()) viewModel.back() else onExit()
+    val hasParentDirectory = (state as? C139CloudUiState.Loaded)?.pathNames?.isNotEmpty() == true
+    BackHandler(enabled = viewModel.multiSelectMode || hasParentDirectory || !embeddedInPane) {
+        when {
+            viewModel.multiSelectMode -> viewModel.exitMultiSelect()
+            hasParentDirectory -> viewModel.back()
+            !embeddedInPane -> onExit()
         }
     }
     // 文件列表滚动状态（返回顶部按钮用）
@@ -176,7 +179,8 @@ fun C139CloudScreen(
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.loadRoot()
+        // 保留各网盘 ViewModel 当前目录：仅在尚未成功加载时补根目录；切换网盘、旋转或嵌回单列时不重置子目录。
+        if (state !is C139CloudUiState.Loaded) viewModel.loadRoot()
     }
 
     LaunchedEffect(viewModel.cloudMessage) {
@@ -233,7 +237,7 @@ fun C139CloudScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = onExit) { Text("返回") }
+                            if (!embeddedInPane) { OutlinedButton(onClick = onExit) { Text("返回") } }
                             TextButton(onClick = { viewModel.loadRoot() }) { Text("重试") }
                         }
                     }
@@ -260,7 +264,7 @@ fun C139CloudScreen(
                                 .nestedScroll(scrollBehavior.nestedScrollConnection),
                             contentPadding = PaddingValues(
                                 start = 16.dp, end = 16.dp, top = 16.dp,
-                                bottom = if (viewModel.multiSelectMode) 96.dp else 112.dp
+                                bottom = if (viewModel.multiSelectMode) 96.dp else LocalBottomBarClearance.current
                             ),
                             // 列表组：各项首尾相接（只留 1dp 发丝缝区分行），行圆角按首/中/末分段给
                             verticalArrangement = Arrangement.spacedBy(ListGroupGap)
@@ -292,8 +296,10 @@ fun C139CloudScreen(
                                                 Text(if (displayFiles.isNotEmpty() && viewModel.selected.size == displayFiles.size) "取消全选" else "全选")
                                             }
                                         } else {
-                                            IconButton(onClick = onExit) {
-                                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                            if (!embeddedInPane) {
+                                                IconButton(onClick = onExit) {
+                                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                                }
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(

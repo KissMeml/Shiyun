@@ -1,5 +1,6 @@
 package com.yunget.app.ui.resolve
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.data.network.model.formatShareFileTime
 
 import androidx.activity.compose.BackHandler
@@ -148,6 +149,8 @@ fun ShareDetailScreen(
     onExit: () -> Unit,
     /** 列表「返回上一级」：子目录回上级，根目录回输入页 */
     onBack: () -> Unit,
+    /** 平板右栏嵌入模式：隐藏顶栏返回按钮（左侧输入区常驻），保留面包屑与返回上一级。 */
+    embeddedInPane: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val pathNames = viewModel.pathNames
@@ -191,7 +194,7 @@ fun ShareDetailScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 112.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = LocalBottomBarClearance.current),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item(key = "share_summary", contentType = "summary") {
@@ -202,14 +205,16 @@ fun ShareDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(
-                                        onClick = { if (viewModel.multiSelectMode) viewModel.exitMultiSelect() else onExit() },
-                                        modifier = Modifier.size(48.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = if (viewModel.multiSelectMode) "取消选择" else "返回解析首页"
-                                        )
+                                    if (viewModel.multiSelectMode || !embeddedInPane) {
+                                        IconButton(
+                                            onClick = { if (viewModel.multiSelectMode) viewModel.exitMultiSelect() else onExit() },
+                                            modifier = Modifier.size(48.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = if (viewModel.multiSelectMode) "取消选择" else "返回解析首页"
+                                            )
+                                        }
                                     }
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         AnimatedContent(

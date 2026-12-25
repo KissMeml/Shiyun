@@ -71,6 +71,9 @@ import com.yunget.app.ui.miuix.SnackbarHost
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -166,10 +169,12 @@ fun BookmarkScreen(
             )
         }
     ) { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.widthIn(max = LocalPageContentMaxWidth).fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -195,6 +200,7 @@ fun BookmarkScreen(
                     )
                 }
             }
+        }
         }
     }
 

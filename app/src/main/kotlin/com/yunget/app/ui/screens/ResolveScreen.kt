@@ -1,5 +1,7 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
+import com.yunget.app.ui.navigation.LocalWindowLayout
 import com.yunget.app.ui.i18n.tr
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
@@ -33,6 +35,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -80,6 +83,7 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +103,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -182,6 +187,7 @@ fun ResolveScreen(
         return
     }
 
+    val twoPane = LocalWindowLayout.current.twoPane
     val ui = LocalUiMetrics.current
     val state = viewModel.uiState
     val downloadLink = viewModel.downloadLink
@@ -312,104 +318,107 @@ fun ResolveScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        // 状态切换过渡：输入态/加载/详情/错误之间平滑淡入淡出 + 轻微位移
-        AnimatedContent(
-            targetState = state,
-            modifier = Modifier.fillMaxSize(),
-            // 文件列表内容更新不重建整页，Idle / Error 共用输入工作区。
-            contentKey = {
-                when (it) {
-                    is ResolveUiState.Detail -> "detail"
-                    is ResolveUiState.Video -> "video"
-                    is ResolveUiState.OpenWeb -> "web"
-                    is ResolveUiState.Loading -> "loading"
-                    else -> "input"
-                }
+    if (twoPane) {
+        ResolveTwoPaneContent(
+            viewModel = viewModel,
+            scrollBehavior = scrollBehavior,
+            state = state,
+            link = link,
+            onLinkChange = { link = it },
+            pwd = pwd,
+            onPwdChange = {
+                pwd = it
+                pwdEdited = true
             },
-            transitionSpec = {
-                (fadeIn(effectsDefault()) +
-                    slideInVertically(spatialDefault()) { it / 24 } +
-                    scaleIn(spatialDefault(), initialScale = 0.98f))
-                    .togetherWith(fadeOut(effectsFast()) + scaleOut(spatialFast(), targetScale = 0.98f))
-                    .using(SizeTransform(sizeAnimationSpec = { _, _ -> spatialDefault() }))
+            onClearLink = {
+                link = ""
+                pwd = ""
+                pwdEdited = false
             },
-            label = "resolveState"
-        ) { s ->
-            when (s) {
-                is ResolveUiState.Detail -> ShareDetailScreen(
-                    session = s.session,
-                    files = s.files,
-                    viewModel = viewModel,
-                    quarkCloudViewModel = quarkCloudViewModel,
-                    xunleiCloudViewModel = xunleiCloudViewModel,
-                    baiduCloudViewModel = baiduCloudViewModel,
-                    c139CloudViewModel = c139CloudViewModel,
-                    ucCloudViewModel = ucCloudViewModel,
-                    pan123CloudViewModel = pan123CloudViewModel,
-                    pan115CloudViewModel = pan115CloudViewModel,
-                    guangYaCloudViewModel = guangyaCloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    // 顶部左上角返回：退出文件页回到输入页（输入框内容保留）
-                    onExit = { viewModel.backToInput() },
-                    // 列表「返回上一级」：子目录回上级，根目录回输入页
-                    onBack = { viewModel.navigateBack() }
-                )
-                is ResolveUiState.Loading -> LoadingContent()
-                is ResolveUiState.Video -> VideoResultSection(
-                    result = s.result,
-                    modifier = Modifier.fillMaxSize(),
-                    onDownloadMedia = { media -> viewModel.downloadVideoMedia(media) },
-                    onDownloadAudio = { viewModel.downloadVideoAudio(it) },
-                    onDownloadSelected = { viewModel.downloadVideoMedias(it) },
-                    onBack = { viewModel.backToInput() },
-                    onDownloadAll = { viewModel.downloadAllVideoMedia() },
-                )
-                is ResolveUiState.OpenWeb -> {
-                    androidx.activity.compose.BackHandler { viewModel.backToInput() }
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(s.title, style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            tr("该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给拾云。", "This drive uses an in-app web connector. Sign in to browse files; downloads triggered on the page are handed to Shiyun."),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 10.dp, bottom = 20.dp),
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = { onOpenExternalWeb(s.platform, s.url) }) {
-                                Text(tr("打开应用内网页", "Open in-app web page"))
-                            }
-                            com.yunget.app.ui.miuix.OutlinedButton(onClick = { viewModel.backToInput() }) {
-                                Text(tr("返回解析输入", "Back to resolver"))
-                            }
-                        }
+            onClearPwd = { pwd = "" },
+            clipboardContent = clipboardContent,
+            bookmarkViewModel = bookmarkViewModel,
+            onOpenBookmarks = onOpenBookmarks,
+            onOpenExternalWeb = onOpenExternalWeb,
+            quarkCloudViewModel = quarkCloudViewModel,
+            xunleiCloudViewModel = xunleiCloudViewModel,
+            baiduCloudViewModel = baiduCloudViewModel,
+            c139CloudViewModel = c139CloudViewModel,
+            ucCloudViewModel = ucCloudViewModel,
+            pan123CloudViewModel = pan123CloudViewModel,
+            pan115CloudViewModel = pan115CloudViewModel,
+            guangyaCloudViewModel = guangyaCloudViewModel,
+            ilanzouCloudViewModel = ilanzouCloudViewModel,
+            lanzouCloudViewModel = lanzouCloudViewModel,
+            modifier = modifier,
+        )
+    } else {
+        Box(modifier = modifier.fillMaxSize()) {
+            // 状态切换过渡：输入态/加载/详情/错误之间平滑淡入淡出 + 轻微位移
+            AnimatedContent(
+                targetState = state,
+                modifier = Modifier.fillMaxSize(),
+                // 文件列表内容更新不重建整页，Idle / Error 共用输入工作区。
+                contentKey = {
+                    when (it) {
+                        is ResolveUiState.Detail -> "detail"
+                        is ResolveUiState.Video -> "video"
+                        is ResolveUiState.OpenWeb -> "web"
+                        is ResolveUiState.Loading -> "loading"
+                        else -> "input"
                     }
+                },
+                transitionSpec = {
+                    (fadeIn(effectsDefault()) +
+                        slideInVertically(spatialDefault()) { it / 24 } +
+                        scaleIn(spatialDefault(), initialScale = 0.98f))
+                        .togetherWith(fadeOut(effectsFast()) + scaleOut(spatialFast(), targetScale = 0.98f))
+                        .using(SizeTransform(sizeAnimationSpec = { _, _ -> spatialDefault() }))
+                },
+                label = "resolveState"
+            ) { s ->
+                when (s) {
+                    is ResolveUiState.Detail,
+                    is ResolveUiState.Loading,
+                    is ResolveUiState.Video,
+                    is ResolveUiState.OpenWeb -> ResolveResultPane(
+                        state = s,
+                        viewModel = viewModel,
+                        scrollBehavior = scrollBehavior,
+                        onOpenExternalWeb = onOpenExternalWeb,
+                        quarkCloudViewModel = quarkCloudViewModel,
+                        xunleiCloudViewModel = xunleiCloudViewModel,
+                        baiduCloudViewModel = baiduCloudViewModel,
+                        c139CloudViewModel = c139CloudViewModel,
+                        ucCloudViewModel = ucCloudViewModel,
+                        pan123CloudViewModel = pan123CloudViewModel,
+                        pan115CloudViewModel = pan115CloudViewModel,
+                        guangyaCloudViewModel = guangyaCloudViewModel,
+                        ilanzouCloudViewModel = ilanzouCloudViewModel,
+                        lanzouCloudViewModel = lanzouCloudViewModel,
+                    )
+                    else -> ResolveInputContent(
+                        viewModel = viewModel,
+                        scrollBehavior = scrollBehavior,
+                        state = s,
+                        link = link,
+                        onLinkChange = { link = it },
+                        pwd = pwd,
+                        onPwdChange = {
+                            pwd = it
+                            pwdEdited = true
+                        },
+                        onClearLink = {
+                            link = ""
+                            pwd = ""
+                            pwdEdited = false
+                        },
+                        onClearPwd = { pwd = "" },
+                        clipboardContent = clipboardContent,
+                        bookmarkViewModel = bookmarkViewModel,
+                        onOpenBookmarks = onOpenBookmarks
+                    )
                 }
-
-                else -> ResolveInputContent(
-                    viewModel = viewModel,
-                    scrollBehavior = scrollBehavior,
-                    state = s,
-                    link = link,
-                    onLinkChange = { link = it },
-                    pwd = pwd,
-                    onPwdChange = {
-                        pwd = it
-                        pwdEdited = true
-                    },
-                    onClearLink = {
-                        link = ""
-                        pwd = ""
-                        pwdEdited = false
-                    },
-                    onClearPwd = { pwd = "" },
-                    clipboardContent = clipboardContent,
-                    bookmarkViewModel = bookmarkViewModel,
-                    onOpenBookmarks = onOpenBookmarks
-                )
             }
         }
     }
@@ -584,6 +593,242 @@ private fun ResolveInputContent(
     )
 }
 
+/** 平板 Expanded：左侧输入常驻，右侧显示解析结果 / 分享目录 / 视频结果。 */
+@Composable
+private fun ResolveTwoPaneContent(
+    viewModel: ResolveViewModel,
+    scrollBehavior: TopAppBarScrollBehavior,
+    state: ResolveUiState,
+    link: String,
+    onLinkChange: (String) -> Unit,
+    pwd: String,
+    onPwdChange: (String) -> Unit,
+    onClearLink: () -> Unit,
+    onClearPwd: () -> Unit,
+    clipboardContent: @Composable () -> Unit,
+    bookmarkViewModel: BookmarkViewModel,
+    onOpenBookmarks: () -> Unit,
+    onOpenExternalWeb: (platform: String, url: String) -> Unit,
+    quarkCloudViewModel: QuarkCloudViewModel,
+    xunleiCloudViewModel: XunleiCloudViewModel,
+    baiduCloudViewModel: BaiduCloudViewModel,
+    c139CloudViewModel: C139CloudViewModel,
+    ucCloudViewModel: UCCoudViewModel,
+    pan123CloudViewModel: Pan123CloudViewModel,
+    pan115CloudViewModel: Pan115CloudViewModel,
+    guangyaCloudViewModel: GuangYaCloudViewModel,
+    ilanzouCloudViewModel: ILanzouCloudViewModel,
+    lanzouCloudViewModel: LanzouCloudViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val ui = LocalUiMetrics.current
+    Row(
+        modifier = modifier.fillMaxSize().padding(horizontal = ui.space(12.dp), vertical = ui.space(8.dp)),
+        horizontalArrangement = Arrangement.spacedBy(ui.space(12.dp)),
+    ) {
+        Box(modifier = Modifier.width(360.dp).fillMaxHeight()) {
+            ResolveInputContent(
+                viewModel = viewModel,
+                scrollBehavior = scrollBehavior,
+                state = state,
+                link = link,
+                onLinkChange = onLinkChange,
+                pwd = pwd,
+                onPwdChange = onPwdChange,
+                onClearLink = onClearLink,
+                onClearPwd = onClearPwd,
+                clipboardContent = clipboardContent,
+                bookmarkViewModel = bookmarkViewModel,
+                onOpenBookmarks = onOpenBookmarks,
+            )
+        }
+        VerticalDivider(
+            modifier = Modifier.fillMaxHeight(),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        )
+        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            AnimatedContent(
+                targetState = state,
+                modifier = Modifier.fillMaxSize(),
+                contentKey = {
+                    when (it) {
+                        is ResolveUiState.Detail -> "detail"
+                        is ResolveUiState.Video -> "video"
+                        is ResolveUiState.OpenWeb -> "web"
+                        is ResolveUiState.Loading -> "loading"
+                        else -> "idle"
+                    }
+                },
+                transitionSpec = {
+                    (fadeIn(effectsDefault()) +
+                        slideInVertically(spatialDefault()) { it / 24 } +
+                        scaleIn(spatialDefault(), initialScale = 0.98f))
+                        .togetherWith(fadeOut(effectsFast()) + scaleOut(spatialFast(), targetScale = 0.98f))
+                        .using(SizeTransform(sizeAnimationSpec = { _, _ -> spatialDefault() }))
+                },
+                label = "resolveResultState",
+            ) { s ->
+                ResolveResultPane(
+                    state = s,
+                    viewModel = viewModel,
+                    scrollBehavior = scrollBehavior,
+                    onOpenExternalWeb = onOpenExternalWeb,
+                    quarkCloudViewModel = quarkCloudViewModel,
+                    xunleiCloudViewModel = xunleiCloudViewModel,
+                    baiduCloudViewModel = baiduCloudViewModel,
+                    c139CloudViewModel = c139CloudViewModel,
+                    ucCloudViewModel = ucCloudViewModel,
+                    pan123CloudViewModel = pan123CloudViewModel,
+                    pan115CloudViewModel = pan115CloudViewModel,
+                    guangyaCloudViewModel = guangyaCloudViewModel,
+                    ilanzouCloudViewModel = ilanzouCloudViewModel,
+                    lanzouCloudViewModel = lanzouCloudViewModel,
+                    embeddedInPane = true,
+                )
+            }
+        }
+    }
+}
+
+/** 解析结果区：单列时全页展示，双栏时嵌入右侧 pane；Idle/Error 显示占位提示。 */
+@Composable
+private fun ResolveResultPane(
+    state: ResolveUiState,
+    viewModel: ResolveViewModel,
+    scrollBehavior: TopAppBarScrollBehavior,
+    onOpenExternalWeb: (platform: String, url: String) -> Unit,
+    quarkCloudViewModel: QuarkCloudViewModel,
+    xunleiCloudViewModel: XunleiCloudViewModel,
+    baiduCloudViewModel: BaiduCloudViewModel,
+    c139CloudViewModel: C139CloudViewModel,
+    ucCloudViewModel: UCCoudViewModel,
+    pan123CloudViewModel: Pan123CloudViewModel,
+    pan115CloudViewModel: Pan115CloudViewModel,
+    guangyaCloudViewModel: GuangYaCloudViewModel,
+    ilanzouCloudViewModel: ILanzouCloudViewModel,
+    lanzouCloudViewModel: LanzouCloudViewModel,
+    embeddedInPane: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    when (state) {
+        is ResolveUiState.Detail -> ShareDetailScreen(
+            session = state.session,
+            files = state.files,
+            viewModel = viewModel,
+            quarkCloudViewModel = quarkCloudViewModel,
+            xunleiCloudViewModel = xunleiCloudViewModel,
+            baiduCloudViewModel = baiduCloudViewModel,
+            c139CloudViewModel = c139CloudViewModel,
+            ucCloudViewModel = ucCloudViewModel,
+            pan123CloudViewModel = pan123CloudViewModel,
+            pan115CloudViewModel = pan115CloudViewModel,
+            guangYaCloudViewModel = guangyaCloudViewModel,
+            scrollBehavior = scrollBehavior,
+            // 顶部左上角返回：退出文件页回到输入页（输入框内容保留）
+            onExit = { viewModel.backToInput() },
+            // 列表「返回上一级」：子目录回上级，根目录回输入页
+            onBack = { viewModel.navigateBack() },
+            embeddedInPane = embeddedInPane,
+            modifier = modifier.fillMaxSize(),
+        )
+        is ResolveUiState.Loading -> Box(modifier.fillMaxSize()) { LoadingContent() }
+        is ResolveUiState.Video -> VideoResultSection(
+            result = state.result,
+            modifier = modifier.fillMaxSize(),
+            onDownloadMedia = { media -> viewModel.downloadVideoMedia(media) },
+            onDownloadAudio = { viewModel.downloadVideoAudio(it) },
+            onDownloadSelected = { viewModel.downloadVideoMedias(it) },
+            onBack = { viewModel.backToInput() },
+            onDownloadAll = { viewModel.downloadAllVideoMedia() },
+        )
+        is ResolveUiState.OpenWeb -> ResolveOpenWebPane(
+            state = state,
+            onOpenExternalWeb = onOpenExternalWeb,
+            onBack = { viewModel.backToInput() },
+            modifier = modifier.fillMaxSize(),
+        )
+        else -> ResolveResultPlaceholder(
+            isError = state is ResolveUiState.Error,
+            modifier = modifier.fillMaxSize(),
+        )
+    }
+}
+
+@Composable
+private fun ResolveOpenWebPane(
+    state: ResolveUiState.OpenWeb,
+    onOpenExternalWeb: (platform: String, url: String) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    androidx.activity.compose.BackHandler { onBack() }
+    Column(
+        modifier = modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(state.title, style = MaterialTheme.typography.headlineSmall)
+        Text(
+            tr("该网盘使用应用内官方网页连接器。登录后可浏览文件，网页触发的下载会交给拾云。", "This drive uses an in-app web connector. Sign in to browse files; downloads triggered on the page are handed to Shiyun."),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 10.dp, bottom = 20.dp),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { onOpenExternalWeb(state.platform, state.url) }) {
+                Text(tr("打开应用内网页", "Open in-app web page"))
+            }
+            com.yunget.app.ui.miuix.OutlinedButton(onClick = onBack) {
+                Text(tr("返回解析输入", "Back to resolver"))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResolveResultPlaceholder(
+    isError: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val ui = LocalUiMetrics.current
+    Box(
+        modifier = modifier.fillMaxSize().padding(ui.space(12.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = if (isError) Icons.Outlined.ErrorOutline else Icons.Outlined.Link,
+                    contentDescription = null,
+                    tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(40.dp),
+                )
+                Text(
+                    text = tr("解析结果", "Resolved results"),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = if (isError) {
+                        tr("左侧解析未完成，请检查链接与提取码。", "Resolve did not finish. Check the link and code on the left.")
+                    } else {
+                        tr("在左侧粘贴链接并开始解析，结果会显示在这里。", "Paste a link on the left and start resolving; results appear here.")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
 /** 生产与截图共用的输入界面；数据、导航及业务操作全部由调用方注入。 */
 @Composable
 internal fun ResolveLandingContent(
@@ -624,7 +869,7 @@ internal fun ResolveLandingContent(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().imePadding(),
-            contentPadding = PaddingValues(start = contentInset, end = contentInset, top = ui.space(12.dp), bottom = ui.space(112.dp)),
+            contentPadding = PaddingValues(start = contentInset, end = contentInset, top = ui.space(12.dp), bottom = ui.space(LocalBottomBarClearance.current)),
             verticalArrangement = Arrangement.spacedBy(ui.space(12.dp))
         ) {
             item(key = "resolve_workspace", contentType = "workspace") {
@@ -1046,6 +1291,52 @@ internal fun ResolveLandingPreviewContent() {
                 )
             }
         )
+    }
+}
+
+/** 平板双栏截图预览：仅本地示例状态，无 ViewModel / Room 访问。 */
+@Composable
+internal fun ResolveTwoPanePreviewContent() {
+    var previewLink by remember { mutableStateOf("https://pan.quark.cn/s/preview") }
+    var previewPassword by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+    val ui = LocalUiMetrics.current
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = ui.space(12.dp), vertical = ui.space(8.dp)),
+            horizontalArrangement = Arrangement.spacedBy(ui.space(12.dp)),
+        ) {
+            Box(modifier = Modifier.width(360.dp).fillMaxHeight()) {
+                ResolveLandingContent(
+                    link = previewLink,
+                    pwd = previewPassword,
+                    showPassword = showPassword,
+                    errorMessage = null,
+                    onLinkChange = { previewLink = it },
+                    onPwdChange = { previewPassword = it },
+                    onClearLink = { previewLink = ""; previewPassword = "" },
+                    onClearPwd = { previewPassword = "" },
+                    onPasteLink = { previewLink = "https://pan.quark.cn/s/preview" },
+                    onTogglePassword = { showPassword = !showPassword },
+                    onResolve = {},
+                    shortcutsContent = {
+                        HomeShortcutGrid(
+                            bookmarks = emptyList(),
+                            onOpen = {},
+                            onManage = {},
+                            onRemove = {}
+                        )
+                    }
+                )
+            }
+            VerticalDivider(
+                modifier = Modifier.fillMaxHeight(),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                ResolveResultPlaceholder(isError = false, modifier = Modifier.fillMaxSize())
+            }
+        }
     }
 }
 

@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.ui.platform.LocalContext
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.SnackbarController
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -116,15 +117,17 @@ fun ILanzouCloudScreen(
     scrollBehavior: TopAppBarScrollBehavior,
     onExit: () -> Unit,
     onDownloadStarted: () -> Unit = {},
+    /** 平板右栏嵌入模式：隐藏全屏返回按钮，保留面包屑/搜索/多选/操作；切换网盘不重置当前目录。 */
+    embeddedInPane: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    BackHandler {
-        if (viewModel.multiSelectMode) {
-            viewModel.exitMultiSelect()
-        } else {
-            val s = state
-            if (s is ILanzouCloudUiState.Loaded && s.pathNames.isNotEmpty()) viewModel.back() else onExit()
+    val hasParentDirectory = (state as? ILanzouCloudUiState.Loaded)?.pathNames?.isNotEmpty() == true
+    BackHandler(enabled = viewModel.multiSelectMode || hasParentDirectory || !embeddedInPane) {
+        when {
+            viewModel.multiSelectMode -> viewModel.exitMultiSelect()
+            hasParentDirectory -> viewModel.back()
+            !embeddedInPane -> onExit()
         }
     }
     val listState = rememberLazyListState()
@@ -176,7 +179,8 @@ fun ILanzouCloudScreen(
 
 
     LaunchedEffect(viewModel) {
-        viewModel.loadRoot()
+        // 保留各网盘 ViewModel 当前目录：仅在尚未成功加载时补根目录；切换网盘、旋转或嵌回单列时不重置子目录。
+        if (state !is ILanzouCloudUiState.Loaded) viewModel.loadRoot()
     }
 
     LaunchedEffect(viewModel.cloudMessage) {
@@ -250,7 +254,7 @@ fun ILanzouCloudScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = onExit) { Text("返回") }
+                            if (!embeddedInPane) { OutlinedButton(onClick = onExit) { Text("返回") } }
                             TextButton(onClick = { viewModel.loadRoot() }) { Text("重试") }
                         }
                     }
@@ -280,7 +284,7 @@ fun ILanzouCloudScreen(
                                 .nestedScroll(scrollBehavior.nestedScrollConnection),
                             contentPadding = PaddingValues(
                                 start = 16.dp, end = 16.dp, top = 16.dp,
-                                bottom = if (viewModel.multiSelectMode) 96.dp else 112.dp
+                                bottom = if (viewModel.multiSelectMode) 96.dp else LocalBottomBarClearance.current
                             ),
                             verticalArrangement = Arrangement.spacedBy(ListGroupGap)
                         ) {
@@ -311,8 +315,10 @@ fun ILanzouCloudScreen(
                                                 Text(if (displayFiles.isNotEmpty() && viewModel.selected.size == displayFiles.size) "取消全选" else "全选")
                                             }
                                         } else {
-                                            IconButton(onClick = onExit) {
-                                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                            if (!embeddedInPane) {
+                                                IconButton(onClick = onExit) {
+                                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                                                }
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(

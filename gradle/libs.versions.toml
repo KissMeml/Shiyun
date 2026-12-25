@@ -63,6 +63,9 @@ androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+# 窗口尺寸断点：MainActivity 用 calculateWindowSizeClass 驱动平板/折叠屏/自由窗口自适应。
+# 版本由 compose-bom 统一管理（当前 1.5.0，与 Miuix 传递依赖同版本，避免重复 artifact）。
+androidx-material3-window-size = { group = "androidx.compose.material3", name = "material3-window-size-class" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }   # Material 3 Expressive 需要此 alpha，与 compose-bom 的稳定版并存
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }

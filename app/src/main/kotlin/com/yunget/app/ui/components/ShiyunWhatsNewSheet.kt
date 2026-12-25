@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Memory,
+        title = "Android 平板大屏适配",
+        description = "宽屏自动切换左侧导航栏与双栏布局：解析左输入右结果、网盘左账号右目录、下载左列表右实时详情、设置左分类右内容；平板弹窗限宽居中，并支持外接键盘 Ctrl+1..4 切页与 Esc 返回。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Tune,
         title = "网盘与分享目录底部遮挡修复",
         description = "网盘目录、夸克/UC/百度/115/123/139/迅雷/光鸭/蓝奏等网盘详情页与分享目录列表增加底部留白，最后一项不再被悬浮底栏遮挡。",

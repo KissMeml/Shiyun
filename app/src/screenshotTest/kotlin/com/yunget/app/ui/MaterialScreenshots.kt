@@ -7,14 +7,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
+import com.yunget.app.ui.navigation.LocalWindowLayout
 import com.yunget.app.ui.navigation.MainTab
+import com.yunget.app.ui.navigation.appWindowLayout
 import com.yunget.app.ui.screens.ResolveLandingPreviewContent
+import com.yunget.app.ui.screens.ResolveTwoPanePreviewContent
 import com.yunget.app.ui.screens.AnalyticsDisclosureDialog
 import com.yunget.app.ui.screens.SettingsPreviewContent
+import com.yunget.app.ui.screens.SettingsTwoPanePreviewContent
 import com.yunget.app.ui.screens.DrivePreviewContent
+import com.yunget.app.ui.screens.DriveTwoPanePreviewContent
 import com.yunget.app.ui.screens.DownloadPreviewContent
 import com.yunget.app.ui.screens.DownloadCompletedPreviewContent
 import com.yunget.app.ui.screens.DownloadEngineScreen
@@ -41,12 +48,21 @@ private fun PreviewShell(
         showDescriptionsOverride = descriptions,
     ) {
         Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
-            Row(Modifier.fillMaxSize()) {
-                if (wide) MainNavigationRail(tab) {}
-                Column(Modifier.weight(1f)) {
-                    MainAppBar(tab)
-                    Box(Modifier.weight(1f)) { content() }
-                    if (!wide) MainBottomBar(tab) {}
+            val previewLayout = appWindowLayout(
+                widthDp = if (wide) 1280 else 412,
+                heightDp = 900,
+            )
+            CompositionLocalProvider(
+                LocalWindowLayout provides previewLayout,
+                LocalBottomBarClearance provides previewLayout.bottomBarClearance,
+            ) {
+                Row(Modifier.fillMaxSize()) {
+                    if (wide) MainNavigationRail(tab) {}
+                    Column(Modifier.weight(1f)) {
+                        MainAppBar(tab)
+                        Box(Modifier.weight(1f)) { content() }
+                        if (!wide) MainBottomBar(tab) {}
+                    }
                 }
             }
         }
@@ -94,6 +110,11 @@ fun ResolveLargeText() = PreviewShell(MainTab.Resolve) { ResolveLandingPreviewCo
 fun ResolveTablet() = PreviewShell(MainTab.Resolve, wide = true) { ResolveLandingPreviewContent() }
 
 @PreviewTest
+@Preview(name = "resolve-tablet-two-pane", widthDp = 1280, heightDp = 800)
+@Composable
+fun ResolveTabletTwoPane() = PreviewShell(MainTab.Resolve, wide = true) { ResolveTwoPanePreviewContent() }
+
+@PreviewTest
 @Preview(name = "settings-phone", widthDp = 412, heightDp = 892)
 @Composable
 fun SettingsPhone() = PreviewShell(MainTab.Settings) { SettingsPreviewContent() }
@@ -112,6 +133,11 @@ fun SettingsLargeText() = PreviewShell(MainTab.Settings) { SettingsPreviewConten
 @Preview(name = "settings-full", widthDp = 412, heightDp = 3200)
 @Composable
 fun SettingsFull() = PreviewShell(MainTab.Settings) { SettingsPreviewContent() }
+
+@PreviewTest
+@Preview(name = "settings-tablet", widthDp = 1280, heightDp = 800)
+@Composable
+fun SettingsTablet() = PreviewShell(MainTab.Settings, wide = true) { SettingsTwoPanePreviewContent() }
 
 @PreviewTest
 @Preview(name = "theme-phone", widthDp = 412, heightDp = 892)
@@ -154,6 +180,11 @@ fun SupportAlipay() = FullScreenPreview { SupportBuiltinPreviewContent(initialPa
 fun DrivePhone() = PreviewShell(MainTab.Drive) { DrivePreviewContent() }
 
 @PreviewTest
+@Preview(name = "drive-tablet", widthDp = 1280, heightDp = 800)
+@Composable
+fun DriveTablet() = PreviewShell(MainTab.Drive, wide = true) { DriveTwoPanePreviewContent() }
+
+@PreviewTest
 @Preview(name = "engine-phone", widthDp = 412, heightDp = 892)
 @Composable
 fun EnginePhone() = FullScreenPreview {
@@ -169,6 +200,11 @@ fun DownloadsPhone() = PreviewShell(MainTab.Download) { DownloadPreviewContent()
 @Preview(name = "downloads-dark", widthDp = 412, heightDp = 892, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun DownloadsDark() = PreviewShell(MainTab.Download, dark = true) { DownloadPreviewContent() }
+
+@PreviewTest
+@Preview(name = "downloads-tablet", widthDp = 1280, heightDp = 800)
+@Composable
+fun DownloadsTablet() = PreviewShell(MainTab.Download, wide = true) { DownloadPreviewContent() }
 
 @PreviewTest
 @Preview(name = "downloads-completed", widthDp = 412, heightDp = 892)

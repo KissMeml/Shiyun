@@ -21,6 +21,7 @@ package com.yunget.app.ui.screens
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.i18n.tr
 
 import com.yunget.app.ui.SnackbarController
@@ -115,6 +116,8 @@ fun CloudDriveScreen(
     onExit: () -> Unit,
     /** 下载入队后通知上层切换到「下载」Tab（对齐解析页行为） */
     onDownloadStarted: () -> Unit = {},
+    /** 平板右栏嵌入模式：隐藏全屏返回按钮，保留面包屑/搜索/多选/操作；切换网盘不重置当前目录。 */
+    embeddedInPane: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -124,12 +127,12 @@ fun CloudDriveScreen(
         viewModel.refresh()
     }
     // 系统返回键：多选模式下先退出多选；否则子目录返回上一级，根目录返回账号列表
-    BackHandler {
-        if (viewModel.multiSelectMode) {
-            viewModel.exitMultiSelect()
-        } else {
-            val s = state
-            if (s is QuarkCloudUiState.Loaded && s.pathNames.isNotEmpty()) viewModel.back() else onExit()
+    val hasParentDirectory = (state as? QuarkCloudUiState.Loaded)?.pathNames?.isNotEmpty() == true
+    BackHandler(enabled = viewModel.multiSelectMode || hasParentDirectory || !embeddedInPane) {
+        when {
+            viewModel.multiSelectMode -> viewModel.exitMultiSelect()
+            hasParentDirectory -> viewModel.back()
+            !embeddedInPane -> onExit()
         }
     }
     // 文件列表滚动状态（返回顶部按钮用）
@@ -191,7 +194,8 @@ fun CloudDriveScreen(
 
     // 进程重建或重新打开网盘页时确保加载根目录
     LaunchedEffect(viewModel) {
-        viewModel.loadRoot()
+        // 保留各网盘 ViewModel 当前目录：仅在尚未成功加载时补根目录；切换网盘、旋转或嵌回单列时不重置子目录。
+        if (state !is QuarkCloudUiState.Loaded) viewModel.loadRoot()
     }
 
     // 操作结果 Toast（放在本层：弹窗关闭后仍能正常弹出）
@@ -279,7 +283,7 @@ fun CloudDriveScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = onExit) { Text(tr("返回", "Back")) }
+                        if (!embeddedInPane) { OutlinedButton(onClick = onExit) { Text(tr("返回", "Back")) } }
                         TextButton(onClick = { viewModel.loadRoot() }) { Text(tr("重试", "Retry")) }
                     }
                 }
@@ -310,7 +314,7 @@ fun CloudDriveScreen(
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
                     contentPadding = PaddingValues(
                                 start = 16.dp, end = 16.dp, top = 16.dp,
-                                bottom = if (viewModel.multiSelectMode) 96.dp else 112.dp
+                                bottom = if (viewModel.multiSelectMode) 96.dp else LocalBottomBarClearance.current
                             ),
                     // 列表组：各项首尾相接（只留 1dp 发丝缝区分行），行圆角按首/中/末分段给
                     verticalArrangement = Arrangement.spacedBy(ListGroupGap)
@@ -343,8 +347,10 @@ fun CloudDriveScreen(
                                 Text(if (displayFiles.isNotEmpty() && viewModel.selected.size == displayFiles.size) tr("取消全选", "Deselect all") else tr("全选", "Select all"))
                             }
                         } else {
-                            IconButton(onClick = onExit) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
+                            if (!embeddedInPane) {
+                                IconButton(onClick = onExit) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("返回", "Back"))
+                                }
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(

@@ -54,6 +54,9 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.TopAppBar
 import com.yunget.app.ui.miuix.TopAppBarDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -144,10 +147,12 @@ fun AnnouncementScreen(
             )
         },
     ) { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.widthIn(max = LocalPageContentMaxWidth).fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp,
             ),
@@ -216,6 +221,7 @@ fun AnnouncementScreen(
                     )
                 }
             }
+        }
         }
     }
 }

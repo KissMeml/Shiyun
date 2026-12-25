@@ -49,6 +49,8 @@ import com.yunget.app.ui.miuix.SegmentedButtonDefaults
 import com.yunget.app.ui.miuix.SingleChoiceSegmentedButtonRow
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarDefaults
+import androidx.compose.foundation.layout.widthIn
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -164,10 +166,14 @@ fun SupportScreen(
             )
         }
     ) { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
         Column(
             modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
                 .fillMaxSize()
-                .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -191,6 +197,7 @@ fun SupportScreen(
                 Spacer(Modifier.height(4.dp))
                 GitHubStarSection()
             }
+        }
         }
     }
 }

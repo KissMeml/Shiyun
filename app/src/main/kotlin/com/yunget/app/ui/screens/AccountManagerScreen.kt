@@ -45,6 +45,10 @@ import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBar
 import com.yunget.app.ui.miuix.TopAppBarDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -112,13 +116,15 @@ fun AccountManagerScreen(
         val loggedIn = platforms.filter { it.accounts.isNotEmpty() }
         val notLoggedIn = platforms.filter { it.accounts.isEmpty() }
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = LocalPageContentMaxWidth).fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
             if (loggedIn.isEmpty()) {
                 item {
                     Text(
@@ -168,6 +174,7 @@ fun AccountManagerScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
             }
         }
     }

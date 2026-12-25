@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.miuix.AlertDialog
 import com.yunget.app.ui.miuix.AssistChip
 import com.yunget.app.ui.miuix.Button
@@ -559,7 +560,7 @@ fun NativeExternalDriveScreen(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 112.dp),
+                            contentPadding = PaddingValues(bottom = LocalBottomBarClearance.current),
                         ) {
                             itemsIndexed(displayFiles, key = { _, f -> f.fid }) { _, file ->
                                 val isChecked = selected.containsKey(file.fid)

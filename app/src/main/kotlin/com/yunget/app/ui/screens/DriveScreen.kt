@@ -1,11 +1,15 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
+import com.yunget.app.ui.navigation.LocalWindowLayout
 import com.yunget.app.ui.i18n.tr
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
@@ -17,6 +21,7 @@ import com.yunget.app.ui.miuix.FilledTonalButton
 import com.yunget.app.ui.miuix.HorizontalDivider
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +66,7 @@ import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
 import com.yunget.app.ui.miuix.PullToRefreshBox
+import com.yunget.app.ui.miuix.VerticalDivider
 import androidx.compose.ui.platform.LocalContext
 import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.Switch
@@ -76,6 +82,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yunget.app.data.db.BaiduAccountEntity
 import com.yunget.app.data.db.C139AccountEntity
@@ -155,6 +163,37 @@ private data class DriveEntry(
     val onMoreClick: (() -> Unit)?,
     val onLogin: () -> Unit
 )
+
+internal val internalDriveProviderIds = listOf(
+    "quark", "uc", "xunlei", "baidu", "c139", "pan123",
+    "pan115", "guangya", "ilanzou", "lanzou",
+)
+
+/** 网盘 ID → 现有单列浏览页 target（0 = 账号列表）。 */
+internal fun driveProviderTarget(providerId: String?): Int = when (providerId) {
+    "quark" -> 1
+    "uc" -> 2
+    "xunlei" -> 3
+    "baidu" -> 4
+    "c139" -> 5
+    "pan123" -> 6
+    "pan115" -> 7
+    "guangya" -> 8
+    "ilanzou" -> 9
+    "lanzou" -> 10
+    else -> 0
+}
+
+/** 平板双栏：选中网盘失效（注销/不可浏览）时回退到第一个可浏览网盘；否则保持当前选择。 */
+internal fun reconcileDriveProviderSelection(
+    selectedId: String?,
+    selectableProviderIds: List<String>,
+): String? = selectedId?.takeIf { it in selectableProviderIds } ?: selectableProviderIds.firstOrNull()
+
+private fun sortDriveEntries(entries: List<DriveEntry>, accountOrder: List<String>): List<DriveEntry> =
+    entries.sortedBy { entry ->
+        accountOrder.indexOf(entry.account.id).takeIf { it >= 0 } ?: Int.MAX_VALUE
+    }
 
 /** 十个平台的账号、配额与文件浏览入口；业务状态由调用方与现有 ViewModel 持有。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -302,6 +341,7 @@ fun DriveScreen(
         return
     }
 
+    val twoPane = LocalWindowLayout.current.twoPane
     val orderContext = LocalContext.current
     val orderSettings = remember(orderContext) { SettingsRepository(orderContext) }
     var accountOrder by remember { mutableStateOf(orderSettings.driveAccountOrder) }
@@ -327,26 +367,9 @@ fun DriveScreen(
     var showGuangYaSheet by remember { mutableStateOf(false) }
     var showILanzouSheet by remember { mutableStateOf(false) }
     var showLanzouSheet by remember { mutableStateOf(false) }
-    // 夸克云盘浏览：网盘 Tab 内切换（非全屏），切 Tab 再回来仍保留
-    var showCloud by rememberSaveable { mutableStateOf(false) }
-    // UC 网盘云盘浏览：网盘 Tab 内切换（非全屏）
-    var showUCCloud by rememberSaveable { mutableStateOf(false) }
-    // 迅雷网盘云盘浏览：网盘 Tab 内切换（非全屏）
-    var showXunleiCloud by rememberSaveable { mutableStateOf(false) }
-    // 百度网盘云盘浏览：网盘 Tab 内切换（非全屏）
-    var showBaiduCloud by rememberSaveable { mutableStateOf(false) }
-    // 139 网盘云盘浏览：网盘 Tab 内切换（非全屏）
-    var showC139Cloud by rememberSaveable { mutableStateOf(false) }
-    // 123 云盘浏览：网盘 Tab 内切换（非全屏）
-    var showPan123Cloud by rememberSaveable { mutableStateOf(false) }
-    // 115 网盘浏览：网盘 Tab 内切换（非全屏）
-    var showPan115Cloud by rememberSaveable { mutableStateOf(false) }
-    // 光鸭云盘浏览：网盘 Tab 内切换（非全屏）
-    var showGuangYaCloud by rememberSaveable { mutableStateOf(false) }
-    // 蓝奏云优享版浏览：网盘 Tab 内切换（非全屏）
-    var showILanzouCloud by rememberSaveable { mutableStateOf(false) }
-    // 蓝奏云浏览：网盘 Tab 内切换（非全屏）
-    var showLanzouCloud by rememberSaveable { mutableStateOf(false) }
+    // 当前选中的网盘：单列时决定是否进入全屏云盘页，双栏时决定右侧 pane 内容。
+    // 用单个状态替代原来 10 个 show*Cloud 布尔值，切换网盘/旋转时不会出现多个选中态冲突。
+    var activeProvider by rememberSaveable { mutableStateOf<String?>(null) }
 
     // 夸克：登录态由数据库驱动；已登录则副标题显示昵称
     val quark = DriveAccount(
@@ -435,18 +458,18 @@ fun DriveScreen(
     val pan123Quota by driveQuotaViewModel.pan123Quota.collectAsStateWithLifecycle()
 
     val entries = listOf(
-        DriveEntry(quark, quarkQuota, { showCloud = true }, { showQuarkSheet = true }, onQuarkLogin),
-        DriveEntry(uc, ucQuota, { showUCCloud = true }, { showUCSheet = true }, onUCLogin),
-        DriveEntry(xunlei, xunleiQuota, { showXunleiCloud = true }, { showXunleiSheet = true }, onXunleiLogin),
-        DriveEntry(baidu, baiduQuota, { showBaiduCloud = true }, { showBaiduSheet = true }, onBaiduLogin),
-        DriveEntry(c139, c139Quota, { showC139Cloud = true }, { showC139Sheet = true }, onC139Login),
-        DriveEntry(pan123, pan123Quota, { showPan123Cloud = true }, { showPan123Sheet = true }, onPan123Login),
+        DriveEntry(quark, quarkQuota, { activeProvider = "quark" }, { showQuarkSheet = true }, onQuarkLogin),
+        DriveEntry(uc, ucQuota, { activeProvider = "uc" }, { showUCSheet = true }, onUCLogin),
+        DriveEntry(xunlei, xunleiQuota, { activeProvider = "xunlei" }, { showXunleiSheet = true }, onXunleiLogin),
+        DriveEntry(baidu, baiduQuota, { activeProvider = "baidu" }, { showBaiduSheet = true }, onBaiduLogin),
+        DriveEntry(c139, c139Quota, { activeProvider = "c139" }, { showC139Sheet = true }, onC139Login),
+        DriveEntry(pan123, pan123Quota, { activeProvider = "pan123" }, { showPan123Sheet = true }, onPan123Login),
         // 以下 4 个平台暂未接入空间配额（DriveQuotaViewModel 只有 6 个平台），故 quota 为 null。
         // 浏览 ViewModel 未接线时点击退回账号信息弹窗，避免进入空白页。
         DriveEntry(
             pan115, null,
             when {
-                pan115CloudViewModel != null -> ({ showPan115Cloud = true })
+                pan115CloudViewModel != null -> ({ activeProvider = "pan115" })
                 else -> ({ showPan115Sheet = true })
             },
             { showPan115Sheet = true }, onPan115Login
@@ -454,7 +477,7 @@ fun DriveScreen(
         DriveEntry(
             guangya, null,
             when {
-                guangyaCloudViewModel != null -> ({ showGuangYaCloud = true })
+                guangyaCloudViewModel != null -> ({ activeProvider = "guangya" })
                 else -> ({ showGuangYaSheet = true })
             },
             { showGuangYaSheet = true }, onGuangYaLogin
@@ -462,7 +485,7 @@ fun DriveScreen(
         DriveEntry(
             ilanzou, null,
             when {
-                ilanzouCloudViewModel != null -> ({ showILanzouCloud = true })
+                ilanzouCloudViewModel != null -> ({ activeProvider = "ilanzou" })
                 else -> ({ showILanzouSheet = true })
             },
             { showILanzouSheet = true }, onILanzouLogin
@@ -470,7 +493,7 @@ fun DriveScreen(
         DriveEntry(
             lanzou, null,
             when {
-                lanzouCloudViewModel != null -> ({ showLanzouCloud = true })
+                lanzouCloudViewModel != null -> ({ activeProvider = "lanzou" })
                 else -> ({ showLanzouSheet = true })
             },
             { showLanzouSheet = true }, onLanzouLogin
@@ -497,208 +520,150 @@ fun DriveScreen(
         )
     }
 
-    // 账号列表 ↔ 夸克云盘 ↔ UC 云盘 ↔ 迅雷云盘 ↔ 百度云盘 ↔ 139 云盘 ↔ 123 云盘 ↔ 115 云盘 ↔ 光鸭云盘 ↔ 蓝奏云优享版 ↔ 蓝奏云：平滑过渡（淡入 + 轻微缩放，不僵硬）
-    AnimatedContent(
-        targetState = when {
-            showCloud -> 1
-            showUCCloud -> 2
-            showXunleiCloud -> 3
-            showBaiduCloud -> 4
-            showC139Cloud -> 5
-            showPan123Cloud -> 6
-            // 新平台浏览页需要对应 ViewModel 已接线，否则停留在账号列表（避免进入空白页）
-            showPan115Cloud && pan115CloudViewModel != null -> 7
-            showGuangYaCloud && guangyaCloudViewModel != null -> 8
-            showILanzouCloud && ilanzouCloudViewModel != null -> 9
-            showLanzouCloud && lanzouCloudViewModel != null -> 10
-            else -> 0
-        },
-        modifier = modifier.fillMaxSize(),
-        transitionSpec = {
-            when (ThemeController.motionLevel) {
-                2 -> EnterTransition.None.togetherWith(ExitTransition.None)
-                1 -> fadeIn(effectsDefault()).togetherWith(fadeOut(effectsFast()))
-                else -> (fadeIn(effectsDefault()) + slideInHorizontally(spatialDefault()) { it / 12 })
-                    .togetherWith(fadeOut(effectsFast()) + slideOutHorizontally(spatialFast()) { -it / 16 })
-            }
-        },
-        label = "driveContent"
-    ) { target ->
-        when (target) {
-            1 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
-                platformKey = "quark",
-                accounts = platformAccounts["quark"].orEmpty(),
-                onSelectPrimary = { onSelectPlatformPrimary("quark", it) },
-                onAddAccount = { onAddPlatformAccount("quark") },
+    val availableBrowserIds = buildSet {
+        add("quark"); add("uc"); add("xunlei"); add("baidu"); add("c139"); add("pan123")
+        if (pan115CloudViewModel != null) add("pan115")
+        if (guangyaCloudViewModel != null) add("guangya")
+        if (ilanzouCloudViewModel != null) add("ilanzou")
+        if (lanzouCloudViewModel != null) add("lanzou")
+    }
+    val selectableProviderIds = sortDriveEntries(entries, accountOrder)
+        .filter { it.account.id in internalDriveProviderIds && it.account.isLoggedIn && it.account.id in availableBrowserIds }
+        .map { it.account.id }
+    LaunchedEffect(twoPane, selectableProviderIds) {
+        if (twoPane) {
+            val next = reconcileDriveProviderSelection(activeProvider, selectableProviderIds)
+            if (next != activeProvider) activeProvider = next
+        }
+    }
+    val activeTarget = driveProviderTarget(activeProvider)
+
+    if (twoPane) {
+        val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+        val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+        val selectedEntry = entries.firstOrNull { it.account.id == activeProvider }
+        Row(
+            modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DriveProviderPane(
+                entries = entries,
+                accountOrder = accountOrder,
+                hideUnlogged = hideUnlogged,
+                onHideUnloggedChange = {
+                    hideUnlogged = it
+                    orderSettings.hideUnloggedDrives = it
+                },
+                onOrderClick = { showOrder = true },
                 onManageAccounts = onManageAccounts,
-                onReloadRoot = { quarkCloudViewModel.loadRoot() },
-            ) {
-                CloudDriveScreen(
-                    viewModel = quarkCloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    onExit = { showCloud = false },
-                    onDownloadStarted = onDownloadStarted
-                )
-            }
-            2 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
-                platformKey = "uc",
-                accounts = platformAccounts["uc"].orEmpty(),
-                onSelectPrimary = { onSelectPlatformPrimary("uc", it) },
-                onAddAccount = { onAddPlatformAccount("uc") },
-                onManageAccounts = onManageAccounts,
-                onReloadRoot = { ucCloudViewModel.loadRoot() },
-            ) {
-                UCCoudScreen(
-                    viewModel = ucCloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    onExit = { showUCCloud = false },
-                    onDownloadStarted = onDownloadStarted
-                )
-            }
-            3 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
-                platformKey = "xunlei",
-                accounts = platformAccounts["xunlei"].orEmpty(),
-                onSelectPrimary = { onSelectPlatformPrimary("xunlei", it) },
-                onAddAccount = { onAddPlatformAccount("xunlei") },
-                onManageAccounts = onManageAccounts,
-                onReloadRoot = { xunleiCloudViewModel.loadRoot() },
-            ) {
-                XunleiCloudScreen(
-                    viewModel = xunleiCloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    onExit = { showXunleiCloud = false },
-                    onDownloadStarted = onDownloadStarted
-                )
-            }
-            4 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
-                platformKey = "baidu",
-                accounts = platformAccounts["baidu"].orEmpty(),
-                onSelectPrimary = { onSelectPlatformPrimary("baidu", it) },
-                onAddAccount = { onAddPlatformAccount("baidu") },
-                onManageAccounts = onManageAccounts,
-                onReloadRoot = { baiduCloudViewModel.loadRoot() },
-            ) {
-                BaiduCloudScreen(
-                    viewModel = baiduCloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    onExit = { showBaiduCloud = false },
-                    onDownloadStarted = onDownloadStarted
-                )
-            }
-            5 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
-                platformKey = "c139",
-                accounts = platformAccounts["c139"].orEmpty(),
-                onSelectPrimary = { onSelectPlatformPrimary("c139", it) },
-                onAddAccount = { onAddPlatformAccount("c139") },
-                onManageAccounts = onManageAccounts,
-                onReloadRoot = { c139CloudViewModel.loadRoot() },
-            ) {
-                C139CloudScreen(
-                    viewModel = c139CloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    onExit = { showC139Cloud = false },
-                    onDownloadStarted = onDownloadStarted
-                )
-            }
-            6 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
-                platformKey = "pan123",
-                accounts = platformAccounts["pan123"].orEmpty(),
-                onSelectPrimary = { onSelectPlatformPrimary("pan123", it) },
-                onAddAccount = { onAddPlatformAccount("pan123") },
-                onManageAccounts = onManageAccounts,
-                onReloadRoot = { pan123CloudViewModel.loadRoot() },
-            ) {
-                Pan123CloudScreen(
-                    viewModel = pan123CloudViewModel,
-                    scrollBehavior = scrollBehavior,
-                    onExit = { showPan123Cloud = false },
-                    onDownloadStarted = onDownloadStarted
-                )
-            }
-            7 -> pan115CloudViewModel?.let { vm ->
-                com.yunget.app.ui.components.CloudAccountSwitchHost(
-                    platformKey = "pan115",
-                    accounts = platformAccounts["pan115"].orEmpty(),
-                    onSelectPrimary = { onSelectPlatformPrimary("pan115", it) },
-                    onAddAccount = { onAddPlatformAccount("pan115") },
-                    onManageAccounts = onManageAccounts,
-                    onReloadRoot = { vm.loadRoot() },
-                ) {
-                    Pan115CloudScreen(
-                        viewModel = vm,
-                        scrollBehavior = scrollBehavior,
-                        onExit = { showPan115Cloud = false },
-                        onDownloadStarted = onDownloadStarted
-                    )
-                }
-            }
-            8 -> guangyaCloudViewModel?.let { vm ->
-                com.yunget.app.ui.components.CloudAccountSwitchHost(
-                    platformKey = "guangya",
-                    accounts = platformAccounts["guangya"].orEmpty(),
-                    onSelectPrimary = { onSelectPlatformPrimary("guangya", it) },
-                    onAddAccount = { onAddPlatformAccount("guangya") },
-                    onManageAccounts = onManageAccounts,
-                    onReloadRoot = { vm.loadRoot() },
-                ) {
-                    GuangYaCloudScreen(
-                        viewModel = vm,
-                        scrollBehavior = scrollBehavior,
-                        onExit = { showGuangYaCloud = false },
-                        onDownloadStarted = onDownloadStarted
-                    )
-                }
-            }
-            9 -> ilanzouCloudViewModel?.let { vm ->
-                com.yunget.app.ui.components.CloudAccountSwitchHost(
-                    platformKey = "ilanzou",
-                    accounts = platformAccounts["ilanzou"].orEmpty(),
-                    onSelectPrimary = { onSelectPlatformPrimary("ilanzou", it) },
-                    onAddAccount = { onAddPlatformAccount("ilanzou") },
-                    onManageAccounts = onManageAccounts,
-                    onReloadRoot = { vm.loadRoot() },
-                ) {
-                    ILanzouCloudScreen(
-                        viewModel = vm,
-                        scrollBehavior = scrollBehavior,
-                        onExit = { showILanzouCloud = false },
-                        onDownloadStarted = onDownloadStarted
-                    )
-                }
-            }
-            10 -> lanzouCloudViewModel?.let { vm ->
-                com.yunget.app.ui.components.CloudAccountSwitchHost(
-                    platformKey = "lanzou",
-                    accounts = platformAccounts["lanzou"].orEmpty(),
-                    onSelectPrimary = { onSelectPlatformPrimary("lanzou", it) },
-                    onAddAccount = { onAddPlatformAccount("lanzou") },
-                    onManageAccounts = onManageAccounts,
-                    onReloadRoot = { vm.loadRoot() },
-                ) {
-                    LanzouCloudScreen(
-                        viewModel = vm,
-                        scrollBehavior = scrollBehavior,
-                        onExit = { showLanzouCloud = false },
-                        onDownloadStarted = onDownloadStarted
-                    )
-                }
-            }
-            else -> PullToRefreshBox(
+                selectedProviderId = activeProvider,
                 isRefreshing = isRefreshing,
                 onRefresh = { driveQuotaViewModel.loadAll() },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.width(280.dp).fillMaxHeight(),
+            )
+            VerticalDivider(modifier = Modifier.fillMaxHeight(), color = dividerColor)
+            Surface(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                shape = RoundedCornerShape(20.dp),
+                color = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, dividerColor),
             ) {
-                DriveListContent(
-                    entries = entries,
-                    accountOrder = accountOrder,
-                    hideUnlogged = hideUnlogged,
-                    onHideUnloggedChange = {
-                        hideUnlogged = it
-                        orderSettings.hideUnloggedDrives = it
-                    },
-                    onOrderClick = { showOrder = true },
+                Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))) {
+                    when {
+                        selectedEntry == null || activeTarget == 0 -> DriveProviderPlaceholder(
+                            title = tr("选择左侧网盘开始浏览", "Pick a drive on the left"),
+                            message = tr("在左侧选择已登录的网盘，右侧会显示目录内容。", "Choose a signed-in drive on the left to browse its folders here."),
+                        )
+                        !selectedEntry.account.isLoggedIn -> DriveProviderPlaceholder(
+                            title = tr("${selectedEntry.account.name} 尚未登录", "${selectedEntry.account.name} is not signed in"),
+                            message = tr("登录后即可在右侧浏览文件并下载。", "Sign in to browse files and download from the right pane."),
+                            actionLabel = tr("登录", "Sign in"),
+                            onAction = selectedEntry.onLogin,
+                        )
+                        activeProvider.orEmpty() !in availableBrowserIds -> DriveProviderPlaceholder(
+                            title = tr("该网盘暂未接入浏览", "This drive is not available yet"),
+                            message = tr("请先在账号管理中登录，或等待后续版本接入该网盘。", "Sign in from account management, or wait for a later version to support browsing this drive."),
+                        )
+                        else -> DriveProviderBrowser(
+                            target = activeTarget,
+                            scrollBehavior = scrollBehavior,
+                            platformAccounts = platformAccounts,
+                            onSelectPlatformPrimary = onSelectPlatformPrimary,
+                            onAddPlatformAccount = onAddPlatformAccount,
+                            onManageAccounts = onManageAccounts,
+                            onDownloadStarted = onDownloadStarted,
+                            onExit = { activeProvider = null },
+                            embeddedInPane = true,
+                            quarkCloudViewModel = quarkCloudViewModel,
+                            ucCloudViewModel = ucCloudViewModel,
+                            xunleiCloudViewModel = xunleiCloudViewModel,
+                            baiduCloudViewModel = baiduCloudViewModel,
+                            c139CloudViewModel = c139CloudViewModel,
+                            pan123CloudViewModel = pan123CloudViewModel,
+                            pan115CloudViewModel = pan115CloudViewModel,
+                            guangyaCloudViewModel = guangyaCloudViewModel,
+                            ilanzouCloudViewModel = ilanzouCloudViewModel,
+                            lanzouCloudViewModel = lanzouCloudViewModel,
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        // 原有单列流程：账号列表 ↔ 云盘浏览页：平滑过渡（淡入 + 轻微位移，不僵硬）
+        AnimatedContent(
+            targetState = activeTarget,
+            modifier = modifier.fillMaxSize(),
+            transitionSpec = {
+                when (ThemeController.motionLevel) {
+                    2 -> EnterTransition.None.togetherWith(ExitTransition.None)
+                    1 -> fadeIn(effectsDefault()).togetherWith(fadeOut(effectsFast()))
+                    else -> (fadeIn(effectsDefault()) + slideInHorizontally(spatialDefault()) { it / 12 })
+                        .togetherWith(fadeOut(effectsFast()) + slideOutHorizontally(spatialFast()) { -it / 16 })
+                }
+            },
+            label = "driveContent"
+        ) { target ->
+            if (target == 0) {
+                PullToRefreshBox(
+                    isRefreshing = isRefreshing,
+                    onRefresh = { driveQuotaViewModel.loadAll() },
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    DriveListContent(
+                        entries = entries,
+                        accountOrder = accountOrder,
+                        hideUnlogged = hideUnlogged,
+                        onHideUnloggedChange = {
+                            hideUnlogged = it
+                            orderSettings.hideUnloggedDrives = it
+                        },
+                        onOrderClick = { showOrder = true },
+                        onManageAccounts = onManageAccounts,
+                        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+                    )
+                }
+            } else {
+                DriveProviderBrowser(
+                    target = target,
+                    scrollBehavior = scrollBehavior,
+                    platformAccounts = platformAccounts,
+                    onSelectPlatformPrimary = onSelectPlatformPrimary,
+                    onAddPlatformAccount = onAddPlatformAccount,
                     onManageAccounts = onManageAccounts,
-                    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+                    onDownloadStarted = onDownloadStarted,
+                    onExit = { activeProvider = null },
+                    embeddedInPane = false,
+                    quarkCloudViewModel = quarkCloudViewModel,
+                    ucCloudViewModel = ucCloudViewModel,
+                    xunleiCloudViewModel = xunleiCloudViewModel,
+                    baiduCloudViewModel = baiduCloudViewModel,
+                    c139CloudViewModel = c139CloudViewModel,
+                    pan123CloudViewModel = pan123CloudViewModel,
+                    pan115CloudViewModel = pan115CloudViewModel,
+                    guangyaCloudViewModel = guangyaCloudViewModel,
+                    ilanzouCloudViewModel = ilanzouCloudViewModel,
+                    lanzouCloudViewModel = lanzouCloudViewModel,
                 )
             }
         }
@@ -842,15 +807,13 @@ private fun DriveListContent(
     onManageAccounts: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val ordered = entries.sortedBy { entry ->
-        accountOrder.indexOf(entry.account.id).takeIf { it >= 0 } ?: Int.MAX_VALUE
-    }
+    val ordered = sortDriveEntries(entries, accountOrder)
     val loggedIn = ordered.filter { it.account.isLoggedIn }
     val loggedOut = ordered.filterNot { it.account.isLoggedIn }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = LocalBottomBarClearance.current),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "overview") {
@@ -1055,27 +1018,563 @@ private fun QuotaInlineBar(quota: QuotaInfo) {
     }
 }
 
-/** 官方 Screenshot Preview 使用真实生产布局和明确的假账号、假配额；不访问数据层。 */
+/** 平板双栏左栏：网盘/账号列表，点击切换右侧目录。 */
 @Composable
-internal fun DrivePreviewContent() {
-    val entries = remember {
-        listOf(
-            DriveEntry(
-                DriveAccount("quark", tr("夸克网盘", "Quark Drive"), tr("工作资料 · 主账号（预览）", "Work files · Primary account (preview)"), tr("夸", "Q"), true),
-                QuotaInfo(used = 96L * 1024 * 1024 * 1024, total = 512L * 1024 * 1024 * 1024), {}, {}, {}
-            ),
-            DriveEntry(
-                DriveAccount("baidu", tr("百度网盘", "Baidu Netdisk"), tr("照片与日常备份（预览）", "Photos & daily backup (preview)"), tr("度", "D"), true),
-                QuotaInfo(used = 320L * 1024 * 1024 * 1024, total = 1024L * 1024 * 1024 * 1024), {}, {}, {}
-            ),
-            DriveEntry(DriveAccount("uc", tr("UC 网盘", "UC Drive"), tr("登录后浏览文件与下载", "Sign in to browse files and download"), "UC"), null, {}, null, {}),
-            DriveEntry(DriveAccount("lanzou", tr("蓝奏云", "Lanzou Cloud"), tr("登录后浏览文件与下载", "Sign in to browse files and download"), tr("蓝", "Blue")), null, {}, null, {})
+private fun DriveProviderPane(
+    entries: List<DriveEntry>,
+    accountOrder: List<String>,
+    hideUnlogged: Boolean,
+    onHideUnloggedChange: (Boolean) -> Unit,
+    onOrderClick: () -> Unit,
+    onManageAccounts: (() -> Unit)?,
+    selectedProviderId: String?,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ordered = sortDriveEntries(entries, accountOrder)
+    val loggedIn = ordered.filter { it.account.isLoggedIn }
+    val loggedOut = ordered.filterNot { it.account.isLoggedIn }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val paneColor = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = paneColor,
+        border = BorderStroke(1.dp, dividerColor),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = tr("网盘账号", "Drive accounts"),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = tr("点击切换右侧目录", "Tap to switch the folder pane"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (onManageAccounts != null && loggedIn.isNotEmpty()) {
+                        IconButton(onClick = onManageAccounts, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                Icons.Outlined.ManageAccounts,
+                                contentDescription = tr("管理账号", "Manage accounts"),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    IconButton(onClick = onOrderClick, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Outlined.Sort,
+                            contentDescription = tr("平台排序", "Provider order"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .toggleable(value = hideUnlogged, role = Role.Switch, onValueChange = onHideUnloggedChange),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = tr("隐藏未登录网盘", "Hide signed-out drives"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = hideUnlogged, onCheckedChange = null)
+                }
+            }
+            HorizontalDivider(color = dividerColor)
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 12.dp, end = 12.dp, top = 10.dp,
+                        bottom = LocalBottomBarClearance.current,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (loggedIn.isNotEmpty()) {
+                        item(key = "pane_logged_header") {
+                            DriveProviderGroupHeader(tr("已登录", "Signed in"), loggedIn.size)
+                        }
+                        items(loggedIn, key = { "pane:${it.account.id}" }) { entry ->
+                            DriveProviderPaneCard(
+                                entry = entry,
+                                selected = entry.account.id == selectedProviderId,
+                                onClick = if (entry.account.isLoggedIn) entry.onClick else entry.onLogin,
+                                onMoreClick = entry.onMoreClick.takeIf { entry.account.isLoggedIn },
+                            )
+                        }
+                    }
+                    if (!hideUnlogged && loggedOut.isNotEmpty()) {
+                        item(key = "pane_loggedout_header") {
+                            DriveProviderGroupHeader(
+                                if (loggedIn.isEmpty()) tr("全部网盘", "All drives") else tr("待登录", "Not signed in"),
+                                loggedOut.size,
+                            )
+                        }
+                        items(loggedOut, key = { "pane:${it.account.id}" }) { entry ->
+                            DriveProviderPaneCard(
+                                entry = entry,
+                                selected = entry.account.id == selectedProviderId,
+                                onClick = entry.onLogin,
+                                onMoreClick = null,
+                            )
+                        }
+                    }
+                    if (hideUnlogged && loggedIn.isEmpty()) {
+                        item(key = "pane_empty") {
+                            Card(
+                                Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(18.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            ) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(tr("还没有已登录账号", "No signed-in accounts yet"), style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        tr("显示全部网盘，选择平台登录后即可在右侧浏览。", "Show all drives and sign in to browse in the right pane."),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    FilledTonalButton(
+                                        onClick = { onHideUnloggedChange(false) },
+                                        modifier = Modifier.heightIn(min = 44.dp),
+                                    ) { Text(tr("显示全部网盘", "Show all drives")) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DriveProviderGroupHeader(title: String, count: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(
+            "$count" + tr(" 个平台", " providers"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun DriveProviderPaneCard(
+    entry: DriveEntry,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onMoreClick: (() -> Unit)?,
+) {
+    val account = entry.account
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val container = when {
+        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        dark -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = container,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            val logoRes = com.yunget.app.ui.items.platformLogoRes(account.id)
+            if (logoRes != null) {
+                Image(
+                    painterResource(logoRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                    contentScale = ContentScale.Fit,
+                )
+            } else {
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            account.avatarText,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = account.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = driveProviderPaneSubtitle(account),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (selected) {
+                Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+            }
+            if (account.isLoggedIn && onMoreClick != null) {
+                IconButton(onClick = onMoreClick, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        Icons.Outlined.MoreVert,
+                        contentDescription = tr("${account.name}账号选项", "${account.name} account options"),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            } else if (!account.isLoggedIn) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.Login,
+                    contentDescription = tr("登录", "Sign in"),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun driveProviderPaneSubtitle(account: DriveAccount): String {
+    if (!account.isLoggedIn) return tr("未登录 · 点击登录", "Not signed in · Tap to sign in")
+    val fallback = tr("登录后浏览文件与下载", "Sign in to browse files and download")
+    return if (account.description.isBlank() || account.description == fallback) {
+        tr("已登录 · 浏览文件", "Signed in · Browse files")
+    } else {
+        account.description
+    }
+}
+
+@Composable
+private fun DriveProviderPlaceholder(
+    title: String,
+    message: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            Icons.Outlined.Cloud,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(40.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(16.dp))
+            FilledTonalButton(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(actionLabel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DriveProviderBrowser(
+    target: Int,
+    scrollBehavior: TopAppBarScrollBehavior,
+    platformAccounts: Map<String, List<com.yunget.app.ui.items.MultiAccountRow>>,
+    onSelectPlatformPrimary: (String, String) -> Unit,
+    onAddPlatformAccount: (String) -> Unit,
+    onManageAccounts: (() -> Unit)?,
+    onDownloadStarted: () -> Unit,
+    onExit: () -> Unit,
+    embeddedInPane: Boolean,
+    quarkCloudViewModel: QuarkCloudViewModel,
+    ucCloudViewModel: UCCoudViewModel,
+    xunleiCloudViewModel: XunleiCloudViewModel,
+    baiduCloudViewModel: BaiduCloudViewModel,
+    c139CloudViewModel: C139CloudViewModel,
+    pan123CloudViewModel: Pan123CloudViewModel,
+    pan115CloudViewModel: Pan115CloudViewModel?,
+    guangyaCloudViewModel: GuangYaCloudViewModel?,
+    ilanzouCloudViewModel: ILanzouCloudViewModel?,
+    lanzouCloudViewModel: LanzouCloudViewModel?,
+) {
+    when (target) {
+        1 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
+            platformKey = "quark",
+            accounts = platformAccounts["quark"].orEmpty(),
+            onSelectPrimary = { onSelectPlatformPrimary("quark", it) },
+            onAddAccount = { onAddPlatformAccount("quark") },
+            onManageAccounts = onManageAccounts,
+            onReloadRoot = { quarkCloudViewModel.loadRoot() },
+        ) {
+            CloudDriveScreen(
+                viewModel = quarkCloudViewModel,
+                scrollBehavior = scrollBehavior,
+                onExit = onExit,
+                onDownloadStarted = onDownloadStarted,
+                embeddedInPane = embeddedInPane,
+            )
+        }
+        2 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
+            platformKey = "uc",
+            accounts = platformAccounts["uc"].orEmpty(),
+            onSelectPrimary = { onSelectPlatformPrimary("uc", it) },
+            onAddAccount = { onAddPlatformAccount("uc") },
+            onManageAccounts = onManageAccounts,
+            onReloadRoot = { ucCloudViewModel.loadRoot() },
+        ) {
+            UCCoudScreen(
+                viewModel = ucCloudViewModel,
+                scrollBehavior = scrollBehavior,
+                onExit = onExit,
+                onDownloadStarted = onDownloadStarted,
+                embeddedInPane = embeddedInPane,
+            )
+        }
+        3 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
+            platformKey = "xunlei",
+            accounts = platformAccounts["xunlei"].orEmpty(),
+            onSelectPrimary = { onSelectPlatformPrimary("xunlei", it) },
+            onAddAccount = { onAddPlatformAccount("xunlei") },
+            onManageAccounts = onManageAccounts,
+            onReloadRoot = { xunleiCloudViewModel.loadRoot() },
+        ) {
+            XunleiCloudScreen(
+                viewModel = xunleiCloudViewModel,
+                scrollBehavior = scrollBehavior,
+                onExit = onExit,
+                onDownloadStarted = onDownloadStarted,
+                embeddedInPane = embeddedInPane,
+            )
+        }
+        4 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
+            platformKey = "baidu",
+            accounts = platformAccounts["baidu"].orEmpty(),
+            onSelectPrimary = { onSelectPlatformPrimary("baidu", it) },
+            onAddAccount = { onAddPlatformAccount("baidu") },
+            onManageAccounts = onManageAccounts,
+            onReloadRoot = { baiduCloudViewModel.loadRoot() },
+        ) {
+            BaiduCloudScreen(
+                viewModel = baiduCloudViewModel,
+                scrollBehavior = scrollBehavior,
+                onExit = onExit,
+                onDownloadStarted = onDownloadStarted,
+                embeddedInPane = embeddedInPane,
+            )
+        }
+        5 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
+            platformKey = "c139",
+            accounts = platformAccounts["c139"].orEmpty(),
+            onSelectPrimary = { onSelectPlatformPrimary("c139", it) },
+            onAddAccount = { onAddPlatformAccount("c139") },
+            onManageAccounts = onManageAccounts,
+            onReloadRoot = { c139CloudViewModel.loadRoot() },
+        ) {
+            C139CloudScreen(
+                viewModel = c139CloudViewModel,
+                scrollBehavior = scrollBehavior,
+                onExit = onExit,
+                onDownloadStarted = onDownloadStarted,
+                embeddedInPane = embeddedInPane,
+            )
+        }
+        6 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
+            platformKey = "pan123",
+            accounts = platformAccounts["pan123"].orEmpty(),
+            onSelectPrimary = { onSelectPlatformPrimary("pan123", it) },
+            onAddAccount = { onAddPlatformAccount("pan123") },
+            onManageAccounts = onManageAccounts,
+            onReloadRoot = { pan123CloudViewModel.loadRoot() },
+        ) {
+            Pan123CloudScreen(
+                viewModel = pan123CloudViewModel,
+                scrollBehavior = scrollBehavior,
+                onExit = onExit,
+                onDownloadStarted = onDownloadStarted,
+                embeddedInPane = embeddedInPane,
+            )
+        }
+        7 -> pan115CloudViewModel?.let { vm ->
+            com.yunget.app.ui.components.CloudAccountSwitchHost(
+                platformKey = "pan115",
+                accounts = platformAccounts["pan115"].orEmpty(),
+                onSelectPrimary = { onSelectPlatformPrimary("pan115", it) },
+                onAddAccount = { onAddPlatformAccount("pan115") },
+                onManageAccounts = onManageAccounts,
+                onReloadRoot = { vm.loadRoot() },
+            ) {
+                Pan115CloudScreen(
+                    viewModel = vm,
+                    scrollBehavior = scrollBehavior,
+                    onExit = onExit,
+                    onDownloadStarted = onDownloadStarted,
+                    embeddedInPane = embeddedInPane,
+                )
+            }
+        }
+        8 -> guangyaCloudViewModel?.let { vm ->
+            com.yunget.app.ui.components.CloudAccountSwitchHost(
+                platformKey = "guangya",
+                accounts = platformAccounts["guangya"].orEmpty(),
+                onSelectPrimary = { onSelectPlatformPrimary("guangya", it) },
+                onAddAccount = { onAddPlatformAccount("guangya") },
+                onManageAccounts = onManageAccounts,
+                onReloadRoot = { vm.loadRoot() },
+            ) {
+                GuangYaCloudScreen(
+                    viewModel = vm,
+                    scrollBehavior = scrollBehavior,
+                    onExit = onExit,
+                    onDownloadStarted = onDownloadStarted,
+                    embeddedInPane = embeddedInPane,
+                )
+            }
+        }
+        9 -> ilanzouCloudViewModel?.let { vm ->
+            com.yunget.app.ui.components.CloudAccountSwitchHost(
+                platformKey = "ilanzou",
+                accounts = platformAccounts["ilanzou"].orEmpty(),
+                onSelectPrimary = { onSelectPlatformPrimary("ilanzou", it) },
+                onAddAccount = { onAddPlatformAccount("ilanzou") },
+                onManageAccounts = onManageAccounts,
+                onReloadRoot = { vm.loadRoot() },
+            ) {
+                ILanzouCloudScreen(
+                    viewModel = vm,
+                    scrollBehavior = scrollBehavior,
+                    onExit = onExit,
+                    onDownloadStarted = onDownloadStarted,
+                    embeddedInPane = embeddedInPane,
+                )
+            }
+        }
+        10 -> lanzouCloudViewModel?.let { vm ->
+            com.yunget.app.ui.components.CloudAccountSwitchHost(
+                platformKey = "lanzou",
+                accounts = platformAccounts["lanzou"].orEmpty(),
+                onSelectPrimary = { onSelectPlatformPrimary("lanzou", it) },
+                onAddAccount = { onAddPlatformAccount("lanzou") },
+                onManageAccounts = onManageAccounts,
+                onReloadRoot = { vm.loadRoot() },
+            ) {
+                LanzouCloudScreen(
+                    viewModel = vm,
+                    scrollBehavior = scrollBehavior,
+                    onExit = onExit,
+                    onDownloadStarted = onDownloadStarted,
+                    embeddedInPane = embeddedInPane,
+                )
+            }
+        }
+    }
+}
+
+/** 官方 Screenshot Preview 使用真实生产布局和明确的假账号、假配额；不访问数据层。 */
+@Composable
+private fun drivePreviewEntries(): List<DriveEntry> = remember {
+    listOf(
+        DriveEntry(
+            DriveAccount("quark", tr("夸克网盘", "Quark Drive"), tr("工作资料 · 主账号（预览）", "Work files · Primary account (preview)"), tr("夸", "Q"), true),
+            QuotaInfo(used = 96L * 1024 * 1024 * 1024, total = 512L * 1024 * 1024 * 1024), {}, {}, {}
+        ),
+        DriveEntry(
+            DriveAccount("baidu", tr("百度网盘", "Baidu Netdisk"), tr("照片与日常备份（预览）", "Photos & daily backup (preview)"), tr("度", "D"), true),
+            QuotaInfo(used = 320L * 1024 * 1024 * 1024, total = 1024L * 1024 * 1024 * 1024), {}, {}, {}
+        ),
+        DriveEntry(DriveAccount("uc", tr("UC 网盘", "UC Drive"), tr("登录后浏览文件与下载", "Sign in to browse files and download"), "UC"), null, {}, null, {}),
+        DriveEntry(DriveAccount("lanzou", tr("蓝奏云", "Lanzou Cloud"), tr("登录后浏览文件与下载", "Sign in to browse files and download"), tr("蓝", "Blue")), null, {}, null, {})
+    )
+}
+
+@Composable
+internal fun DrivePreviewContent() {
     DriveListContent(
-        entries = entries, accountOrder = emptyList(), hideUnlogged = false,
+        entries = drivePreviewEntries(), accountOrder = emptyList(), hideUnlogged = false,
         onHideUnloggedChange = {}, onOrderClick = {}, onManageAccounts = {}
     )
+}
+
+/** 平板双栏截图预览：左侧网盘账号列表 + 右侧目录区占位（不访问数据层）。 */
+@Composable
+internal fun DriveTwoPanePreviewContent() {
+    val entries = drivePreviewEntries()
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    Row(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        DriveProviderPane(
+            entries = entries,
+            accountOrder = emptyList(),
+            hideUnlogged = false,
+            onHideUnloggedChange = {},
+            onOrderClick = {},
+            onManageAccounts = {},
+            selectedProviderId = "quark",
+            isRefreshing = false,
+            onRefresh = {},
+            modifier = Modifier.width(280.dp).fillMaxHeight(),
+        )
+        VerticalDivider(modifier = Modifier.fillMaxHeight(), color = dividerColor)
+        Surface(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            shape = RoundedCornerShape(20.dp),
+            color = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = BorderStroke(1.dp, dividerColor),
+        ) {
+            Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))) {
+                DriveProviderPlaceholder(
+                    title = tr("夸克网盘", "Quark Drive"),
+                    message = tr(
+                        "平板双栏预览：右侧为当前网盘的目录浏览区（生产环境嵌入真实 CloudDriveScreen）。",
+                        "Tablet two-pane preview: the right pane hosts the selected drive's folder browser (real CloudDriveScreen in production).",
+                    ),
+                )
+            }
+        }
+    }
 }
 
 private fun formatBytes(bytes: Long): String {

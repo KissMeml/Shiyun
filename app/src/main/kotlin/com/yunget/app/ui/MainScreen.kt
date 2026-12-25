@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
@@ -47,6 +50,7 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarDefaults
 import com.yunget.app.ui.miuix.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -166,14 +170,19 @@ import com.yunget.app.ui.login.UCLoginScreen
 import com.yunget.app.ui.login.XunleiLoginScreen
 import com.yunget.app.ui.login.XunleiVerifyWebViewScreen
 import com.yunget.app.ui.navigation.MainTab
+import com.yunget.app.ui.navigation.MainShortcut
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.yunget.app.ui.navigation.AppWindowLayout
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
+import com.yunget.app.ui.navigation.LocalWindowLayout
 import com.yunget.app.ui.navigation.ShiyunLiquidBottomBar
 import com.yunget.app.ui.navigation.SharedBottomBar
 import com.yunget.app.ui.navigation.SharedNavigationRail
-import com.yunget.app.ui.navigation.usesNavigationRail
+import com.yunget.app.ui.navigation.WindowWidthClass
+import com.yunget.app.ui.navigation.appWindowLayout
 import com.yunget.app.ui.theme.motionTween
 import com.yunget.app.ui.screens.AboutScreen
 import com.yunget.app.ui.screens.AnalyticsDisclosureDialog
@@ -210,10 +219,13 @@ import com.yunget.app.ui.viewmodel.QuarkCloudViewModel
 import com.yunget.app.ui.screens.BookmarkScreen
 import com.yunget.app.ui.viewmodel.BookmarkViewModel
 import com.yunget.app.ui.viewmodel.ResolveViewModel
+import com.yunget.app.ui.viewmodel.ResolveUiState
 import com.yunget.app.ui.viewmodel.UCCoudViewModel
 import com.yunget.app.ui.viewmodel.UCAccountViewModel
 import com.yunget.app.ui.viewmodel.XunleiAccountViewModel
 import com.yunget.app.ui.viewmodel.XunleiCloudViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -231,7 +243,7 @@ import com.yunget.app.ui.miuix.TextButton
  * - 通过 SaveableStateHolder 保存各页面状态，切换 Tab 再切回来不会重置；
  * - 夸克登录页全屏覆盖展示。
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun MainScreen(
     /**
@@ -242,6 +254,13 @@ fun MainScreen(
      */
     incomingLink: String? = null,
     onIncomingLinkConsumed: () -> Unit = {},
+    /**
+     * AndroidX 窗口尺寸断点（MainActivity 用 calculateWindowSizeClass 提供）。
+     * 为空时退回 LocalConfiguration 的窗口宽高，保证 Preview / 测试宿主也能工作。
+     */
+    windowSizeClass: WindowSizeClass? = null,
+    /** 硬件键盘快捷键事件（MainActivity.dispatchKeyEvent 转发）。 */
+    shortcutEvents: Flow<MainShortcut> = emptyFlow(),
 ) {
     var currentTab by rememberSaveable { mutableStateOf(MainTab.Resolve) }
     var activeDownloadTabRequest by rememberSaveable { mutableStateOf(0) }
@@ -281,9 +300,25 @@ fun MainScreen(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    // 横屏时使用侧边导航栏（NavigationRail），竖屏保持底部导航栏（NavigationBar）
+    // 平板 / 折叠屏 / 自由窗口：统一由共享的窗口布局描述决定 Rail 与双栏。
     val configuration = LocalConfiguration.current
-    val useNavigationRail = usesNavigationRail(configuration.screenWidthDp, configuration.screenHeightDp)
+    val windowLayout = remember(
+        windowSizeClass,
+        configuration.screenWidthDp,
+        configuration.screenHeightDp,
+    ) {
+        val widthClassOverride = when (windowSizeClass?.widthSizeClass) {
+            WindowWidthSizeClass.Compact -> WindowWidthClass.Compact
+            WindowWidthSizeClass.Medium -> WindowWidthClass.Medium
+            WindowWidthSizeClass.Expanded -> WindowWidthClass.Expanded
+            else -> null
+        }
+        appWindowLayout(
+            widthDp = configuration.screenWidthDp,
+            heightDp = configuration.screenHeightDp,
+            widthClassOverride = widthClassOverride,
+        )
+    }
     val liquidBottomBackdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
     // 首次启动引导页（context 声明后检测）
     var showOnboarding by remember { mutableStateOf(false) }
@@ -886,6 +921,91 @@ fun MainScreen(
     }
 
     val previewRequest by com.yunget.app.ui.preview.PreviewLauncher.request.collectAsStateWithLifecycle()
+
+    // 硬件键盘快捷键：Ctrl+1..4 切主 Tab；Esc 关闭最上层可安全关闭的覆盖层/解析详情。
+    // 文本编辑中的按键已在 MainActivity 过滤，这里只消费非编辑态事件。
+    fun dismissLoginOverlays() {
+        loginAddNew = false
+        showQuarkLogin = false
+        showUCLogin = false
+        showXunleiLogin = false
+        showXunleiVerify = false
+        showBaiduLogin = false
+        showC139Login = false
+        showPan123Login = false
+        showPan115Login = false
+        showGuangYaLogin = false
+        showILanzouLogin = false
+        showLanzouLogin = false
+    }
+    fun closeMainOverlays() {
+        showAbout = false
+        showFaq = false
+        showSupport = false
+        showTheme = false
+        showWhatsNew = false
+        showMigrationPrep = false
+        showBookmarks = false
+        showAccountManager = false
+        showAnnouncement = false
+        showLogViewer = false
+        externalBrowsePlatform = null
+        externalBrowseUrl = null
+    }
+    LaunchedEffect(shortcutEvents) {
+        shortcutEvents.collect { shortcut ->
+            when (shortcut) {
+                MainShortcut.TabResolve,
+                MainShortcut.TabDrive,
+                MainShortcut.TabDownload,
+                MainShortcut.TabSettings -> {
+                    if (previewRequest != null) return@collect
+                    dismissLoginOverlays()
+                    closeMainOverlays()
+                    currentTab = when (shortcut) {
+                        MainShortcut.TabResolve -> MainTab.Resolve
+                        MainShortcut.TabDrive -> MainTab.Drive
+                        MainShortcut.TabDownload -> MainTab.Download
+                        else -> MainTab.Settings
+                    }
+                }
+                MainShortcut.Escape -> {
+                    when {
+                        previewRequest != null -> com.yunget.app.ui.preview.PreviewLauncher.dismiss()
+                        showQuarkLogin -> { loginAddNew = false; showQuarkLogin = false }
+                        showUCLogin -> { loginAddNew = false; showUCLogin = false }
+                        showXunleiLogin -> { loginAddNew = false; showXunleiLogin = false }
+                        showXunleiVerify -> { showXunleiVerify = false; showXunleiLogin = true }
+                        showBaiduLogin -> { loginAddNew = false; showBaiduLogin = false }
+                        showC139Login -> { loginAddNew = false; showC139Login = false }
+                        showPan123Login -> { loginAddNew = false; showPan123Login = false }
+                        showPan115Login -> { loginAddNew = false; showPan115Login = false }
+                        showGuangYaLogin -> { loginAddNew = false; showGuangYaLogin = false }
+                        showILanzouLogin -> { loginAddNew = false; showILanzouLogin = false }
+                        showLanzouLogin -> { loginAddNew = false; showLanzouLogin = false }
+                        showBookmarks -> showBookmarks = false
+                        showTheme -> showTheme = false
+                        showSupport -> showSupport = false
+                        showAnnouncement -> showAnnouncement = false
+                        externalBrowsePlatform != null -> {
+                            externalBrowsePlatform = null
+                            externalBrowseUrl = null
+                        }
+                        showAccountManager -> showAccountManager = false
+                        showLogViewer -> showLogViewer = false
+                        showFaq -> showFaq = false
+                        showAbout -> showAbout = false
+                        showWhatsNew -> showWhatsNew = false
+                        showMigrationPrep -> showMigrationPrep = false
+                        currentTab == MainTab.Resolve && resolveViewModel.uiState is ResolveUiState.Detail -> resolveViewModel.backToInput()
+                        currentTab == MainTab.Resolve && resolveViewModel.uiState is ResolveUiState.Video -> resolveViewModel.backToInput()
+                        currentTab == MainTab.Resolve && resolveViewModel.uiState is ResolveUiState.OpenWeb -> resolveViewModel.backToInput()
+                    }
+                }
+            }
+        }
+    }
+
     previewRequest?.let { request ->
         com.yunget.app.ui.preview.MediaPreviewScreen(
             request = request,
@@ -1157,6 +1277,11 @@ fun MainScreen(
         )
     } else {
     // 主框架与全屏覆盖层（关于页）放在同一 Box：覆盖层带过渡动画
+    // 外层也下发窗口断点，保证全屏覆盖层（如网盘浏览器）的底部留白与 Rail 模式一致。
+    CompositionLocalProvider(
+        LocalWindowLayout provides windowLayout,
+        LocalBottomBarClearance provides windowLayout.bottomBarClearance,
+    ) {
     Box(modifier = Modifier.fillMaxSize()) {
     // 顶部可折叠大标题（竖屏 / 横屏共用）
     val topBarContent: @Composable () -> Unit = {
@@ -1395,101 +1520,21 @@ fun MainScreen(
         }
     }
 
-    if (useNavigationRail) {
-        // 横屏：左侧侧边导航栏（NavigationRail）+ 右侧顶栏 & 内容
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                // 竖屏由 Scaffold 提供主题背景；横屏手动布局需显式设置，否则露出窗口默认白色
-                .background(MiuixTheme.colorScheme.surface)
-        ) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                if (!settingsFullscreen) {
-                    MainNavigationRail(
-                        currentTab = currentTab,
-                        onTabSelected = {
-                            if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            currentTab = it
-                        }
-                    )
-                }
-                Column(
-                    modifier = if (settingsFullscreen) Modifier.fillMaxSize() else Modifier.weight(1f).fillMaxSize()
-                ) {
-                    if (!settingsFullscreen) {
-                        topBarContent()
-                        policyBannerContent()
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) {
-                        tabContent()
-                    }
-                }
-            }
-            // 全局 Snackbar（横屏无底部栏，悬浮底部居中）
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
-        }
-    } else {
-        // 竖屏：Scaffold + 底部导航栏。始终保持同一组合结构，避免切换全屏子页时重置设置页内部状态。
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            snackbarHost = {
-                SnackbarHost(
-                    snackbarHostState,
-                    modifier = Modifier.padding(bottom = if (settingsFullscreen) 0.dp else 84.dp),
-                )
-            },
-            topBar = { if (!settingsFullscreen) topBarContent() },
-            contentWindowInsets = if (settingsFullscreen) {
-                WindowInsets(0, 0, 0, 0)
-            } else {
-                WindowInsets.systemBars.union(WindowInsets.displayCutout)
-            },
-        ) { innerPadding ->
-            Box(modifier = Modifier.fillMaxSize()) {
-                // 内容层铺满整个区域并位于悬浮底栏下方，液态玻璃才能实时采样、模糊背后的列表内容。
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .layerBackdrop(liquidBottomBackdrop)
-                        .background(MiuixTheme.colorScheme.surface)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                    ) {
-                        if (!settingsFullscreen) policyBannerContent()
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                        ) {
-                            tabContent()
-                        }
-                    }
-                }
-                if (!settingsFullscreen && !(currentTab == MainTab.Download && downloadSelectionMode)) {
-                    MainBottomBar(
-                        currentTab = currentTab,
-                        onTabSelected = {
-                            if (it != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            currentTab = it
-                        },
-                        backdrop = liquidBottomBackdrop,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
-                }
-            }
-        }
-    }
+    MainAppShell(
+        layout = windowLayout,
+        currentTab = currentTab,
+        onTabSelected = { tab ->
+            if (tab != currentTab) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            currentTab = tab
+        },
+        settingsFullscreen = settingsFullscreen,
+        hideBottomBar = currentTab == MainTab.Download && downloadSelectionMode,
+        snackbarHostState = snackbarHostState,
+        liquidBottomBackdrop = liquidBottomBackdrop,
+        topBar = topBarContent,
+        policyBanner = policyBannerContent,
+        content = tabContent,
+    )
 
     // 关于拾云：M3 Expressive 弹簧过渡 + Android 预测性返回
     AnimatedVisibility(
@@ -1958,6 +2003,7 @@ fun MainScreen(
                 }
             )
         }
+    }
     }
     }
     }
@@ -2695,6 +2741,116 @@ internal fun MainAppBar(
             color = MaterialTheme.colorScheme.background,
             defaultWindowInsetsPadding = true,
         )
+    }
+}
+
+/**
+ * 根壳：Compact 使用 Scaffold + 悬浮液态玻璃底栏，Medium/Expanded 使用左侧 Rail。
+ *
+ * 两条分支只保留导航形态差异，顶栏 / 政策横幅 / Tab 内容走同一份 [shellBody]；
+ * 整个壳通过 [LocalWindowLayout] 下发当前断点，页面据此决定单列/双栏与底部留白。
+ * Compact 分支的 Scaffold、backdrop、Snackbar 偏移与底栏条件与旧实现保持一致。
+ */
+@Composable
+private fun MainAppShell(
+    layout: AppWindowLayout,
+    currentTab: MainTab,
+    onTabSelected: (MainTab) -> Unit,
+    settingsFullscreen: Boolean,
+    hideBottomBar: Boolean,
+    snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
+    liquidBottomBackdrop: Backdrop,
+    topBar: @Composable () -> Unit,
+    policyBanner: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(
+        LocalWindowLayout provides layout,
+        LocalBottomBarClearance provides layout.bottomBarClearance,
+    ) {
+        val shellBody: @Composable (Modifier, Boolean) -> Unit = { modifier, includeTopBar ->
+            Column(modifier = modifier) {
+                if (includeTopBar && !settingsFullscreen) topBar()
+                if (!settingsFullscreen) policyBanner()
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    content()
+                }
+            }
+        }
+        if (layout.useRail) {
+            // 平板 / 折叠屏 / 自由窗口：左侧 NavigationRail + 右侧顶栏与内容
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    // 竖屏由 Scaffold 提供主题背景；Rail 手动布局需显式设置，否则露出窗口默认白色
+                    .background(MiuixTheme.colorScheme.surface)
+            ) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (!settingsFullscreen) {
+                        MainNavigationRail(
+                            currentTab = currentTab,
+                            onTabSelected = onTabSelected,
+                        )
+                    }
+                    Box(
+                        modifier = if (settingsFullscreen) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            Modifier.weight(1f).fillMaxSize()
+                        }
+                    ) {
+                        shellBody(Modifier.fillMaxSize(), true)
+                    }
+                }
+                // 全局 Snackbar（Rail 模式无底部栏，悬浮底部居中）
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
+        } else {
+            // 手机竖屏：Scaffold + 悬浮底栏。始终保持同一组合结构，避免切换全屏子页时重置设置页内部状态。
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                snackbarHost = {
+                    SnackbarHost(
+                        snackbarHostState,
+                        modifier = Modifier.padding(bottom = if (settingsFullscreen) 0.dp else 84.dp),
+                    )
+                },
+                topBar = { if (!settingsFullscreen) topBar() },
+                contentWindowInsets = if (settingsFullscreen) {
+                    WindowInsets(0, 0, 0, 0)
+                } else {
+                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                },
+            ) { innerPadding ->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // 内容层铺满整个区域并位于悬浮底栏下方，液态玻璃才能实时采样、模糊背后的列表内容。
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .layerBackdrop(liquidBottomBackdrop)
+                            .background(MiuixTheme.colorScheme.surface)
+                    ) {
+                        shellBody(Modifier.fillMaxSize().padding(innerPadding), false)
+                    }
+                    if (!settingsFullscreen && !hideBottomBar) {
+                        MainBottomBar(
+                            currentTab = currentTab,
+                            onTabSelected = onTabSelected,
+                            backdrop = liquidBottomBackdrop,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

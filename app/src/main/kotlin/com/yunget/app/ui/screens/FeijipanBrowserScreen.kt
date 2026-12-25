@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Refresh
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.miuix.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.yunget.app.ui.miuix.Icon
@@ -144,7 +145,7 @@ fun FeijipanBrowserScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 112.dp),
+            contentPadding = PaddingValues(bottom = LocalBottomBarClearance.current),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (loading) {

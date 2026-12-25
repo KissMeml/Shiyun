@@ -23,8 +23,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -355,8 +358,13 @@ fun SettingsScreen(
     val activeConns = activeConnectionsProvider()
     val supports512 = ThreadCountAdvice.supports512(settingsRepo)
     val shownThreads = if (supports512) threads else threads.coerceAtMost(SettingsRepository.COMPAT_DOWNLOAD_THREADS)
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .widthIn(max = LocalPageContentMaxWidth)
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .verticalScroll(settingsScrollState)
@@ -889,6 +897,7 @@ fun SettingsScreen(
             description = tr("微信扫码捐赠，支持项目持续维护", "Donate via WeChat QR code to support ongoing maintenance"),
             onClick = onSupportClick
         )
+    }
     }
 
     // 导出日志方式选择弹窗

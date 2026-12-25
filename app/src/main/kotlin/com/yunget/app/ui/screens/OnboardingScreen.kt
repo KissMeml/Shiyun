@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -74,6 +75,7 @@ import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.VerifiedUser
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import com.yunget.app.ui.miuix.Button
 import com.yunget.app.ui.miuix.Card
 import com.yunget.app.ui.miuix.CardDefaults
@@ -171,11 +173,14 @@ fun OnboardingScreen(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
             Column(
                 modifier = Modifier
+                    .widthIn(max = LocalPageContentMaxWidth)
                     .fillMaxSize()
-                    .safeDrawingPadding()
             ) {
                 // 顶部轻量化步骤提示 + 「跳过导览」（仅前 4 页功能展示时出现，直达条款与权限页）
                 Row(

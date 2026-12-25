@@ -1,22 +1,31 @@
 package com.yunget.app
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.KeyEvent
+import android.view.WindowInsets
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.yunget.app.ui.MainScreen
+import com.yunget.app.ui.navigation.MainShortcut
+import com.yunget.app.ui.navigation.mainShortcutForKeyEvent
 import com.yunget.app.ui.splash.ShiyunSplashHost
 import com.yunget.app.ui.screens.SafetyNoticeDialog
 import com.yunget.app.ui.theme.ComposeEmptyActivityTheme
@@ -30,10 +39,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val motionScale = AppMotionDurationScale()
+    /** 硬件键盘快捷键事件：由 MainScreen 收集后切换 Tab / 关闭可关闭覆盖层。 */
+    private val shortcutEvents = MutableSharedFlow<MainShortcut>(extraBufferCapacity = 8)
     private val animationObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) { updateSystemMotionScale() }
     }
@@ -59,6 +71,7 @@ class MainActivity : ComponentActivity() {
 
     // ★ 通知权限不再在启动时申请/引导：统一收到引导页第 3 页（见 ui/screens/OnboardingPermissionPage.kt），
     //   之后只有设置页里的手动入口（「通知栏下载进度」）会再申请，避免每次启动都弹窗打扰。
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -99,15 +112,44 @@ class MainActivity : ComponentActivity() {
                 onFinished = { splashVisible = false },
             ) {
                 ComposeEmptyActivityTheme {
+                    // 平板/折叠屏/自由窗口：按窗口尺寸计算断点，配置或窗口大小变化时自动更新。
+                    val windowSizeClass = calculateWindowSizeClass(this@MainActivity)
                     MainScreen(
                         incomingLink = pendingLink.value,
                         onIncomingLinkConsumed = { pendingLink.value = null },
+                        windowSizeClass = windowSizeClass,
+                        shortcutEvents = shortcutEvents,
                     )
                     // 首次启动的安全提示（确认过就写标记，之后不再弹，见 SafetyNoticeDialog）
                     SafetyNoticeDialog()
                 }
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            val shortcut = mainShortcutForKeyEvent(
+                keyCode = event.keyCode,
+                ctrlPressed = event.isCtrlPressed && !event.isAltPressed && !event.isShiftPressed,
+                isTextEditing = isTextEditing(),
+            )
+            if (shortcut != null) {
+                shortcutEvents.tryEmit(shortcut)
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /** 文本输入中不劫持快捷键：IME 正在接受文本或软键盘可见都视为编辑态。 */
+    private fun isTextEditing(): Boolean {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        if (imm?.isAcceptingText == true) return true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+        }
+        return false
     }
 
     override fun onTrimMemory(level: Int) {

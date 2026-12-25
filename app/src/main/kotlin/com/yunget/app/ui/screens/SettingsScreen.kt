@@ -1,5 +1,8 @@
 package com.yunget.app.ui.screens
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
+import com.yunget.app.ui.navigation.LocalWindowLayout
 import com.yunget.app.ui.i18n.tr
 
 import androidx.compose.foundation.layout.Box
@@ -47,10 +50,12 @@ import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.ui.theme.spatialDefault
 import com.yunget.app.ui.theme.spatialFast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -102,6 +107,7 @@ import com.yunget.app.ui.miuix.Icon
 import androidx.compose.material3.MaterialTheme
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TopAppBarScrollBehavior
+import com.yunget.app.ui.miuix.VerticalDivider
 import com.yunget.app.ui.miuix.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -110,11 +116,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -168,6 +176,22 @@ private const val AUTO_DOH = "auto://best"
 
 /** 兼容下载器可用的并发上限档位。 */
 private val threadOptions = listOf(1, 2, 4, 8, 16, 32, 64, 128, 192, 256)
+
+/** 平板设置页左侧分类：与右侧 5 个 SettingsGroup 一一对应。 */
+internal enum class SettingsCategory(
+    val zhTitle: String,
+    val enTitle: String,
+    val groupIndex: Int,
+) {
+    DownloadsEngine("下载与引擎", "Downloads & Engine", 0),
+    ResolverNetwork("解析与网络", "Resolver & Network", 1),
+    AppearanceSystem("外观与系统", "Appearance & System", 2),
+    BackupUpdates("备份与迁移", "Backup & Migration", 3),
+    AboutSupport("关于与支持", "About & Support", 4),
+}
+
+internal fun settingsCategoryForGroupIndex(index: Int): SettingsCategory =
+    SettingsCategory.entries.firstOrNull { it.groupIndex == index } ?: SettingsCategory.DownloadsEngine
 
 /**
  * 设置页：下载线程数设置 + 主题外观 + 检查更新 + 日志与网盘认证。
@@ -441,19 +465,23 @@ fun SettingsScreen(
         MigrationPrepManager.checkDownloadDirHealth(context, downloadDirUri)
     }
     val currentVersionName = remember { UpdateChecker.currentVersion(context) }
-    Box(
-        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        contentAlignment = Alignment.TopCenter
-    ) {
+    val twoPane = LocalWindowLayout.current.twoPane
+    var settingsCategory by rememberSaveable { mutableStateOf(SettingsCategory.DownloadsEngine) }
+    LaunchedEffect(twoPane, settingsCategory) {
+        if (twoPane) settingsListState.scrollToItem(0)
+    }
+    // 列表内容只编写一次：单列显示概览/快捷操作 + 全部分组；Expanded 仅显示左侧选中的分组。
+    val settingsList: @Composable (Modifier) -> Unit = { listModifier ->
         LazyColumn(
             state = settingsListState,
-            modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
+            modifier = listModifier,
             contentPadding = PaddingValues(
                 start = ui.space(14.dp), end = ui.space(14.dp),
-                top = ui.space(8.dp), bottom = ui.space(112.dp),
+                top = ui.space(8.dp), bottom = ui.space(LocalBottomBarClearance.current),
             ),
             verticalArrangement = Arrangement.spacedBy(ui.space(14.dp))
         ) {
+            if (!twoPane) {
             item(key = "download_overview") {
                 SettingsOverview(
                     threads = shownThreads,
@@ -469,6 +497,8 @@ fun SettingsScreen(
                     onLogs = onLogViewClick,
                 )
             }
+            }
+            if (!twoPane || settingsCategory == SettingsCategory.DownloadsEngine) {
             item(key = "settings_group_0") {
                 SettingsGroup(title = tr("下载与引擎", "Downloads & Engine"), description = tr("保存位置、并发限速、引擎参数与自动安装", "Save location, concurrency, speed limits, engine options and auto-install")) {
                     SettingsItem(
@@ -637,6 +667,8 @@ fun SettingsScreen(
                     }
                 }
             }
+            }
+            if (!twoPane || settingsCategory == SettingsCategory.ResolverNetwork) {
             item(key = "settings_group_1") {
                 SettingsGroup(title = tr("解析、插件与网络", "Resolver, Plugins & Network"), description = tr("插件扩展、剪贴板识别、镜像加速与 DoH", "Plugins, clipboard detection, mirrors and DoH")) {
                     SettingsItem(
@@ -707,6 +739,8 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
+            if (!twoPane || settingsCategory == SettingsCategory.AppearanceSystem) {
             item(key = "settings_group_2") {
                 SettingsGroup(title = tr("外观与系统", "Appearance & System"), description = tr("主题配色、缩略图、后台保活与通知", "Theme, thumbnails, background downloads and notifications")) {
                     SettingsItem(
@@ -780,6 +814,8 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
+            if (!twoPane || settingsCategory == SettingsCategory.BackupUpdates) {
             item(key = "settings_group_3") {
                 SettingsGroup(title = tr("备份、迁移与更新", "Backup, Migration & Updates"), description = tr("升级自检、无凭证快照、WebDAV 与低打扰更新控制", "Pre-upgrade checks, credential-free snapshots, WebDAV and quiet updates")) {
                     SettingsItem(
@@ -856,6 +892,8 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
+            if (!twoPane || settingsCategory == SettingsCategory.AboutSupport) {
             item(key = "settings_group_4") {
                 SettingsGroup(title = tr("关于拾云", "About Shiyun"), description = tr("更新内容、赞助与求星标、项目致谢", "What is new, support the project and acknowledgements")) {
                     SettingsItem(
@@ -910,6 +948,37 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
+        }
+    }
+
+    if (twoPane) {
+        Row(
+            modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SettingsCategoryPane(
+                selected = settingsCategory,
+                onSelect = { settingsCategory = it },
+                modifier = Modifier.width(220.dp).fillMaxHeight(),
+            )
+            VerticalDivider(
+                modifier = Modifier.fillMaxHeight(),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            )
+            Box(
+                modifier = Modifier.weight(1f).fillMaxHeight().nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                settingsList(Modifier.widthIn(max = LocalPageContentMaxWidth).fillMaxSize())
+            }
+        }
+    } else {
+        Box(
+            modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            settingsList(Modifier.widthIn(max = 720.dp).fillMaxSize())
         }
     }
 
@@ -2282,6 +2351,69 @@ private fun RadioThreadRow(value: Int, threads: Int, onSelect: (Int) -> Unit, mo
     }
 }
 
+/** 平板设置页左栏：分类导航（对应右侧 5 个设置分组）。 */
+@Composable
+private fun SettingsCategoryPane(
+    selected: SettingsCategory,
+    onSelect: (SettingsCategory) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val paneColor = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = paneColor,
+        border = BorderStroke(1.dp, dividerColor),
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 12.dp, end = 12.dp, top = 12.dp,
+                bottom = LocalBottomBarClearance.current,
+            ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsCategory.entries.forEach { category ->
+                item(key = "settings_category_${category.name}") {
+                    val isSelected = category == selected
+                    Surface(
+                        onClick = { onSelect(category) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                        border = BorderStroke(
+                            if (isSelected) 2.dp else 1.dp,
+                            if (isSelected) MaterialTheme.colorScheme.primary else dividerColor,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = tr(category.zhTitle, category.enTitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Screenshot Preview 使用真实生产分组与行，不实例化 Repository 或启动网络请求。 */
 @Composable
 internal fun SettingsPreviewContent() {
@@ -2353,6 +2485,63 @@ internal fun SettingsPreviewContent() {
                 SettingsItem(Icons.Outlined.VolunteerActivism, tr("支持开发与求星标", "Support development & star"), tr("微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", "Tip via WeChat / Alipay QR code, or star on GitHub"), {})
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.Info, tr("关于拾云与 AI 协作致谢", "About Shiyun & AI collaboration credits"), tr("由维护者与 DeepSeek、ChatGPT、Gemini 协作打磨", "Crafted by the maintainer with DeepSeek, ChatGPT and Gemini"), {})
+            }
+        }
+    }
+}
+
+/** 平板设置双栏截图预览：复用生产分类栏 + 假设置分组，不访问存储。 */
+@Composable
+internal fun SettingsTwoPanePreviewContent() {
+    var category by rememberSaveable { mutableStateOf(SettingsCategory.DownloadsEngine) }
+    val ui = LocalUiMetrics.current
+    Row(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SettingsCategoryPane(
+            selected = category,
+            onSelect = { category = it },
+            modifier = Modifier.width(220.dp).fillMaxHeight(),
+        )
+        VerticalDivider(
+            modifier = Modifier.fillMaxHeight(),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        )
+        Box(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = LocalPageContentMaxWidth).fillMaxSize(),
+                contentPadding = PaddingValues(ui.space(14.dp)),
+                verticalArrangement = Arrangement.spacedBy(ui.space(14.dp)),
+            ) {
+                item(key = "preview_category_group") {
+                    SettingsGroup(
+                        tr(category.zhTitle, category.enTitle),
+                        tr(
+                            "平板双栏预览：左侧分类切换右侧设置分组（生产环境使用真实设置项）。",
+                            "Tablet two-pane preview: categories switch the settings group on the right (real settings items in production).",
+                        ),
+                    ) {
+                        SettingsItem(
+                            Icons.Outlined.Tune,
+                            tr("示例设置项", "Sample setting"),
+                            tr("右侧内容按分类切换并限制最大宽度 860dp", "Right content switches by category and is capped at 860dp"),
+                            {},
+                        )
+                        SettingsDivider()
+                        SettingsItem(
+                            Icons.Outlined.Layers,
+                            tr("示例开关", "Sample switch"),
+                            tr("预览数据，不读写设置存储", "Preview data; no settings storage is read or written"),
+                            {},
+                            checked = true,
+                            trailing = { Switch(checked = true, onCheckedChange = null) },
+                        )
+                    }
+                }
             }
         }
     }

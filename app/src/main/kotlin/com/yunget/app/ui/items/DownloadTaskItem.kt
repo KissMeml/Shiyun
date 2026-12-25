@@ -87,6 +87,8 @@ internal data class DownloadTaskListItem(
     val fileName: String,
     val status: Int,
     val hasSavedFile: Boolean,
+    val platform: String = "",
+    val sourceHost: String = "",
 ) {
     val isCompleted: Boolean get() = status == DownloadTaskEntity.STATUS_COMPLETED
     val isActive: Boolean get() = status == DownloadTaskEntity.STATUS_DOWNLOADING ||
@@ -100,7 +102,43 @@ internal fun DownloadTaskEntity.toDownloadListItem() = DownloadTaskListItem(
     fileName = fileName,
     status = status,
     hasSavedFile = savePath.isNotBlank(),
+    platform = platform,
+    sourceHost = downloadSourceHost(url),
 )
+
+/** 仅用于平板双栏的“来源主机”展示与搜索，不引入新的网络请求或持久化字段。 */
+internal fun downloadSourceHost(url: String): String {
+    val schemeEnd = url.indexOf("://")
+    if (schemeEnd < 0) return ""
+    val authority = url.substring(schemeEnd + 3)
+        .substringBefore('/')
+        .substringBefore('?')
+        .substringBefore('#')
+        .substringAfterLast('@')
+    if (authority.startsWith("[")) {
+        return authority.substringAfter('[').substringBefore(']')
+    }
+    return authority.substringBefore(':')
+}
+
+/** 双栏详情主操作：与列表卡片上的主按钮保持同一套状态判定。 */
+internal enum class DownloadPrimaryActionKind { Pause, Resume, Retry, Install, Preview, Open }
+
+internal fun downloadPrimaryActionKind(item: DownloadTaskListItem): DownloadPrimaryActionKind? {
+    val install = item.isCompleted && item.hasSavedFile && item.fileName.endsWith(".apk", ignoreCase = true)
+    val preview = item.isCompleted && item.hasSavedFile && PreviewTypes.kindOf(item.fileName) == PreviewKind.VIDEO
+    return when {
+        item.isActive -> DownloadPrimaryActionKind.Pause
+        item.status == DownloadTaskEntity.STATUS_PAUSED -> DownloadPrimaryActionKind.Resume
+        item.status == DownloadTaskEntity.STATUS_FAILED -> DownloadPrimaryActionKind.Retry
+        item.isCompleted && item.hasSavedFile -> when {
+            install -> DownloadPrimaryActionKind.Install
+            preview -> DownloadPrimaryActionKind.Preview
+            else -> DownloadPrimaryActionKind.Open
+        }
+        else -> null
+    }
+}
 
 /** 普通任务和目录内任务共用同一组操作，避免目录内缺少详情、安装或视频预览入口。 */
 @Composable
@@ -117,19 +155,25 @@ internal fun DownloadTaskItem(
     modifier: Modifier = Modifier,
     inFolder: Boolean = false,
     onCheckHash: ((Long) -> Unit)? = null,
+    selected: Boolean = false,
 ) {
     val ui = LocalUiMetrics.current
     if (item.isCompleted && item.hasSavedFile) {
-        CompletedFileRow(item, tasksById, inFolder, onOpen, onInstall, onDetails, onRemove, onCheckHash, modifier)
+        CompletedFileRow(item, tasksById, inFolder, onOpen, onInstall, onDetails, onRemove, onCheckHash, modifier, selected)
         return
     }
     val name = if (inFolder) item.fileName.substringAfter('/') else item.fileName
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (dark) 0.55f else 0.45f)
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (dark) 0.55f else 0.45f)),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val stacked = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.25f
@@ -220,6 +264,7 @@ private fun CompletedFileRow(
     onRemove: (Long) -> Unit,
     onCheckHash: ((Long) -> Unit)?,
     modifier: Modifier,
+    selected: Boolean = false,
 ) {
     val name = if (inFolder) item.fileName.substringAfter('/') else item.fileName
     val sizeFlow = remember(tasksById, item.id) {
@@ -238,11 +283,16 @@ private fun CompletedFileRow(
     }
     val metadata = listOfNotNull(ext?.uppercase(), size?.let { formatDownloadSize(it) }).joinToString("  ·  ")
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (dark) 0.55f else 0.45f)
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (dark) 0.55f else 0.45f)),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp)) {
             val stacked = maxWidth < 266.dp || LocalDensity.current.fontScale > 1.25f

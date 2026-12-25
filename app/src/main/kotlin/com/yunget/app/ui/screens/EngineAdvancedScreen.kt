@@ -61,6 +61,8 @@ import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import com.yunget.app.ui.miuix.TopAppBar
 import com.yunget.app.ui.miuix.TopAppBarDefaults
+import androidx.compose.foundation.layout.widthIn
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -154,10 +156,14 @@ fun EngineAdvancedScreen(
             )
         }
     ) { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
         Column(
             modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
                 .fillMaxSize()
-                .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
@@ -564,6 +570,7 @@ fun EngineAdvancedScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(24.dp))
+        }
         }
     }
 

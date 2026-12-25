@@ -101,6 +101,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.yunget.app.ui.navigation.LocalDialogMaxWidth
 import top.yukonga.miuix.kmp.basic.Button as MiuButton
 import top.yukonga.miuix.kmp.basic.ButtonColors as MiuButtonColors
 import top.yukonga.miuix.kmp.basic.Card as MiuCard
@@ -529,7 +530,7 @@ fun AlertDialog(
 ) {
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
         MiuSurface(
-            modifier = modifier.semantics { role = Role.Button },
+            modifier = Modifier.widthIn(max = LocalDialogMaxWidth).then(modifier).semantics { role = Role.Button },
             shape = shape,
             color = containerColor,
             contentColor = textContentColor,
@@ -986,7 +987,9 @@ fun ModalBottomSheet(
                     ),
             )
             MiuSurface(
-                modifier = modifier
+                modifier = Modifier
+                    .widthIn(max = LocalDialogMaxWidth)
+                    .then(modifier)
                     .fillMaxWidth()
                     .padding(top = 48.dp)
                     .imePadding()

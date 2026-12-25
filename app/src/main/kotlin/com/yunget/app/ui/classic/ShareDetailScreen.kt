@@ -1,5 +1,6 @@
 package com.yunget.app.ui.classic
 
+import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.data.network.model.formatShareFileTime
 
 import androidx.compose.animation.AnimatedVisibility
@@ -178,7 +179,7 @@ fun ShareDetailScreen(
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(
                         start = 16.dp, end = 16.dp, top = 16.dp,
-                        bottom = if (viewModel.multiSelectMode) 96.dp else 112.dp
+                        bottom = if (viewModel.multiSelectMode) 96.dp else LocalBottomBarClearance.current
                     ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
