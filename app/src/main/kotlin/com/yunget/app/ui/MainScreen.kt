@@ -172,6 +172,7 @@ import com.yunget.app.ui.login.XunleiVerifyWebViewScreen
 import com.yunget.app.ui.navigation.MainTab
 import com.yunget.app.ui.navigation.MainShortcut
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -2759,7 +2760,7 @@ private fun MainAppShell(
     settingsFullscreen: Boolean,
     hideBottomBar: Boolean,
     snackbarHostState: com.yunget.app.ui.miuix.SnackbarHostState,
-    liquidBottomBackdrop: Backdrop,
+    liquidBottomBackdrop: LayerBackdrop,
     topBar: @Composable () -> Unit,
     policyBanner: @Composable () -> Unit,
     content: @Composable () -> Unit,
