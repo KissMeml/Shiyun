@@ -3,7 +3,7 @@
     {
       "id": "2026-12-24-1.4.26",
       "title": "拾云 1.4.26 更新公告",
-      "body": "本次更新三端同步：\n\n• Android 正式包名更换为 com.shiyun.client（原 com.shiyun.app 被华为安装器按包名误报为诈骗应用，只有改包名后才能正常安装）；iOS Bundle ID 与 Windows 标识不受影响。\n• 已安装旧包 com.shiyun.app 的用户需卸载旧包后安装 1.4.26，本地账号登录态与书签不会继承，重新登录即可；之后版本可正常覆盖升级。\n• Android 应用内「更新内容」弹窗同步为当前版本说明，不再停留在 1.4.0 旧内容。\n• 包含 1.4.24 的 iPad 原生侧栏与统一背景、1.4.23 的 iPad 液态玻璃、1.4.21 的 iOS 限流恢复。",
+      "body": "本次更新三端同步：\n\n• Android 正式包名更换为 com.kissmeml.shiyun（原 com.shiyun.app 被华为安装器按包名误报为诈骗应用，只有改包名后才能正常安装）；iOS Bundle ID 与 Windows 标识不受影响。\n• 已安装旧包 com.shiyun.app 的用户需卸载旧包后安装 1.4.26，本地账号登录态与书签不会继承，重新登录即可；之后版本可正常覆盖升级。\n• Android 应用内「更新内容」弹窗同步为当前版本说明，不再停留在 1.4.0 旧内容。\n• 包含 1.4.24 的 iPad 原生侧栏与统一背景、1.4.23 的 iPad 液态玻璃、1.4.21 的 iOS 限流恢复。",
       "date": "2026-12-24",
       "pinned": true,
       "important": true

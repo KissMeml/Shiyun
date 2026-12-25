@@ -62,7 +62,7 @@ internal fun buildCurrentWhatsNewItems(
     WhatsNewEntry(
         icon = Icons.Outlined.Shield,
         title = "Android 包名更换，规避华为误报",
-        description = "正式包 applicationId 由 com.shiyun.app 更换为 com.shiyun.client：旧包名会被华为安装器误报为诈骗应用。旧版用户需卸载旧包后安装本版，重新登录即可；之后可正常覆盖升级。",
+        description = "正式包 applicationId 由 com.shiyun.app 更换为 com.kissmeml.shiyun：旧包名会被华为安装器误报为诈骗应用。旧版用户需卸载旧包后安装本版，重新登录即可；之后可正常覆盖升级。",
     ),
     WhatsNewEntry(
         icon = Icons.Outlined.Notifications,

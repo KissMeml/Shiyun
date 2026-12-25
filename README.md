@@ -13,7 +13,7 @@
 - iOS 签名安装：[docs/IOS-SIGNING.md](docs/IOS-SIGNING.md)
 - iOS 下载路线：[docs/IOS-DOWNLOAD-ROADMAP.md](docs/IOS-DOWNLOAD-ROADMAP.md)
 
-> 兼容说明：Android 代码命名空间仍保留历史 `com.yunget.app`（应用 ID 为 `com.shiyun.client`），偏好键、数据库与 `yung://` 协议保留以支持覆盖升级；用户可见品牌、界面与发布附件均已统一为 Shiyun / 拾云。
+> 兼容说明：Android 代码命名空间仍保留历史 `com.yunget.app`，应用 ID 自 1.4.26 起为 `com.kissmeml.shiyun`（旧包 `com.shiyun.app` 因华为安装器按包名误报而停用，旧版数据不继承，需重新安装登录）；`yung://` 协议与偏好键保留。用户可见品牌、界面与发布附件均已统一为 Shiyun / 拾云。
 
 ## 平台与产物
 
