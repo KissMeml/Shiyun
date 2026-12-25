@@ -2874,12 +2874,12 @@ private fun MainAppShell(
                         }
                         CompositionLocalProvider(LocalWindowLayout provides contentLayout) {
                             shellBody(
-                                modifier = if (layout.useRail) {
+                                if (layout.useRail) {
                                     Modifier.fillMaxSize()
                                 } else {
                                     Modifier.fillMaxSize().padding(innerPadding)
                                 },
-                                includeTopBar = layout.useRail,
+                                layout.useRail,
                             )
                         }
                     }
