@@ -48,14 +48,15 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        // 默认发布包固定 com.shiyun.app；可用 -PshiyunApplicationId=... 构建并存测试包
-        applicationId = providers.gradleProperty("shiyunApplicationId").getOrElse("com.shiyun.app")
+        // Android 正式包名（2026-12-25 起由 com.shiyun.app 更换为 com.shiyun.client，规避华为安装器按旧包名误报）；
+        // 仍可用 -PshiyunApplicationId=... 覆盖做并存测试包。
+        applicationId = providers.gradleProperty("shiyunApplicationId").getOrElse("com.shiyun.client")
         // 24（Android 7.0）：androidx.webkit 1.13+ 的最低要求，
         // 而 headless WebView 的视频解析要用它的 client-hints 同步能力。
         // Android 7.0 发布于 2016 年，覆盖率早已 >99%。
         minSdk = 24
         targetSdk = 34
-        versionCode = 75
+        versionCode = 76
         versionName = providers.gradleProperty("shiyunVersion").get()
         buildConfigField("String", "GA_MEASUREMENT_ID", "\"$gaMeasurementId\"")
         buildConfigField("String", "GA_API_SECRET", "\"$gaApiSecret\"")

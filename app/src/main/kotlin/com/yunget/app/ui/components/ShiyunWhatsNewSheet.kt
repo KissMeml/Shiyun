@@ -51,7 +51,7 @@ data class WhatsNewEntry(
 )
 
 /**
- * 构建 1.4.0 正式版更新条目列表（iOS 功能对齐 Android、TurboDL 0.8.1 与 iOS 原生构建）。
+ * 构建当前版本的「更新内容」条目：与最新发行说明保持同步（Android 包名、日志、并发、品牌与三端能力）。
  */
 internal fun buildCurrentWhatsNewItems(
     onDismiss: () -> Unit,
@@ -60,30 +60,30 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Shield,
+        title = "Android 包名更换，规避华为误报",
+        description = "正式包 applicationId 由 com.shiyun.app 更换为 com.shiyun.client：旧包名会被华为安装器误报为诈骗应用。旧版用户需卸载旧包后安装本版，重新登录即可；之后可正常覆盖升级。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Notifications,
+        title = "下载页与并发策略",
+        description = "UC 网盘默认并发提升至 128 线程；分网盘安全上限、全局线程与单盘覆盖按同一套规则生效，直链/多盘下载更稳定。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.SystemUpdate,
+        title = "全量日志查看与导出一键分享",
+        description = "日志默认 VERBOSE 级别，保留 2000 行与 2MB 分类日志文件；应用内可筛选、复制、导出并分享完整日志，方便排查下载/解析异常。",
+    ),
+    WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "全新卡通图标与官网 / 公告入口",
+        description = "三端统一薄荷墨镜云卡通图标；设置页与关于页新增拾云官网入口，应用内可查看官方公告、更新说明与重要通知。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Backup,
-        title = "iOS 转存到网盘",
-        description = "分享文件可转存到自己的夸克、UC、百度、139、123、115、迅雷、光鸭网盘，支持目录选择，与 Android 对齐。",
+        title = "三端同步与下载稳定性修复",
+        description = "同步 iOS 下载参数对齐、UC 下载头、iPad 大屏适配与限流自动恢复；Windows 下载页改为响应式进度，暂停按钮不再闪烁或丢点击。",
     ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.FavoriteBorder,
-        title = "iOS 收藏与媒体预览",
-        description = "解析页可收藏链接和提取码，随时回填并重新解析；下载完成的视频与图片支持应用内预览。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Tune,
-        title = "iOS 传输参数与目录浏览补齐",
-        description = "新增最大同时任务数、全局限速、失败重试与慢启动设置；个人网盘目录浏览补齐蓝奏优享与小飞机网盘。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.Bolt,
-        title = "TurboDL 0.8.1 与 iOS 原生构建",
-        description = "三端升级 TurboDL 0.8.1（高并发吞吐与内存优化）；iOS 改用自维护 fork 的 build-ios.sh 原生产出 CTurboDL.xcframework。",
-    ),
-    WhatsNewEntry(
-        icon = Icons.Outlined.FavoriteBorder,
-        title = "关于拾云与开源致谢",
-        description = "查看版本、项目仓库、开源协议与第三方组件（TurboDL、MiuiX、Backdrop）致谢。",
-    )
 )
 
 /**

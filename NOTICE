@@ -35,7 +35,7 @@
 主要修改说明
 ------------
 
-1. 品牌重塑：应用名、应用 ID（com.shiyun.app）、Windows 可执行名与界面核心文案改为
+1. 品牌重塑：应用名、应用 ID（com.shiyun.client）、Windows 可执行名与界面核心文案改为
    「拾云 / Shiyun」。
 2. 去云取化：停用上游匿名统计、社区、版本策略、公告/官网 releases 镜像、
    dl.yunl.us.ci 下载 CDN 与默认插件源；应用内更新指向本仓库 GitHub Releases。

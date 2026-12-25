@@ -2339,16 +2339,16 @@ internal fun SettingsPreviewContent() {
         }
         item {
             SettingsGroup(tr("备份、迁移与更新", "Backup, Migration & Updates"), tr("大版本升级准备、WebDAV 加密同步与低打扰更新", "Major upgrade prep, WebDAV encrypted sync and quiet updates")) {
-                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照 (1.0.4)", "Upgrade check & local snapshot (1.0.4)"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
+                SettingsItem(Icons.Outlined.Backup, tr("升级自检与本地快照", "Upgrade check & local snapshot"), tr("历史核对、目录修复、不含凭证的快照导出与回退", "History check, folder repair, credential-free snapshot export and rollback"), {})
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.Restore, tr("网盘认证与 WebDAV 加密备份", "Drive credentials & WebDAV encrypted backup"), tr("使用口令加密备份与跨设备恢复登录态", "Passphrase-encrypted backup and cross-device sign-in restore"), {})
                 SettingsDivider()
-                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {}, valueText = "v1.0.4")
+                SettingsItem(Icons.Outlined.SystemUpdate, tr("检查更新与低打扰提醒", "Update check & quiet reminders"), tr("支持提醒频率、时段、跳过本版与测试版退出指引", "Reminder frequency, time window, skip this version and beta exit guidance"), {})
             }
         }
         item {
             SettingsGroup(tr("关于拾云", "About Shiyun"), tr("更新内容、赞助与求星标、AI 协作致谢", "What's new, support & star, AI collaboration credits")) {
-                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看 v1.0.4 更新亮点、项目声明与修复清单", "View v1.0.4 highlights, project statement and fix list"), {}, valueText = "v1.0.4")
+                SettingsItem(Icons.Outlined.Campaign, tr("本版更新内容", "What's new in this version"), tr("查看本版更新亮点、项目声明与修复清单", "View this version's highlights, project statement and fix list"), {})
                 SettingsDivider()
                 SettingsItem(Icons.Outlined.VolunteerActivism, tr("支持开发与求星标", "Support development & star"), tr("微信 / 支付宝扫码赞赏，或前往 GitHub 点亮 Star", "Tip via WeChat / Alipay QR code, or star on GitHub"), {})
                 SettingsDivider()

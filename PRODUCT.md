@@ -25,7 +25,7 @@
 
 - 所有构建由 GitHub Actions 完成，本地不要求 Android SDK 或 Xcode。
 - 版本号事实来源：`gradle.properties`、`ios/project.yml`、`shiyun-mygo/internal/version/version.go` 与 `.github/workflows/build.yml` 中的 `APP_VERSION`；每次发版必须同步递增 Android `versionCode`/`versionName` 与三端版本号，否则应用内更新检测不会触发。
-- Android 代码命名空间仍保留 `com.yunget.app`（历史兼容，应用 ID 为 `com.shiyun.app`）；用户可见品牌、协议 scheme 与导出文件名使用 Shiyun/拾云。
+- Android 代码命名空间仍保留 `com.yunget.app`（历史兼容，应用 ID 为 `com.shiyun.client`）；用户可见品牌、协议 scheme 与导出文件名使用 Shiyun/拾云。
 - Android 固定发布证书随仓库提交以便 CI 与本地稳定签名；详细目录见 `keystore/README.md`。公开仓库场景下需认识到私钥暴露风险，后续若轮换需评估用户覆盖升级迁移。
 - iOS 交付物始终为未签名 IPA；工作流不会保存任何 Apple 证书或描述文件。
 
