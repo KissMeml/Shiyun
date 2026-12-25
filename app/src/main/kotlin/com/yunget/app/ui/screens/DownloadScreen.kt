@@ -168,6 +168,7 @@ import com.yunget.app.ui.items.downloadSourceHost
 import com.yunget.app.ui.items.toDownloadListItem
 import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.navigation.LocalWindowLayout
+import com.yunget.app.ui.navigation.twoPaneHingeSpec
 import com.yunget.app.ui.theme.LocalUiMetrics
 import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
@@ -233,6 +234,8 @@ fun DownloadScreen(
     modifier: Modifier = Modifier,
     activeTabRequest: Int = 0,
     onSelectionModeChanged: (Boolean) -> Unit = {},
+    /** MainScreen 硬件键盘 Esc 递增的请求号；关闭弹窗/多选/详情。 */
+    escapeRequest: Int = 0,
 ) {
     if (com.yunget.app.ui.theme.LocalAppUiStyle.current == com.yunget.app.ui.theme.AppUiStyle.CLASSIC) {
         com.yunget.app.ui.classic.DownloadScreen(
@@ -241,6 +244,7 @@ fun DownloadScreen(
             modifier = modifier,
             activeTabRequest = activeTabRequest,
             onSelectionModeChanged = onSelectionModeChanged,
+            escapeRequest = escapeRequest,
         )
         return
     }
@@ -258,6 +262,18 @@ fun DownloadScreen(
     var detailId by rememberSaveable { mutableStateOf<Long?>(null) }
     var hashTargetId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showDeleteAllConfirm by rememberSaveable { mutableStateOf(false) }
+    var handledEscapeRequest by remember { mutableStateOf(escapeRequest) }
+    LaunchedEffect(escapeRequest) {
+        if (escapeRequest == handledEscapeRequest) return@LaunchedEffect
+        handledEscapeRequest = escapeRequest
+        when {
+            showAddDialog -> showAddDialog = false
+            pendingDeleteId != null -> pendingDeleteId = null
+            hashTargetId != null -> hashTargetId = null
+            showDeleteAllConfirm -> showDeleteAllConfirm = false
+            !twoPane && detailId != null -> detailId = null
+        }
+    }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) showAddDialog = true
         else SnackbarController.show(tr("需要存储权限才能保存到下载目录", "Storage permission is required to save to the download folder"))
@@ -343,6 +359,7 @@ fun DownloadScreen(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         activeTabRequest = activeTabRequest + localActiveTabRequest,
         onSelectionModeChanged = onSelectionModeChanged,
+        escapeRequest = escapeRequest,
         speedSeries = viewModel.speedSeries,
         initialSelectedTaskId = detailId,
         onSelectedTaskChanged = { if (twoPane) detailId = it },
@@ -436,6 +453,7 @@ private fun DownloadPageContent(
     activeTabRequest: Int = 0,
     onCheckHash: (Long) -> Unit = {},
     onSelectionModeChanged: (Boolean) -> Unit = {},
+    escapeRequest: Int = 0,
     speedSeries: StateFlow<Map<Long, List<Long>>> = EmptyDownloadSpeedSeries,
     initialSelectedTaskId: Long? = null,
     onSelectedTaskChanged: (Long?) -> Unit = {},
@@ -496,6 +514,22 @@ private fun DownloadPageContent(
         filteredListItems.filter { it.isCompleted == completedTab }.map { it.id }
     }
     val selectionScopeIds = if (twoPane) twoPaneVisibleIds else currentTabIds
+    var handledEscapeRequest by remember { mutableStateOf(escapeRequest) }
+    LaunchedEffect(escapeRequest) {
+        if (escapeRequest == handledEscapeRequest) return@LaunchedEffect
+        handledEscapeRequest = escapeRequest
+        when {
+            showBatchDeleteConfirm -> showBatchDeleteConfirm = false
+            selectionMode -> {
+                selectionMode = false
+                selectedIds = emptyList()
+            }
+            !twoPane && showSearch -> {
+                showSearch = false
+                searchQuery = ""
+            }
+        }
+    }
     BackHandler(enabled = !twoPane && showSearch && !selectionMode) {
         showSearch = false
         searchQuery = ""
@@ -1156,6 +1190,13 @@ private fun DownloadTwoPaneContent(
     modifier: Modifier = Modifier,
 ) {
     val ui = LocalUiMetrics.current
+    val layout = LocalWindowLayout.current
+    val hingeSpec = twoPaneHingeSpec(
+        layout = layout,
+        preferredLeftWidth = 340.dp,
+        minLeftWidth = 280.dp,
+        maxLeftWidth = 400.dp,
+    )
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val paneColor = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
@@ -1169,7 +1210,7 @@ private fun DownloadTwoPaneContent(
         horizontalArrangement = Arrangement.spacedBy(ui.space(12.dp)),
     ) {
         Surface(
-            modifier = Modifier.width(340.dp).fillMaxHeight(),
+            modifier = Modifier.width(hingeSpec.leftWidth).fillMaxHeight(),
             shape = RoundedCornerShape(20.dp),
             color = paneColor,
             border = BorderStroke(1.dp, dividerColor),
@@ -1245,6 +1286,9 @@ private fun DownloadTwoPaneContent(
                     )
                 }
             }
+        }
+        if (hingeSpec.addSpacer) {
+            Spacer(Modifier.width(hingeSpec.spacerBeforeDivider))
         }
         VerticalDivider(modifier = Modifier.fillMaxHeight(), color = dividerColor)
         DownloadTaskDetailPane(

@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -50,6 +51,7 @@ import com.yunget.app.ui.miuix.Surface
 import com.yunget.app.ui.miuix.Text
 import com.yunget.app.ui.miuix.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,6 +73,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
+import com.yunget.app.ui.navigation.LocalWindowLayout
+import com.yunget.app.ui.navigation.rememberAppWindowLayoutFromConfiguration
 import com.yunget.app.ui.theme.ComposeEmptyActivityTheme
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -81,11 +86,14 @@ class QrScannerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            ComposeEmptyActivityTheme(dynamicColor = false) {
-                QrScannerScreen(
-                    onClose = { finish() },
-                    onResult = ::deliverResult,
-                )
+            val layout = rememberAppWindowLayoutFromConfiguration()
+            CompositionLocalProvider(LocalWindowLayout provides layout) {
+                ComposeEmptyActivityTheme(dynamicColor = false) {
+                    QrScannerScreen(
+                        onClose = { finish() },
+                        onResult = ::deliverResult,
+                    )
+                }
             }
         }
     }
@@ -241,11 +249,19 @@ private fun QrCameraContent(
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView(
-            factory = { previewView },
-            modifier = Modifier.fillMaxSize(),
-        )
-        QrScannerOverlay()
+        // 平板/折叠屏：预览与取景框居中限宽 860dp，两侧留黑；Compact 不受限。
+        Box(
+            modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
+                .fillMaxSize()
+                .align(Alignment.Center),
+        ) {
+            AndroidView(
+                factory = { previewView },
+                modifier = Modifier.fillMaxSize(),
+            )
+            QrScannerOverlay()
+        }
 
         Surface(
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
@@ -350,8 +366,13 @@ private fun QrPermissionScreen(
 ) {
     val context = LocalContext.current
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.fillMaxSize().systemBarsPadding().padding(28.dp),
+            modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -392,6 +413,7 @@ private fun QrPermissionScreen(
             TextButton(onClick = onClose, modifier = Modifier.height(48.dp)) {
                 Text("返回解析页")
             }
+        }
         }
     }
 }

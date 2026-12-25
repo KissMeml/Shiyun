@@ -15,8 +15,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -24,6 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -182,8 +186,10 @@ import com.yunget.app.ui.navigation.LocalWindowLayout
 import com.yunget.app.ui.navigation.ShiyunLiquidBottomBar
 import com.yunget.app.ui.navigation.SharedBottomBar
 import com.yunget.app.ui.navigation.SharedNavigationRail
+import com.yunget.app.ui.navigation.WindowHinge
 import com.yunget.app.ui.navigation.WindowWidthClass
 import com.yunget.app.ui.navigation.appWindowLayout
+import com.yunget.app.ui.navigation.relativeToContent
 import com.yunget.app.ui.theme.motionTween
 import com.yunget.app.ui.screens.AboutScreen
 import com.yunget.app.ui.screens.AnalyticsDisclosureDialog
@@ -262,10 +268,16 @@ fun MainScreen(
     windowSizeClass: WindowSizeClass? = null,
     /** 硬件键盘快捷键事件（MainActivity.dispatchKeyEvent 转发）。 */
     shortcutEvents: Flow<MainShortcut> = emptyFlow(),
+    /** 折叠屏铰链（MainActivity 用 WindowInfoTracker 提供；无折叠特性时为 None）。 */
+    windowHinge: WindowHinge = WindowHinge.None,
 ) {
     var currentTab by rememberSaveable { mutableStateOf(MainTab.Resolve) }
     var activeDownloadTabRequest by rememberSaveable { mutableStateOf(0) }
     var downloadSelectionMode by rememberSaveable { mutableStateOf(false) }
+    // 硬件 Esc 转发给当前页面的请求号：页面记住首值，只响应进入页面后的新请求。
+    var downloadEscapeRequest by rememberSaveable { mutableStateOf(0) }
+    var driveEscapeRequest by rememberSaveable { mutableStateOf(0) }
+    var settingsEscapeRequest by rememberSaveable { mutableStateOf(0) }
     fun openActiveDownloads() {
         activeDownloadTabRequest++
         currentTab = MainTab.Download
@@ -307,6 +319,7 @@ fun MainScreen(
         windowSizeClass,
         configuration.screenWidthDp,
         configuration.screenHeightDp,
+        windowHinge,
     ) {
         val widthClassOverride = when (windowSizeClass?.widthSizeClass) {
             WindowWidthSizeClass.Compact -> WindowWidthClass.Compact
@@ -318,6 +331,7 @@ fun MainScreen(
             widthDp = configuration.screenWidthDp,
             heightDp = configuration.screenHeightDp,
             widthClassOverride = widthClassOverride,
+            hinge = windowHinge,
         )
     }
     val liquidBottomBackdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
@@ -1001,6 +1015,9 @@ fun MainScreen(
                         currentTab == MainTab.Resolve && resolveViewModel.uiState is ResolveUiState.Detail -> resolveViewModel.backToInput()
                         currentTab == MainTab.Resolve && resolveViewModel.uiState is ResolveUiState.Video -> resolveViewModel.backToInput()
                         currentTab == MainTab.Resolve && resolveViewModel.uiState is ResolveUiState.OpenWeb -> resolveViewModel.backToInput()
+                        currentTab == MainTab.Download -> downloadEscapeRequest++
+                        currentTab == MainTab.Drive -> driveEscapeRequest++
+                        currentTab == MainTab.Settings && settingsFullscreen -> settingsEscapeRequest++
                     }
                 }
             }
@@ -1455,12 +1472,14 @@ fun MainScreen(
                                 "lanzou" -> showLanzouLogin = true
                             }
                         },
+                        escapeRequest = driveEscapeRequest,
                     )
                     MainTab.Download -> DownloadScreen(
                         scrollBehavior,
                         downloadViewModel,
                         activeTabRequest = activeDownloadTabRequest,
                         onSelectionModeChanged = { downloadSelectionMode = it },
+                        escapeRequest = downloadEscapeRequest,
                     )
                     MainTab.Settings -> {
                         val liveStats by downloadManager.stats.collectAsStateWithLifecycle()
@@ -1476,6 +1495,7 @@ fun MainScreen(
                         onLogViewClick = { showLogViewer = true },
                         onAnnouncementClick = { showAnnouncement = true },
                         onFullscreenPageChanged = { settingsFullscreen = it },
+                        escapeRequest = settingsEscapeRequest,
                         onAccountsRestored = { externalAccountRefresh++ },
                         backupManager = backupManager,
                         onConnectionDiagnose = { urlOverride -> downloadManager.diagnoseConnections(urlOverride = urlOverride) },
@@ -2769,6 +2789,8 @@ private fun MainAppShell(
         LocalWindowLayout provides layout,
         LocalBottomBarClearance provides layout.bottomBarClearance,
     ) {
+        val density = LocalDensity.current
+        var railWidthDp by remember { mutableStateOf(0) }
         val shellBody: @Composable (Modifier, Boolean) -> Unit = { modifier, includeTopBar ->
             Column(modifier = modifier) {
                 if (includeTopBar && !settingsFullscreen) topBar()
@@ -2792,10 +2814,16 @@ private fun MainAppShell(
             ) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (!settingsFullscreen) {
-                        MainNavigationRail(
-                            currentTab = currentTab,
-                            onTabSelected = onTabSelected,
-                        )
+                        Box(
+                            modifier = Modifier.onSizeChanged {
+                                railWidthDp = with(density) { it.width.toDp().value.roundToInt() }
+                            }
+                        ) {
+                            MainNavigationRail(
+                                currentTab = currentTab,
+                                onTabSelected = onTabSelected,
+                            )
+                        }
                     }
                     Box(
                         modifier = if (settingsFullscreen) {
@@ -2804,13 +2832,23 @@ private fun MainAppShell(
                             Modifier.weight(1f).fillMaxSize()
                         }
                     ) {
-                        shellBody(Modifier.fillMaxSize(), true)
+                        // 铰链的窗口坐标换算到 Rail 右侧的内容区坐标，双栏页面据此避让。
+                        val contentLayout = remember(layout, railWidthDp, settingsFullscreen) {
+                            if (settingsFullscreen) layout else layout.relativeToContent(railWidthDp)
+                        }
+                        CompositionLocalProvider(LocalWindowLayout provides contentLayout) {
+                            shellBody(Modifier.fillMaxSize(), true)
+                        }
                     }
                 }
-                // 全局 Snackbar（Rail 模式无底部栏，悬浮底部居中）
+                // 全局 Snackbar（Rail 模式无底部栏）：在内容区内居中，避开侧边 Rail 与系统导航栏。
                 SnackbarHost(
                     hostState = snackbarHostState,
-                    modifier = Modifier.align(Alignment.BottomCenter)
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = if (settingsFullscreen) 0.dp else railWidthDp.dp)
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp),
                 )
             }
         } else {

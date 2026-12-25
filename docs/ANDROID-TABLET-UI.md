@@ -1,6 +1,6 @@
 # 拾云 Android 平板 / 大屏适配方案
 
-> 状态：Phase 0–3 已在工作树实现（2026-12-25），待 CI 编译与 AVD/真机验证；Phase 4 未开始。
+> 状态：Phase 0–3 与补充细节已并入 1.5.0 正式版（2026-12-25），待 CI 编译与 AVD/真机验证；Phase 4 真机 QA 持续进行。
 > 目标版本：待定（建议并入 1.4.28 或作为独立大版本）。
 > 适用范围：Android 手机以外的所有大屏 Android 设备（小米 Pad、华为 MatePad HarmonyOS 4、荣耀 Pad、OPPO/vivo Pad、三星 Tab、折叠屏展开态、Chromebook / 自由窗口）。
 > 不按厂商写分支：各厂商都遵循 Android 窗口尺寸与配置变化标准，统一按窗口宽高与折叠状态自适应。
@@ -12,10 +12,11 @@
 | Phase 0：窗口基座 | 已实现，待编译/真机验证 | `WindowLayout.kt` 新增 `AppWindowLayout` / `WindowWidthClass` / `LocalWindowLayout` / `LocalBottomBarClearance`（`useRail` 由宽度 >=600dp 决定；高度 <360dp 通过 `isShortHeight` 暴露，不再强制底栏）；`MainActivity` 用 `calculateWindowSizeClass` 驱动；`MainScreen` 收敛为 `MainAppShell` 单壳并下发断点；`MainActivity` 声明 `resizeableActivity=true`；补充断点单测。 |
 | Phase 1：下载页双栏 | 已实现，待编译/真机验证 | `DownloadScreen` Expanded 左 340dp 任务列表 + 右详情栏；选中任务 ID 保存/恢复与失效自动回退；Compact/Medium 保留原单列与详情弹窗；所有页面 `112dp` 底部留白改为 `LocalBottomBarClearance`（Compact 112dp / Rail 24dp）。 |
 | Phase 2：解析 + 网盘双栏 | 已实现，待编译/真机验证 | Resolve 拆为 `ResolveTwoPaneContent`（左 360dp 输入常驻 + 右结果/ShareDetail/视频 pane）；ShareDetail 支持嵌入模式并隐藏右栏顶栏返回；Drive 左 280dp 网盘账号列 + 右嵌入 CloudScreen；10 个云盘页新增 `embeddedInPane`（隐藏返回、保留面包屑/搜索/多选/操作、切换网盘不重置目录）；Feijipan/NativeExternalDrive 保持全屏覆盖但自带顶栏/返回并接入自适应底部留白。 |
-| Phase 3：设置与细节 | 已实现，待编译/真机验证 | 现代 SettingsScreen 在 Expanded 使用左 220dp 分类栏（5 个分类）+ 右侧选中分组，内容最大宽度 860dp；经典设置、Modern Medium 保持居中限宽；关于/主题/FAQ/账号管理/日志/公告/收藏/引擎高级参数/支持/引导/迁移向导内容限宽。`LocalDialogMaxWidth` 将 AlertDialog 与 ModalBottomSheet 在平板上限宽 600dp 并居中；Compact 不变。硬件键盘 Ctrl+1..4 切主 Tab，Esc 关闭可安全关闭的登录/关于/FAQ/支持/主题/日志/公告/收藏/账号管理/外置网盘覆盖层与解析详情（文本编辑中不拦截）。折叠屏铰链 FoldingFeature 避让留作 Phase 4 真机跟进。 |
+| Phase 3：设置与细节 | 已实现，待编译/真机验证 | 现代 SettingsScreen 在 Expanded 使用左 220dp 分类栏（5 个分类）+ 右侧选中分组，内容最大宽度 860dp；经典设置、Modern Medium 保持居中限宽；关于/主题/FAQ/账号管理/日志/公告/收藏/引擎高级参数/支持/引导/迁移向导内容限宽。`LocalDialogMaxWidth` 将 AlertDialog 与 ModalBottomSheet 在平板上限宽 600dp 并居中；Compact 不变。硬件键盘 Ctrl+1..4 切主 Tab，Esc 关闭可安全关闭的登录/关于/FAQ/支持/主题/日志/公告/收藏/账号管理/外置网盘覆盖层与解析详情（文本编辑中不拦截）。 |
+| Phase 3 补充（1.4.27 后） | 已实现，待 CI/真机验证 | 显式依赖 `androidx.window:window:1.5.0`（与已解析运行时版本一致）；`MainActivity` 在 `STARTED` 期间用 `WindowInfoTracker` 收集 `FoldingFeature`，`WindowLayout` 新增 `WindowHinge` / `twoPaneHingeSpec`：垂直分离铰链把 Expanded 双栏左栏收到铰链左缘、右栏从铰链右缘开始，水平铰链只上报不强行上下拆分；无折叠特性时保持 `WindowHinge.None`。剩余全屏页限宽：`ExternalDriveLoginScreen` 主内容 860dp、原生 WebView 登录弹窗 600dp；`QrScannerActivity` 预览/取景框与权限页 860dp；`DownloadEngineScreen` / `PluginsScreen` / `PluginEditorScreen` 内容 860dp。硬件 Esc 扩展到下载页详情/多选/弹窗、网盘云盘页多选与子目录返回（含经典网盘页）、设置全屏子页（插件页逐层收编辑器/详情）；Rail 模式 Snackbar 避开 Rail 并加系统导航栏留白。经典设置保持 860dp 居中（不强行复用现代分类，见 §4.5）。 |
 | Phase 4：多设备 QA | 未开始 | 按第 6 节矩阵做 AVD/真机验证；折叠屏铰链/悬停模式需真机验证。 |
 
-> 折叠屏说明：窗口断点随 `LocalConfiguration` / `calculateWindowSizeClass` 在旋转、分屏、自由窗口拖动时更新；`androidx.window` 1.5.0 已在运行时 classpath，但本轮未接入 `WindowInfoTracker` + `FoldingFeature` 铰链/悬停避让——避免在没有折叠屏真机验证的情况下引入新的监听与生命周期分支，留待 Phase 4 真机跟进。
+> 折叠屏说明：窗口断点随 `LocalConfiguration` / `calculateWindowSizeClass` 在旋转、分屏、自由窗口拖动时更新。`androidx.window:window` 1.5.0 已显式加入编译依赖（此前仅作为 `material3-window-size-class` 的运行时传递依赖）；`MainActivity` 在 `lifecycleScope` + `repeatOnLifecycle(STARTED)` 内收集 `WindowInfoTracker.windowLayoutInfo`，停止时自动取消，不持有 Activity 泄漏。只有 `isSeparating` 的 `FoldingFeature` 才视为需要避让的铰链；垂直铰链进入 Rail 右侧内容坐标后调整双栏左栏宽度与分隔线前间距，水平铰链只作为状态暴露（不把单列/列表强行上下拆分），普通平板/无折叠特性设备保持原布局。铰链行为仍需折叠屏真机验证。
 
 
 ## 1. 背景与现状
@@ -172,6 +173,7 @@
 
 1. 把设置分组抽成可过滤的 `SettingsSection` 列表；Expanded 时左栏用 `SharedNavigationRail` 的二级分类或普通 `NavigationRail`/`LazyColumn` 分类项，右栏按分类渲染对应 `SettingsGroup`。
 2. 现有 `SettingsScreen` 有现代/经典两套实现（`ui/screens/SettingsScreen.kt` 与 `ui/classic/SettingsScreen.kt`），优先保证现代 UI 分栏，经典 UI 至少限制宽度居中并使用 rail；如时间紧可两套都只做居中最大宽。
+   - 本轮结论：经典设置保留 860dp 居中 + 现有 Rail，不做左分类/右内容双栏。经典页是历史单体列表，分类标题与控件散落在多段 `item {}` 中，复用现代 `SettingsCategory` 需要重排整页并可能改变老用户滚动位置/弹窗顺序；在无法本地编译验证的前提下风险高于收益，故明确留作后续单独重构。
 3. 设置内二级页面（`EngineAdvancedScreen`、`ProviderConcurrencyView`、`AccountManagerScreen`、`AboutScreen`、`LogViewerScreen` 等）在 rail/Expanded 下内容最大宽度 860dp 居中，不拉伸整屏输入框。
 4. 设置内的 `Switch`/`Stepper`/`TextInput` 保留现有 Miuix 组件；平板下加大左右 padding 或双列排布可选。
 
@@ -182,6 +184,7 @@
 - 扫码页 `QrScannerActivity` 平板下相机预览居中、最大宽度限制。
 - 日志页 `LogViewerScreen`：使用 `weight` 自适应，不固定宽度。
 - Snackbar/Toast：rail 模式下底部居中，不压在 rail 上；Compact 仍避开底栏。
+- 本轮补充：`ExternalDriveLoginScreen` 主内容 860dp 居中、原生 WebView 登录弹窗平板限宽 600dp（Compact 仍全宽）；`QrScannerActivity` 预览/取景框与权限页限宽 860dp（独立 Activity 用 `rememberAppWindowLayoutFromConfiguration` 提供 `LocalWindowLayout`）；`DownloadEngineScreen`、`PluginsScreen`、`PluginEditorScreen` 内容 860dp 居中；Rail 模式 Snackbar 加 `padding(start = railWidth)` + `navigationBarsPadding()` + 底部 16dp。
 
 ### 4.7 状态、旋转、分屏、折叠
 
@@ -190,8 +193,8 @@
    - 评估 `configChanges`：若声明 `orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden`，需要确保 Compose 内部读取 `Configuration` 能更新（`LocalConfiguration` 会随 `onConfigurationChanged` 更新）；若交给 Activity 重建，确认 ViewModel / `rememberSaveable` 保存输入、搜索词、滚动位置、选中网盘/任务/目录。建议优先不拦截配置变化，走系统重建 + 状态保存，减少自行处理难度；再用真机/模拟器验证旋转时下载任务/解析状态不丢。
 2. `WindowSizeClass` 在配置变化或窗口 size 变化时更新，页面断点实时切换。
 3. 分屏 1/3 / 自由窗口窄：自动回退 Compact，底部栏恢复、双栏收起；拉宽后恢复 rail/双栏。输入内容、选中项、滚动位置保持。
-4. 折叠屏：Phase 3 使用 `WindowInfoTracker` 获取 `FoldingFeature`，若垂直/水平铰链穿过内容区，双栏分隔线避让或把右 pane 内容避开铰链；不强制支持悬停模式。
-5. 硬件键盘：Phase 3 支持 Ctrl+1..4 切 Tab（解析/网盘/下载/设置）与 Esc 关闭详情；先保证外接键盘 Tab/Enter 可操作现有控件。
+4. 折叠屏：已接入 `WindowInfoTracker` + `FoldingFeature`（见 §0 折叠屏说明）。垂直分离铰链经 `twoPaneHingeSpec` 调整左栏与间距，水平铰链只暴露状态；悬停模式（HALF_OPENED 上下分屏）不强制支持，待真机确认。
+5. 硬件键盘：Ctrl+1..4 切 Tab；Esc 关闭主覆盖层/登录页/解析详情后，按当前 Tab 转发请求号到页面：下载页关闭弹窗/多选/单列详情，网盘页退多选或子目录（嵌入模式不退出页面），设置全屏子页逐层收插件编辑器/详情/子页。文本编辑态（IME 接受文本或软键盘可见）不拦截；独立 Compose Dialog/底部弹窗窗口可能收不到 Activity 的 Esc，仍依赖系统返回键，待真机确认。
 
 ## 5. 分阶段实施计划
 
@@ -236,6 +239,9 @@
 - `targetSdk = 34` 升到 35/36 后大屏方向限制会被系统忽略，平板适配应与 targetSdk 升级一起验证。
 - 1.4.27 的 `112dp` 底部留白目前在平板上会稍多；Phase 0/1 必须改成 `LocalBottomBarClearance`，不要等所有页面都写完再改。
 - 没有本地 Android SDK/模拟器时只能靠 CI 编译与用户真机测试；每个 Phase 都需要至少一台安卓平板或 Android Studio AVD 验证后再合并到发布流程。
+- 本轮本地仅完成 `WindowLayout.kt` + `WindowLayoutTest` 的离线编译/单测（19 项通过）、Go 测试与静态括号/EOL 检查；Android 工程仍需 CI 全量编译。`androidx.window:window:1.5.0` 显式依赖与 `WindowInfoTracker` API 已按本地缓存 AAR 的 `javap` 签名核对，但未做本地整包构建。
+- 折叠屏避让仅在垂直分离铰链时调整双栏分隔；水平铰链/悬停态、不同厂商折叠屏的 `FoldingFeature.bounds` 与系统多窗口行为需真机验证。若某些 ROM 的窗口坐标与内容坐标不一致，`twoPaneHingeSpec` 有最小右栏宽度与左缘回退保护，但可能需要真机微调。
+- 经典设置页未做分类双栏；`FeijipanBrowserScreen` / `NativeExternalDriveScreen` 仍是全屏覆盖（非嵌入），仅保证宽度/底部留白一致；硬件 Esc 对独立 Compose Dialog/底部弹窗窗口无效，依赖系统返回键。
 
 ## 8. 涉及文件清单（预估）
 

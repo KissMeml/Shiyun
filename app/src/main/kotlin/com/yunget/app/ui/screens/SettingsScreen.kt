@@ -3,6 +3,7 @@ package com.yunget.app.ui.screens
 import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import com.yunget.app.ui.navigation.LocalWindowLayout
+import com.yunget.app.ui.navigation.twoPaneHingeSpec
 import com.yunget.app.ui.i18n.tr
 
 import androidx.compose.foundation.layout.Box
@@ -245,6 +246,8 @@ fun SettingsScreen(
     /** 打开本版 BiliPai 风格「更新内容」底部弹窗。 */
     onWhatsNewClick: () -> Unit = {},
     onFullscreenPageChanged: (Boolean) -> Unit = {},
+    /** MainScreen 硬件键盘 Esc 请求号：关闭独立全屏子页（插件页自行逐层处理）。 */
+    escapeRequest: Int = 0,
     modifier: Modifier = Modifier
 ) {
     if (com.yunget.app.ui.theme.LocalAppUiStyle.current == com.yunget.app.ui.theme.AppUiStyle.CLASSIC) {
@@ -310,6 +313,18 @@ fun SettingsScreen(
     var engineChoice by remember { mutableStateOf(settingsRepo.downloadEngine) }
     // 插件页（JS 脚本导入/启停/详情）：独立全屏页，入口紧挨着「下载引擎」
     var showPlugins by remember { mutableStateOf(false) }
+    var handledEscapeRequest by remember { mutableStateOf(escapeRequest) }
+    LaunchedEffect(escapeRequest) {
+        if (escapeRequest == handledEscapeRequest) return@LaunchedEffect
+        handledEscapeRequest = escapeRequest
+        when {
+            showDownloadEngine -> {
+                showDownloadEngine = false
+                engineChoice = settingsRepo.downloadEngine
+            }
+            showEngineAdvanced -> showEngineAdvanced = false
+        }
+    }
     // GitHub 镜像前缀：更新检查与远程图片（支持页赞赏码等）共用。
     // 存草稿而不是直接读设置，是为了让"编辑中"与"已保存"分离 —— 取消不该已经改掉。
     var mirrorDraft by remember { mutableStateOf(settingsRepo.githubMirrorPrefix.orEmpty()) }
@@ -454,7 +469,11 @@ fun SettingsScreen(
 
     // 插件页为独立全屏页，必须提前 return 避免被下方的全屏列表盖住/裁掉
     if (showPlugins) {
-        PluginsScreen(onBack = { showPlugins = false }, modifier = modifier)
+        PluginsScreen(
+            onBack = { showPlugins = false },
+            modifier = modifier,
+            escapeRequest = escapeRequest,
+        )
         return
     }
 
@@ -953,6 +972,12 @@ fun SettingsScreen(
     }
 
     if (twoPane) {
+        val hingeSpec = twoPaneHingeSpec(
+            layout = LocalWindowLayout.current,
+            preferredLeftWidth = 220.dp,
+            minLeftWidth = 200.dp,
+            maxLeftWidth = 340.dp,
+        )
         Row(
             modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -960,8 +985,11 @@ fun SettingsScreen(
             SettingsCategoryPane(
                 selected = settingsCategory,
                 onSelect = { settingsCategory = it },
-                modifier = Modifier.width(220.dp).fillMaxHeight(),
+                modifier = Modifier.width(hingeSpec.leftWidth).fillMaxHeight(),
             )
+            if (hingeSpec.addSpacer) {
+                Spacer(Modifier.width(hingeSpec.spacerBeforeDivider))
+            }
             VerticalDivider(
                 modifier = Modifier.fillMaxHeight(),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),

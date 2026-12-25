@@ -10,6 +10,8 @@ kotlin = "2.5.0"
 coreKtx = "1.17.0"
 lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
+# 折叠屏铰链感知：与 material3-window-size-class 已解析的运行时版本对齐（1.5.0），显式声明以进入编译类路径。
+window = "1.5.0"
 composeBom = "2026.12.00"
 material3Expressive = "1.5.0-alpha18"
 # 登录/解析用的 headless WebView：关闭 X-Requested-With，并在支持的设备上同步 client hints
@@ -66,6 +68,7 @@ androidx-material3 = { group = "androidx.compose.material3", name = "material3" 
 # 窗口尺寸断点：MainActivity 用 calculateWindowSizeClass 驱动平板/折叠屏/自由窗口自适应。
 # 版本由 compose-bom 统一管理（当前 1.5.0，与 Miuix 传递依赖同版本，避免重复 artifact）。
 androidx-material3-window-size = { group = "androidx.compose.material3", name = "material3-window-size-class" }
+androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }   # Material 3 Expressive 需要此 alpha，与 compose-bom 的稳定版并存
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }

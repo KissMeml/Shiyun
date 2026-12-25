@@ -2,6 +2,7 @@ package com.yunget.app.ui.screens
 
 import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.navigation.LocalWindowLayout
+import com.yunget.app.ui.navigation.twoPaneHingeSpec
 import com.yunget.app.ui.i18n.tr
 
 import androidx.compose.animation.EnterTransition
@@ -278,6 +279,8 @@ fun DriveScreen(
     platformAccounts: Map<String, List<com.yunget.app.ui.items.MultiAccountRow>> = emptyMap(),
     onSelectPlatformPrimary: (String, String) -> Unit = { _, _ -> },
     onAddPlatformAccount: (String) -> Unit = {},
+    /** MainScreen 硬件键盘 Esc 递增的请求号；传给云盘浏览页做子目录/多选返回。 */
+    escapeRequest: Int = 0,
     modifier: Modifier = Modifier
 ) {
     if (com.yunget.app.ui.theme.LocalAppUiStyle.current == com.yunget.app.ui.theme.AppUiStyle.CLASSIC) {
@@ -336,6 +339,7 @@ fun DriveScreen(
             platformAccounts = platformAccounts,
             onSelectPlatformPrimary = onSelectPlatformPrimary,
             onAddPlatformAccount = onAddPlatformAccount,
+            escapeRequest = escapeRequest,
             modifier = modifier,
         )
         return
@@ -539,6 +543,12 @@ fun DriveScreen(
     val activeTarget = driveProviderTarget(activeProvider)
 
     if (twoPane) {
+        val hingeSpec = twoPaneHingeSpec(
+            layout = LocalWindowLayout.current,
+            preferredLeftWidth = 280.dp,
+            minLeftWidth = 240.dp,
+            maxLeftWidth = 360.dp,
+        )
         val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
         val selectedEntry = entries.firstOrNull { it.account.id == activeProvider }
@@ -559,8 +569,11 @@ fun DriveScreen(
                 selectedProviderId = activeProvider,
                 isRefreshing = isRefreshing,
                 onRefresh = { driveQuotaViewModel.loadAll() },
-                modifier = Modifier.width(280.dp).fillMaxHeight(),
+                modifier = Modifier.width(hingeSpec.leftWidth).fillMaxHeight(),
             )
+            if (hingeSpec.addSpacer) {
+                Spacer(Modifier.width(hingeSpec.spacerBeforeDivider))
+            }
             VerticalDivider(modifier = Modifier.fillMaxHeight(), color = dividerColor)
             Surface(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -594,6 +607,7 @@ fun DriveScreen(
                             onDownloadStarted = onDownloadStarted,
                             onExit = { activeProvider = null },
                             embeddedInPane = true,
+                            escapeRequest = escapeRequest,
                             quarkCloudViewModel = quarkCloudViewModel,
                             ucCloudViewModel = ucCloudViewModel,
                             xunleiCloudViewModel = xunleiCloudViewModel,
@@ -654,6 +668,7 @@ fun DriveScreen(
                     onDownloadStarted = onDownloadStarted,
                     onExit = { activeProvider = null },
                     embeddedInPane = false,
+                    escapeRequest = escapeRequest,
                     quarkCloudViewModel = quarkCloudViewModel,
                     ucCloudViewModel = ucCloudViewModel,
                     xunleiCloudViewModel = xunleiCloudViewModel,
@@ -1327,6 +1342,7 @@ private fun DriveProviderBrowser(
     onDownloadStarted: () -> Unit,
     onExit: () -> Unit,
     embeddedInPane: Boolean,
+    escapeRequest: Int = 0,
     quarkCloudViewModel: QuarkCloudViewModel,
     ucCloudViewModel: UCCoudViewModel,
     xunleiCloudViewModel: XunleiCloudViewModel,
@@ -1353,6 +1369,7 @@ private fun DriveProviderBrowser(
                 onExit = onExit,
                 onDownloadStarted = onDownloadStarted,
                 embeddedInPane = embeddedInPane,
+                escapeRequest = escapeRequest,
             )
         }
         2 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -1369,6 +1386,7 @@ private fun DriveProviderBrowser(
                 onExit = onExit,
                 onDownloadStarted = onDownloadStarted,
                 embeddedInPane = embeddedInPane,
+                escapeRequest = escapeRequest,
             )
         }
         3 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -1385,6 +1403,7 @@ private fun DriveProviderBrowser(
                 onExit = onExit,
                 onDownloadStarted = onDownloadStarted,
                 embeddedInPane = embeddedInPane,
+                escapeRequest = escapeRequest,
             )
         }
         4 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -1401,6 +1420,7 @@ private fun DriveProviderBrowser(
                 onExit = onExit,
                 onDownloadStarted = onDownloadStarted,
                 embeddedInPane = embeddedInPane,
+                escapeRequest = escapeRequest,
             )
         }
         5 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -1417,6 +1437,7 @@ private fun DriveProviderBrowser(
                 onExit = onExit,
                 onDownloadStarted = onDownloadStarted,
                 embeddedInPane = embeddedInPane,
+                escapeRequest = escapeRequest,
             )
         }
         6 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -1433,6 +1454,7 @@ private fun DriveProviderBrowser(
                 onExit = onExit,
                 onDownloadStarted = onDownloadStarted,
                 embeddedInPane = embeddedInPane,
+                escapeRequest = escapeRequest,
             )
         }
         7 -> pan115CloudViewModel?.let { vm ->
@@ -1450,6 +1472,7 @@ private fun DriveProviderBrowser(
                     onExit = onExit,
                     onDownloadStarted = onDownloadStarted,
                     embeddedInPane = embeddedInPane,
+                    escapeRequest = escapeRequest,
                 )
             }
         }
@@ -1468,6 +1491,7 @@ private fun DriveProviderBrowser(
                     onExit = onExit,
                     onDownloadStarted = onDownloadStarted,
                     embeddedInPane = embeddedInPane,
+                    escapeRequest = escapeRequest,
                 )
             }
         }
@@ -1486,6 +1510,7 @@ private fun DriveProviderBrowser(
                     onExit = onExit,
                     onDownloadStarted = onDownloadStarted,
                     embeddedInPane = embeddedInPane,
+                    escapeRequest = escapeRequest,
                 )
             }
         }
@@ -1504,6 +1529,7 @@ private fun DriveProviderBrowser(
                     onExit = onExit,
                     onDownloadStarted = onDownloadStarted,
                     embeddedInPane = embeddedInPane,
+                    escapeRequest = escapeRequest,
                 )
             }
         }

@@ -237,6 +237,7 @@ fun DriveScreen(
     platformAccounts: Map<String, List<com.yunget.app.ui.items.MultiAccountRow>> = emptyMap(),
     onSelectPlatformPrimary: (String, String) -> Unit = { _, _ -> },
     onAddPlatformAccount: (String) -> Unit = {},
+    escapeRequest: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val orderContext = LocalContext.current
@@ -409,7 +410,8 @@ fun DriveScreen(
                     viewModel = quarkCloudViewModel,
                     scrollBehavior = scrollBehavior,
                     onExit = { showCloud = false },
-                    onDownloadStarted = onDownloadStarted
+                    onDownloadStarted = onDownloadStarted,
+                    escapeRequest = escapeRequest
                 )
             }
             2 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -424,7 +426,8 @@ fun DriveScreen(
                     viewModel = ucCloudViewModel,
                     scrollBehavior = scrollBehavior,
                     onExit = { showUCCloud = false },
-                    onDownloadStarted = onDownloadStarted
+                    onDownloadStarted = onDownloadStarted,
+                    escapeRequest = escapeRequest
                 )
             }
             3 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -439,7 +442,8 @@ fun DriveScreen(
                     viewModel = xunleiCloudViewModel,
                     scrollBehavior = scrollBehavior,
                     onExit = { showXunleiCloud = false },
-                    onDownloadStarted = onDownloadStarted
+                    onDownloadStarted = onDownloadStarted,
+                    escapeRequest = escapeRequest
                 )
             }
             4 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -454,7 +458,8 @@ fun DriveScreen(
                     viewModel = baiduCloudViewModel,
                     scrollBehavior = scrollBehavior,
                     onExit = { showBaiduCloud = false },
-                    onDownloadStarted = onDownloadStarted
+                    onDownloadStarted = onDownloadStarted,
+                    escapeRequest = escapeRequest
                 )
             }
             5 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -469,7 +474,8 @@ fun DriveScreen(
                     viewModel = c139CloudViewModel,
                     scrollBehavior = scrollBehavior,
                     onExit = { showC139Cloud = false },
-                    onDownloadStarted = onDownloadStarted
+                    onDownloadStarted = onDownloadStarted,
+                    escapeRequest = escapeRequest
                 )
             }
             6 -> com.yunget.app.ui.components.CloudAccountSwitchHost(
@@ -484,7 +490,8 @@ fun DriveScreen(
                     viewModel = pan123CloudViewModel,
                     scrollBehavior = scrollBehavior,
                     onExit = { showPan123Cloud = false },
-                    onDownloadStarted = onDownloadStarted
+                    onDownloadStarted = onDownloadStarted,
+                    escapeRequest = escapeRequest
                 )
             }
             7 -> pan115CloudViewModel?.let { vm ->
@@ -500,7 +507,8 @@ fun DriveScreen(
                         viewModel = vm,
                         scrollBehavior = scrollBehavior,
                         onExit = { showPan115Cloud = false },
-                        onDownloadStarted = onDownloadStarted
+                        onDownloadStarted = onDownloadStarted,
+                        escapeRequest = escapeRequest
                     )
                 }
             }
@@ -517,7 +525,8 @@ fun DriveScreen(
                         viewModel = vm,
                         scrollBehavior = scrollBehavior,
                         onExit = { showGuangYaCloud = false },
-                        onDownloadStarted = onDownloadStarted
+                        onDownloadStarted = onDownloadStarted,
+                        escapeRequest = escapeRequest
                     )
                 }
             }
@@ -534,7 +543,8 @@ fun DriveScreen(
                         viewModel = vm,
                         scrollBehavior = scrollBehavior,
                         onExit = { showILanzouCloud = false },
-                        onDownloadStarted = onDownloadStarted
+                        onDownloadStarted = onDownloadStarted,
+                        escapeRequest = escapeRequest
                     )
                 }
             }
@@ -551,7 +561,8 @@ fun DriveScreen(
                         viewModel = vm,
                         scrollBehavior = scrollBehavior,
                         onExit = { showLanzouCloud = false },
-                        onDownloadStarted = onDownloadStarted
+                        onDownloadStarted = onDownloadStarted,
+                        escapeRequest = escapeRequest
                     )
                 }
             }

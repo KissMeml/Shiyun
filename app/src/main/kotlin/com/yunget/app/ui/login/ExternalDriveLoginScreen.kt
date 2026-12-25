@@ -18,11 +18,13 @@ import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -70,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebSettingsCompat
@@ -85,6 +88,8 @@ import com.yunget.app.data.network.OfficialWebDrive
 import com.yunget.app.data.network.video.ClientHints
 import com.yunget.app.data.network.video.alignClientHintsWith
 import com.yunget.app.ui.SnackbarController
+import com.yunget.app.ui.navigation.LocalDialogMaxWidth
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import com.yunget.app.ui.rememberGlobalSnackbarHostState
 import com.yunget.app.util.DiagnosticLog
 import kotlinx.coroutines.launch
@@ -503,6 +508,8 @@ fun ExternalDriveLoginScreen(
     }
 
     val snackbarHostState = rememberGlobalSnackbarHostState()
+    // 平板/折叠屏：主页面居中限宽 860dp；网页登录弹窗（原生 Dialog）限宽 600dp。
+    val dialogMaxWidth = LocalDialogMaxWidth
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -573,11 +580,17 @@ fun ExternalDriveLoginScreen(
             )
         },
     ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
         if (platform == "feijipan") {
             Column(
                 modifier = Modifier
+                    .widthIn(max = LocalPageContentMaxWidth)
                     .fillMaxSize()
-                    .padding(padding)
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -650,7 +663,7 @@ fun ExternalDriveLoginScreen(
                 }
             }
         } else if (startUrl != null) {
-            Column(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.widthIn(max = LocalPageContentMaxWidth).fillMaxSize()) {
                 val error = pageError
                 if (clearingSession) {
                     Text("正在退出网页账号…", Modifier.padding(16.dp))
@@ -819,7 +832,13 @@ fun ExternalDriveLoginScreen(
                                             }
                                             loginWindow = dialog
                                             dialog.show()
-                                            dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                                            val dialogWindow = dialog.window
+                                            if (dialogMaxWidth != Dp.Unspecified) {
+                                                val widthPx = (dialogMaxWidth.value * viewContext.resources.displayMetrics.density).toInt()
+                                                dialogWindow?.setLayout(widthPx, ViewGroup.LayoutParams.MATCH_PARENT)
+                                            } else {
+                                                dialogWindow?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                                            }
                                             transport.webView = child
                                             resultMsg.sendToTarget()
                                             return true
@@ -958,6 +977,7 @@ fun ExternalDriveLoginScreen(
                     }
                 }
             }
+        }
         }
     }
 

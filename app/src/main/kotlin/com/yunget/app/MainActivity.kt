@@ -32,7 +32,16 @@ import com.yunget.app.ui.theme.ComposeEmptyActivityTheme
 import com.yunget.app.ui.theme.ThemeController
 import com.yunget.app.ui.theme.AppMotionDurationScale
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+import androidx.window.layout.WindowLayoutInfo
 import com.yunget.app.ui.components.RemoteImageLoader
+import com.yunget.app.ui.navigation.HingeOrientation
+import com.yunget.app.ui.navigation.WindowHinge
+import com.yunget.app.ui.navigation.windowHingeFromPixels
 import com.yunget.app.util.CacheHygiene
 import com.yunget.app.util.DeepLinks
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +55,8 @@ class MainActivity : ComponentActivity() {
     private val motionScale = AppMotionDurationScale()
     /** 硬件键盘快捷键事件：由 MainScreen 收集后切换 Tab / 关闭可关闭覆盖层。 */
     private val shortcutEvents = MutableSharedFlow<MainShortcut>(extraBufferCapacity = 8)
+    /** 折叠屏铰链状态：仅在 STARTED 期间由 WindowInfoTracker 收集，停止时自动取消。 */
+    private val windowHinge = mutableStateOf(WindowHinge.None)
     private val animationObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) { updateSystemMotionScale() }
     }
@@ -105,6 +116,14 @@ class MainActivity : ComponentActivity() {
             coroutineContext = motionScale,
             lifecycle = lifecycle,
         )
+        // 折叠屏铰链：窗口布局变化时更新状态；非折叠设备只会收到空 displayFeatures。
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WindowInfoTracker.getOrCreate(this@MainActivity)
+                    .windowLayoutInfo(this@MainActivity)
+                    .collect { info -> windowHinge.value = hingeFromWindowLayoutInfo(info) }
+            }
+        }
         setContent(parent = recomposer) {
             var splashVisible by rememberSaveable { mutableStateOf(savedInstanceState == null) }
             ShiyunSplashHost(
@@ -119,12 +138,38 @@ class MainActivity : ComponentActivity() {
                         onIncomingLinkConsumed = { pendingLink.value = null },
                         windowSizeClass = windowSizeClass,
                         shortcutEvents = shortcutEvents,
+                        windowHinge = windowHinge.value,
                     )
                     // 首次启动的安全提示（确认过就写标记，之后不再弹，见 SafetyNoticeDialog）
                     SafetyNoticeDialog()
                 }
             }
         }
+    }
+
+    /** 把 WindowLayoutInfo 里第一个 separating 的 FoldingFeature 映射成 dp 坐标的 WindowHinge。 */
+    private fun hingeFromWindowLayoutInfo(info: WindowLayoutInfo): WindowHinge {
+        val folding = info.displayFeatures
+            .filterIsInstance<FoldingFeature>()
+            .firstOrNull { it.isSeparating }
+            ?: return WindowHinge.None
+        val orientation = when (folding.orientation) {
+            FoldingFeature.Orientation.VERTICAL -> HingeOrientation.Vertical
+            FoldingFeature.Orientation.HORIZONTAL -> HingeOrientation.Horizontal
+            else -> return WindowHinge.None
+        }
+        val bounds = folding.bounds
+        val vertical = orientation == HingeOrientation.Vertical
+        val configuration = resources.configuration
+        return windowHingeFromPixels(
+            orientation = orientation,
+            startPx = if (vertical) bounds.left else bounds.top,
+            endPx = if (vertical) bounds.right else bounds.bottom,
+            density = resources.displayMetrics.density,
+            separating = true,
+            widthDp = configuration.screenWidthDp,
+            heightDp = configuration.screenHeightDp,
+        )
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

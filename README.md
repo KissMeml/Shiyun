@@ -13,7 +13,7 @@
 - iOS 签名安装：[docs/IOS-SIGNING.md](docs/IOS-SIGNING.md)
 - iOS 下载路线：[docs/IOS-DOWNLOAD-ROADMAP.md](docs/IOS-DOWNLOAD-ROADMAP.md)
 
-> 兼容说明：Android 代码命名空间仍保留历史 `com.yunget.app`，应用 ID 自 1.4.27 起为 `com.kissmeml.shiyun`（旧包 `com.shiyun.app` 因华为安装器按包名误报而停用，旧版数据不继承，需重新安装登录）；`yung://` 协议与偏好键保留。用户可见品牌、界面与发布附件均已统一为 Shiyun / 拾云。
+> 兼容说明：Android 代码命名空间仍保留历史 `com.yunget.app`，应用 ID 自 1.5.0 起为 `com.kissmeml.shiyun`（旧包 `com.shiyun.app` 因华为安装器按包名误报而停用，旧版数据不继承，需重新安装登录）；`yung://` 协议与偏好键保留。用户可见品牌、界面与发布附件均已统一为 Shiyun / 拾云。
 
 ## 平台与产物
 
@@ -47,7 +47,7 @@
 
 ## iOS 个人证书签名安装
 
-GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.4.27-iOS-unsigned.ipa` 后：
+GitHub Actions 产出的是**未签名 IPA**，不会上传或保存任何 Apple 证书。拿到 `Shiyun-1.5.0-iOS-unsigned.ipa` 后：
 
 1. 在电脑安装 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，或在 iPhone 上使用 SideStore；
 2. 连接设备并导入未签名 IPA；

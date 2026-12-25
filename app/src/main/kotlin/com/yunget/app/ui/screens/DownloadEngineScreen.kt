@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -64,6 +65,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SwapHoriz
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import com.yunget.app.ui.miuix.CardDefaults
 import com.yunget.app.ui.miuix.DropdownMenu
 import com.yunget.app.ui.miuix.DropdownMenuItem
@@ -390,10 +392,16 @@ fun DownloadEngineScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
+                .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             // 本页不做自己的入场动画：它是由设置页那一行「长」出来的（容器变换），
@@ -799,6 +807,7 @@ fun DownloadEngineScreen(
                     }
                 }
             }
+        }
         }
     }
 

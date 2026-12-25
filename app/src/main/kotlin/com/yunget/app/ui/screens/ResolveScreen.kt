@@ -2,6 +2,7 @@ package com.yunget.app.ui.screens
 
 import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.navigation.LocalWindowLayout
+import com.yunget.app.ui.navigation.twoPaneHingeSpec
 import com.yunget.app.ui.i18n.tr
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
@@ -622,11 +623,17 @@ private fun ResolveTwoPaneContent(
     modifier: Modifier = Modifier,
 ) {
     val ui = LocalUiMetrics.current
+    val hingeSpec = twoPaneHingeSpec(
+        layout = LocalWindowLayout.current,
+        preferredLeftWidth = 360.dp,
+        minLeftWidth = 300.dp,
+        maxLeftWidth = 420.dp,
+    )
     Row(
         modifier = modifier.fillMaxSize().padding(horizontal = ui.space(12.dp), vertical = ui.space(8.dp)),
         horizontalArrangement = Arrangement.spacedBy(ui.space(12.dp)),
     ) {
-        Box(modifier = Modifier.width(360.dp).fillMaxHeight()) {
+        Box(modifier = Modifier.width(hingeSpec.leftWidth).fillMaxHeight()) {
             ResolveInputContent(
                 viewModel = viewModel,
                 scrollBehavior = scrollBehavior,
@@ -641,6 +648,9 @@ private fun ResolveTwoPaneContent(
                 bookmarkViewModel = bookmarkViewModel,
                 onOpenBookmarks = onOpenBookmarks,
             )
+        }
+        if (hingeSpec.addSpacer) {
+            Spacer(Modifier.width(hingeSpec.spacerBeforeDivider))
         }
         VerticalDivider(
             modifier = Modifier.fillMaxHeight(),

@@ -19,7 +19,6 @@
 package com.yunget.app.ui.screens
 
 import android.content.Context
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -42,6 +41,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -59,6 +59,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.UploadFile
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import com.yunget.app.ui.miuix.ButtonDefaults
 import com.yunget.app.ui.miuix.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -148,7 +149,12 @@ import com.yunget.app.ui.miuix.TopAppBar
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun PluginsScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** MainScreen → SettingsScreen 透传的硬件键盘 Esc 请求号：逐层收编辑器/详情/页面。 */
+    escapeRequest: Int = 0,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repo = remember { PluginRepository(context) }
@@ -181,9 +187,9 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // null = 用户没手动点过（此时跟随结论：不可用就自动展开，那正是要看原因的时候）
     var probeStepsExpanded by remember { mutableStateOf<Boolean?>(null) }
 
-    // 系统返回键：编辑器 → 详情 → 离开页面，逐层收。2.7.5 漏了这条处理，
+    // 系统返回键 / 硬件 Esc：编辑器 → 详情 → 离开页面，逐层收。2.7.5 漏了这条处理，
     // 在本页按返回会直接把应用退掉。卸载确认与粘贴弹层是独立窗口，自己消费返回键。
-    BackHandler {
+    PageBackHandler(enabled = true, escapeRequest = escapeRequest) {
         when {
             showEditor -> showEditor = false
             detailId != null -> detailId = null
@@ -321,10 +327,16 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
     ) { innerPadding ->
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
+                .fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -434,6 +446,7 @@ fun PluginsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
+        }
         }
     }
 

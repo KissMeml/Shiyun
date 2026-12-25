@@ -30,10 +30,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import com.yunget.app.ui.navigation.LocalPageContentMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Save
@@ -182,10 +184,16 @@ fun PluginEditorScreen(
             )
         }
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LocalPageContentMaxWidth)
+                .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
             // ---------- 元信息行 ----------
@@ -336,6 +344,7 @@ fun PluginEditorScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
+        }
         }
     }
 

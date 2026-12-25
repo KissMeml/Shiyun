@@ -128,6 +128,7 @@ fun DownloadScreen(
     modifier: Modifier = Modifier,
     activeTabRequest: Int = 0,
     onSelectionModeChanged: (Boolean) -> Unit = {},
+    escapeRequest: Int = 0,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -150,6 +151,23 @@ fun DownloadScreen(
     var showBatchDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     var hashTarget by remember { mutableStateOf<DownloadTaskEntity?>(null) }
     val selectedSet = remember(selectedIds) { selectedIds.toSet() }
+    var handledEscapeRequest by remember { mutableStateOf(escapeRequest) }
+    LaunchedEffect(escapeRequest) {
+        if (escapeRequest == handledEscapeRequest) return@LaunchedEffect
+        handledEscapeRequest = escapeRequest
+        when {
+            showBatchDeleteConfirm -> showBatchDeleteConfirm = false
+            pendingDelete != null -> pendingDelete = null
+            hashTarget != null -> hashTarget = null
+            showDeleteAllConfirm -> showDeleteAllConfirm = false
+            showAddDialog -> showAddDialog = false
+            selectionMode -> {
+                selectionMode = false
+                selectedIds = emptyList()
+            }
+            detailId != null -> detailId = null
+        }
+    }
 
     BackHandler(enabled = selectionMode) {
         selectionMode = false

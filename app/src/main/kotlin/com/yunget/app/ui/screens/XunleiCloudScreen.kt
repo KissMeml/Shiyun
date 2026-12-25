@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.yunget.app.ui.navigation.LocalBottomBarClearance
 import com.yunget.app.ui.SnackbarController
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -126,13 +125,18 @@ fun XunleiCloudScreen(
     onDownloadStarted: () -> Unit = {},
     /** 平板右栏嵌入模式：隐藏全屏返回按钮，保留面包屑/搜索/多选/操作；切换网盘不重置当前目录。 */
     embeddedInPane: Boolean = false,
+    /** MainScreen 硬件键盘 Esc 递增的请求号（与系统 BackHandler 共用逻辑）。 */
+    escapeRequest: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // 系统返回键：多选模式下先退出多选；否则子目录返回上一级，根目录返回账号列表
     val hasParentDirectory = (state as? XunleiCloudUiState.Loaded)?.pathNames?.isNotEmpty() == true
-    BackHandler(enabled = viewModel.multiSelectMode || hasParentDirectory || !embeddedInPane) {
+    PageBackHandler(
+        enabled = viewModel.multiSelectMode || hasParentDirectory || !embeddedInPane,
+        escapeRequest = escapeRequest,
+    ) {
         when {
             viewModel.multiSelectMode -> viewModel.exitMultiSelect()
             hasParentDirectory -> viewModel.back()
