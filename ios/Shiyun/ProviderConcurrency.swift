@@ -142,7 +142,15 @@ struct ProviderConcurrencyView: View {
                         ProviderConcurrencySettings.setSafeCapEnabled(newValue)
                     }
                 )) {
-                    Text(L10n.t("启用分网盘默认安全兜底", "Use per-drive safe caps"))
+                    HStack(spacing: 12) {
+                        SettingsGlyph(
+                            systemName: "lock.shield.fill",
+                            colors: [ShiyunPalette.green, ShiyunPalette.mint]
+                        )
+                        Text(L10n.t("启用分网盘默认安全兜底", "Use per-drive safe caps"))
+                            .font(.body)
+                            .foregroundColor(.primary)
+                    }
                 }
                 Text(safeCapDescription)
                     .font(.caption)
@@ -164,8 +172,8 @@ struct ProviderConcurrencyView: View {
                 Text(L10n.t("分网盘并发", "Per-drive concurrency"))
             } footer: {
                 Text(L10n.t(
-                    "点选每个网盘的档位即可覆盖默认值：默认 = 推荐安全上限，跟随全局 = 用上面的全局线程数，或直接选 8–512。修改只影响之后新添加的任务。",
-                    "Tap a tier to override the default: Default = recommended cap, Follow global = use the global thread count above, or pick 8–512. Applies to new downloads only."
+                    "点选每个网盘的档位即可覆盖默认值：默认 = 推荐安全上限，跟随全局 = 用设置页的全局线程数，或直接选 8–512。修改只影响之后新添加的任务。",
+                    "Tap a tier to override the default: Default = recommended cap, Follow global = use the global thread count in Settings, or pick 8–512. Applies to new downloads only."
                 ))
             }
 
@@ -180,6 +188,7 @@ struct ProviderConcurrencyView: View {
                 }
             }
         }
+        .tint(ShiyunPalette.blue)
         .navigationTitle(L10n.t("分网盘并发", "Per-drive concurrency"))
         .onAppear {
             safeCapEnabled = ProviderConcurrencySettings.safeCapEnabled()
@@ -215,14 +224,17 @@ struct ProviderConcurrencyView: View {
             overrides: overrides
         )
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(spacing: 10) {
+                ProviderLogoTile(platform: provider.key, size: 26)
                 Text(provider.displayName)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                Spacer()
+                Spacer(minLength: 8)
                 Text(statusText(provider: provider, effective: effective))
                     .font(.caption)
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(ShiyunPalette.blue)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -289,9 +301,15 @@ struct ProviderConcurrencyView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .background(
-                    Capsule().fill(selected ? Color.accentColor.opacity(0.18) : Color(UIColor.secondarySystemFill))
+                    Capsule().fill(selected ? ShiyunPalette.blue.opacity(0.16) : Color(UIColor.secondarySystemFill))
                 )
-                .foregroundColor(selected ? .accentColor : .primary)
+                .overlay(
+                    Capsule().stroke(
+                        selected ? ShiyunPalette.blue.opacity(0.5) : Color.clear,
+                        lineWidth: 0.8
+                    )
+                )
+                .foregroundColor(selected ? ShiyunPalette.blue : .primary)
         }
         .buttonStyle(.plain)
     }
