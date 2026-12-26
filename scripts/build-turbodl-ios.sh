@@ -15,7 +15,7 @@ IOS_MIN="${IOS_MIN:-15.0}"
 BUILD_IOS="$TURBODL_SRC/native/engine/build-ios.sh"
 
 [[ -f "$BUILD_IOS" ]] || {
-    echo "Missing $BUILD_IOS; point TURBODL_SRC at the TurboDL fork checkout (KissMeml/TurboDL-Next main)" >&2
+    echo "Missing $BUILD_IOS; point TURBODL_SRC at the TurboDL fork checkout (KissMeml/TurboDL main)" >&2
     exit 1
 }
 
