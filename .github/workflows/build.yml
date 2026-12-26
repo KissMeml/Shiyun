@@ -27,8 +27,8 @@ jobs:
       - name: Checkout TurboDL source
         uses: actions/checkout@v4
         with:
-          repository: KissMeml/TurboDL
-          ref: main
+          repository: jiayuxuan123/TurboDL
+          ref: v${{ env.TURBODL_VERSION }}
           path: TurboDL
       - name: Link sibling TurboDL checkout
         run: ln -s "$GITHUB_WORKSPACE/TurboDL" "$GITHUB_WORKSPACE/../TurboDL"
@@ -232,8 +232,8 @@ jobs:
       - name: Checkout TurboDL source
         uses: actions/checkout@v4
         with:
-          repository: KissMeml/TurboDL
-          ref: main
+          repository: jiayuxuan123/TurboDL
+          ref: v${{ env.TURBODL_VERSION }}
           path: TurboDL
       - name: Select Xcode 26 for Liquid Glass SDK
         run: |
@@ -276,19 +276,23 @@ jobs:
           path: |
             .cache/turbodl-ios/downloads
             .cache/turbodl-ios/src
-            .cache/turbodl-ios/slices/device-arm64/prefix
-          key: turbodl-fork-ios-deps-v${{ env.TURBODL_IOS_DEPS_REV }}-${{ env.TURBODL_VERSION }}
+            .cache/turbodl-ios/prefix-ios-arm64
+          key: turbodl-ios-deps-v${{ env.TURBODL_IOS_DEPS_REV }}-${{ env.TURBODL_VERSION }}
+          restore-keys: |
+            turbodl-ios-deps-v${{ env.TURBODL_IOS_DEPS_REV }}-
       - name: Cache TurboDL iOS engine build
         uses: actions/cache@v4
         with:
           path: |
-            .cache/turbodl-ios/slices/device-arm64/build
-            .cache/turbodl-ios/slices/device-arm64/engine-build
-            .cache/turbodl-ios/slices/device-arm64/merged
-          key: turbodl-fork-ios-engine-v${{ env.TURBODL_IOS_ENGINE_REV }}-${{ env.TURBODL_VERSION }}
+            .cache/turbodl-ios/build-ios-arm64/engine
+            .cache/turbodl-ios/merged
+            .cache/turbodl-ios/engine-ready
+          key: turbodl-ios-engine-v${{ env.TURBODL_IOS_ENGINE_REV }}-${{ env.TURBODL_VERSION }}
       - name: Build TurboDL full-protocol XCFramework
         env:
           TURBODL_SRC: ${{ github.workspace }}/TurboDL
+          TURBODL_VERSION: ${{ env.TURBODL_VERSION }}
+          TD_ENGINE_CACHE_REV: ${{ env.TURBODL_IOS_ENGINE_REV }}
           TD_DEPS_CACHE: ${{ github.workspace }}/.cache/turbodl-ios
           OUT_DIR: ${{ github.workspace }}/ios/Frameworks
         run: bash scripts/build-turbodl-ios.sh

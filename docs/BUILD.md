@@ -18,7 +18,7 @@
 
 ## Android Job
 
-1. checkout 本仓库与 `KissMeml/TurboDL` 的 `main`（基于上游 `v0.8.2`，含 iOS 原生构建支持与限流并发恢复补丁）；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
+1. checkout 本仓库与上游 `jiayuxuan123/TurboDL` 的 `v0.8.2` 标签；Android 工具链为 JDK 21、Gradle 9.9.3、AGP 9.5.3、Kotlin 2.5.0、Compose BOM 2026.12.00、compileSdk 37.2 / build-tools 37.0.0；
 2. 将 TurboDL 各 SDK 模块 `publishToMavenLocal`（当前版本发布为 `dev.turbodl:*:0.8.2`，与原生 0.8.2 引擎配套使用）；
 3. 下载 TurboDL Release 的 `TurboDL-v0.8.2-polyglot-local.zip`，把
    `shared-core/android/{arm64-v8a,armeabi-v7a,x86,x86_64}/libturbodl_engine.so`
@@ -49,7 +49,7 @@ Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参�
 
 ## iOS Job
 
-TurboDL 的 iOS 框架由 `scripts/build-turbodl-ios.sh` 产出：脚本只负责 CA 证书与缓存/输出路径，实际交叉编译和 XCFramework 打包调用 `KissMeml/TurboDL` fork 的 `native/engine/build-ios.sh`（依赖版本取自 `native/engine/dependencies.lock.json`）。
+TurboDL 的 iOS 框架由 `scripts/build-turbodl-ios.sh` 自包含交叉编译产出：脚本从上游 v0.8.2 源码树构建引擎，并自行交叉编译 LibreSSL、curl、nghttp2、nghttp3、ngtcp2、libssh2、pugixml、FFmpeg、libtorrent、Boost 与 SQLite（版本固定，与上游 `native/engine/dependencies.lock.json` 一致），再用 `libtool` 合并静态库并打包 `CTurboDL.xcframework`，不依赖外部 fork。
 
 1. `go install golang.org/x/mobile/cmd/{gomobile,gobind}@latest`，`brew install xcodegen`；
 2. 在 `shiyun-mygo/` 执行：
