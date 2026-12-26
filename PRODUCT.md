@@ -15,7 +15,7 @@
 ## 核心能力
 
 - 网盘解析：夸克、UC、迅雷、百度、123、139、115、阿里、天翼、微云、沃盘、城通、光鸭、蓝奏、蓝奏优享、小飞机、PikPak；另含视频平台、GitHub 与磁力/直链识别。
-- 下载：三端统一使用 TurboDL 0.8.1 原生引擎（iOS 通过自建 `CTurboDL.xcframework`），支持 HTTP/1.1-3、FTP、SFTP、HLS/DASH、Metalink、磁力/BT、多连接分片、断点续传、暂停/继续与直链自动换链；分片并发强制 HTTP/1.1 并按网盘安全上限收敛。
+- 下载：三端统一使用 TurboDL 0.8.2 原生引擎（iOS 通过自建 `CTurboDL.xcframework`），支持 HTTP/1.1-3、FTP、SFTP、HLS/DASH、Metalink、磁力/BT、多连接分片、断点续传、暂停/继续与直链自动换链；分片并发强制 HTTP/1.1 并按网盘安全上限收敛。
 - iOS 登录与网盘：支持网页登录自动提取 Cookie、账号密码登录、迅雷短信验证与手动粘贴 Cookie/Token；「网盘」Tab 支持 15 个网盘目录浏览、搜索与下载。
 - 本地插件：Android 只保留从文件/粘贴/内置编辑器导入本地 JS 插件；Windows 保留本地插件管理与插件市场管理能力；无默认上游插件源。
 - iOS 26+ 界面全部使用系统原生 Liquid Glass 组件（TabView、NavigationStack、Toolbar、glass 按钮）；iOS 15–25 保留经典界面。

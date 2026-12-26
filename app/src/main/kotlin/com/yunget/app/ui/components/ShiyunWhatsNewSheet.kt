@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Bolt,
+        title = "下载引擎升级 TurboDL 0.8.2（1.5.3）",
+        description = "三端升级到 0.8.2 正式版：高并发 HTTPS 增加 TLS 波次节流与预热连接复用，单分片瞬时 403/404 有限恢复，静默尾部批次回收与 HTTP/1.1 keep-alive 失效重连，高并发与大文件长任务更稳。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Shield,
         title = "UC / 夸克登录态校验与 401 提示修复（1.5.2）",
         description = "游客 Cookie 不再被保存成「UC用户 / 夸克用户」假账号：保存前先验证真实登录态，失败会明确提示先完成登录；会话刷新与列表 401 会提示登录已过期，请删除旧假账号后重新登录。",

@@ -1,48 +1,38 @@
-# 拾云 Shiyun 1.5.2 修复版
+# 拾云 Shiyun 1.5.3 下载引擎升级版
 
-## 1.5.2 修复
+## 1.5.3 更新
+
+- 三端下载引擎升级到 **TurboDL 0.8.2 正式版**（2026-12-25 发布，上游已结束 beta）：
+  - 高并发 HTTPS 下载加入全尺寸 TLS 波次节流与预热连接复用，消除冷 TLS 握手停顿（512 并发基准快至 4.62x，峰值 socket 数减半）。
+  - 分片级 HTTP 403/404 有限恢复：已通过并行身份校验的单分片瞬时 403/404 不再直接中断整任务；持续失效或过期直链仍快速失败。
+  - 静默尾部批次回收：已提交 ≥75% 数据后按批次回收卡住的尾部慢分片（hang:64:32 快 2.85x，请求数减少 43%）。
+  - RFC 9112 §9.8 keep-alive 失效保护：复用 HTTP/1.1 连接遇到零字节 EOF/重置时自动新建连接重试一次，不消耗任务重试次数，403/404 响应标记禁止复用。
+  - 遥测指标扩展：CLI JSON 与原生 metrics API 新增 `new_connections`、`finished_requests`、`task_first_byte_us`、`tls_us_sum`。
+- 保留拾云 fork 的 iOS 原生构建支持与「限流并发上限自动恢复」补丁，并合并到 0.8.2 源码。
+- 本地 `KissMeml/TurboDL` fork 已同步上游 v0.8.2 并推送；Android SDK 由 CI 从 fork 源码发布 `dev.turbodl:*:0.8.2`，原生引擎取上游 `TurboDL-v0.8.2-polyglot-local.zip`；iOS 在 macOS CI 上从 fork 0.8.2 源码重新编译 `CTurboDL.xcframework`。
+- 1.5.2 及之前全部修复与功能保持不变（UC/夸克登录态校验、横竖屏/折叠状态保持、平板大屏适配等）。
+
+## 1.5.2 修复（沿用）
 
 - 修复 UC / 夸克网盘登录保存不校验真实登录态：游客 Cookie 也带 `__pus`/`__puus`，旧版会兜底保存成「UC用户 / 夸克用户」，账号显示已登录，但打开网盘全部 401 / `require login [guest]`。
 - `saveUCAccount` / `saveQuarkAccount` 现在必须通过 `/account/info` 验证为真实登录态（拿到昵称，或有效账号 ID/容量）才落库；游客/未登录 Cookie 会直接提示“未检测到登录态，请先完成登录”，不再产生假账号。
 - 刷新会话 `refreshSession` 不再把 401/403 当成功；Cloud 列表遇到 HTTP 401 直接提示“登录已过期，请重新登录（HTTP 401）”。
-- 已存在旧版保存的“UC用户/夸克用户”假账号需要到「我的网盘 → 账号管理」退出/删除后重新登录一次；重新登录后的账号在 1.5.2 下不会再出现该问题。
+- 已存在旧版保存的“UC用户/夸克用户”假账号需要到「我的网盘 → 账号管理」退出/删除后重新登录一次。
 
-## 1.5.1 修复（沿用）
+## 1.5.1 / 1.5.0 修复与功能（沿用）
 
 - 修复 Android 跨 600dp 宽度断点（手机竖屏 ↔ 横屏、折叠屏展开/折叠、分屏/自由窗口拖拽）时，解析页已输入链接、提取码及页面内可保存状态丢失的问题。
-- 统一 Rail 与悬浮底栏两套外壳的 `Scaffold + Row` 内容组合结构，配置重建后可正确恢复输入与页面状态。
-
-## Android 平板 / 大屏适配（沿用 1.5.0）
-
-- 宽度 ≥600dp 使用左侧 NavigationRail；≥840dp 启用双栏：
-  - 解析页：左输入 360dp + 右解析结果/分享目录/视频/网页。
-  - 我的网盘：左网盘/账号 280dp + 右嵌入式网盘目录浏览，切换网盘保留目录与多选状态。
-  - 下载管理：左任务列表 340dp + 右实时详情/操作。
-  - 设置页：现代 UI 左分类右内容；经典 UI 与二级设置页最大 860dp 居中。
-- 折叠屏：接入 `androidx.window`，垂直铰链自动调整 Expanded 左右分栏，水平铰链/普通设备安全回退。
-- 独立全屏页：外部网盘网页登录（内容 860dp、登录弹窗 600dp）、扫码页、下载引擎、插件市场/编辑器在平板居中限宽。
-- 弹窗/底部弹窗在平板最大 600dp 居中；外接键盘支持 Ctrl+1..4 切 Tab，Esc 关闭下载详情/多选、网盘子目录、设置子页与主要覆盖层（文本编辑态不拦截）。
-- 修复 Android 网盘/分享目录最后一项被悬浮底栏遮挡：列表底部留白自适应（Compact 112dp、Rail 24dp），覆盖夸克、UC、百度、139、115、123、迅雷、光鸭、蓝奏、蓝奏优享、分享目录等。
-- 状态保存、旋转/分屏/自由窗口断点切换、Rail 模式 Snackbar 避让。
-
-## Android 其他
-
-- 正式包名 `com.kissmeml.shiyun`（旧 `com.shiyun.app` 因华为安装器按包名误报停用；旧包用户需卸载重装，重新登录即可；之后正常覆盖升级）。
-- 应用内「更新内容」弹窗同步为当前版本条目。
-
-## 其他平台包含更新（沿用 1.5.0）
-
-- iOS：iPad 原生侧栏（`TabView(.sidebarAdaptable)`）与统一背景、液态玻璃、侧栏实时下载速度与最近任务、下载限流并发自动恢复（TurboDL fork 补丁）。
-- Windows：响应式下载页局部刷新（修复暂停按钮闪烁/点击丢失）、大列表分批渲染、设置/日志锁解耦、下载停滞恢复与测速平滑。
-- 下载引擎保持 **TurboDL 0.8.1 稳定版**（含 iOS fork 限流恢复补丁）；上游 0.8.2 目前仍为 beta，不进入正式版，后续单独测试验证后再升级。
+- Android 平板 / 大屏适配：≥600dp 左侧 NavigationRail，≥840dp 解析/网盘/下载/设置双栏；折叠屏铰链避让；弹窗最大 600dp 居中；外接键盘 Ctrl+1..4 切 Tab、Esc 返回；网盘/分享目录底部留白自适应。
+- Android 正式包名 `com.kissmeml.shiyun`（旧 `com.shiyun.app` 需卸载重装一次）；应用内「更新内容」同步为当前版本条目。
+- iOS：iPad 原生侧栏、液态玻璃与统一背景、下载限流并发自动恢复。
+- Windows：响应式下载页局部刷新、大列表分批渲染、下载停滞恢复与测速平滑。
 
 ## 下载
 
-- **Android**：`Shiyun-1.5.2-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
-- **Windows 10/11 x64**：`Shiyun-1.5.2-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.2-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.5.2-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.5.3-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
+- **Windows 10/11 x64**：`Shiyun-1.5.3-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.3-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.5.3-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.5.2（Android versionCode 80，iOS build 80）。
-- iOS 与 Windows 沿用 1.5.0/1.5.1 功能内容，仅同步版本号与发布附件。
+- 三端版本同步升级到 1.5.3（Android versionCode 81，iOS build 81），下载引擎 TurboDL 0.8.2。

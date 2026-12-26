@@ -359,7 +359,7 @@ private fun WelcomePage(context: Context, previewVersionName: String? = null) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 WelcomeBulletRow(
                     icon = Icons.Outlined.Speed,
-                    title = "TurboDL 0.8.1 原生引擎",
+                    title = "TurboDL 0.8.2 原生引擎",
                     desc = "动态分片、慢连接接管与局部修复，支持最大同时任务数、限速、失败重试与慢启动",
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
@@ -557,7 +557,7 @@ private fun FeatureEnginePage() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        OnboardingFeatureHeader(icon = Icons.Outlined.Speed, badge = "TurboDL 0.8.1 引擎")
+        OnboardingFeatureHeader(icon = Icons.Outlined.Speed, badge = "TurboDL 0.8.2 引擎")
         Spacer(modifier = Modifier.height(18.dp))
         // 真实拾云风格下载卡片 + M3E 波浪进度条演示
         Surface(

@@ -24,9 +24,9 @@ keystore/            Android 固定发布签名（见 keystore/README.md）
 
 ## 下载数据面
 
-- Android：TurboDL 0.8.1 原生引擎（默认）或 Gopeed 可选内核；`ProviderDownloadPolicy` 提供按网盘的安全并发上限与用户覆盖；默认全局并发 32 线程；支持断点续传、动态分片、慢启动、镜像/多源回退与 APK 增量更新。
+- Android：TurboDL 0.8.2 原生引擎（默认）或 Gopeed 可选内核；`ProviderDownloadPolicy` 提供按网盘的安全并发上限与用户覆盖；默认全局并发 32 线程；支持断点续传、动态分片、慢启动、镜像/多源回退与 APK 增量更新。
 - Windows：Go 侧下载管理器调用 TurboDL Windows 原生 DLL；支持安装版（NSIS）与便携版，更新由 `internal/updater` 校验 SHA-256 后应用。
-- iOS：`DownloadManager` 统一调用 TurboDL 0.8.1 C API（`CTurboDL.xcframework`，由 `scripts/build-turbodl-ios.sh` 在 macOS CI 上编译 LibreSSL/curl/FFmpeg/libtorrent 与引擎）；支持 HTTP/1.1-3、FTP、SFTP、HLS/DASH、Metalink、磁力/BT、断点续传、分片重试与直链过期重解析。iOS 26+ 界面使用系统原生 Liquid Glass 组件，iOS 15–25 使用 `LegacyUI`。
+- iOS：`DownloadManager` 统一调用 TurboDL 0.8.2 C API（`CTurboDL.xcframework`，由 `scripts/build-turbodl-ios.sh` 在 macOS CI 上编译 LibreSSL/curl/FFmpeg/libtorrent 与引擎）；支持 HTTP/1.1-3、FTP、SFTP、HLS/DASH、Metalink、磁力/BT、断点续传、分片重试与直链过期重解析。iOS 26+ 界面使用系统原生 Liquid Glass 组件，iOS 15–25 使用 `LegacyUI`。
 
 ## 凭证与存储
 

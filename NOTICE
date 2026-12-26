@@ -20,7 +20,7 @@
    https://github.com/jiayuxuan123/TurboDL
    Copyright (C) TurboDL 作者及贡献者
    许可：MIT License
-   本仓库在 Android/Windows/iOS 统一使用 TurboDL 0.8.1：
+   本仓库在 Android/Windows/iOS 统一使用 TurboDL 0.8.2：
    - Android/Windows 通过 Maven 依赖与预编译原生库；
    - iOS 由 CI 在 macOS 上从 TurboDL 固定版本源码交叉编译完整协议引擎，
      并打包第三方依赖为 CTurboDL.xcframework。

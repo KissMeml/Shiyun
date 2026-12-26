@@ -663,7 +663,7 @@ func (a *App) renderModals(c *ui.Context, p Palette, cfg store.Settings) {
 						if hm.TaskFirstByteMicros > 0 {
 							ttfb = fmt.Sprintf("%.1f ms", float64(hm.TaskFirstByteMicros)/1000.0)
 						}
-						ui.Textf(c, "TurboDL 0.6.1 遥测：协议 %s · 活跃/峰值连接 %d/%d · 首字节 %s · 慢连接接管 %d 次 · 复用 %s",
+						ui.Textf(c, "TurboDL 0.8.2 遥测：协议 %s · 活跃/峰值连接 %d/%d · 首字节 %s · 慢连接接管 %d 次 · 复用 %s",
 							hm.ProtocolLabel(), hm.ActiveConnections, hm.PeakConnections, ttfb, ts.TailHandoffs, FormatBytes(int64(ts.ReusedBytes)),
 						).FontSize(11).TextColor(p.OnSurfaceVariant)
 					}
