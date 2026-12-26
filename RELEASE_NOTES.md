@@ -1,6 +1,15 @@
-# 拾云 Shiyun 1.5.3 下载引擎升级版
+# 拾云 Shiyun 1.5.4 设置页优化版
 
-## 1.5.3 更新
+## 1.5.4 更新
+
+- iOS 设置页视觉与交互优化：
+  - 重新整理为品牌头部、通用、下载、传输、账号、支持与关于、诊断与日志、隐私与开源等清晰分组。
+  - 统一彩色渐变图标与行式排版，补充当前设置摘要与说明文案；网盘与 GitHub 账号收进「账号与平台」二级页并显示已登录数量。
+  - 「官方公告」入口新增重要公告未读角标；修正「最大同时下载任务数」设置页默认显示与引擎实际默认值不一致的问题。
+  - iOS 26 Liquid Glass 现代界面与 iOS 15–25 经典界面共用同一套设置内容，避免设置项分叉；「分网盘并发」页同步优化图标、状态与档位样式。
+- 三端同步升级到 1.5.4（Android versionCode 82，iOS build 82）；下载引擎保持 TurboDL 0.8.2，其余功能与 1.5.3 相同。
+
+## 1.5.3 更新（沿用）
 
 - 三端下载引擎升级到 **TurboDL 0.8.2 正式版**（2026-12-25 发布，上游已结束 beta）：
   - 高并发 HTTPS 下载加入全尺寸 TLS 波次节流与预热连接复用，消除冷 TLS 握手停顿（512 并发基准快至 4.62x，峰值 socket 数减半）。
@@ -29,10 +38,10 @@
 
 ## 下载
 
-- **Android**：`Shiyun-1.5.3-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
-- **Windows 10/11 x64**：`Shiyun-1.5.3-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.3-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.5.3-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.5.4-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
+- **Windows 10/11 x64**：`Shiyun-1.5.4-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.4-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.5.4-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.5.3（Android versionCode 81，iOS build 81），下载引擎 TurboDL 0.8.2。
+- 三端版本同步升级到 1.5.4（Android versionCode 82，iOS build 82），下载引擎 TurboDL 0.8.2。

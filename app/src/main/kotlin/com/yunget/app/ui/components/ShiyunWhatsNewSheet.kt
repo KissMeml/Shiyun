@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Palette,
+        title = "iOS 设置页全新优化（1.5.4）",
+        description = "设置页重新整理为清晰分组并统一彩色图标，补全当前设置摘要与说明；网盘与 GitHub 账号收进「账号与平台」二级页并显示已登录数量，官方公告新增未读角标，同时修正最大同时下载任务数默认显示。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
         title = "下载引擎升级 TurboDL 0.8.2（1.5.3）",
         description = "三端升级到 0.8.2 正式版：高并发 HTTPS 增加 TLS 波次节流与预热连接复用，单分片瞬时 403/404 有限恢复，静默尾部批次回收与 HTTP/1.1 keep-alive 失效重连，高并发与大文件长任务更稳。",
