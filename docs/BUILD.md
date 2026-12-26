@@ -49,7 +49,7 @@ Windows 的 `turbodl_engine.dll` 来自 TurboDL Release；如需自编译，参�
 
 ## iOS Job
 
-TurboDL 的 iOS 框架由 `scripts/build-turbodl-ios.sh` 自包含交叉编译产出：脚本从上游 v0.8.2 源码树构建引擎，并自行交叉编译 LibreSSL、curl、nghttp2、nghttp3、ngtcp2、libssh2、pugixml、FFmpeg、libtorrent、Boost 与 SQLite（版本固定，与上游 `native/engine/dependencies.lock.json` 一致），再用 `libtool` 合并静态库并打包 `CTurboDL.xcframework`，不依赖外部 fork。
+TurboDL 的 iOS 框架由 `scripts/build-turbodl-ios.sh` 自包含交叉编译产出：脚本从上游 v0.8.2 源码树构建引擎，并自行交叉编译 LibreSSL、curl、nghttp2、nghttp3、ngtcp2、libssh2、pugixml、FFmpeg、libtorrent、Boost 与 SQLite（版本固定，与上游 `native/engine/dependencies.lock.json` 一致），构建前还会应用仓库内 `scripts/patches/turbodl-rate-limit-recovery.patch`（原 fork 提交 e3cbd95 的「限流并发上限自动恢复」补丁，已适配 v0.8.2），再用 `libtool` 合并静态库并打包 `CTurboDL.xcframework`，不依赖外部 fork。
 
 1. `go install golang.org/x/mobile/cmd/{gomobile,gobind}@latest`，`brew install xcodegen`；
 2. 在 `shiyun-mygo/` 执行：

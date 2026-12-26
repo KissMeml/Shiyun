@@ -14,7 +14,7 @@ env:
   TURBODL_VERSION: "0.8.2"
   # 修改 TurboDL iOS 依赖/引擎构建参数时手动递增，用于精确失效对应缓存。
   TURBODL_IOS_DEPS_REV: "1"
-  TURBODL_IOS_ENGINE_REV: "2"
+  TURBODL_IOS_ENGINE_REV: "3"
   MAVEN_LOCAL: ${{ github.workspace }}/.m2/repository
 
 jobs:

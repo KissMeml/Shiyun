@@ -9,7 +9,7 @@
   - RFC 9112 §9.8 keep-alive 失效保护：复用 HTTP/1.1 连接遇到零字节 EOF/重置时自动新建连接重试一次，不消耗任务重试次数，403/404 响应标记禁止复用。
   - 遥测指标扩展：CLI JSON 与原生 metrics API 新增 `new_connections`、`finished_requests`、`task_first_byte_us`、`tls_us_sum`。
 - 三端 CI 直接使用上游 `jiayuxuan123/TurboDL` 的 `v0.8.2` 标签：Android SDK 由 CI 从上游源码发布 `dev.turbodl:*:0.8.2`，原生引擎取上游 `TurboDL-v0.8.2-polyglot-local.zip`；iOS 在 macOS CI 上由仓库内 `scripts/build-turbodl-ios.sh` 从上游源码自包含交叉编译 `CTurboDL.xcframework`，不再依赖任何外部 fork。
-- 此前仅存在于拾云 fork 的「限流并发上限自动恢复」补丁不再随 iOS 引擎构建；Android/Windows 原生引擎原本即取自上游 Release，不受影响。
+- iOS 引擎构建时应用仓库内 `scripts/patches/turbodl-rate-limit-recovery.patch`，保留原 fork 的「限流并发上限自动恢复」补丁（适配上游 v0.8.2）；Android/Windows 原生引擎原本即取自上游 Release，不受影响。
 - 1.5.2 及之前全部修复与功能保持不变（UC/夸克登录态校验、横竖屏/折叠状态保持、平板大屏适配等）。
 
 ## 1.5.2 修复（沿用）

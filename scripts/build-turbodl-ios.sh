@@ -267,6 +267,11 @@ if replaced != 1:
 open(path, "w", encoding="utf-8").write(text)
 PY
 
+# Shiyun fork patch: recover the rate-limit concurrency ceiling over time
+# without pause/resume (fork commit e3cbd95, ported to upstream v0.8.2).
+log "Applying Shiyun rate-limit recovery patch"
+( cd "$ENGINE_SRC" && patch -p1 -N < "$ROOT_DIR/scripts/patches/turbodl-rate-limit-recovery.patch" )
+
 if [[ -f "$ENGINE_READY" && "$(cat "$ENGINE_READY")" == "$ENGINE_FINGERPRINT" && -f "$MERGED_LIB" ]]; then
     log "Using cached TurboDL engine ($ENGINE_FINGERPRINT)"
 else
