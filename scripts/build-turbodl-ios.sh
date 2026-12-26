@@ -44,7 +44,17 @@ fetch() {
     local archive="$DL_CACHE/$name"
     if [[ ! -f "$archive" ]]; then
         log "Downloading $name"
-        curl -fL --retry 3 --retry-delay 2 "$url" -o "$archive.tmp"
+        local attempt=1
+        while ! curl -fL --connect-timeout 30 --retry 3 --retry-delay 2 "$url" -o "$archive.tmp"; do
+            rm -f "$archive.tmp"
+            if [[ "$attempt" -ge 5 ]]; then
+                echo "Failed to download $name after $attempt attempts" >&2
+                exit 1
+            fi
+            sleep $((attempt * 3))
+            attempt=$((attempt + 1))
+            log "Retrying $name ($attempt/5)"
+        done
         mv "$archive.tmp" "$archive"
     fi
     local actual
