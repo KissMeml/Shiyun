@@ -14,7 +14,7 @@ env:
   TURBODL_VERSION: "0.8.2"
   # 修改 TurboDL iOS 依赖/引擎构建参数时手动递增，用于精确失效对应缓存。
   TURBODL_IOS_DEPS_REV: "1"
-  TURBODL_IOS_ENGINE_REV: "2"
+  TURBODL_IOS_ENGINE_REV: "3"
   MAVEN_LOCAL: ${{ github.workspace }}/.m2/repository
 
 jobs:
@@ -27,9 +27,10 @@ jobs:
       - name: Checkout TurboDL source
         uses: actions/checkout@v4
         with:
-          repository: KissMeml/TurboDL
+          repository: KissMeml/TurboDL-Next
           ref: main
           path: TurboDL
+          ssh-key: ${{ secrets.TURBODL_DEPLOY_KEY }}
       - name: Link sibling TurboDL checkout
         run: ln -s "$GITHUB_WORKSPACE/TurboDL" "$GITHUB_WORKSPACE/../TurboDL"
       - uses: actions/setup-java@v5
@@ -232,9 +233,10 @@ jobs:
       - name: Checkout TurboDL source
         uses: actions/checkout@v4
         with:
-          repository: KissMeml/TurboDL
+          repository: KissMeml/TurboDL-Next
           ref: main
           path: TurboDL
+          ssh-key: ${{ secrets.TURBODL_DEPLOY_KEY }}
       - name: Select Xcode 26 for Liquid Glass SDK
         run: |
           XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
