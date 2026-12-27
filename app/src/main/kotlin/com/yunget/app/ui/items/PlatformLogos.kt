@@ -42,6 +42,9 @@ import com.yunget.app.data.network.video.VideoPlatform
  *   | `Pixiv.png` | `logo_pixiv` | `115网盘` | `logo_pan115` |
  *   | `github.png` | `logo_github` | `光鸭云盘.png` | `logo_guangya` |
  *   | `蓝奏云盘.png` | `logo_lanzou` | `蓝奏云优享版.png` | `logo_ilanzou` |
+ *   | 阿里云盘 | `logo_aliyun` | 天翼云盘 | `logo_tianyi` |
+ *   | 腾讯微云 | `logo_weiyun` | 联通沃盘 | `logo_wopan` |
+ *   | PikPak | `logo_pikpak` | | |
  *
  * ★ 换图只要覆盖同名 PNG 即可，不用改代码；新增平台在这里补一行。
  * ★ 渲染约定：**按 Logo 自身形状原样画**（不裁圆、不加底色）——这些图标有的是带底色的
@@ -84,7 +87,17 @@ fun VideoPlatform.logoRes(): Int = when (this) {
  * 查不到返回 null，调用方退回文字首字 —— 新加平台时就算忘了配图也只是显示得朴素，不会空一块。
  */
 @DrawableRes
-fun drivePlatformLogoRes(platformId: String): Int? =
-    SharePlatform.entries.firstOrNull { it.name.equals(platformId, ignoreCase = true) }?.logoRes()
+fun drivePlatformLogoRes(platformId: String): Int? {
+    SharePlatform.entries.firstOrNull { it.name.equals(platformId, ignoreCase = true) }?.let { return it.logoRes() }
+    // 外部网盘登录桥接的平台尚未进入 SharePlatform 枚举，这里直接按平台 id 补图标。
+    return when (platformId.lowercase()) {
+        "aliyun" -> R.drawable.logo_aliyun
+        "tianyi" -> R.drawable.logo_tianyi
+        "weiyun" -> R.drawable.logo_weiyun
+        "wopan" -> R.drawable.logo_wopan
+        "pikpak" -> R.drawable.logo_pikpak
+        else -> null
+    }
+}
 
 fun platformLogoRes(platformId: String): Int? = drivePlatformLogoRes(platformId)

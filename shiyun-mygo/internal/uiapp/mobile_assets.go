@@ -17,6 +17,13 @@ var (
 	// 直接来自原版 app/src/main/res/drawable/logo_feijipan.xml 与 logo_ctfile.xml
 	svgLogoFeijipan = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#1677FF" d="M22,18h52a8,8 0,0 1,8 8v44a8,8 0,0 1,-8 8h-52a8,8 0,0 1,-8 -8v-44a8,8 0,0 1,8 -8z"/><path fill="#FFFFFF" d="M23,33l51,-13 -19,55 -10,-20zM33,43l12,9 17,-24 -24,18z"/></svg>`))
 	svgLogoCtfile   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#F47B20" d="M48,6a42,42 0,1 0,0 84a42,42 0,1 0,0 -84z"/><path fill="#FFFFFF" d="M42,25h12v27h14l-20,23 -20,-23h14z"/></svg>`))
+	svgLogoSquircle = `M26,8h44a18,18 0 0 1 18,18v44a18,18 0 0 1 -18,18h-44a18,18 0 0 1 -18,-18v-44a18,18 0 0 1 18,-18z`
+	svgLogoCloud    = `M59,63H42a14,14 0 1 1 13.42 -18h3.58a9,9 0 1 1 0,18z`
+	svgLogoAliyun   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#4C6FFF" d="` + svgLogoSquircle + `"/><path fill="#FFFFFF" d="` + svgLogoCloud + `"/><path fill="#4C6FFF" d="M44,42L58,51L44,60z"/></svg>`))
+	svgLogoTianyi   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#1A8CFF" d="` + svgLogoSquircle + `"/><path fill="#FFFFFF" d="` + svgLogoCloud + `"/><path fill="#FF9F1A" d="M70,20a6,6 0 1 0 0,12a6,6 0 1 0 0,-12z"/></svg>`))
+	svgLogoWeiyun   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#2F9BFF" d="` + svgLogoSquircle + `"/><path fill="#FFFFFF" d="` + svgLogoCloud + `"/><path fill="#2F9BFF" d="M40,51h16v5H40z"/></svg>`))
+	svgLogoWopan    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#E61F2E" d="` + svgLogoSquircle + `"/><path fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M24,34L35,66L48,42L61,66L72,34"/></svg>`))
+	svgLogoPikpak   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="#1769FF" d="` + svgLogoSquircle + `"/><path fill="#FFFFFF" d="M54,14L24,54H44L38,82L74,42H52z"/></svg>`))
 )
 
 var platformLogoFileMap = map[string]string{
@@ -57,14 +64,26 @@ func loadMobileImage(key string) ui.ImageSource {
 	return mobileImgCache[key]
 }
 
+var platformLogoSVGs = map[string]*ui.SVG{
+	"aliyun": svgLogoAliyun,
+	"tianyi": svgLogoTianyi,
+	"weiyun": svgLogoWeiyun,
+	"wopan":  svgLogoWopan,
+	"pikpak": svgLogoPikpak,
+}
+
 // RenderPlatformLogo 1:1 对齐原版 PlatformLogos.kt，优先渲染真实 PNG/SVG 平台图标，无素材时回退到二级容器圆角字标。
 func RenderPlatformLogo(c *ui.Context, s M3Scheme, key, fallback string, size float32) {
 	if key == "feijipan" {
-		ui.Icon(c, svgLogoFeijipan).Size(size, size)
+		ui.Image(c, svgLogoFeijipan).Fit(ui.Contain).Size(size, size)
 		return
 	}
 	if key == "ctfile" {
-		ui.Icon(c, svgLogoCtfile).Size(size, size)
+		ui.Image(c, svgLogoCtfile).Fit(ui.Contain).Size(size, size)
+		return
+	}
+	if svg := platformLogoSVGs[key]; svg != nil {
+		ui.Image(c, svg).Fit(ui.Contain).Size(size, size)
 		return
 	}
 	if src := loadMobileImage(key); src != nil {
