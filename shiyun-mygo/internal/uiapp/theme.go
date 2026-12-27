@@ -165,6 +165,9 @@ func (p Palette) ApplyTo(c *ui.Context) {
 	t.AccentText = p.OnPrimary
 	t.Danger = p.Error
 	t.Success = p.Tertiary
+	t.Focus = p.Primary
+	t.FocusRingWidth = 2
+	t.FocusRingOffset = 2
 	t.Radius = 8
 	c.SetTheme(t)
 }

@@ -2,6 +2,7 @@ package uiapp
 
 import (
 	"fmt"
+	"time"
 
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
@@ -10,12 +11,12 @@ import (
 )
 
 var (
-	deskBlock = navIcon(`<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>`)
-	deskHeart = navIcon(`<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8 2.7c0 5.7-8 11-8 11Z"/>`)
-	deskStar  = navIcon(`<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>`)
-	deskChevR = navIcon(`<path d="M9 6l6 6-6 6"/>`)
-	deskTune  = navIcon(`<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>`)
-	deskGuard = navIcon(`<path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6Z"/><path d="M9 12l2 2 4-4"/>`)
+	deskBlock  = navIcon(`<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>`)
+	deskHeart  = navIcon(`<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8 2.7c0 5.7-8 11-8 11Z"/>`)
+	deskStar   = navIcon(`<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>`)
+	deskChevR  = navIcon(`<path d="M9 6l6 6-6 6"/>`)
+	deskTune   = navIcon(`<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>`)
+	deskGuard  = navIcon(`<path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.8C8 19.2 5 15.5 5 11V6Z"/><path d="M9 12l2 2 4-4"/>`)
 	deskWrench = navIcon(`<path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8L4 17l3 3 4.9-4.9a4.5 4.5 0 0 0 5.8-5.8l-2.5 2.5-2.5-2.5Z"/>`)
 )
 
@@ -48,7 +49,11 @@ func (a *App) renderWhatsNewModal(c *ui.Context, p Palette) {
 	if p.Dark {
 		panelBg = p.SurfaceContainer
 	}
-	ui.Box(c.Key("whatsnew-scrim")).Absolute().Fill().Background(scrim).Center().Padding(24).Children(func() {
+	ui.Box(c.Key("whatsnew-scrim")).Absolute().Fill().Background(scrim).Center().Padding(24).
+		Transition(ui.ElementTransition{
+			Animation: ui.Animation{Duration: 160 * time.Millisecond},
+			Enter:     &ui.Motion{Opacity: 0},
+		}).Children(func() {
 		ui.Column(c.Key("whatsnew-card")).Width(504).Padding(24).Radius(16).Background(panelBg).Gap(12).Children(func() {
 			// 顶部标题栏：左标题 + 右版本号
 			ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
@@ -193,7 +198,11 @@ func (a *App) renderSupportModal(c *ui.Context, p Palette, cfg store.Settings) {
 	if p.Dark {
 		panelBg = p.SurfaceContainer
 	}
-	ui.Box(c.Key("support-scrim")).Absolute().Fill().Background(scrim).Center().Padding(20).Children(func() {
+	ui.Box(c.Key("support-scrim")).Absolute().Fill().Background(scrim).Center().Padding(20).
+		Transition(ui.ElementTransition{
+			Animation: ui.Animation{Duration: 160 * time.Millisecond},
+			Enter:     &ui.Motion{Opacity: 0},
+		}).Children(func() {
 		ui.Column(c.Key("support-card")).Width(504).Padding(22).Radius(16).Background(panelBg).Gap(12).Children(func() {
 			ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
 				ui.Text(c, "支持开发与求星标").FontSize(20).Bold().TextColor(p.OnSurface)

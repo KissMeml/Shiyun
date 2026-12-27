@@ -165,6 +165,11 @@ type viewState struct {
 	activeAreas  map[string]*realui.TextAreaElement
 	composingKey string
 
+	// 键盘可见焦点（按钮/开关/复选框等）的键：整树重建后恢复焦点与焦点环，
+	// 鼠标点击产生的非键盘焦点不参与恢复，避免重建后莫名出现焦点环。
+	focusedElKey string
+	activeEls    map[string]realui.Element
+
 	// 轻量平滑插值缓存（用于移动端胶囊/开关自定义绘制）
 	anims map[string]*animSlot
 
@@ -189,6 +194,7 @@ func newViewState(ctrl *ViewController, raw *realui.Context, rev *realui.Signal[
 		scrollStates: make(map[string]*realui.ScrollState),
 		activeInputs: make(map[string]*realui.TextInputElement),
 		activeAreas:  make(map[string]*realui.TextAreaElement),
+		activeEls:    make(map[string]realui.Element),
 		anims:        make(map[string]*animSlot),
 		regShortcuts: make(map[shortcutKey]bool),
 	}
@@ -569,9 +575,15 @@ func mountReactiveView(view func(*Context), setup func(raw *realui.Context, ctrl
 				defer func() { st.building = false }()
 
 				st.captureFocusedSelection()
+				if st.focusedElKey != "" {
+					if el, ok := st.activeEls[st.focusedElKey]; !ok || !el.Focused() {
+						st.focusedElKey = ""
+					}
+				}
 				st.autoSeq = 0
 				st.activeInputs = make(map[string]*realui.TextInputElement)
 				st.activeAreas = make(map[string]*realui.TextAreaElement)
+				st.activeEls = make(map[string]realui.Element)
 
 				ctx := &Context{raw: raw, state: st}
 				view(ctx)
@@ -593,6 +605,12 @@ func mountReactiveView(view func(*Context), setup func(raw *realui.Context, ctrl
 					} else if ar, ok := st.activeAreas[st.focusedKey]; ok && ar != nil && ar.Valid() {
 						ar.Focus()
 						ar.SetTextSelection(st.selStart, st.selEnd)
+					}
+				} else if st.focusedElKey != "" {
+					if el, ok := st.activeEls[st.focusedElKey]; ok {
+						el.Focus(realui.FocusOptions{PreventScroll: true})
+					} else {
+						st.focusedElKey = ""
 					}
 				}
 			})

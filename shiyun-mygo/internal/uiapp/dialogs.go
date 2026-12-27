@@ -235,7 +235,12 @@ func (a *App) renderModalShell(c *ui.Context, p Palette, key string, maxW float3
 		}
 	}
 	scrim := ui.RGBA(0x01, 0x12, 0x28, 0x66)
-	modalBox := ui.Box(c.Key("modal-" + key)).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(scrim).Center().Padding(24).Modal().OnClick(func() {
+	modalBox := ui.Box(c.Key("modal-" + key)).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(scrim).Center().Padding(24).
+		Transition(ui.ElementTransition{
+			Animation: ui.Animation{Duration: 150 * time.Millisecond},
+			Enter:     &ui.Motion{Opacity: 0},
+		}).
+		Modal().OnClick(func() {
 		if onClose != nil && !a.updateDownloading && !a.webdavBusy {
 			onClose()
 		}

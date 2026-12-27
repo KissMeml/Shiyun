@@ -5,6 +5,7 @@ import (
 	ui "github.com/KissMeml/Shiyun/shiyun-mygo/internal/mygoui"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/platform"
 	"github.com/KissMeml/Shiyun/shiyun-mygo/internal/store"
+	"time"
 )
 
 var (
@@ -92,12 +93,15 @@ func desktopButton(c *ui.Context, p Palette, icon *ui.SVG, label string, primary
 		bg = p.SurfaceContainerHigh
 	}
 	button := ui.ButtonBase(c).Height(38).Padding(0, 14).Radius(9).Label(label)
+	pressedBg := p.SurfaceContainerHighest
 	if primary {
 		fg, bg = p.OnPrimary, p.Primary
+		pressedBg = pressedColor(p, p.Primary)
+		button.HoverBackground(mixRGB(p.Primary, ui.RGB(255, 255, 255), 0.10))
 	} else {
 		button.HoverBackground(p.SurfaceContainerHighest)
 	}
-	return button.Background(bg).Children(func() {
+	return button.Background(bg).PressFeedback(pressedBg, 0.97).Children(func() {
 		ui.Row(c).Height(38).Gap(7).AlignItems(ui.Center).Children(func() {
 			ui.Icon(c, icon).Size(17, 17).TextColor(fg)
 			t := ui.Text(c, label).FontSize(14).TextColor(fg)
@@ -113,7 +117,7 @@ func deskAction(c *ui.Context, p Palette, icon *ui.SVG, label string, active boo
 	if active {
 		fg, bg = p.OnPrimaryContainer, p.PrimaryContainer
 	}
-	return ui.ButtonBase(c).Size(34, 34).Radius(8).Center().Label(label).Tooltip(label).Background(bg).HoverBackground(p.SurfaceContainerHigh).Children(func() {
+	return ui.ButtonBase(c).Size(34, 34).Radius(9).Center().Label(label).Tooltip(label).Background(bg).HoverBackground(p.SurfaceContainerHigh).PressFeedback(p.SurfaceContainerHighest, 0.92).Children(func() {
 		ui.Icon(c, icon).Size(18, 18).TextColor(fg)
 	})
 }
@@ -142,7 +146,11 @@ func (a *App) renderNavRail(c *ui.Context, p Palette, useGlass, vibrant bool, ac
 			if chosen {
 				fg, bg = p.OnPrimaryContainer, p.PrimaryContainer
 			}
-			button := ui.ButtonBase(c.Key(key)).FillWidth().Height(43).Radius(9).Background(bg).HoverBackground(p.SurfaceContainerHighest).Tooltip(hint).Label(title)
+			pressedBg := p.SurfaceContainerHighest
+			if chosen {
+				pressedBg = pressedColor(p, p.PrimaryContainer)
+			}
+			button := ui.ButtonBase(c.Key(key)).FillWidth().Height(43).Radius(9).Background(bg).HoverBackground(p.SurfaceContainerHighest).PressFeedback(pressedBg, 0).Transition(desktopColorMotion(160 * time.Millisecond)).Tooltip(hint).Label(title)
 			if narrow {
 				button.Center()
 			} else {
@@ -225,7 +233,7 @@ func (a *App) renderNavRail(c *ui.Context, p Palette, useGlass, vibrant bool, ac
 			if p.Dark {
 				speedBg = p.SurfaceContainerLow
 			}
-			ui.Column(c).FillWidth().Padding(14).Gap(7).Radius(12).Background(speedBg).Children(func() {
+			ui.Column(c).FillWidth().Padding(14).Gap(7).Radius(desktopCardRadius).Background(speedBg).Children(func() {
 				ui.Row(c).AlignItems(ui.Center).Gap(6).Children(func() {
 					ui.Icon(c, IconDownload).Size(15, 15).TextColor(p.Primary)
 					ui.Text(c, "下载速度").FontSize(13).TextColor(p.OnSurfaceVariant)
@@ -254,6 +262,9 @@ func (a *App) drawThroughput(c *ui.Context, p Palette) {
 	ui.Box(c).FillWidth().Height(34).DynamicChildren(func() {
 		data := a.liveChart.Get()
 		if data.Peak == 0 {
+			ui.Box(c).FillWidth().Height(34).Radius(7).Background(p.SurfaceContainer).Center().Children(func() {
+				ui.Text(c, "暂无实时下载").FontSize(11).TextColor(p.OnSurfaceVariant)
+			})
 			return
 		}
 		ui.Box(c).FillWidth().Height(34).Draw(func(pt *ui.Painter, r ui.Rect) {

@@ -299,6 +299,25 @@ func (e Element) HoverBackground(c Color) Element {
 	return e
 }
 
+// PressFeedback 赋予按钮 mygo 1.0 原生按压反馈：按下时背景切换为 bg 并可选轻微缩放，
+// 通过 90ms 过渡平滑收回，避免按下瞬间生硬跳变。
+func (e Element) PressFeedback(bg Color, scale float32) Element {
+	pressed := []s.Attr{s.Background(ToStyleColor(bg))}
+	if scale > 0 && scale != 1 {
+		pressed = append(pressed, s.Scale(scale))
+	}
+	e.raw.Style(
+		s.Pressed(pressed...),
+		realui.Animate(&realui.Transition{
+			Animation: realui.Animation{Duration: 90 * time.Millisecond},
+			Colors:    true,
+			Pose:      true,
+			Opacity:   true,
+		}),
+	)
+	return e
+}
+
 // HoverBorder 利用 mygo 1.0 原生 s.Hover 悬停边框高亮。
 func (e Element) HoverBorder(c Color) Element {
 	e.raw.Style(
@@ -592,10 +611,32 @@ func Textf(c *Context, format string, args ...any) Element {
 	return Text(c, fmt.Sprintf(format, args...))
 }
 
+// trackFocusable 记录可键盘聚焦控件的键与实例：键盘焦点停留在该控件时，
+// 整树重建后据此恢复焦点（含 2px 焦点环），鼠标点击产生的焦点不恢复。
+func trackFocusable(st *viewState, el realui.Element, key string) realui.Element {
+	if key == "" {
+		return el
+	}
+	st.activeEls[key] = el
+	el.OnFocus(func(focused bool) {
+		if focused {
+			if el.FocusVisible() {
+				st.focusedElKey = key
+			} else if st.focusedElKey == key {
+				st.focusedElKey = ""
+			}
+		} else if st.focusedElKey == key {
+			st.focusedElKey = ""
+		}
+	})
+	return el
+}
+
 func wireClickable(c *Context, el realui.Element, prefix string) Element {
 	key := c.resolveKey(prefix)
 	el.Key(key)
 	st := c.state
+	el = trackFocusable(st, el, key)
 	wasClicked := st.pendingClick == key
 	if wasClicked {
 		st.pendingClick = ""
@@ -629,6 +670,7 @@ func Checkbox(c *Context, checked *bool, label string) Element {
 	sig, wasChanged := c.GetOrCreateBoolSignal(key, checked)
 	el := realui.Checkbox(sig, i18n.T(label))
 	el.Key(key)
+	el = trackFocusable(st, el, key)
 	// 用 Watch 捕获用户切换并记录到 pendingBoolVal，确保下一帧写回调用方的局部或字段指针
 	first := true
 	realui.Watch(sig.Get, func(v, _ bool) {
@@ -658,6 +700,7 @@ func Switch(c *Context, on *bool, label ...string) Element {
 	}
 	el := realui.Switch(sig, i18n.T(lbl))
 	el.Key(key)
+	el = trackFocusable(st, el, key)
 	first := true
 	realui.Watch(sig.Get, func(v, _ bool) {
 		if first {

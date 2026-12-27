@@ -715,14 +715,8 @@ func (a *App) renderDownloadsTab(c *ui.Context, p Palette, cfg store.Settings) {
 	}
 	w, _ := c.Size()
 	compact := w-desktopWidth(c) < 820
-	pad := float32(30)
-	if compact {
-		pad = 18
-	}
-	ui.Column(c).Fill().Padding(24, pad, 0, pad).Gap(16).Children(func() {
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(10).Children(func() {
-			ui.Text(c, "下载管理").FontSize(24).Bold().TextColor(p.OnSurface)
-			ui.Box(c).Grow(1)
+	desktopFillPage(c, desktopTableMax, desktopPagePadTop, func() {
+		desktopPageHeader(c, p, "下载管理", "管理传输队列，实时查看速度、进度与错误恢复。", func() {
 			if desktopButton(c.Key("dl-opendir"), p, IconFolder, "下载目录", false).Clicked() {
 				_ = platform.OpenFolder(cfg.DownloadDir)
 			}
@@ -730,41 +724,35 @@ func (a *App) renderDownloadsTab(c *ui.Context, p Palette, cfg store.Settings) {
 				a.showNewDownload = true
 			}
 		})
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-			for _, filter := range []struct {
-				key, label string
-				id, count  int
-			}{
-				{"all", "全部", DlFilterAll, len(a.tasks)},
-				{"act", "进行中", DlFilterActive, activeCount},
-				{"done", "已完成", DlFilterDone, doneCount},
-				{"iss", "暂停与异常", DlFilterIssues, issueCount},
-			} {
-				selected := a.dlFilter == filter.id
-				color := p.OnSurfaceVariant
-				if selected {
-					color = p.Primary
-				}
-				if ui.ButtonBase(c.Key("dlf-" + filter.key)).Radius(6).HoverBackground(p.SurfaceContainer).Children(func() {
-					ui.Column(c).Gap(7).Children(func() {
-						ui.Row(c).Gap(7).Padding(7, 8, 0, 8).AlignItems(ui.Center).Children(func() {
-							t := ui.Text(c, filter.label).TextColor(color).FontSize(14)
-							if selected {
-								t.Bold()
-							}
-							ui.Textf(c, "%d", filter.count).TextColor(color).FontSize(12)
+		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(10).Children(func() {
+			ui.Row(c).Grow(1).Children(func() {
+				desktopTabBar(c, p, func() []desktopTabItem {
+					items := make([]desktopTabItem, 0, 4)
+					for _, filter := range []struct {
+						key, label string
+						id, count  int
+					}{
+						{"all", "全部", DlFilterAll, len(a.tasks)},
+						{"act", "进行中", DlFilterActive, activeCount},
+						{"done", "已完成", DlFilterDone, doneCount},
+						{"iss", "暂停与异常", DlFilterIssues, issueCount},
+					} {
+						id := filter.id
+						items = append(items, desktopTabItem{
+							Key:       "dlf-" + filter.key,
+							Label:     filter.label,
+							Count:     filter.count,
+							ShowCount: true,
+							Selected:  a.dlFilter == id,
+							OnSelect: func() {
+								a.dlFilter = id
+								a.desktopTaskTools = ""
+							},
 						})
-						bar := ui.Box(c).FillWidth().Height(2).Radius(1)
-						if selected {
-							bar.Background(color)
-						}
-					})
-				}).Clicked() {
-					a.dlFilter = filter.id
-					a.desktopTaskTools = ""
-				}
-			}
-			ui.Box(c).Grow(1)
+					}
+					return items
+				}())
+			})
 			if !compact {
 				ui.TextInput(c.Key("dl-search"), &a.dlSearch).Placeholder("搜索文件名、来源或链接").Width(222)
 			}
@@ -855,7 +843,7 @@ func (a *App) renderDownloadsTab(c *ui.Context, p Palette, cfg store.Settings) {
 		ui.Scroll(c.Key("dl-scroll")).Grow(1).FillWidth().Children(func() {
 			ui.Column(c).FillWidth().Padding(0, 0, 20, 0).Children(func() {
 				if !compact {
-					ui.Row(c).FillWidth().Padding(9, 12).Gap(22).Background(p.SurfaceContainerLow).Children(func() {
+					ui.Row(c).FillWidth().Padding(9, 12).Gap(22).Radius(8).Background(p.SurfaceContainerLow).Children(func() {
 						if a.dlMultiSelect {
 							ui.Box(c).Width(22)
 						}

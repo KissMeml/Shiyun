@@ -1641,7 +1641,7 @@ func (a *App) view(c *ui.Context) {
 						a.renderClipboardBanner(c, p)
 					}
 					ui.Box(c).Grow(1).FillWidth().Children(func() {
-						a.renderTabBody(c, p, cfg)
+						a.renderDesktopTabTransition(c, p, cfg)
 					})
 				})
 			})
@@ -1653,7 +1653,7 @@ func (a *App) view(c *ui.Context) {
 					a.renderClipboardBanner(c, p)
 				}
 				ui.Box(c).Grow(1).FillWidth().Padding(0, 0, 72, 0).Children(func() {
-					a.renderTabBody(c, p, cfg)
+					a.renderDesktopTabTransition(c, p, cfg)
 				})
 			})
 			a.renderBottomBar(c, p, cfg.LiquidGlassEnabled, activeCount)
@@ -1668,7 +1668,11 @@ func (a *App) view(c *ui.Context) {
 			if toastMaxW < 220 {
 				toastMaxW = 220
 			}
-			ui.Box(c).Absolute().Bottom(20).Right(24).MaxWidth(toastMaxW).Padding(10, 16).Radius(10).Background(p.OnSurface).Children(func() {
+			ui.Box(c.Key("desktop-toast")).Absolute().Bottom(20).Right(24).MaxWidth(toastMaxW).Padding(10, 16).Radius(10).Background(p.OnSurface).
+				Transition(ui.ElementTransition{
+					Animation: ui.Animation{Duration: 160 * time.Millisecond},
+					Enter:     &ui.Motion{Opacity: 0, Y: 10},
+				}).Children(func() {
 				ui.Text(c, a.toastText).FontSize(12).TextColor(p.Surface)
 			})
 		}
@@ -1752,7 +1756,12 @@ func (a *App) renderClipboardBanner(c *ui.Context, p Palette) {
 	if len(preview) > 96 {
 		preview = preview[:96] + "…"
 	}
-	ui.Row(c).FillWidth().Padding(8, 16).Gap(10).Background(p.SecondaryContainer).AlignItems(ui.Center).Children(func() {
+	ui.Row(c).FillWidth().Padding(8, 16).Gap(10).Background(p.SecondaryContainer).AlignItems(ui.Center).
+		Transition(ui.ElementTransition{
+			Animation: ui.Animation{Duration: 180 * time.Millisecond},
+			Enter:     &ui.Motion{Collapse: true, Opacity: 0},
+			Exit:      &ui.Motion{Collapse: true, Opacity: 0},
+		}).Children(func() {
 		DesktopPill(c, p, "剪贴板检测")
 		ui.Text(c, preview).FontSize(12).TextColor(p.OnSecondaryContainer).Grow(1)
 		if TonalButton(c.Key("clip-go"), p, "一键解析").Clicked() {
@@ -1765,6 +1774,18 @@ func (a *App) renderClipboardBanner(c *ui.Context, p Palette) {
 		if ui.Button(c.Key("clip-ign"), "忽略").Clicked() {
 			a.clipboardCandidate = ""
 		}
+	})
+}
+
+// renderDesktopTabTransition 为主页面切换提供短促的淡入与轻微上移，键按 Tab 稳定区分，
+// 因此页内状态刷新不会重复触发入场动画。
+func (a *App) renderDesktopTabTransition(c *ui.Context, p Palette, cfg store.Settings) {
+	ui.Box(c.Key(fmt.Sprintf("desktop-tabbody-%d", a.currentTab))).Fill().
+		Transition(ui.ElementTransition{
+			Animation: ui.Animation{Duration: 180 * time.Millisecond},
+			Enter:     &ui.Motion{Opacity: 0.35, Y: 6},
+		}).Children(func() {
+		a.renderTabBody(c, p, cfg)
 	})
 }
 

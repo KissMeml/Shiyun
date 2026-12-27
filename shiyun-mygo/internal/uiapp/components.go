@@ -315,7 +315,7 @@ func CardSurface(c *ui.Context, p Palette, padding float32, body func()) ui.Elem
 	if p.Dark {
 		bg = p.Surface
 	}
-	return ui.Column(c).FillWidth().Padding(padding).Gap(12).Radius(12).Background(bg).Children(body)
+	return ui.Column(c).FillWidth().Padding(padding).Gap(12).Radius(desktopCardRadius).Background(bg).Children(body)
 }
 
 func DesktopEmptyCard(c *ui.Context, p Palette, title, subtitle, actionLabel string, onAction func()) {
@@ -345,7 +345,11 @@ func FilterChip(c *ui.Context, p Palette, label string, selected bool) ui.Elemen
 	if selected {
 		bg, fg = p.PrimaryContainer, p.OnPrimaryContainer
 	}
-	return ui.ButtonBase(c).Padding(7, 12).Radius(8).Background(bg).HoverBackground(p.SurfaceContainerHigh).Children(func() {
+	pressedBg := p.SurfaceContainerHigh
+	if selected {
+		pressedBg = pressedColor(p, p.PrimaryContainer)
+	}
+	return ui.ButtonBase(c).Padding(7, 12).Radius(9).Background(bg).HoverBackground(p.SurfaceContainerHigh).PressFeedback(pressedBg, 0.97).Children(func() {
 		labelEl := ui.Text(c, label).FontSize(13).TextColor(fg)
 		if selected {
 			labelEl.Bold()
@@ -375,9 +379,9 @@ func SegmentedControl(c *ui.Context, p Palette, opts []SegmentOption) {
 				o := opt
 				btn := ui.ButtonBase(c.Key(o.Key)).Padding(6, 13).Radius(6.5)
 				if o.Selected {
-					btn.Background(activeBg)
+					btn.Background(activeBg).PressFeedback(pressedColor(p, activeBg), 0.97)
 				} else {
-					btn.Background(ui.Transparent).HoverBackground(p.SurfaceContainer)
+					btn.Background(ui.Transparent).HoverBackground(p.SurfaceContainer).PressFeedback(p.SurfaceContainerHigh, 0.97)
 				}
 				if btn.Children(func() {
 					fg := p.OnSurfaceVariant
@@ -397,13 +401,13 @@ func SegmentedControl(c *ui.Context, p Palette, opts []SegmentOption) {
 }
 
 func TonalButton(c *ui.Context, p Palette, label string) ui.Element {
-	return ui.ButtonBase(c).Padding(9, 14).Radius(8).Background(p.PrimaryContainer).HoverBackground(p.SurfaceContainerHighest).Children(func() {
+	return ui.ButtonBase(c).Padding(9, 14).Radius(9).Background(p.PrimaryContainer).HoverBackground(p.SurfaceContainerHighest).PressFeedback(pressedColor(p, p.PrimaryContainer), 0.97).Children(func() {
 		ui.Text(c, label).FontSize(13).Bold().TextColor(p.OnPrimaryContainer)
 	})
 }
 
 func DangerBtn(c *ui.Context, p Palette, label string) ui.Element {
-	return ui.ButtonBase(c).Padding(9, 14).Radius(8).Background(p.ErrorContainer).Children(func() {
+	return ui.ButtonBase(c).Padding(9, 14).Radius(9).Background(p.ErrorContainer).PressFeedback(pressedColor(p, p.ErrorContainer), 0.97).Children(func() {
 		ui.Text(c, label).FontSize(13).Bold().TextColor(p.OnErrorContainer)
 	})
 }
@@ -413,13 +417,13 @@ func OutlinedBtn(c *ui.Context, p Palette, label string) ui.Element {
 	if p.Dark {
 		bg = p.SurfaceContainerHigh
 	}
-	return ui.ButtonBase(c).Padding(8, 13).Radius(8).Background(bg).HoverBackground(p.SurfaceContainerHighest).Children(func() {
+	return ui.ButtonBase(c).Padding(8, 13).Radius(9).Background(bg).HoverBackground(p.SurfaceContainerHighest).PressFeedback(pressedColor(p, bg), 0.97).Children(func() {
 		ui.Text(c, label).FontSize(13).TextColor(p.OnSurface)
 	})
 }
 
 func PrimaryBtn(c *ui.Context, p Palette, label string) ui.Element {
-	return ui.ButtonBase(c).Padding(9, 16).Radius(8).Background(p.Primary).Children(func() {
+	return ui.ButtonBase(c).Padding(9, 16).Radius(9).Background(p.Primary).HoverBackground(pressedColor(p, p.Primary)).PressFeedback(pressedColor(p, p.Primary), 0.97).Children(func() {
 		ui.Text(c, label).FontSize(14).Bold().TextColor(p.OnPrimary)
 	})
 }
@@ -433,9 +437,14 @@ func SettingsSection(c *ui.Context, p Palette, title, description string, body f
 	if p.Dark {
 		bg = p.Surface
 	}
-	ui.Column(c).FillWidth().Gap(9).Children(func() {
-		ui.Text(c, title).FontSize(16).Bold().TextColor(p.OnSurface).Tooltip(description)
-		ui.Column(c).FillWidth().Padding(18).Gap(14).Radius(12).Background(bg).Children(body)
+	ui.Column(c).FillWidth().Gap(10).Children(func() {
+		ui.Column(c).FillWidth().Gap(3).Children(func() {
+			ui.Text(c, title).FontSize(16).Bold().TextColor(p.OnSurface)
+			if description != "" {
+				ui.Text(c, description).FontSize(12).TextColor(p.OnSurfaceVariant).Tooltip(description)
+			}
+		})
+		ui.Column(c).FillWidth().Padding(18).Gap(14).Radius(desktopCardRadius).Background(bg).Children(body)
 	})
 }
 
@@ -468,7 +477,7 @@ func StepperRow(c *ui.Context, p Palette, key, title, subtitle string, value, mi
 			ui.Text(c, subtitle).FontSize(12).TextColor(p.OnSurfaceVariant)
 		})
 		ui.Row(c).Padding(3).Gap(3).Radius(9).Background(trackBg).AlignItems(ui.Center).Children(func() {
-			if ui.ButtonBase(c.Key(key+"-dec")).Size(28, 28).Radius(6.5).Center().Background(ui.Transparent).HoverBackground(p.SurfaceContainer).Disabled(value <= minVal).Children(func() {
+			if ui.ButtonBase(c.Key(key+"-dec")).Size(28, 28).Radius(6.5).Center().Background(ui.Transparent).HoverBackground(p.SurfaceContainer).PressFeedback(p.SurfaceContainerHigh, 0.9).Disabled(value <= minVal).Children(func() {
 				col := p.OnSurface
 				if value <= minVal {
 					col = p.OnSurfaceVariant
@@ -484,7 +493,7 @@ func StepperRow(c *ui.Context, p Palette, key, title, subtitle string, value, mi
 			ui.Box(c).Height(28).Width(72).Radius(6.5).Background(valBg).Center().Children(func() {
 				ui.Text(c, fmt.Sprintf("%d %s", value, unit)).FontSize(13).Bold().TextColor(p.OnSurface).TextAlign(ui.Center)
 			})
-			if ui.ButtonBase(c.Key(key+"-inc")).Size(28, 28).Radius(6.5).Center().Background(ui.Transparent).HoverBackground(p.SurfaceContainer).Disabled(value >= maxVal).Children(func() {
+			if ui.ButtonBase(c.Key(key+"-inc")).Size(28, 28).Radius(6.5).Center().Background(ui.Transparent).HoverBackground(p.SurfaceContainer).PressFeedback(p.SurfaceContainerHigh, 0.9).Disabled(value >= maxVal).Children(func() {
 				col := p.OnSurface
 				if value >= maxVal {
 					col = p.OnSurfaceVariant

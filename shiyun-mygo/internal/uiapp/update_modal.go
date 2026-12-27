@@ -247,7 +247,12 @@ func (a *App) renderUpdateBanner(c *ui.Context, p Palette, cfg store.Settings) {
 		return
 	}
 	rel := a.updateResult.Latest
-	ui.Row(c.Key("upd-banner")).FillWidth().Padding(8, 16).Gap(10).Background(p.PrimaryContainer).AlignItems(ui.Center).Wrap().Children(func() {
+	ui.Row(c.Key("upd-banner")).FillWidth().Padding(8, 16).Gap(10).Background(p.PrimaryContainer).AlignItems(ui.Center).Wrap().
+		Transition(ui.ElementTransition{
+			Animation: ui.Animation{Duration: 180 * time.Millisecond},
+			Enter:     &ui.Motion{Collapse: true, Opacity: 0},
+			Exit:      &ui.Motion{Collapse: true, Opacity: 0},
+		}).Children(func() {
 		ui.Textf(c, "发现拾云新版本 v%s（当前 v%s），支持应用内高速下载与 SHA-256 校验一键更新", rel.Version, version.Current).FontSize(12).Bold().TextColor(p.OnPrimaryContainer).Grow(1)
 		if PrimaryBtn(c.Key("upd-ban-open"), p, "查看并更新").Padding(5, 12).Clicked() {
 			a.showUpdateDialog = true

@@ -197,12 +197,15 @@ func (a *App) renderDriveTab(c *ui.Context, p Palette, cfg store.Settings) {
 
 	ui.Row(c).Fill().Children(func() {
 		width, _ := c.Size()
-		listWidth := float32(218)
+		listWidth := float32(220)
 		if width < 980 {
-			listWidth = 174
+			listWidth = 180
 		}
-		ui.Column(c).Width(listWidth).Shrink(0).FillHeight().Padding(24, 12).Gap(12).Background(p.SurfaceContainerLow).Children(func() {
-			ui.Text(c, "我的网盘").FontSize(18).Bold().TextColor(p.OnSurface).Padding(0, 6)
+		ui.Column(c).Width(listWidth).Shrink(0).FillHeight().Padding(desktopPagePadTop, 14, 14, 14).Gap(12).Background(p.SurfaceContainerLow).Children(func() {
+			ui.Column(c).FillWidth().Padding(4, 6, 4, 4).Gap(3).Children(func() {
+				ui.Text(c, "我的网盘").FontSize(22).Bold().TextColor(p.OnSurface)
+				ui.Text(c, "账号登录后可浏览与下载").FontSize(11).TextColor(p.OnSurfaceVariant)
+			})
 			ui.TextInput(c.Key("drv-list-search"), &a.driveSearch).Placeholder("搜索网盘…").FillWidth()
 			term := strings.ToLower(strings.TrimSpace(a.driveSearch))
 
@@ -227,7 +230,11 @@ func (a *App) renderDriveTab(c *ui.Context, p Palette, cfg store.Settings) {
 								bg = p.SurfaceContainerHighest
 							}
 						}
-						card := ui.ButtonBase(c.Key("dside-"+kind.Key)).FillWidth().Padding(8, 10).Radius(8).Background(bg).HoverBackground(p.SurfaceContainerHigh).Children(func() {
+						pressedBg := p.SurfaceContainerHighest
+						if selected {
+							pressedBg = pressedColor(p, bg)
+						}
+						card := ui.ButtonBase(c.Key("dside-"+kind.Key)).FillWidth().Padding(8, 10).Radius(9).Background(bg).HoverBackground(p.SurfaceContainerHigh).PressFeedback(pressedBg, 0).Transition(desktopColorMotion(140 * time.Millisecond)).Children(func() {
 							ui.Column(c).FillWidth().Gap(4).Children(func() {
 								ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
 									ui.Row(c).Grow(1).Gap(8).AlignItems(ui.Center).Children(func() {
@@ -294,7 +301,7 @@ func (a *App) renderDriveTab(c *ui.Context, p Palette, cfg store.Settings) {
 								bg = p.SurfaceContainerHighest
 							}
 						}
-						btn := ui.ButtonBase(c.Key("wside-"+wd.ID)).FillWidth().Padding(8, 10).Radius(8).Background(bg).HoverBackground(p.SurfaceContainerHigh).Children(func() {
+						btn := ui.ButtonBase(c.Key("wside-"+wd.ID)).FillWidth().Padding(8, 10).Radius(9).Background(bg).HoverBackground(p.SurfaceContainerHigh).PressFeedback(p.SurfaceContainerHighest, 0).Transition(desktopColorMotion(140 * time.Millisecond)).Children(func() {
 							ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
 								ui.Text(c, wd.DisplayName).FontSize(13).TextColor(p.OnSurface).Grow(1)
 								DesktopPill(c, p, "网页")
@@ -341,577 +348,588 @@ func (a *App) renderDriveDetailPane(c *ui.Context, p Palette) {
 		})
 		return
 	}
-	ui.Scroll(c.Key("drv-main-scroll")).Grow(1).Fill().Padding(20).Children(func() {
+	vw, _ := c.Size()
+	padX := float32(desktopPagePadX)
+	if vw < 760 {
+		padX = 18
+	}
+	ui.Scroll(c.Key("drv-main-scroll")).Grow(1).Fill().Children(func() {
+		ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
+			ui.Column(c).FillWidth().MaxWidth(1040).Padding(desktopPagePadTop, padX, desktopPagePadBottom, padX).Children(func() {
 
-		kind := FindDriveKind(a.selectedDrive)
-		curAcc, logged := a.store.PrimaryAccount(kind.Key)
-		allAccs := a.store.AccountsOf(kind.Key)
-		accCache := driveLastAccMap[a]
-		if accCache == nil {
-			accCache = map[string]string{}
-			driveLastAccMap[a] = accCache
-		}
-		prevAccID := accCache[kind.Key]
-		if !logged {
-			if prevAccID != "" {
-				delete(accCache, kind.Key)
-				a.driveAutoInit = false
-				a.driveFiles = nil
-				a.driveBreadcrumbs = nil
-				a.driveSelectedIDs = map[string]bool{}
-				a.driveErr = ""
-			}
-		} else if prevAccID != curAcc.ID {
-			accCache[kind.Key] = curAcc.ID
-			a.driveAutoInit = true
-			a.driveFiles = nil
-			a.driveBreadcrumbs = nil
-			a.driveSelectedIDs = map[string]bool{}
-			a.driveErr = ""
-			if !a.driveBusy {
-				a.loadDriveFilesLocked()
-			}
-		} else if !a.driveAutoInit && len(a.driveFiles) == 0 && !a.driveBusy && a.driveErr == "" {
-			a.driveAutoInit = true
-			a.loadDriveFilesLocked()
-		}
-
-		ui.Column(c).FillWidth().Gap(14).Children(func() {
-			// 头部行：网盘名 + 主账号胶囊 + 多账号切换 + 操作按钮（1:1 对齐 L460-520）
-			ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Wrap().Children(func() {
-				ui.Column(c).Grow(1).Gap(4).Children(func() {
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-						ui.Text(c, kind.DisplayName).FontSize(24).Bold().TextColor(p.OnSurface)
-						if logged {
-							DesktopPill(c, p, curAcc.DisplayLabel())
-						}
-						if len(allAccs) > 1 {
-							for _, acc := range allAccs {
-								ac := acc
-								if FilterChip(c.Key("dacc-"+ac.ID), p, ac.DisplayLabel(), ac.IsPrimary).Clicked() && !ac.IsPrimary {
-									_ = a.store.SetPrimaryAccount(kind.Key, ac.ID)
-									a.driveBreadcrumbs = nil
-									a.driveFiles = nil
-									a.setToastLocked("已切换账号：" + ac.DisplayLabel())
-									a.loadDriveFilesLocked()
-								}
-							}
-						}
-						if logged {
-							if FilterChip(c.Key("dacc-add-"+kind.Key), p, "+ 添加账号", false).Clicked() {
-								a.openAccountDialogLocked(kind.Key)
-								a.accAddAsNew = true
-							}
-						}
-					})
-					if logged && curAcc.TotalBytes > 0 {
-						ui.Textf(c, "容量：%s / %s", FormatBytes(curAcc.UsedBytes), FormatBytes(curAcc.TotalBytes)).FontSize(12).TextColor(p.OnSurfaceVariant)
-					}
-				})
-				ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
-					accBtnLbl := "立即登录"
-					if logged {
-						accBtnLbl = "账号管理"
-					}
-					if logged && OutlinedBtn(c.Key("drv-acc-btn"), p, accBtnLbl).Clicked() {
-						a.openAccountDialogLocked(kind.Key)
-					}
-					if logged {
-						if OutlinedBtn(c.Key("drv-quota"), p, "刷新容量").Clicked() {
-							a.refreshDriveQuotaLocked(kind.Key)
-						}
-						if OutlinedBtn(c.Key("drv-mkdir-toggle"), p, "新建文件夹").Clicked() {
-							a.showNewFolder = !a.showNewFolder
-						}
-						if OutlinedBtn(c.Key("drv-up-toggle"), p, "上传文件").Clicked() {
-							a.showUploadBar = !a.showUploadBar
-						}
-						if kind.Key == "c139" && OutlinedBtn(c.Key("drv-empty-trash"), p, "清空回收站").Disabled(a.driveBusy).Clicked() {
-							drvKey := kind.Key
-							a.driveBusy = true
-							go func() {
-								_, sec, _ := a.store.AccountSecret(drvKey)
-								ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-								defer cancel()
-								n, err := a.resolver.EmptyDriveRecycleBin(ctx, drvKey, sec)
-								a.mu.Lock()
-								a.driveBusy = false
-								if err != nil {
-									a.setToastLocked("清空回收站失败：" + err.Error())
-								} else if n == 0 {
-									a.setToastLocked("139 回收站当前已为空")
-								} else {
-									a.setToastLocked(fmt.Sprintf("已彻底清空 139 回收站（共 %d 项），云盘空间即将释放", n))
-									a.refreshDriveQuotaLocked(drvKey)
-								}
-								a.mu.Unlock()
-								a.invalidate()
-							}()
-						}
-						if OutlinedBtn(c.Key("drv-refresh"), p, "刷新").Disabled(a.driveBusy).Clicked() {
-							a.loadDriveFilesLocked()
-						}
-					}
-				})
-			})
-
-			if !logged {
-				emptyPanel(
-					c, p, IconCloud,
-					"连接"+kind.DisplayName,
-					"登录后可以浏览文件、上传和下载。",
-					"立即登录"+kind.DisplayName,
-					func() { a.openAccountDialogLocked(kind.Key) },
-				)
-				return
-			}
-
-			// 目录面包屑导航（1:1 复刻 DesktopDriveTab 路径切换）
-			ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Wrap().Children(func() {
-				if FilterChip(c.Key("crumb-root"), p, "根目录", len(a.driveBreadcrumbs) == 0).Clicked() {
-					a.driveBreadcrumbs = nil
-					a.driveFileSearch = ""
-					a.loadDriveFilesLocked()
+				kind := FindDriveKind(a.selectedDrive)
+				curAcc, logged := a.store.PrimaryAccount(kind.Key)
+				allAccs := a.store.AccountsOf(kind.Key)
+				accCache := driveLastAccMap[a]
+				if accCache == nil {
+					accCache = map[string]string{}
+					driveLastAccMap[a] = accCache
 				}
-				for ci, cr := range a.driveBreadcrumbs {
-					idx := ci
-					crumb := cr
-					ui.Text(c, "/").FontSize(12).TextColor(p.OnSurfaceVariant)
-					if FilterChip(c.Key(fmt.Sprintf("crumb-%d", idx)), p, crumb.Name, idx == len(a.driveBreadcrumbs)-1).Clicked() {
-						a.driveBreadcrumbs = a.driveBreadcrumbs[:idx+1]
-						a.driveFileSearch = ""
+				prevAccID := accCache[kind.Key]
+				if !logged {
+					if prevAccID != "" {
+						delete(accCache, kind.Key)
+						a.driveAutoInit = false
+						a.driveFiles = nil
+						a.driveBreadcrumbs = nil
+						a.driveSelectedIDs = map[string]bool{}
+						a.driveErr = ""
+					}
+				} else if prevAccID != curAcc.ID {
+					accCache[kind.Key] = curAcc.ID
+					a.driveAutoInit = true
+					a.driveFiles = nil
+					a.driveBreadcrumbs = nil
+					a.driveSelectedIDs = map[string]bool{}
+					a.driveErr = ""
+					if !a.driveBusy {
 						a.loadDriveFilesLocked()
 					}
-				}
-			})
-
-			// 内联新建文件夹栏
-			if a.showNewFolder {
-				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-					if ui.TextInput(c.Key("drv-newfolder-in"), &a.newFolderInput).Placeholder("输入新文件夹名称…").Grow(1).Submitted() {
-						a.submitCreateFolderLocked(kind.Key)
-					}
-					if PrimaryBtn(c.Key("drv-newfolder-ok"), p, "确认新建").Disabled(strings.TrimSpace(a.newFolderInput) == "").Clicked() {
-						a.submitCreateFolderLocked(kind.Key)
-					}
-				})
-			}
-
-			// 内联上传本地文件栏
-			if a.showUploadBar {
-				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.TextInput(c.Key("drv-upload-in"), &a.uploadPathInput).Placeholder("输入或浏览选择待上传的本地文件…").Grow(1)
-					if OutlinedBtn(c.Key("drv-upload-pick"), p, "浏览文件…").Clicked() {
-						title := "选择要上传到 " + kind.DisplayName + " 的本地文件"
-						go func() {
-							files, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
-								Parent: a.win,
-								Title:  title,
-							})
-							if err == nil && len(files) > 0 && strings.TrimSpace(files[0]) != "" {
-								a.mu.Lock()
-								a.uploadPathInput = files[0]
-								a.mu.Unlock()
-								a.invalidate()
-							}
-						}()
-					}
-					if PrimaryBtn(c.Key("drv-upload-ok"), p, "开始上传").Disabled(strings.TrimSpace(a.uploadPathInput) == "").Clicked() {
-						lp := strings.Trim(strings.TrimSpace(a.uploadPathInput), "\"'")
-						parentID := a.currentDriveParentID()
-						drv := kind.Key
-						a.showUploadBar = false
-						a.setToastLocked("正在上传本地文件到 " + kind.DisplayName + "…")
-						go func() {
-							_, sec, _ := a.store.AccountSecret(drv)
-							ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-							defer cancel()
-							err := a.resolver.UploadLocalFile(ctx, drv, sec, parentID, lp)
-							a.mu.Lock()
-							if err != nil {
-								a.setToastLocked("上传失败：" + err.Error())
-							} else {
-								a.uploadPathInput = ""
-								a.setToastLocked("上传完成，已刷新目录")
-								a.loadDriveFilesLocked()
-							}
-							a.mu.Unlock()
-							a.invalidate()
-						}()
-					}
-				})
-			}
-
-			// 内联重命名栏
-			if a.renameItemID != "" {
-				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-					if ui.TextInput(c.Key("drv-ren-in"), &a.renameInput).Placeholder("输入新文件名…").Grow(1).Submitted() {
-						a.submitRenameItemLocked(kind.Key)
-					}
-					if PrimaryBtn(c.Key("drv-ren-ok"), p, "确认重命名").Disabled(strings.TrimSpace(a.renameInput) == "").Clicked() {
-						a.submitRenameItemLocked(kind.Key)
-					}
-					if OutlinedBtn(c.Key("drv-ren-cancel"), p, "取消").Clicked() {
-						a.renameItemID = ""
-					}
-				})
-			}
-
-			// 搜索栏（响应社区需求：个人网盘文件搜索！）
-			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				if ui.TextInput(c.Key("drv-file-search"), &a.driveFileSearch).Placeholder("搜索个人网盘文件（支持服务端全盘搜索，留空列当前目录）…").Grow(1).Submitted() {
+				} else if !a.driveAutoInit && len(a.driveFiles) == 0 && !a.driveBusy && a.driveErr == "" {
+					a.driveAutoInit = true
 					a.loadDriveFilesLocked()
 				}
-				if PrimaryBtn(c.Key("drv-file-search-go"), p, "搜索 / 浏览").Disabled(a.driveBusy).Clicked() {
-					a.loadDriveFilesLocked()
-				}
-			})
 
-			if a.driveBusy {
-				ui.Progress(c, -1).Label("正在加载网盘目录")
-			}
-			if a.driveErr != "" {
-				ui.Box(c).FillWidth().Padding(10, 14).Radius(12).Background(p.ErrorContainer).Children(func() {
-					ui.Text(c, a.driveErr).FontSize(12).TextColor(p.OnErrorContainer)
-				})
-			}
-
-			if len(a.driveFiles) == 0 && !a.driveBusy && a.driveErr == "" {
-				DesktopEmptyCard(c, p, "当前目录暂无文件", "点击上方「刷新」或输入关键词执行全盘搜索。", "立即加载根目录", func() {
-					a.loadDriveFilesLocked()
-				})
-			} else if len(a.driveFiles) > 0 {
-				selCount := len(a.driveSelectedIDs)
-				CardSurface(c, p, 12, func() {
-					ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-						ui.Textf(c, "共 %d 个文件 / 目录（已选 %d）", len(a.driveFiles), selCount).FontSize(12).TextColor(p.OnSurfaceVariant)
-						renderFileSortChips(c, p, "drv-sort", &a.driveSort)
-						ui.Box(c).Grow(1)
-						if OutlinedBtn(c.Key("drv-sel-all"), p, "全选").Clicked() {
-							for _, f := range a.driveFiles {
-								a.driveSelectedIDs[f.ID] = true
-							}
-						}
-						if selCount > 0 {
-							if PrimaryBtn(c.Key("drv-batch-dl"), p, fmt.Sprintf("下载所选 (%d)", selCount)).Clicked() {
-								var targets []parser.ResolvedItem
-								for _, f := range a.driveFiles {
-									if a.driveSelectedIDs[f.ID] && !f.IsDir {
-										targets = append(targets, f)
-									}
+				ui.Column(c).FillWidth().Gap(14).Children(func() {
+					// 头部行：网盘名 + 主账号胶囊 + 多账号切换 + 操作按钮（1:1 对齐 L460-520）
+					ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Wrap().Children(func() {
+						ui.Column(c).Grow(1).Gap(4).Children(func() {
+							ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+								ui.Text(c, kind.DisplayName).FontSize(26).Bold().TextColor(p.OnSurface)
+								if logged {
+									DesktopPill(c, p, curAcc.DisplayLabel())
 								}
-								a.enqueueItemsAsyncLocked(targets, true, nil)
-							}
-							if OutlinedBtn(c.Key("drv-batch-move"), p, "移动所选").Clicked() {
-								a.showMoveBar = !a.showMoveBar
-								if a.moveTargetInput == "" {
-									if kind.Key == "baidu" || kind.Key == "c139" {
-										a.moveTargetInput = "/"
-									} else {
-										a.moveTargetInput = "0"
-									}
-								}
-							}
-							if OutlinedBtn(c.Key("drv-batch-share"), p, "创建分享").Clicked() {
-								var targets []parser.ResolvedItem
-								for _, f := range a.driveFiles {
-									if a.driveSelectedIDs[f.ID] {
-										targets = append(targets, f)
-									}
-								}
-								drv := kind.Key
-								go func() {
-									_, sec, _ := a.store.AccountSecret(drv)
-									ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-									defer cancel()
-									res, err := a.resolver.CreateShareLink(ctx, drv, sec, targets, "", 7)
-									a.mu.Lock()
-									if err != nil {
-										a.setToastLocked("创建分享失败：" + err.Error())
-									} else {
-										txt := res.URL
-										if res.Passcode != "" {
-											txt += " 提取码: " + res.Passcode
-										}
-										mygo.Clipboard.WriteText(txt)
-										a.setToastLocked("分享已创建并复制到剪贴板：" + txt)
-									}
-									a.mu.Unlock()
-									a.invalidate()
-								}()
-							}
-							if DangerBtn(c.Key("drv-batch-del"), p, "删除所选").Clicked() {
-								var targets []parser.ResolvedItem
-								for _, f := range a.driveFiles {
-									if a.driveSelectedIDs[f.ID] {
-										targets = append(targets, f)
-									}
-								}
-								drv := kind.Key
-								go func() {
-									_, sec, _ := a.store.AccountSecret(drv)
-									ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-									defer cancel()
-									err := a.resolver.DeleteDriveItems(ctx, drv, sec, targets)
-									a.mu.Lock()
-									if err != nil {
-										a.setToastLocked("删除失败：" + err.Error())
-									} else {
-										a.setToastLocked(fmt.Sprintf("已删除 %d 项", len(targets)))
-										a.loadDriveFilesLocked()
-									}
-									a.mu.Unlock()
-									a.invalidate()
-								}()
-							}
-						}
-					})
-					if a.showMoveBar && selCount > 0 {
-						ui.Column(c.Key("drv-move-bar")).FillWidth().Padding(10).Gap(8).Radius(12).Background(p.SurfaceContainerHigh).Border(1, p.OutlineVariant).Children(func() {
-							ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-								ui.TextInput(c.Key("drv-move-dest"), &a.moveTargetInput).Placeholder("目标文件夹 ID 或路径（如 0 或 /文档）…").Grow(1)
-								if OutlinedBtn(c.Key("drv-move-root"), p, "根目录").Clicked() {
-									if kind.Key == "baidu" || kind.Key == "c139" {
-										a.moveTargetInput = "/"
-									} else {
-										a.moveTargetInput = "0"
-									}
-								}
-								if PrimaryBtn(c.Key("drv-move-ok"), p, "确认移动").Disabled(strings.TrimSpace(a.moveTargetInput) == "").Clicked() {
-									var targets []parser.ResolvedItem
-									for _, f := range a.driveFiles {
-										if a.driveSelectedIDs[f.ID] {
-											targets = append(targets, f)
-										}
-									}
-									dest := strings.TrimSpace(a.moveTargetInput)
-									drv := kind.Key
-									a.showMoveBar = false
-									a.setToastLocked(fmt.Sprintf("正在移动 %d 项到 %s…", len(targets), dest))
-									go func() {
-										_, sec, _ := a.store.AccountSecret(drv)
-										ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-										defer cancel()
-										err := a.resolver.MoveDriveItems(ctx, drv, sec, targets, dest)
-										a.mu.Lock()
-										if err != nil {
-											a.setToastLocked("移动失败：" + err.Error())
-										} else {
-											a.driveSelectedIDs = map[string]bool{}
-											a.setToastLocked(fmt.Sprintf("已移动 %d 项", len(targets)))
+								if len(allAccs) > 1 {
+									for _, acc := range allAccs {
+										ac := acc
+										if FilterChip(c.Key("dacc-"+ac.ID), p, ac.DisplayLabel(), ac.IsPrimary).Clicked() && !ac.IsPrimary {
+											_ = a.store.SetPrimaryAccount(kind.Key, ac.ID)
+											a.driveBreadcrumbs = nil
+											a.driveFiles = nil
+											a.setToastLocked("已切换账号：" + ac.DisplayLabel())
 											a.loadDriveFilesLocked()
+										}
+									}
+								}
+								if logged {
+									if FilterChip(c.Key("dacc-add-"+kind.Key), p, "+ 添加账号", false).Clicked() {
+										a.openAccountDialogLocked(kind.Key)
+										a.accAddAsNew = true
+									}
+								}
+							})
+							if logged && curAcc.TotalBytes > 0 {
+								ui.Textf(c, "容量：%s / %s", FormatBytes(curAcc.UsedBytes), FormatBytes(curAcc.TotalBytes)).FontSize(12).TextColor(p.OnSurfaceVariant)
+							}
+						})
+						ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
+							accBtnLbl := "立即登录"
+							if logged {
+								accBtnLbl = "账号管理"
+							}
+							if logged && OutlinedBtn(c.Key("drv-acc-btn"), p, accBtnLbl).Clicked() {
+								a.openAccountDialogLocked(kind.Key)
+							}
+							if logged {
+								if OutlinedBtn(c.Key("drv-quota"), p, "刷新容量").Clicked() {
+									a.refreshDriveQuotaLocked(kind.Key)
+								}
+								if OutlinedBtn(c.Key("drv-mkdir-toggle"), p, "新建文件夹").Clicked() {
+									a.showNewFolder = !a.showNewFolder
+								}
+								if OutlinedBtn(c.Key("drv-up-toggle"), p, "上传文件").Clicked() {
+									a.showUploadBar = !a.showUploadBar
+								}
+								if kind.Key == "c139" && OutlinedBtn(c.Key("drv-empty-trash"), p, "清空回收站").Disabled(a.driveBusy).Clicked() {
+									drvKey := kind.Key
+									a.driveBusy = true
+									go func() {
+										_, sec, _ := a.store.AccountSecret(drvKey)
+										ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+										defer cancel()
+										n, err := a.resolver.EmptyDriveRecycleBin(ctx, drvKey, sec)
+										a.mu.Lock()
+										a.driveBusy = false
+										if err != nil {
+											a.setToastLocked("清空回收站失败：" + err.Error())
+										} else if n == 0 {
+											a.setToastLocked("139 回收站当前已为空")
+										} else {
+											a.setToastLocked(fmt.Sprintf("已彻底清空 139 回收站（共 %d 项），云盘空间即将释放", n))
+											a.refreshDriveQuotaLocked(drvKey)
 										}
 										a.mu.Unlock()
 										a.invalidate()
 									}()
 								}
-							})
-							// 快捷选择当前目录下的子文件夹作为目标
-							var subDirs []parser.ResolvedItem
-							for _, f := range a.driveFiles {
-								if f.IsDir && !a.driveSelectedIDs[f.ID] {
-									subDirs = append(subDirs, f)
+								if OutlinedBtn(c.Key("drv-refresh"), p, "刷新").Disabled(a.driveBusy).Clicked() {
+									a.loadDriveFilesLocked()
 								}
 							}
-							if len(subDirs) > 0 {
-								ui.Row(c).FillWidth().Gap(6).Wrap().AlignItems(ui.Center).Children(func() {
-									ui.Text(c, "快捷目标：").FontSize(11).TextColor(p.OnSurfaceVariant)
-									for di, sd := range subDirs {
-										if di >= 8 {
-											break
-										}
-										dirItem := sd
-										targetVal := dirItem.ID
-										if kind.Key == "baidu" && dirItem.Path != "" {
-											targetVal = dirItem.Path
-										}
-										if FilterChip(c.Key("mvdir-"+dirItem.ID), p, dirItem.Name, a.moveTargetInput == targetVal).Clicked() {
-											a.moveTargetInput = targetVal
-										}
-									}
-								})
+						})
+					})
+
+					if !logged {
+						ui.Column(c).FillWidth().MinHeight(420).Center().Children(func() {
+							emptyPanel(
+								c, p, IconCloud,
+								"连接"+kind.DisplayName,
+								"登录后可以浏览文件、上传和下载。",
+								"立即登录"+kind.DisplayName,
+								func() { a.openAccountDialogLocked(kind.Key) },
+							)
+						})
+						return
+					}
+
+					// 目录面包屑导航（1:1 复刻 DesktopDriveTab 路径切换）
+					ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Wrap().Children(func() {
+						if FilterChip(c.Key("crumb-root"), p, "根目录", len(a.driveBreadcrumbs) == 0).Clicked() {
+							a.driveBreadcrumbs = nil
+							a.driveFileSearch = ""
+							a.loadDriveFilesLocked()
+						}
+						for ci, cr := range a.driveBreadcrumbs {
+							idx := ci
+							crumb := cr
+							ui.Text(c, "/").FontSize(12).TextColor(p.OnSurfaceVariant)
+							if FilterChip(c.Key(fmt.Sprintf("crumb-%d", idx)), p, crumb.Name, idx == len(a.driveBreadcrumbs)-1).Clicked() {
+								a.driveBreadcrumbs = a.driveBreadcrumbs[:idx+1]
+								a.driveFileSearch = ""
+								a.loadDriveFilesLocked()
+							}
+						}
+					})
+
+					// 内联新建文件夹栏
+					if a.showNewFolder {
+						ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+							if ui.TextInput(c.Key("drv-newfolder-in"), &a.newFolderInput).Placeholder("输入新文件夹名称…").Grow(1).Submitted() {
+								a.submitCreateFolderLocked(kind.Key)
+							}
+							if PrimaryBtn(c.Key("drv-newfolder-ok"), p, "确认新建").Disabled(strings.TrimSpace(a.newFolderInput) == "").Clicked() {
+								a.submitCreateFolderLocked(kind.Key)
 							}
 						})
 					}
-					HDivider(c, p)
-					sortedDriveOrder := SortedResolvedIndices(a.driveFiles, a.driveSort)
-					totalDriveRows := len(sortedDriveOrder)
-					seriesKey := ""
-					if len(a.driveBreadcrumbs) > 0 {
-						seriesKey = a.driveBreadcrumbs[len(a.driveBreadcrumbs)-1].ID
-					}
-					firstDriveID := ""
-					if len(a.driveFiles) > 0 {
-						firstDriveID = a.driveFiles[0].ID
-					}
-					limitKey := fmt.Sprintf("%s|%s|%d|%s|%s", kind.Key, seriesKey, len(a.driveFiles), firstDriveID, a.driveFileSearch)
-					if a.driveLimitKey != limitKey {
-						a.driveLimitKey = limitKey
-						a.driveRenderLimit = drivePageSize
-					}
-					if a.driveRenderLimit < drivePageSize {
-						a.driveRenderLimit = drivePageSize
-					}
-					if len(sortedDriveOrder) > a.driveRenderLimit {
-						sortedDriveOrder = sortedDriveOrder[:a.driveRenderLimit]
-					}
-					for _, i := range sortedDriveOrder {
-						item := a.driveFiles[i]
-						checked := a.driveSelectedIDs[item.ID]
-						rowEl := ui.Row(c.Key(fmt.Sprintf("df-%d", i))).FillWidth().Padding(8, 8).Gap(10).AlignItems(ui.Center).Wrap().Radius(10).Background(p.Surface).Border(1, p.OutlineVariant).Children(func() {
-							if FilterChip(c.Key(fmt.Sprintf("dfchk-%d", i)), p, map[bool]string{true: "✓", false: "○"}[checked], checked).Clicked() {
-								if checked {
-									delete(a.driveSelectedIDs, item.ID)
-								} else {
-									a.driveSelectedIDs[item.ID] = true
-								}
-							}
-							FileIconBadge(c, p, item.Name, item.IsDir, 32, 18)
-							ui.Column(c).Grow(1).Gap(2).Children(func() {
-								ui.Text(c, item.Name).FontSize(13).Bold().TextColor(p.OnSurface).MaxLines(1).TooltipTruncated()
-								sub := FormatBytes(item.Size)
-								if item.IsDir {
-									sub = "文件夹"
-								}
-								if item.Path != "" {
-									sub += " · " + item.Path
-								}
-								ui.Text(c, sub).FontSize(11).TextColor(p.OnSurfaceVariant)
-							})
-							ui.Row(c).Gap(6).AlignItems(ui.Center).Wrap().Children(func() {
-								if !item.IsDir && isPreviewableImage(item.Name) {
-									if OutlinedBtn(c.Key(fmt.Sprintf("dfprev-%d", i)), p, "预览").Clicked() {
-										a.openMediaPreviewLocked(item)
+
+					// 内联上传本地文件栏
+					if a.showUploadBar {
+						ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
+							ui.TextInput(c.Key("drv-upload-in"), &a.uploadPathInput).Placeholder("输入或浏览选择待上传的本地文件…").Grow(1)
+							if OutlinedBtn(c.Key("drv-upload-pick"), p, "浏览文件…").Clicked() {
+								title := "选择要上传到 " + kind.DisplayName + " 的本地文件"
+								go func() {
+									files, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+										Parent: a.win,
+										Title:  title,
+									})
+									if err == nil && len(files) > 0 && strings.TrimSpace(files[0]) != "" {
+										a.mu.Lock()
+										a.uploadPathInput = files[0]
+										a.mu.Unlock()
+										a.invalidate()
 									}
-								}
-								if OutlinedBtn(c.Key(fmt.Sprintf("dfren-%d", i)), p, "改名").Clicked() {
-									a.renameItemID = item.ID
-									a.renameInput = item.Name
-								}
-								if item.IsDir {
-									if OutlinedBtn(c.Key(fmt.Sprintf("dfopen-%d", i)), p, "进入目录").Clicked() {
-										nextID := item.ID
-										if item.Platform == "baidu" && item.Path != "" {
-											nextID = item.Path
-										}
-										a.driveBreadcrumbs = append(a.driveBreadcrumbs, driveCrumb{ID: nextID, Name: item.Name})
-										a.driveFileSearch = ""
+								}()
+							}
+							if PrimaryBtn(c.Key("drv-upload-ok"), p, "开始上传").Disabled(strings.TrimSpace(a.uploadPathInput) == "").Clicked() {
+								lp := strings.Trim(strings.TrimSpace(a.uploadPathInput), "\"'")
+								parentID := a.currentDriveParentID()
+								drv := kind.Key
+								a.showUploadBar = false
+								a.setToastLocked("正在上传本地文件到 " + kind.DisplayName + "…")
+								go func() {
+									_, sec, _ := a.store.AccountSecret(drv)
+									ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+									defer cancel()
+									err := a.resolver.UploadLocalFile(ctx, drv, sec, parentID, lp)
+									a.mu.Lock()
+									if err != nil {
+										a.setToastLocked("上传失败：" + err.Error())
+									} else {
+										a.uploadPathInput = ""
+										a.setToastLocked("上传完成，已刷新目录")
 										a.loadDriveFilesLocked()
 									}
-								} else {
-									if PrimaryBtn(c.Key(fmt.Sprintf("dfdl-%d", i)), p, "下载").Clicked() {
-										a.resolveAndEnqueueLocked(item, true, nil)
+									a.mu.Unlock()
+									a.invalidate()
+								}()
+							}
+						})
+					}
+
+					// 内联重命名栏
+					if a.renameItemID != "" {
+						ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+							if ui.TextInput(c.Key("drv-ren-in"), &a.renameInput).Placeholder("输入新文件名…").Grow(1).Submitted() {
+								a.submitRenameItemLocked(kind.Key)
+							}
+							if PrimaryBtn(c.Key("drv-ren-ok"), p, "确认重命名").Disabled(strings.TrimSpace(a.renameInput) == "").Clicked() {
+								a.submitRenameItemLocked(kind.Key)
+							}
+							if OutlinedBtn(c.Key("drv-ren-cancel"), p, "取消").Clicked() {
+								a.renameItemID = ""
+							}
+						})
+					}
+
+					// 搜索栏（响应社区需求：个人网盘文件搜索！）
+					ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
+						if ui.TextInput(c.Key("drv-file-search"), &a.driveFileSearch).Placeholder("搜索个人网盘文件（支持服务端全盘搜索，留空列当前目录）…").Grow(1).Submitted() {
+							a.loadDriveFilesLocked()
+						}
+						if PrimaryBtn(c.Key("drv-file-search-go"), p, "搜索 / 浏览").Disabled(a.driveBusy).Clicked() {
+							a.loadDriveFilesLocked()
+						}
+					})
+
+					if a.driveBusy {
+						ui.Progress(c, -1).Label("正在加载网盘目录")
+					}
+					if a.driveErr != "" {
+						ui.Box(c).FillWidth().Padding(10, 14).Radius(12).Background(p.ErrorContainer).Children(func() {
+							ui.Text(c, a.driveErr).FontSize(12).TextColor(p.OnErrorContainer)
+						})
+					}
+
+					if len(a.driveFiles) == 0 && !a.driveBusy && a.driveErr == "" {
+						DesktopEmptyCard(c, p, "当前目录暂无文件", "点击上方「刷新」或输入关键词执行全盘搜索。", "立即加载根目录", func() {
+							a.loadDriveFilesLocked()
+						})
+					} else if len(a.driveFiles) > 0 {
+						selCount := len(a.driveSelectedIDs)
+						CardSurface(c, p, 12, func() {
+							ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+								ui.Textf(c, "共 %d 个文件 / 目录（已选 %d）", len(a.driveFiles), selCount).FontSize(12).TextColor(p.OnSurfaceVariant)
+								renderFileSortChips(c, p, "drv-sort", &a.driveSort)
+								ui.Box(c).Grow(1)
+								if OutlinedBtn(c.Key("drv-sel-all"), p, "全选").Clicked() {
+									for _, f := range a.driveFiles {
+										a.driveSelectedIDs[f.ID] = true
+									}
+								}
+								if selCount > 0 {
+									if PrimaryBtn(c.Key("drv-batch-dl"), p, fmt.Sprintf("下载所选 (%d)", selCount)).Clicked() {
+										var targets []parser.ResolvedItem
+										for _, f := range a.driveFiles {
+											if a.driveSelectedIDs[f.ID] && !f.IsDir {
+												targets = append(targets, f)
+											}
+										}
+										a.enqueueItemsAsyncLocked(targets, true, nil)
+									}
+									if OutlinedBtn(c.Key("drv-batch-move"), p, "移动所选").Clicked() {
+										a.showMoveBar = !a.showMoveBar
+										if a.moveTargetInput == "" {
+											if kind.Key == "baidu" || kind.Key == "c139" {
+												a.moveTargetInput = "/"
+											} else {
+												a.moveTargetInput = "0"
+											}
+										}
+									}
+									if OutlinedBtn(c.Key("drv-batch-share"), p, "创建分享").Clicked() {
+										var targets []parser.ResolvedItem
+										for _, f := range a.driveFiles {
+											if a.driveSelectedIDs[f.ID] {
+												targets = append(targets, f)
+											}
+										}
+										drv := kind.Key
+										go func() {
+											_, sec, _ := a.store.AccountSecret(drv)
+											ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+											defer cancel()
+											res, err := a.resolver.CreateShareLink(ctx, drv, sec, targets, "", 7)
+											a.mu.Lock()
+											if err != nil {
+												a.setToastLocked("创建分享失败：" + err.Error())
+											} else {
+												txt := res.URL
+												if res.Passcode != "" {
+													txt += " 提取码: " + res.Passcode
+												}
+												mygo.Clipboard.WriteText(txt)
+												a.setToastLocked("分享已创建并复制到剪贴板：" + txt)
+											}
+											a.mu.Unlock()
+											a.invalidate()
+										}()
+									}
+									if DangerBtn(c.Key("drv-batch-del"), p, "删除所选").Clicked() {
+										var targets []parser.ResolvedItem
+										for _, f := range a.driveFiles {
+											if a.driveSelectedIDs[f.ID] {
+												targets = append(targets, f)
+											}
+										}
+										drv := kind.Key
+										go func() {
+											_, sec, _ := a.store.AccountSecret(drv)
+											ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+											defer cancel()
+											err := a.resolver.DeleteDriveItems(ctx, drv, sec, targets)
+											a.mu.Lock()
+											if err != nil {
+												a.setToastLocked("删除失败：" + err.Error())
+											} else {
+												a.setToastLocked(fmt.Sprintf("已删除 %d 项", len(targets)))
+												a.loadDriveFilesLocked()
+											}
+											a.mu.Unlock()
+											a.invalidate()
+										}()
 									}
 								}
 							})
-						})
-						itCopy := item
-						drvKey := kind.Key
-						rowEl.HoverBackground(p.SurfaceContainerLow).ContextMenu(func(m *ui.Menu) {
-							if itCopy.IsDir {
-								m.Item("进入目录").OnClick(func() {
-									a.mu.Lock()
-									nextID := itCopy.ID
-									if itCopy.Platform == "baidu" && itCopy.Path != "" {
-										nextID = itCopy.Path
+							if a.showMoveBar && selCount > 0 {
+								ui.Column(c.Key("drv-move-bar")).FillWidth().Padding(10).Gap(8).Radius(12).Background(p.SurfaceContainerHigh).Border(1, p.OutlineVariant).Children(func() {
+									ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
+										ui.TextInput(c.Key("drv-move-dest"), &a.moveTargetInput).Placeholder("目标文件夹 ID 或路径（如 0 或 /文档）…").Grow(1)
+										if OutlinedBtn(c.Key("drv-move-root"), p, "根目录").Clicked() {
+											if kind.Key == "baidu" || kind.Key == "c139" {
+												a.moveTargetInput = "/"
+											} else {
+												a.moveTargetInput = "0"
+											}
+										}
+										if PrimaryBtn(c.Key("drv-move-ok"), p, "确认移动").Disabled(strings.TrimSpace(a.moveTargetInput) == "").Clicked() {
+											var targets []parser.ResolvedItem
+											for _, f := range a.driveFiles {
+												if a.driveSelectedIDs[f.ID] {
+													targets = append(targets, f)
+												}
+											}
+											dest := strings.TrimSpace(a.moveTargetInput)
+											drv := kind.Key
+											a.showMoveBar = false
+											a.setToastLocked(fmt.Sprintf("正在移动 %d 项到 %s…", len(targets), dest))
+											go func() {
+												_, sec, _ := a.store.AccountSecret(drv)
+												ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+												defer cancel()
+												err := a.resolver.MoveDriveItems(ctx, drv, sec, targets, dest)
+												a.mu.Lock()
+												if err != nil {
+													a.setToastLocked("移动失败：" + err.Error())
+												} else {
+													a.driveSelectedIDs = map[string]bool{}
+													a.setToastLocked(fmt.Sprintf("已移动 %d 项", len(targets)))
+													a.loadDriveFilesLocked()
+												}
+												a.mu.Unlock()
+												a.invalidate()
+											}()
+										}
+									})
+									// 快捷选择当前目录下的子文件夹作为目标
+									var subDirs []parser.ResolvedItem
+									for _, f := range a.driveFiles {
+										if f.IsDir && !a.driveSelectedIDs[f.ID] {
+											subDirs = append(subDirs, f)
+										}
 									}
-									a.driveBreadcrumbs = append(a.driveBreadcrumbs, driveCrumb{ID: nextID, Name: itCopy.Name})
-									a.driveFileSearch = ""
-									a.loadDriveFilesLocked()
-									a.mu.Unlock()
-									a.invalidate()
+									if len(subDirs) > 0 {
+										ui.Row(c).FillWidth().Gap(6).Wrap().AlignItems(ui.Center).Children(func() {
+											ui.Text(c, "快捷目标：").FontSize(11).TextColor(p.OnSurfaceVariant)
+											for di, sd := range subDirs {
+												if di >= 8 {
+													break
+												}
+												dirItem := sd
+												targetVal := dirItem.ID
+												if kind.Key == "baidu" && dirItem.Path != "" {
+													targetVal = dirItem.Path
+												}
+												if FilterChip(c.Key("mvdir-"+dirItem.ID), p, dirItem.Name, a.moveTargetInput == targetVal).Clicked() {
+													a.moveTargetInput = targetVal
+												}
+											}
+										})
+									}
 								})
-							} else {
-								m.Item("高速下载").Trailing(FormatBytes(itCopy.Size)).OnClick(func() {
-									a.mu.Lock()
-									a.resolveAndEnqueueLocked(itCopy, true, nil)
-									a.mu.Unlock()
-									a.invalidate()
+							}
+							HDivider(c, p)
+							sortedDriveOrder := SortedResolvedIndices(a.driveFiles, a.driveSort)
+							totalDriveRows := len(sortedDriveOrder)
+							seriesKey := ""
+							if len(a.driveBreadcrumbs) > 0 {
+								seriesKey = a.driveBreadcrumbs[len(a.driveBreadcrumbs)-1].ID
+							}
+							firstDriveID := ""
+							if len(a.driveFiles) > 0 {
+								firstDriveID = a.driveFiles[0].ID
+							}
+							limitKey := fmt.Sprintf("%s|%s|%d|%s|%s", kind.Key, seriesKey, len(a.driveFiles), firstDriveID, a.driveFileSearch)
+							if a.driveLimitKey != limitKey {
+								a.driveLimitKey = limitKey
+								a.driveRenderLimit = drivePageSize
+							}
+							if a.driveRenderLimit < drivePageSize {
+								a.driveRenderLimit = drivePageSize
+							}
+							if len(sortedDriveOrder) > a.driveRenderLimit {
+								sortedDriveOrder = sortedDriveOrder[:a.driveRenderLimit]
+							}
+							for _, i := range sortedDriveOrder {
+								item := a.driveFiles[i]
+								checked := a.driveSelectedIDs[item.ID]
+								rowEl := ui.Row(c.Key(fmt.Sprintf("df-%d", i))).FillWidth().Padding(8, 8).Gap(10).AlignItems(ui.Center).Wrap().Radius(10).Background(p.Surface).Border(1, p.OutlineVariant).Children(func() {
+									if FilterChip(c.Key(fmt.Sprintf("dfchk-%d", i)), p, map[bool]string{true: "✓", false: "○"}[checked], checked).Clicked() {
+										if checked {
+											delete(a.driveSelectedIDs, item.ID)
+										} else {
+											a.driveSelectedIDs[item.ID] = true
+										}
+									}
+									FileIconBadge(c, p, item.Name, item.IsDir, 32, 18)
+									ui.Column(c).Grow(1).Gap(2).Children(func() {
+										ui.Text(c, item.Name).FontSize(13).Bold().TextColor(p.OnSurface).MaxLines(1).TooltipTruncated()
+										sub := FormatBytes(item.Size)
+										if item.IsDir {
+											sub = "文件夹"
+										}
+										if item.Path != "" {
+											sub += " · " + item.Path
+										}
+										ui.Text(c, sub).FontSize(11).TextColor(p.OnSurfaceVariant)
+									})
+									ui.Row(c).Gap(6).AlignItems(ui.Center).Wrap().Children(func() {
+										if !item.IsDir && isPreviewableImage(item.Name) {
+											if OutlinedBtn(c.Key(fmt.Sprintf("dfprev-%d", i)), p, "预览").Clicked() {
+												a.openMediaPreviewLocked(item)
+											}
+										}
+										if OutlinedBtn(c.Key(fmt.Sprintf("dfren-%d", i)), p, "改名").Clicked() {
+											a.renameItemID = item.ID
+											a.renameInput = item.Name
+										}
+										if item.IsDir {
+											if OutlinedBtn(c.Key(fmt.Sprintf("dfopen-%d", i)), p, "进入目录").Clicked() {
+												nextID := item.ID
+												if item.Platform == "baidu" && item.Path != "" {
+													nextID = item.Path
+												}
+												a.driveBreadcrumbs = append(a.driveBreadcrumbs, driveCrumb{ID: nextID, Name: item.Name})
+												a.driveFileSearch = ""
+												a.loadDriveFilesLocked()
+											}
+										} else {
+											if PrimaryBtn(c.Key(fmt.Sprintf("dfdl-%d", i)), p, "下载").Clicked() {
+												a.resolveAndEnqueueLocked(item, true, nil)
+											}
+										}
+									})
 								})
-								if isPreviewableImage(itCopy.Name) {
-									m.Item("在线预览").OnClick(func() {
+								itCopy := item
+								drvKey := kind.Key
+								rowEl.HoverBackground(p.SurfaceContainerLow).HoverBorder(p.Outline).ContextMenu(func(m *ui.Menu) {
+									if itCopy.IsDir {
+										m.Item("进入目录").OnClick(func() {
+											a.mu.Lock()
+											nextID := itCopy.ID
+											if itCopy.Platform == "baidu" && itCopy.Path != "" {
+												nextID = itCopy.Path
+											}
+											a.driveBreadcrumbs = append(a.driveBreadcrumbs, driveCrumb{ID: nextID, Name: itCopy.Name})
+											a.driveFileSearch = ""
+											a.loadDriveFilesLocked()
+											a.mu.Unlock()
+											a.invalidate()
+										})
+									} else {
+										m.Item("高速下载").Trailing(FormatBytes(itCopy.Size)).OnClick(func() {
+											a.mu.Lock()
+											a.resolveAndEnqueueLocked(itCopy, true, nil)
+											a.mu.Unlock()
+											a.invalidate()
+										})
+										if isPreviewableImage(itCopy.Name) {
+											m.Item("在线预览").OnClick(func() {
+												a.mu.Lock()
+												a.openMediaPreviewLocked(itCopy)
+												a.mu.Unlock()
+												a.invalidate()
+											})
+										}
+									}
+									m.Item("重命名").OnClick(func() {
 										a.mu.Lock()
-										a.openMediaPreviewLocked(itCopy)
+										a.renameItemID = itCopy.ID
+										a.renameInput = itCopy.Name
 										a.mu.Unlock()
 										a.invalidate()
 									})
-								}
-							}
-							m.Item("重命名").OnClick(func() {
-								a.mu.Lock()
-								a.renameItemID = itCopy.ID
-								a.renameInput = itCopy.Name
-								a.mu.Unlock()
-								a.invalidate()
-							})
-							m.Item("移动到…").OnClick(func() {
-								a.mu.Lock()
-								a.driveSelectedIDs = map[string]bool{itCopy.ID: true}
-								a.showMoveBar = true
-								if a.moveTargetInput == "" {
-									if drvKey == "baidu" || drvKey == "c139" {
-										a.moveTargetInput = "/"
-									} else {
-										a.moveTargetInput = "0"
-									}
-								}
-								a.mu.Unlock()
-								a.invalidate()
-							})
-							m.Item("创建分享链接").OnClick(func() {
-								go func() {
-									_, sec, _ := a.store.AccountSecret(drvKey)
-									ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-									defer cancel()
-									res, err := a.resolver.CreateShareLink(ctx, drvKey, sec, []parser.ResolvedItem{itCopy}, "", 7)
-									a.mu.Lock()
-									if err != nil {
-										a.setToastLocked("创建分享失败：" + err.Error())
-									} else {
-										txt := res.URL
-										if res.Passcode != "" {
-											txt += " 提取码: " + res.Passcode
+									m.Item("移动到…").OnClick(func() {
+										a.mu.Lock()
+										a.driveSelectedIDs = map[string]bool{itCopy.ID: true}
+										a.showMoveBar = true
+										if a.moveTargetInput == "" {
+											if drvKey == "baidu" || drvKey == "c139" {
+												a.moveTargetInput = "/"
+											} else {
+												a.moveTargetInput = "0"
+											}
 										}
-										mygo.Clipboard.WriteText(txt)
-										a.setToastLocked("分享已创建并复制到剪贴板：" + txt)
-									}
-									a.mu.Unlock()
-									a.invalidate()
-								}()
-							})
-							m.Separator()
-							m.Item("删除此项").Danger().OnClick(func() {
-								go func() {
-									_, sec, _ := a.store.AccountSecret(drvKey)
-									ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-									defer cancel()
-									err := a.resolver.DeleteDriveItems(ctx, drvKey, sec, []parser.ResolvedItem{itCopy})
-									a.mu.Lock()
-									if err != nil {
-										a.setToastLocked("删除失败：" + err.Error())
-									} else {
-										a.setToastLocked("已删除：" + itCopy.Name)
-										a.loadDriveFilesLocked()
-									}
-									a.mu.Unlock()
-									a.invalidate()
-								}()
-							})
-						})
-					}
-					if totalDriveRows > len(sortedDriveOrder) {
-						ui.Row(c).FillWidth().Padding(10, 12).Gap(10).AlignItems(ui.Center).Wrap().Children(func() {
-							ui.Textf(c, "为保持界面流畅，已显示 %d / %d 项", len(sortedDriveOrder), totalDriveRows).FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
-							if OutlinedBtn(c.Key("drv-show-more"), p, fmt.Sprintf("再显示 %d 项", drivePageStep)).Clicked() {
-								a.driveRenderLimit += drivePageStep
+										a.mu.Unlock()
+										a.invalidate()
+									})
+									m.Item("创建分享链接").OnClick(func() {
+										go func() {
+											_, sec, _ := a.store.AccountSecret(drvKey)
+											ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+											defer cancel()
+											res, err := a.resolver.CreateShareLink(ctx, drvKey, sec, []parser.ResolvedItem{itCopy}, "", 7)
+											a.mu.Lock()
+											if err != nil {
+												a.setToastLocked("创建分享失败：" + err.Error())
+											} else {
+												txt := res.URL
+												if res.Passcode != "" {
+													txt += " 提取码: " + res.Passcode
+												}
+												mygo.Clipboard.WriteText(txt)
+												a.setToastLocked("分享已创建并复制到剪贴板：" + txt)
+											}
+											a.mu.Unlock()
+											a.invalidate()
+										}()
+									})
+									m.Separator()
+									m.Item("删除此项").Danger().OnClick(func() {
+										go func() {
+											_, sec, _ := a.store.AccountSecret(drvKey)
+											ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+											defer cancel()
+											err := a.resolver.DeleteDriveItems(ctx, drvKey, sec, []parser.ResolvedItem{itCopy})
+											a.mu.Lock()
+											if err != nil {
+												a.setToastLocked("删除失败：" + err.Error())
+											} else {
+												a.setToastLocked("已删除：" + itCopy.Name)
+												a.loadDriveFilesLocked()
+											}
+											a.mu.Unlock()
+											a.invalidate()
+										}()
+									})
+								})
 							}
-							if OutlinedBtn(c.Key("drv-show-all"), p, fmt.Sprintf("显示全部 (%d)", totalDriveRows)).Clicked() {
-								a.driveRenderLimit = totalDriveRows
+							if totalDriveRows > len(sortedDriveOrder) {
+								ui.Row(c).FillWidth().Padding(10, 12).Gap(10).AlignItems(ui.Center).Wrap().Children(func() {
+									ui.Textf(c, "为保持界面流畅，已显示 %d / %d 项", len(sortedDriveOrder), totalDriveRows).FontSize(12).TextColor(p.OnSurfaceVariant).Grow(1)
+									if OutlinedBtn(c.Key("drv-show-more"), p, fmt.Sprintf("再显示 %d 项", drivePageStep)).Clicked() {
+										a.driveRenderLimit += drivePageStep
+									}
+									if OutlinedBtn(c.Key("drv-show-all"), p, fmt.Sprintf("显示全部 (%d)", totalDriveRows)).Clicked() {
+										a.driveRenderLimit = totalDriveRows
+									}
+								})
 							}
 						})
 					}
 				})
-			}
+			})
 		})
 	})
 }
