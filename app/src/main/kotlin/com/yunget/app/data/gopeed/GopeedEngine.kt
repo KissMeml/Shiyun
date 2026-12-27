@@ -212,7 +212,7 @@ object GopeedEngine {
      * 失败抛 `IllegalArgumentException`，**消息直接给用户看**（引擎页与设置页都原样提示）。
      * 只接受绝对路径：引擎写不了 `content://`，也写不了相对路径。
      */
-    fun prepareDownloadDir(path: String): File {
+    fun prepareDownloadDir(path: String, context: Context? = null): File {
         val trimmed = path.trim()
         require(trimmed.startsWith("/")) { "请输入绝对路径（以 / 开头）" }
         val dir = File(trimmed)
