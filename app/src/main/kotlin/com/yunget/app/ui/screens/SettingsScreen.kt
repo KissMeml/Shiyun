@@ -154,6 +154,8 @@ import com.yunget.app.ui.theme.motionTween
 import com.yunget.app.data.update.UpdateChecker
 import com.yunget.app.ui.SnackbarController
 import com.yunget.app.util.LogExporter
+import com.yunget.app.util.StorageDirs
+import com.yunget.app.util.ZhuoyitongEnv
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -523,12 +525,20 @@ fun SettingsScreen(
                     SettingsItem(
                         icon = Icons.Outlined.FolderOpen,
                         title = tr("下载保存目录", "Download folder"),
-                        valueText = downloadDirUri?.let { DownloadSaver.safDirDisplay(it) } ?: "Download",
+                        valueText = downloadDirUri?.let { DownloadSaver.safDirDisplay(it) }
+                            ?: StorageDirs.defaultDownloadLabel(context),
                         description = if (!dirHealth.first) {
                             dirHealth.second
                         } else {
                             downloadDirUri?.let { tr("已自定义：${DownloadSaver.safDirDisplay(it)}", "Custom: ${DownloadSaver.safDirDisplay(it)}") }
-                                ?: tr("系统默认 Download（点击自定义）", "System default Download (tap to customize)")
+                                ?: if (ZhuoyitongEnv.isZhuoyitong(context)) {
+                                    tr(
+                                        "卓易通内默认保存到应用专属 Download（免「所有文件访问」）：${StorageDirs.defaultDownloadPath(context)}",
+                                        "In Zhuoyitong the default is the app-private Download folder (no all-files access): ${StorageDirs.defaultDownloadPath(context)}"
+                                    )
+                                } else {
+                                    tr("系统默认 Download（点击自定义）", "System default Download (tap to customize)")
+                                }
                         },
                         onClick = {
                             runCatching { dirLauncher.launch(null) }

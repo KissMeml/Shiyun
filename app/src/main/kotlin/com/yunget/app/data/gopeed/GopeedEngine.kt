@@ -162,9 +162,10 @@ object GopeedEngine {
      * 引擎的下载目录（必须是真实文件系统路径——Gopeed 写不了 SAF 的 `content://` 目录）。
      *
      * 优先级：**用户自定义目录**（`SettingsRepository.engineDownloadDir`，设置页里 SAF 反解或手输）
-     * → 公共 `Download/`（`StorageDirs.defaultDownloadDir()`，与内置下载器同一默认口径：
-     * Android 11+ 需要「所有文件访问」，Android 9- 需要 `WRITE_EXTERNAL_STORAGE`，Android 10 由 manifest 的
-     * `requestLegacyExternalStorage` 回到旧模式 + 同一运行时权限）→ 应用外部私有目录（免权限，
+     * → 默认 `Download/`（`StorageDirs.defaultDownloadDir(context)`，与内置下载器同一默认口径：
+     * 普通设备为公共 Download，Android 11+ 需要「所有文件访问」、Android 9- 需要 `WRITE_EXTERNAL_STORAGE`、
+     * Android 10 由 manifest 的 `requestLegacyExternalStorage` 回到旧模式 + 同一运行时权限；
+     * 卓易通容器为应用专属 Download，免任何存储权限）→ 应用外部私有目录（免权限，
      * 但 Android 11+ 用户自己也看不到）。
      *
      * 可写性用「试写探针」判断，不按系统版本推断权限：各 ROM 对 legacy / 分区存储的处理并不一致。
@@ -178,8 +179,8 @@ object GopeedEngine {
             Log.e(
                 TAG,
                 "自定义下载目录不可写，退回默认目录：custom=$custom " +
-                    "allFilesAccess=${PermissionState.allFilesAccessGranted()} " +
-                    "→ default=${StorageDirs.defaultDownloadPath()}"
+                    "allFilesAccess=${PermissionState.allFilesAccessGranted(context)} " +
+                    "→ default=${StorageDirs.defaultDownloadPath(context)}"
             )
             // 落盘（日志系统升级）：Gopeed 引擎出问题时（用户最常见的"装了却用不了"）
             // 之前只有 logcat，而新系统上它只保留几秒 —— 等于没有证据。
@@ -188,18 +189,19 @@ object GopeedEngine {
                 "Gopeed：自定义下载目录不可写，退回默认目录 custom=$custom"
             )
         }
-        val publicDir = StorageDirs.defaultDownloadDir()
-        if (canWrite(publicDir)) return publicDir
+        // 普通设备 = 公共 Download；卓易通容器 = 应用专属 Download（免宿主存储授权）
+        val defaultDir = StorageDirs.defaultDownloadDir(context)
+        if (canWrite(defaultDir)) return defaultDir
         val privateDir = File(context.getExternalFilesDir(null) ?: context.filesDir, DIR_NAME)
         Log.e(
             TAG,
-            "公共下载目录不可写，退回私有目录：public=${publicDir.absolutePath} " +
-                "allFilesAccess=${PermissionState.allFilesAccessGranted()} " +
-                "allFilesRequired=${PermissionState.allFilesAccessRequired()} → private=${privateDir.absolutePath}"
+            "默认下载目录不可写，退回私有目录：default=${defaultDir.absolutePath} " +
+                "allFilesAccess=${PermissionState.allFilesAccessGranted(context)} " +
+                "allFilesRequired=${PermissionState.allFilesAccessRequired(context)} → private=${privateDir.absolutePath}"
         )
         DiagLog.e(
             context, DiagLog.Category.STORAGE,
-            "Gopeed：公共下载目录不可写，退回私有目录 private=${privateDir.absolutePath}"
+            "Gopeed：默认下载目录不可写，退回私有目录 private=${privateDir.absolutePath}"
         )
         return privateDir
     }
@@ -219,7 +221,7 @@ object GopeedEngine {
         }
         if (!canWrite(dir)) {
             val needAllFiles =
-                PermissionState.allFilesAccessRequired() && !PermissionState.allFilesAccessGranted()
+                PermissionState.allFilesAccessRequired(context) && !PermissionState.allFilesAccessGranted(context)
             val hint = if (needAllFiles) "（先去授予「所有文件访问」）" else ""
             throw IllegalArgumentException("这个目录不可写：${dir.absolutePath}$hint")
         }

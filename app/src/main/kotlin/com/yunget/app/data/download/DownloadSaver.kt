@@ -30,6 +30,8 @@ import android.provider.MediaStore
 import android.system.Os
 import android.util.Log
 import androidx.annotation.RequiresApi
+import com.yunget.app.util.StorageDirs
+import com.yunget.app.util.ZhuoyitongEnv
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -143,6 +145,11 @@ object DownloadSaver {
                 safDestinationOrThrow(context, safeName, safeDir, targetDirUri, conflictPolicy)
             }.onFailure { Log.e(TAG, "SAF 目标创建异常（$safeName）: ${it.message}") }.getOrNull()
         }
+        // 卓易通容器：默认目录 = 应用专属 Download，直接写真实路径（不依赖宿主存储授权 / MediaStore）
+        if (ZhuoyitongEnv.isZhuoyitong(context)) {
+            containerDestination(context, safeName, safeDir, conflictPolicy)?.let { return it }
+            Log.e(TAG, "容器应用专属目录创建失败，回退传统路径：$safeDir/$safeName")
+        }
         // 默认目录：Android 10+ 优先 MediaStore；失败则回退传统文件路径（Android 9- 可用）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             mediaStoreDestination(context, safeName, safeDir, conflictPolicy)?.let { return it }
@@ -171,6 +178,10 @@ object DownloadSaver {
         if (!targetDirUri.isNullOrBlank()) {
             return safDestinationOrThrow(context, safeName, safeDir, targetDirUri, conflictPolicy)
                 ?: throw IOException("无法在自定义保存目录创建文件，请重新选择保存目录")
+        }
+        if (ZhuoyitongEnv.isZhuoyitong(context)) {
+            containerDestination(context, safeName, safeDir, conflictPolicy)?.let { return it }
+            throw IOException("无法在应用专属下载目录创建文件：${StorageDirs.defaultDownloadDir(context).absolutePath}")
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             mediaStoreDestination(context, safeName, safeDir, conflictPolicy)?.let { return it }
@@ -229,10 +240,17 @@ object DownloadSaver {
         if (!targetDirUri.isNullOrBlank()) {
             return saveDirectoryToSaf(context, safeRoot, sourceRoot, targetDirUri, shouldContinue)
         }
+        if (ZhuoyitongEnv.isZhuoyitong(context)) {
+            return saveDirectoryToLegacy(
+                StorageDirs.defaultDownloadDir(context), safeRoot, sourceRoot, shouldContinue
+            )
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return saveDirectoryToMediaStore(context, safeRoot, sourceRoot, shouldContinue)
         }
-        return saveDirectoryToLegacy(safeRoot, sourceRoot, shouldContinue)
+        return saveDirectoryToLegacy(
+            StorageDirs.publicDownloadDir(), safeRoot, sourceRoot, shouldContinue
+        )
     }
 
     private fun saveDirectoryToSaf(
@@ -336,12 +354,12 @@ object DownloadSaver {
     }
 
     private fun saveDirectoryToLegacy(
+        rootDir: File,
         safeRoot: String,
         sourceRoot: File,
         shouldContinue: () -> Boolean,
     ): String {
-        @Suppress("DEPRECATION")
-        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).canonicalFile
+        val downloadsDir = rootDir.canonicalFile
         val chosenRoot = nameCandidates(safeRoot).firstOrNull { candidate ->
             !File(downloadsDir, candidate).exists()
         } ?: timestampedName(safeRoot, 0)
@@ -733,6 +751,24 @@ object DownloadSaver {
             throw IOException("MediaStore 提交失败：update 返回 $updatedRows")
         }
     }
+
+    /**
+     * 卓易通容器内的默认保存目标：应用专属外部私有目录（[StorageDirs.containerDownloadDir]），
+     * 直接按真实文件路径写；与公共目录的 [legacyDestinationInDir] 同一套选名/冲突/清理语义。
+     */
+    private fun containerDestination(
+        context: Context,
+        fileName: String,
+        subDir: String,
+        conflictPolicy: FileConflictPolicy = FileConflictPolicy.RENAME,
+    ): DownloadDestination? = runCatching {
+        val root = StorageDirs.containerDownloadDir(context)
+        if (!root.isDirectory && !root.mkdirs()) {
+            Log.e(TAG, "无法创建容器应用专属下载目录：${root.absolutePath}")
+            return@runCatching null
+        }
+        legacyDestinationInDir(root, fileName, subDir, conflictPolicy)
+    }.onFailure { Log.e(TAG, "容器应用专属目录目标创建异常（$fileName）: ${it.message}") }.getOrNull()
 
     /** 传统文件路径目标（Android 9-）：createNewFile 原子占位，占用失败则换候选名 */
     private fun legacyDestination(

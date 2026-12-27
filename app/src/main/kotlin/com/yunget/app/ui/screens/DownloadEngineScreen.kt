@@ -114,6 +114,7 @@ import com.yunget.app.ui.theme.effectsDefault
 import com.yunget.app.ui.theme.effectsFast
 import com.yunget.app.util.DiagLog
 import com.yunget.app.util.PermissionState
+import com.yunget.app.util.ZhuoyitongEnv
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -190,7 +191,7 @@ fun DownloadEngineScreen(
 
 
     // 「所有文件访问」（Android 11+）与运行时存储权限（Android 10-）：从系统设置返回时要刷新
-    var allFilesReady by remember { mutableStateOf(PermissionState.allFilesAccessGranted()) }
+    var allFilesReady by remember { mutableStateOf(PermissionState.allFilesAccessGranted(context)) }
     var legacyStorageReady by remember {
         mutableStateOf(!PermissionState.engineStoragePermissionPending(context))
     }
@@ -198,7 +199,7 @@ fun DownloadEngineScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                allFilesReady = PermissionState.allFilesAccessGranted()
+                allFilesReady = PermissionState.allFilesAccessGranted(context)
                 legacyStorageReady = !PermissionState.engineStoragePermissionPending(context)
                 engineChoice = settings.downloadEngine
                 builtinImpl = DownloadEngineRegistry.find(settings.downloadEngineId)?.id
@@ -234,7 +235,7 @@ fun DownloadEngineScreen(
     // 引擎只能按真实文件路径落盘 → 「切到 Gopeed」必须先拿到存储权限（Android 11+ 是系统设置里的
     // 「所有文件访问」，Android 10- 是运行时存储权限）。三个值提到这里算，是因为 chooseEngine() 的
     // 硬拦截、主按钮的文案/行为都要用，不能只留在 Gopeed 段内部。
-    val needAllFiles = PermissionState.allFilesAccessRequired() && !allFilesReady
+    val needAllFiles = PermissionState.allFilesAccessRequired(context) && !allFilesReady
     val needLegacyStorage = PermissionState.engineStoragePermissionPending(context)
     val storageBlocked = needAllFiles || needLegacyStorage
 
@@ -571,8 +572,12 @@ fun DownloadEngineScreen(
                             )
                             Text(
                                 "内置 gomobile 核心：多连接分片且自带断点续传；" +
-                                    "它是原生核心，只能按真实文件路径落盘（默认公共 Download 目录，" +
-                                    "可在设置 →「下载保存目录」里自定义）。",
+                                    if (ZhuoyitongEnv.isZhuoyitong(context))
+                                        "它是原生核心，只能按真实文件路径落盘（卓易通内默认保存到应用专属 Download 目录，" +
+                                            "免「所有文件访问」；可在设置 →「下载保存目录」里自定义）。"
+                                    else
+                                        "它是原生核心，只能按真实文件路径落盘（默认公共 Download 目录，" +
+                                            "可在设置 →「下载保存目录」里自定义）。",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

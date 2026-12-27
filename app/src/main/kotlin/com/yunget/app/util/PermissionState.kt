@@ -77,11 +77,19 @@ object PermissionState {
      * Android 9- 靠 `WRITE_EXTERNAL_STORAGE`，Android 10 靠 manifest 的 `requestLegacyExternalStorage`
      * 回到旧模式 + 同一个运行时权限，Android 11+ 忽略 legacy 标志，只能申请「所有文件访问」，
      * 而且必须由用户去系统设置里手动开启（没有任何弹窗能直接授予）。
+     *
+     * 卓易通容器内**不需要**「所有文件访问」：默认目录改到应用专属的外部私有目录
+     * （见 [StorageDirs.defaultDownloadDir]），不再碰公共存储。调用方有 Context 时应传入，
+     * 让容器环境免掉这个在容器里大概率拉不起的系统设置页。
      */
-    fun allFilesAccessRequired(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    fun allFilesAccessRequired(context: Context? = null): Boolean {
+        if (context != null && ZhuoyitongEnv.isZhuoyitong(context)) return false
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    }
 
-    /** 「所有文件访问」是否已就绪；Android 10 及以下恒为 true（那些版本根本没有这个权限） */
-    fun allFilesAccessGranted(): Boolean {
+    /** 「所有文件访问」是否已就绪；Android 10 及以下恒为 true（那些版本根本没有这个权限）；卓易通容器内恒为 true */
+    fun allFilesAccessGranted(context: Context? = null): Boolean {
+        if (context != null && ZhuoyitongEnv.isZhuoyitong(context)) return true
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return true
         // 个别精简 ROM / 预览运行环境没有完整 PackageManager 时，这个系统查询会直接抛
         // NullPointerException。权限判断失败必须按“未授权”处理，不能把设置页组合打断。
@@ -97,6 +105,8 @@ object PermissionState {
      * Android 11+ 由上面的「所有文件访问」覆盖，不需要它。
      */
     fun engineStoragePermissionPending(context: Context): Boolean {
+        // 卓易通容器默认写应用专属目录，不走公共存储，也就无需 WRITE_EXTERNAL_STORAGE。
+        if (ZhuoyitongEnv.isZhuoyitong(context)) return false
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) return false
         return runCatching {
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=

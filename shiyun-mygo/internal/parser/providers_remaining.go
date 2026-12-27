@@ -3384,5 +3384,5 @@ func (r *Resolver) FetchQuota(ctx context.Context, platform, cookie string) (*Qu
 		}
 		return &QuotaInfo{UsedBytes: pr.Data.SpaceInfo.AllUse.Size, TotalBytes: pr.Data.SpaceInfo.AllTotal.Size}, nil
 	}
-	return nil, nil
+	return nil, fmt.Errorf("该平台暂不支持容量查询")
 }
