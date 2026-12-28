@@ -919,4 +919,28 @@ func (a *App) renderMobileGlobalSheets(c *ui.Context, s M3Scheme, cfg store.Sett
 			})
 		})
 	})
+
+	// 4. 百度大文件（>300MB）下载前限速提示
+	baiduLimitOpen := a.showBaiduLimitPrompt
+	mobile.Sheet(c, &baiduLimitOpen, mobile.SheetOptions{Detents: []float32{0.42}, Background: &sheetBg}, func() {
+		ui.Column(c).FillWidth().Padding(8, 20, 24, 20).Gap(12).Children(func() {
+			ui.Text(c, "下载大文件提示").FontSize(18).Bold().TextColor(s.OnSurface)
+			ui.Text(c, "百度网盘非会员超过300MB会被限速，下载速度可能较慢。是否继续下载？").FontSize(13).TextColor(s.OnSurfaceVariant)
+			neverShow := a.baiduLimitNeverShow
+			if ui.Checkbox(c.Key("baidu-limit-never"), &neverShow, "不再显示此提示").Changed() {
+				a.baiduLimitNeverShow = neverShow
+			}
+			ui.Row(c).FillWidth().Gap(10).Children(func() {
+				if M3FilledTonalBtn(c.Key("baidu-limit-cancel"), s, nil, "取消").Grow(1).Clicked() {
+					a.closeBaiduLargeFilePromptLocked()
+				}
+				if M3PrimaryTonalBtn(c.Key("baidu-limit-ok"), s, nil, "继续下载").Grow(1).Clicked() {
+					a.confirmBaiduLargeFilePromptLocked()
+				}
+			})
+		})
+	})
+	if !baiduLimitOpen && a.showBaiduLimitPrompt {
+		a.closeBaiduLargeFilePromptLocked()
+	}
 }

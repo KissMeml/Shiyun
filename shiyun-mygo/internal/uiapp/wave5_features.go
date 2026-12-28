@@ -650,6 +650,11 @@ func (a *App) renderWave5Modals(c *ui.Context, p Palette, cfg store.Settings) bo
 		return true
 	}
 
+	if a.showBaiduLimitPrompt {
+		a.renderBaiduLargeFilePromptModal(c, p)
+		return true
+	}
+
 	if a.hashVerifyTaskID != "" {
 		a.renderHashVerifyModal(c, p)
 		return true

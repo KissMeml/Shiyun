@@ -432,7 +432,7 @@ func (a *App) applyManualReplaceLinkLocked(taskID, newURL string) error {
 		a.setTaskEngineIDLocked(idx, 0)
 	}
 	cfg := a.store.Settings()
-	conns := policy.EffectiveConnections(rec.Platform, cleanURL, cfg.GlobalThreads, 0, cfg.ProviderSafeCapEnabled, cfg.ProviderThreadOverrides, policy.MaxDownloadThreads)
+	conns := a.effectiveConnectionsLocked(rec.Platform, cleanURL, rec.SourceLabel, cfg)
 	cg := policy.SourceKey(rec.Platform, cleanURL, rec.SourceLabel)
 	newID, err := a.engine.Submit(context.Background(), buildDownloadTaskOptions(cfg, cleanURL, rec.SavePath, rec.ID, "", cg, rec.Headers, conns))
 	if err != nil {

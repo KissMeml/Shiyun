@@ -317,7 +317,7 @@ func (a *App) renderModals(c *ui.Context, p Palette, cfg store.Settings) {
 			presets := []int{4, 8, 16, 32, 64, 128}
 			for _, prof := range policy.ManagedProviders {
 				pr := prof
-				eff := policy.EffectiveConnections(pr.Key, "", cfg.GlobalThreads, 0, cfg.ProviderSafeCapEnabled, cfg.ProviderThreadOverrides, policy.MaxDownloadThreads)
+				eff := a.effectiveConnectionsLocked(pr.Key, "", "", cfg)
 				ov, hasOv := cfg.ProviderThreadOverrides[pr.Key]
 				status := fmt.Sprintf("默认 %d · 生效 %d", pr.DefaultSafeCap, eff)
 				if hasOv && ov == policy.FollowGlobal {

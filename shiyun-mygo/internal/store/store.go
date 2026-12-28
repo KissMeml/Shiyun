@@ -92,6 +92,7 @@ type Settings struct {
 	ProviderSafeCapEnabled    bool               `json:"providerSafeCapEnabled"`
 	ProviderThreadOverrides   map[string]int     `json:"providerThreadOverrides"`
 	ConcurrencyNoticeSeenVer  int                `json:"concurrencyNoticeSeenVer"`
+	BaiduLimitHintDismissed   bool               `json:"baiduLimitHintDismissed,omitempty"`
 	LiquidGlassEnabled        bool               `json:"liquidGlassEnabled"`
 	UIStyle                   string             `json:"uiStyle"` // "modern" | "classic"
 	ThemeColor                string             `json:"themeColor,omitempty"`

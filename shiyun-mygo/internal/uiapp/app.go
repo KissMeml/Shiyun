@@ -296,6 +296,17 @@ type App struct {
 	newDlName       string
 	newDlSHA        string
 
+	// 百度大文件（>300MB）下载前限速提示
+	showBaiduLimitPrompt       bool
+	baiduLimitNeverShow        bool
+	baiduLimitPending          []parser.ResolvedItem
+	baiduLimitSwitchToDownload bool
+	baiduLimitOnSuccess        func()
+
+	// 按来源持久化的限流退让档位（详见 rate_limit_backoff.go）
+	rateLimitBackoff       map[string]rateLimitBackoffEntry
+	rateLimitBackoffLoaded bool
+
 	showCommandPalette bool
 	cmdQuery           string
 
@@ -926,6 +937,9 @@ func (a *App) pollLoop() {
 						a.tasks[i].RetryAfterUnix = now.Add(wait).Unix()
 					}
 					info := ClassifyTaskFailure(a.tasks[i], now)
+					if info.Category == FailRateLimited {
+						a.recordRateLimitFailureLocked(a.tasks[i].Platform, a.tasks[i].URL, a.tasks[i].SourceLabel)
+					}
 					dedupeKey := fmt.Sprintf("%s|%s|%d", a.tasks[i].ID, info.Category, a.tasks[i].FailureHTTP)
 					a.dedupeErrorLogLocked(dedupeKey, "download", fmt.Sprintf("任务失败 [%s/%s] %s", info.Label, info.StageLabel, SanitizedFailureReason(a.tasks[i], now)), now)
 				}
@@ -938,6 +952,7 @@ func (a *App) pollLoop() {
 						delete(a.autoStallRecovered, a.tasks[i].ID)
 						if prevState != turbodl.StateCompleted {
 							a.hadCompletionSinceActive = true
+							a.clearRateLimitBackoffLocked(a.tasks[i].Platform, a.tasks[i].URL, a.tasks[i].SourceLabel)
 							if a.store.Settings().AutoExtractZip {
 								a.maybeAutoExtractZipLocked(a.tasks[i])
 							}
@@ -1544,6 +1559,8 @@ func (a *App) view(c *ui.Context) {
 				}
 			case cfg.ConcurrencyNoticeSeenVer < policy.ConcurrencyNoticeVersion && !a.showProviderConcurrency:
 				// 被分网盘安全并发提示弹窗遮挡时，优先忽略 Esc 避免误关下层弹窗
+			case a.showBaiduLimitPrompt:
+				a.closeBaiduLargeFilePromptLocked()
 			case a.showCommandPalette:
 				a.showCommandPalette = false
 			case a.hashVerifyTaskID != "":

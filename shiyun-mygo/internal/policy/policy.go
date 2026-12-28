@@ -118,13 +118,27 @@ func EffectiveConnections(
 	}
 
 	if p, ok := profileByKey[source]; ok && p.StrictThrottle && failures > 0 {
-		shift := clamp(failures, 0, 3)
-		resolved = resolved >> shift
+		// 与 Android ProviderDownloadPolicy 对齐：先收敛到该来源的安全上限，再逐轮减半。
+		safeCap := p.DefaultSafeCap
+		afterLimit := resolved
+		shift := failures
+		if resolved > safeCap {
+			afterLimit = safeCap
+			shift = failures - 1
+		}
+		shift = clamp(shift, 0, 3)
+		resolved = afterLimit >> shift
 		if resolved < 1 {
 			resolved = 1
 		}
 	}
 	return resolved
+}
+
+// StrictThrottle 判断来源是否属于易触发 429/503 的严格限流网盘。
+func StrictThrottle(sourceKey string) bool {
+	p, ok := profileByKey[strings.ToLower(strings.TrimSpace(sourceKey))]
+	return ok && p.StrictThrottle
 }
 
 // Pan115URLConnectionLimit 解析 115 直链 URL 中 c=<N> 连接上限（c<=0 或缺失返回 0）。

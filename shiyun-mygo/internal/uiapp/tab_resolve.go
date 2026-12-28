@@ -126,6 +126,14 @@ func (a *App) resolveAndEnqueueLocked(item parser.ResolvedItem, switchToDownload
 }
 
 func (a *App) enqueueItemsAsyncLocked(items []parser.ResolvedItem, switchToDownload bool, onSuccess func()) {
+	if a.shouldPromptBaiduLargeFileLocked(items, a.store.Settings()) {
+		a.openBaiduLargeFilePromptLocked(items, switchToDownload, onSuccess)
+		return
+	}
+	a.enqueueItemsNowLocked(items, switchToDownload, onSuccess)
+}
+
+func (a *App) enqueueItemsNowLocked(items []parser.ResolvedItem, switchToDownload bool, onSuccess func()) {
 	var directItems []parser.ResolvedItem
 	var delayedItems []parser.ResolvedItem
 	for _, it := range items {

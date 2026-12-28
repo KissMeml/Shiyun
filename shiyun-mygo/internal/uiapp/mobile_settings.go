@@ -388,7 +388,7 @@ func (a *App) renderMobileProviderConcurrencyPage(c *ui.Context, p Palette, cfg 
 				presets := []int{4, 8, 16, 32, 64, 128}
 				for _, prof := range policy.ManagedProviders {
 					pr := prof
-					eff := policy.EffectiveConnections(pr.Key, "", cfg.GlobalThreads, 0, cfg.ProviderSafeCapEnabled, cfg.ProviderThreadOverrides, policy.MaxDownloadThreads)
+					eff := a.effectiveConnectionsLocked(pr.Key, "", "", cfg)
 					ov, hasOv := cfg.ProviderThreadOverrides[pr.Key]
 					MobileTonalCard(c.Key("mpcr-"+pr.Key), p, dark, 18, 12, func() {
 						ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {

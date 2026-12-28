@@ -37,6 +37,19 @@ func TestEffectiveConnectionsDefaultsAndOverrides(t *testing.T) {
 	if got := EffectiveConnections("xunlei", direct, 64, 2, true, nil, 512); got != 2 {
 		t.Fatalf("xunlei backoff(2) expected 2, got %d", got)
 	}
+	// 高覆盖值首次限流立即收敛到安全上限，再逐轮减半（与 Android 一致）
+	if got := EffectiveConnections("xunlei", direct, 512, 1, true, map[string]int{"xunlei": 512}, 512); got != 8 {
+		t.Fatalf("xunlei override 512 backoff(1) expected 8, got %d", got)
+	}
+	if got := EffectiveConnections("xunlei", direct, 512, 2, true, map[string]int{"xunlei": 512}, 512); got != 4 {
+		t.Fatalf("xunlei override 512 backoff(2) expected 4, got %d", got)
+	}
+	if got := EffectiveConnections("baidu", direct, 512, 1, false, nil, 512); got != 4 {
+		t.Fatalf("baidu safe cap off backoff(1) expected 4, got %d", got)
+	}
+	if !StrictThrottle("xunlei") || StrictThrottle("quark") || StrictThrottle("") {
+		t.Fatalf("StrictThrottle helper mismatch")
+	}
 }
 
 func TestSourceKeyCloudDriveDomains(t *testing.T) {

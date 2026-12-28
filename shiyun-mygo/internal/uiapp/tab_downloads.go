@@ -210,15 +210,7 @@ func (a *App) enqueueItemWithSHALocked(item parser.ResolvedItem, expectedSHA str
 		return
 	}
 	cfg := a.store.Settings()
-	conns := policy.EffectiveConnections(
-		item.Platform,
-		item.URL,
-		cfg.GlobalThreads,
-		0,
-		cfg.ProviderSafeCapEnabled,
-		cfg.ProviderThreadOverrides,
-		policy.MaxDownloadThreads,
-	)
+	conns := a.effectiveConnectionsLocked(item.Platform, item.URL, "", cfg)
 	dlDir := strings.TrimSpace(cfg.DownloadDir)
 	if dlDir == "" {
 		dlDir = filepath.Join(a.store.DataDir(), "downloads")
@@ -469,7 +461,7 @@ func (a *App) applyRefreshedSourceLocked(task store.DownloadRecord, dl string, h
 		}
 	}
 	cfg := a.store.Settings()
-	conns := policy.EffectiveConnections(task.Platform, dl, cfg.GlobalThreads, 0, cfg.ProviderSafeCapEnabled, cfg.ProviderThreadOverrides, policy.MaxDownloadThreads)
+	conns := a.effectiveConnectionsLocked(task.Platform, dl, task.SourceLabel, cfg)
 	cg := policy.SourceKey(task.Platform, dl, task.SourceLabel)
 	if task.EngineTaskID > 0 {
 		_ = a.engine.Forget(task.EngineTaskID)
@@ -570,10 +562,7 @@ func (a *App) resumeTaskLocked(idx int) {
 		a.setToastLocked(rec.ErrorMessage)
 		return
 	}
-	conns := policy.EffectiveConnections(
-		rec.Platform, rec.URL, cfg.GlobalThreads, 0,
-		cfg.ProviderSafeCapEnabled, cfg.ProviderThreadOverrides, policy.MaxDownloadThreads,
-	)
+	conns := a.effectiveConnectionsLocked(rec.Platform, rec.URL, rec.SourceLabel, cfg)
 	rec.Connections = conns
 	rec.ErrorMessage = ""
 	rec.FailureHTTP = 0
