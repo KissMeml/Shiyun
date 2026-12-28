@@ -156,6 +156,7 @@ struct SettingsFormContent: View {
     @AppStorage(DownloadSettings.speedLimitKBpsKey) private var speedLimitKBps = 0
     @AppStorage(DownloadSettings.retryCountKey) private var retryCount = 5
     @AppStorage(DownloadSettings.slowStartKey) private var slowStart = false
+    @AppStorage(DownloadSettings.baiduLimitHintDismissedKey) private var baiduLimitHintDismissed = false
 
     @State private var showLogSheet = false
     @State private var showLogViewer = false
@@ -324,6 +325,31 @@ struct SettingsFormContent: View {
                                 .font(.body)
                                 .foregroundColor(.primary)
                             Text(L10n.t("先少量连接，再逐步提升并发", "Start with fewer connections, then ramp up"))
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+
+                Toggle(isOn: Binding(
+                    get: { !baiduLimitHintDismissed },
+                    set: { baiduLimitHintDismissed = !$0 }
+                )) {
+                    HStack(spacing: 12) {
+                        SettingsGlyph(
+                            systemName: "exclamationmark.triangle.fill",
+                            colors: [ShiyunPalette.amber, ShiyunPalette.red]
+                        )
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.t("百度大文件限速提示", "Baidu large-file notice"))
+                                .font(.body)
+                                .foregroundColor(.primary)
+                            Text(L10n.t(
+                                "下载超过 300MB 的百度网盘文件前提醒可能限速",
+                                "Warn before downloading Baidu files over 300 MB"
+                            ))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)

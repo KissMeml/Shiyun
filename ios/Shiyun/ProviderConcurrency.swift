@@ -8,6 +8,15 @@ struct ManagedProvider: Identifiable, Equatable {
     let zhName: String
     let enName: String
     let defaultSafeCap: Int
+    let strictThrottle: Bool
+
+    init(key: String, zhName: String, enName: String, defaultSafeCap: Int, strictThrottle: Bool = false) {
+        self.key = key
+        self.zhName = zhName
+        self.enName = enName
+        self.defaultSafeCap = defaultSafeCap
+        self.strictThrottle = strictThrottle
+    }
 
     var id: String { key }
     var displayName: String { L10n.t(zhName, enName) }
@@ -17,13 +26,13 @@ enum ProviderConcurrencyPolicy {
     static let maxConnections = 512
 
     static let managedProviders: [ManagedProvider] = [
-        ManagedProvider(key: "xunlei", zhName: "迅雷网盘", enName: "Xunlei Drive", defaultSafeCap: 8),
-        ManagedProvider(key: "baidu", zhName: "百度网盘", enName: "Baidu Netdisk", defaultSafeCap: 4),
-        ManagedProvider(key: "pikpak", zhName: "PikPak", enName: "PikPak", defaultSafeCap: 8),
-        ManagedProvider(key: "aliyun", zhName: "阿里云盘", enName: "Aliyun Drive", defaultSafeCap: 8),
-        ManagedProvider(key: "ctfile", zhName: "城通网盘", enName: "Ctfile", defaultSafeCap: 8),
-        ManagedProvider(key: "uc", zhName: "UC 网盘", enName: "UC Drive", defaultSafeCap: 128),
-        ManagedProvider(key: "pan115", zhName: "115 网盘", enName: "115 Drive", defaultSafeCap: 16),
+        ManagedProvider(key: "xunlei", zhName: "迅雷网盘", enName: "Xunlei Drive", defaultSafeCap: 8, strictThrottle: true),
+        ManagedProvider(key: "baidu", zhName: "百度网盘", enName: "Baidu Netdisk", defaultSafeCap: 4, strictThrottle: true),
+        ManagedProvider(key: "pikpak", zhName: "PikPak", enName: "PikPak", defaultSafeCap: 8, strictThrottle: true),
+        ManagedProvider(key: "aliyun", zhName: "阿里云盘", enName: "Aliyun Drive", defaultSafeCap: 8, strictThrottle: true),
+        ManagedProvider(key: "ctfile", zhName: "城通网盘", enName: "Ctfile", defaultSafeCap: 8, strictThrottle: true),
+        ManagedProvider(key: "uc", zhName: "UC 网盘", enName: "UC Drive", defaultSafeCap: 128, strictThrottle: true),
+        ManagedProvider(key: "pan115", zhName: "115 网盘", enName: "115 Drive", defaultSafeCap: 16, strictThrottle: true),
         ManagedProvider(key: "pan123", zhName: "123 云盘", enName: "123 Pan", defaultSafeCap: 32),
         ManagedProvider(key: "c139", zhName: "139 移动云盘", enName: "China Mobile 139", defaultSafeCap: 32),
         ManagedProvider(key: "guangya", zhName: "光鸭云盘", enName: "Guangya Drive", defaultSafeCap: 32),
@@ -58,32 +67,67 @@ enum ProviderConcurrencyPolicy {
         }
     }
 
+    /// 与 Android `ProviderDownloadPolicy.sourceKey` 对齐：优先看平台标识，其次按直链域名识别网盘来源。
+    static func sourceKey(platform: String, url: String = "") -> String? {
+        let key = normalizedPlatform(platform)
+        if byKey[key] != nil { return key }
+        guard let host = URL(string: url)?.host?.lowercased() else { return nil }
+        func under(_ domain: String) -> Bool { host == domain || host.hasSuffix("." + domain) }
+        if under("quark.cn") { return "quark" }
+        if under("uc.cn") || under("ucweb.com") { return "uc" }
+        if under("xunlei.com") || under("sandai.net") { return "xunlei" }
+        if under("baidu.com") || under("baidupcs.com") || under("baidubce.com") { return "baidu" }
+        if under("115.com") || under("115cdn.com") || under("115cdn.net") || under("115rc.com") { return "pan115" }
+        if under("139.com") || under("mcloud.139.com") || under("yun.139.com") || under("caiyun.139.com") { return "c139" }
+        if under("mypikpak.com") || under("mypikpak.net") || under("pikpakdrive.com") { return "pikpak" }
+        if under("alipan.com") || under("aliyundrive.com") || under("aliyundrive.net") || under("aliyundrive.cloud") { return "aliyun" }
+        if under("189.cn") || under("cloud.189.cn") { return "tianyi" }
+        if under("wo.cn") || under("wocloud.cn") { return "wopan" }
+        if under("weiyun.com") || under("ftn.qq.com") { return "weiyun" }
+        if under("ctfile.com") || under("ctfile.net") || under("545c.com") || under("400gb.com") || under("pipipan.com") { return "ctfile" }
+        if under("guangyapan.com") { return "guangya" }
+        if under("ilanzou.com") { return "ilanzou" }
+        if under("feijipan.com") || under("feijix.com") { return "feijipan" }
+        if under("lanzou.com") || host.contains("lanzou") || host.contains("lanzoux") || host.contains("lanzoui") { return "lanzou" }
+        if host.range(of: #"(?:^|\.)123(?:pan|\d+)\.(?:com|cn)$"#, options: .regularExpression) != nil { return "pan123" }
+        return nil
+    }
+
     /// 计算某个平台实际生效的连接数（与 Android 同一套规则）：
     /// 1. 用户设置了 1..512 的自定义值 → 直接用（绕过安全封顶）；
     /// 2. 用户设为 0（跟随全局）→ 用全局线程数；全局为「自动」时回落到该网盘默认；
-    /// 3. 未单独设置 → 全局为手动值时按安全封顶取 min（关闭兜底则不封顶）；全局为自动时用网盘默认。
+    /// 3. 未单独设置 → 全局为手动值时按安全封顶取 min（关闭兜底则不封顶）；全局为自动时用网盘默认；
+    /// 4. 严格限流网盘（迅雷/百度等）在 failures > 0 时先收敛到安全上限，再逐轮减半。
     static func effectiveConnections(
         platform: String,
         globalThreads: Int,
         safeCapEnabled: Bool,
-        overrides: [String: Int]
+        overrides: [String: Int],
+        failures: Int = 0
     ) -> Int {
         let key = normalizedPlatform(platform)
         let cap = byKey[key]?.defaultSafeCap ?? 32
         let global = max(0, min(maxConnections, globalThreads))
+        var resolved: Int
         if let custom = overrides[key] {
             if custom == 0 {
-                return global > 0 ? global : cap
+                resolved = global > 0 ? global : cap
+            } else {
+                resolved = max(1, min(maxConnections, custom))
             }
-            return max(1, min(maxConnections, custom))
+        } else if key == "uc" && safeCapEnabled {
+            resolved = max(1, min(maxConnections, cap))
+        } else if global > 0 {
+            resolved = safeCapEnabled ? max(1, min(global, cap)) : global
+        } else {
+            resolved = max(1, cap)
         }
-        if key == "uc" && safeCapEnabled {
-            return max(1, min(maxConnections, cap))
+        if let profile = byKey[key], profile.strictThrottle, failures > 0 {
+            let afterLimit = min(resolved, profile.defaultSafeCap)
+            let shift = resolved > profile.defaultSafeCap ? failures - 1 : failures
+            resolved = max(1, afterLimit >> min(max(shift, 0), 3))
         }
-        if global > 0 {
-            return safeCapEnabled ? max(1, min(global, cap)) : global
-        }
-        return max(1, cap)
+        return resolved
     }
 }
 

@@ -88,6 +88,7 @@ struct RootView: View {
                 model.finishOnboarding()
             }
         }
+        .baiduLimitPromptAlert(model: model)
     }
 
     @ViewBuilder

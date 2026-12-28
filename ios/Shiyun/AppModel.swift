@@ -10,6 +10,7 @@ final class AppModel: ObservableObject {
     @Published var note = ""
     @Published var errorMessage: String?
     @Published var availableUpdate: ShiyunUpdate?
+    @Published var baiduLimitPrompt: BaiduLimitPrompt?
     @Published var isCheckingUpdate = false
     @Published var preparingItemIDs: Set<String> = []
     @Published var toastMessage: String?
@@ -260,7 +261,34 @@ final class AppModel: ObservableObject {
         }.value
     }
 
+    private static let baiduLargeFileLimitBytes: Int64 = 300 * 1024 * 1024
+
+    /// 下载入口：百度网盘 >300MB 文件先弹限速提示，确认后再继续（与 Android/Windows 对齐）。
     func download(_ item: ResolvedItem) {
+        if shouldConfirmBaiduLargeFile(item) {
+            baiduLimitPrompt = BaiduLimitPrompt(item: item)
+            return
+        }
+        performDownload(item)
+    }
+
+    func confirmBaiduLargeDownload(_ prompt: BaiduLimitPrompt) {
+        baiduLimitPrompt = nil
+        performDownload(prompt.item)
+    }
+
+    func dismissBaiduLimitPrompt() {
+        baiduLimitPrompt = nil
+    }
+
+    private func shouldConfirmBaiduLargeFile(_ item: ResolvedItem) -> Bool {
+        guard !DownloadSettings.baiduLimitHintDismissed else { return false }
+        guard !item.isFolder, item.byteSize > Self.baiduLargeFileLimitBytes else { return false }
+        let platform = item.provider.isEmpty ? (parsed?.platform ?? "") : item.provider
+        return ProviderConcurrencyPolicy.sourceKey(platform: platform, url: item.url ?? "") == "baidu"
+    }
+
+    private func performDownload(_ item: ResolvedItem) {
         guard !preparingItemIDs.contains(item.id) else { return }
         preparingItemIDs = preparingItemIDs.union([item.id])
         errorMessage = nil

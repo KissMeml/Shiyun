@@ -8,6 +8,7 @@ enum DownloadSettings {
     static let speedLimitKBpsKey = "ios_speed_limit_kbps"
     static let retryCountKey = "ios_retry_count"
     static let slowStartKey = "ios_slow_start"
+    static let baiduLimitHintDismissedKey = "ios_baidu_limit_hint_dismissed"
 
     static let maxActiveTasksOptions = [1, 2, 3, 4, 6, 8]
     static let speedLimitKBpsOptions = [0, 256, 512, 1024, 2048, 4096, 8192, 16384]
@@ -35,5 +36,10 @@ enum DownloadSettings {
 
     static var slowStart: Bool {
         UserDefaults.standard.bool(forKey: slowStartKey)
+    }
+
+    static var baiduLimitHintDismissed: Bool {
+        get { UserDefaults.standard.bool(forKey: baiduLimitHintDismissedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: baiduLimitHintDismissedKey) }
     }
 }

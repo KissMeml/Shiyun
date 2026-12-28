@@ -101,14 +101,23 @@ final class DownloadManager: NSObject, ObservableObject {
 
     /// 与 Android `ProviderDownloadPolicy` 对齐的并发计算：
     /// 全局「自动」(0) 按网盘默认；手动全局值受分网盘安全封顶约束（可关）；
-    /// 单个网盘可自定义 1–512 或设为跟随全局。每次入队/提交时实时读取设置。
-    private func connectionCount(for platform: String) -> Int {
-        ProviderConcurrencyPolicy.effectiveConnections(
-            platform: platform,
+    /// 单个网盘可自定义 1–512 或设为跟随全局；叠加按来源落盘的限流退让档位。
+    /// 每次入队/提交时实时读取设置。
+    private func connectionCount(for platform: String, url: String = "") -> Int {
+        let key = ProviderConcurrencyPolicy.sourceKey(platform: platform, url: url)
+        let failures = key.map { RateLimitBackoffStore.failures(sourceKey: $0) } ?? 0
+        var conns = ProviderConcurrencyPolicy.effectiveConnections(
+            platform: key ?? ProviderConcurrencyPolicy.normalizedPlatform(platform),
             globalThreads: UserDefaults.standard.integer(forKey: ProviderConcurrencySettings.globalThreadsKey),
             safeCapEnabled: ProviderConcurrencySettings.safeCapEnabled(),
-            overrides: ProviderConcurrencySettings.overrides()
+            overrides: ProviderConcurrencySettings.overrides(),
+            failures: failures
         )
+        // 非严格限流来源在多次限流失败后同样逐轮减半（与 Android 调用侧对齐）
+        if failures > 0, let key, let profile = ProviderConcurrencyPolicy.provider(for: key), !profile.strictThrottle {
+            conns = max(1, conns >> min(failures, 3))
+        }
+        return conns
     }
 
     var downloadsDirectory: URL {
@@ -217,7 +226,7 @@ final class DownloadManager: NSObject, ObservableObject {
         if isTorrent {
             record.segmentCount = 1
         } else {
-            record.segmentCount = connectionCount(for: platform)
+            record.segmentCount = connectionCount(for: platform, url: directURL)
         }
         records.insert(record, at: 0)
         ShiyunLog.info("download", "enqueue name=\(record.name) platform=\(platform) host=\(URL(string: directURL)?.host ?? "-") expectedSize=\(expectedSize) segments=\(record.segmentCount ?? 1) kind=\(record.kind?.rawValue ?? "http") headers=\(headers?.keys.sorted().joined(separator: ",") ?? "-")")
@@ -459,6 +468,13 @@ final class DownloadManager: NSObject, ObservableObject {
                 clearSpeed(at: index)
             }
         } else if engineState == TD.stateCompleted {
+            if previousState != .completed,
+               let key = ProviderConcurrencyPolicy.sourceKey(
+                   platform: records[index].platform,
+                   url: records[index].directURL
+               ) {
+                RateLimitBackoffStore.clear(sourceKey: key)
+            }
             records[index].state = .completed
             records[index].error = nil
             if records[index].totalBytes <= 0 {
@@ -474,7 +490,31 @@ final class DownloadManager: NSObject, ObservableObject {
                 records[index].state = .failed
                 records[index].error = describeFailure(snapshot)
                 clearSpeed(at: index)
-                if records[index].kind != .torrent,
+                let rateLimited = snapshot.error == TD.errorRateLimited ||
+                    snapshot.http_status == 429 || snapshot.http_status == 503
+                if rateLimited {
+                    let key = ProviderConcurrencyPolicy.sourceKey(
+                        platform: records[index].platform,
+                        url: records[index].directURL
+                    )
+                    let failures = key.map { RateLimitBackoffStore.recordFailure(sourceKey: $0) } ?? 1
+                    // 丢弃旧的原生任务句柄，重试时按退让后的低并发重新提交
+                    if let tid = records[index].engineTaskId, let engine {
+                        _ = td_task_control(engine, tid, TD.commandCancel)
+                        _ = td_task_forget(engine, tid)
+                    }
+                    records[index].engineTaskId = nil
+                    persist()
+                    if failures <= 1 {
+                        // 首次限流：按降低后的并发自动重提一次（与 Android rate_limit_retry 对齐）
+                        records[index].state = .queued
+                        records[index].error = nil
+                        let retryId = id
+                        DispatchQueue.main.async { [weak self] in
+                            self?.startTask(id: retryId)
+                        }
+                    }
+                } else if records[index].kind != .torrent,
                    shouldRefreshSource(snapshot),
                    (records[index].refreshAttempts ?? 0) < 1 {
                     records[index].refreshAttempts = (records[index].refreshAttempts ?? 0) + 1
@@ -516,7 +556,7 @@ final class DownloadManager: NSObject, ObservableObject {
     }
 
     private func shouldRefreshSource(_ snapshot: td_snapshot) -> Bool {
-        if snapshot.error == TD.errorAuth || snapshot.error == TD.errorRateLimited { return true }
+        if snapshot.error == TD.errorAuth { return true }
         return snapshot.http_status == 401 || snapshot.http_status == 403
     }
 
@@ -592,7 +632,7 @@ final class DownloadManager: NSObject, ObservableObject {
         opts.url = urlPtr.map { UnsafePointer($0) }
         opts.destination = destPtr.map { UnsafePointer($0) }
         opts.stable_key = keyPtr.map { UnsafePointer($0) }
-        opts.connections = UInt32(max(1, connectionCount(for: record.platform)))
+        opts.connections = UInt32(max(1, connectionCount(for: record.platform, url: record.directURL)))
         // 与 Android 对齐：16MB 分片窗口、30 秒读超时、跳过临时文件最终哈希。
         opts.request_window_bytes = 16 * 1024 * 1024
         opts.connect_timeout_ms = 15_000
@@ -666,7 +706,7 @@ final class DownloadManager: NSObject, ObservableObject {
         transfer.url = urlPtr.map { UnsafePointer($0) }
         transfer.destination = destPtr.map { UnsafePointer($0) }
         transfer.stable_key = keyPtr.map { UnsafePointer($0) }
-        let connections = max(1, min(TD.mediaParallelSegments, connectionCount(for: record.platform)))
+        let connections = max(1, min(TD.mediaParallelSegments, connectionCount(for: record.platform, url: record.directURL)))
         transfer.connections = UInt32(connections)
         transfer.request_window_bytes = 16 * 1024 * 1024
         transfer.connect_timeout_ms = 15_000
