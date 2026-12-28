@@ -202,7 +202,9 @@ class TurboDownloadManager(
     private val lastProgressSample = ConcurrentHashMap<Long, Pair<Long, Long>>()
     private val taskActiveSinceMs = ConcurrentHashMap<Long, Long>()
     private val taskSources = ConcurrentHashMap<Long, String>()
+    private val taskSourceKeys = ConcurrentHashMap<Long, String>()
     private val taskRecentFailuresMs = ConcurrentHashMap<Long, MutableList<Long>>()
+    private val rateLimitBackoff by lazy { RateLimitBackoffStore(context) }
     private val lastBlackboxInspectAtMs = java.util.concurrent.atomic.AtomicLong(0L)
     private var stallWatchdogJob: Job? = null
     private val sourceRefresher by lazy { CloudTaskRefresher(context) }
@@ -1276,6 +1278,7 @@ class TurboDownloadManager(
         lastSeenBytes.clear()
         taskActiveSinceMs.clear()
         taskSources.clear()
+        taskSourceKeys.clear()
         taskRecentFailuresMs.clear()
         engineKeepAliveIds.clear()
         engineResumingUntil.clear()
@@ -1590,6 +1593,8 @@ class TurboDownloadManager(
             }
             // 下载前剩余空间预检：中转目录 + 目标落盘同盘时按 2× 峰值空间（remaining + knownSize）预检。
             taskSources[id] = analyticsSource(task.platform, task.url)
+            val sourceKey = RateLimitCooldown.sourceKey(task.platform, task.url)
+            if (sourceKey != null) taskSourceKeys[id] = sourceKey else taskSourceKeys.remove(id)
             val spaceError = checkSpaceForTask(task, knownSize)
             if (spaceError != null) {
                 synchronized(terminalDetails) {
@@ -1629,7 +1634,13 @@ class TurboDownloadManager(
                 expectedSha256 = expectedSha256,
                 connectionsOverride = run {
                     if (singleConnFallback[id] == true) return@run 1
-                    val failCount = rateLimitFailures[id] ?: 0
+                    // 进程重启后内存计数归零，但来源的限流退让档位已落盘：恢复时继续按低并发起步，
+                    // 避免迅雷等严控来源的用户高并发覆盖（如 512）再次把连接拉满触发 503。
+                    val persistedFailures = sourceKey?.let { rateLimitBackoff.failures(it) } ?: 0
+                    if (persistedFailures > 0) {
+                        rateLimitFailures.merge(id, persistedFailures) { old, stored -> maxOf(old, stored) }
+                    }
+                    val failCount = maxOf(rateLimitFailures[id] ?: 0, persistedFailures)
                     val policyCap = RateLimitCooldown.connectionLimit(
                         platform = task.platform,
                         url = task.url,
@@ -1642,8 +1653,7 @@ class TurboDownloadManager(
                         providerOverrides = settings.providerThreadOverrides,
                         maxAllowed = if (isNativeHttp) SettingsRepository.MAX_DOWNLOAD_THREADS else SettingsRepository.COMPAT_DOWNLOAD_THREADS,
                     )
-                    val srcKey = RateLimitCooldown.sourceKey(task.platform, task.url)
-                    val isStrict = srcKey != null && ProviderDownloadPolicy.managedProviders.firstOrNull { it.key == srcKey }?.strictThrottle == true
+                    val isStrict = sourceKey != null && ProviderDownloadPolicy.managedProviders.firstOrNull { it.key == sourceKey }?.strictThrottle == true
                     if (failCount > 0 && !isStrict) (policyCap shr failCount.coerceIn(0, 3)).coerceAtLeast(1) else policyCap
                 },
                 // 稳定键 = Room 任务 id：使同一任务多次 submit 复用同一分片目录，
@@ -1864,6 +1874,7 @@ class TurboDownloadManager(
         lastProgressSample.remove(id)
         taskActiveSinceMs.remove(id)
         taskSources.remove(id)
+        taskSourceKeys.remove(id)
         taskRecentFailuresMs.remove(id)
         metadataAtMs.remove(id)
         lastSeenBytes.remove(id)
@@ -2348,6 +2359,7 @@ class TurboDownloadManager(
             is TurboEvent.Completed -> {
                 rateLimitUntil.remove(roomId)
                 rateLimitFailures.remove(roomId)
+                taskSourceKeys[roomId]?.let { key -> rateLimitBackoff.clear(key) }
                 singleConnFallback.remove(roomId)
                 verifyingGenerations.remove(roomId)
                 lastProgressSample.remove(roomId)
@@ -2663,6 +2675,7 @@ class TurboDownloadManager(
           stallRecoveryAttempts.remove(roomId)
           rateLimitUntil.remove(roomId)
           rateLimitFailures.remove(roomId)
+          taskSourceKeys[roomId]?.let { key -> rateLimitBackoff.clear(key) }
           dispatchToFileHandlers(task.copy(fileName = savedName), savedPath, actualSize)
           val autoInstallApk = com.yunget.app.data.prefs.SettingsRepository(context).autoInstallApk
           // 应用自身更新任务（platform=update）下载完成即拉起系统安装器；普通 APK 仍遵循用户开关。
@@ -2944,6 +2957,9 @@ class TurboDownloadManager(
             }
             if (RateLimitCooldown.applies(event.reason, status)) {
                 val failures = rateLimitFailures.compute(roomId) { _, previous -> ((previous ?: 0) + 1).coerceAtMost(5) } ?: 1
+                RateLimitCooldown.sourceKey(task.platform, task.url)?.let { key ->
+                    rateLimitBackoff.recordFailure(key, failures)
+                }
                 if (failures == 1 && (pauseSerials[roomId] ?: 0L) == pauseSerial) {
                     val retryHeaders = taskHeaders[roomId] ?: parseHeadersJson(task.requestHeadersJson)
                     diagWarnThrottled(
@@ -2956,7 +2972,7 @@ class TurboDownloadManager(
                             stage = "rate_limit_retry",
                             httpStatus = status,
                             conns = connsSummary,
-                            detail = "first rate-limit: halving connections and retrying once",
+                            detail = "first rate-limit: retrying once at reduced concurrency",
                         ),
                     )
                     clearSdkMapping(roomId, generation)
