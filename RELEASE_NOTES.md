@@ -1,6 +1,13 @@
-# 拾云 Shiyun 1.5.4 设置页优化版
+# 拾云 Shiyun 1.5.5 三端修复版
 
-## 1.5.4 更新
+## 1.5.5 更新
+
+- 修复 Android 百度网盘单文件（>300MB）在「限速提示」确认后不下载的问题：限速提示弹出时文件操作弹窗会先关闭并清空选中文件，确认后下载逻辑直接静默返回。现在确认后会正常取链并弹出下载确认弹窗。
+- 三端对齐百度网盘 >300MB 限速提示：Windows 桌面端/窄屏移动端与 iOS 均新增确认提示（iOS 可在「设置 → 传输 → 百度大文件限速提示」关闭），确认后正常开始下载。
+- 三端持久化限流退让档位：迅雷等严格限流网盘触发 429/503 后按来源把降并发档位保存到本机（30 分钟内有效，下载成功后清除），应用重启或恢复任务时仍从低并发起步，不再重新按高覆盖并发拉满；Windows 首次限流退让算法同步对齐 Android（先收敛到安全上限再逐轮减半）。
+- 三端同步升级到 1.5.5（Android versionCode 83，iOS build 83）；下载引擎保持 TurboDL 0.8.2。
+
+## 1.5.4 更新（沿用）
 
 - iOS 设置页视觉与交互优化：
   - 重新整理为品牌头部、通用、下载、传输、账号、支持与关于、诊断与日志、隐私与开源等清晰分组。
@@ -38,10 +45,10 @@
 
 ## 下载
 
-- **Android**：`Shiyun-1.5.4-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
-- **Windows 10/11 x64**：`Shiyun-1.5.4-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.4-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.5.4-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.5.5-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
+- **Windows 10/11 x64**：`Shiyun-1.5.5-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.5-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.5.5-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.5.4（Android versionCode 82，iOS build 82），下载引擎 TurboDL 0.8.2。
+- 三端版本同步升级到 1.5.5（Android versionCode 83，iOS build 83），下载引擎 TurboDL 0.8.2。

@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.SystemUpdate,
+        title = "百度大文件下载与限流退让修复（1.5.5）",
+        description = "修复百度网盘 >300MB 单文件在限速提示确认后不下载的问题；Windows 与 iOS 补齐同样的限速提示；三端触发 429/503 后按来源记住降并发档位，重启或恢复任务仍按低并发起步，下载成功后恢复。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Palette,
         title = "iOS 设置页全新优化（1.5.4）",
         description = "设置页重新整理为清晰分组并统一彩色图标，补全当前设置摘要与说明；网盘与 GitHub 账号收进「账号与平台」二级页并显示已登录数量，官方公告新增未读角标，同时修正最大同时下载任务数默认显示。",
