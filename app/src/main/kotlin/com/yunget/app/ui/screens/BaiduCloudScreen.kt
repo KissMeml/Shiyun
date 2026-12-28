@@ -190,12 +190,13 @@ fun BaiduCloudScreen(
     val settingsRepo = remember { SettingsRepository(context) }
     var limitHintDismissed by remember { mutableStateOf(settingsRepo.baiduLimitHintDismissed) }
     var showBaiduLimitDialog by remember { mutableStateOf(false) }
-    var pendingBaiduDownload by remember { mutableStateOf<String?>(null) } // "single" / "batch"
+    // 保存点击瞬间就绑定好文件的待执行动作：限速弹窗确认前，文件操作弹窗会先关闭并清空 actionFile
+    var pendingBaiduDownload by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     /** 判断是否需要弹限速提示；需要则记录待执行动作并弹窗，否则直接执行 */
-    fun maybeShowBaiduLimit(files: List<ShareFile>, action: String, onProceed: () -> Unit) {
+    fun maybeShowBaiduLimit(files: List<ShareFile>, onProceed: () -> Unit) {
         if (!limitHintDismissed && files.any { it.fsize > BAIDU_LIMIT_BYTES }) {
-            pendingBaiduDownload = action
+            pendingBaiduDownload = onProceed
             showBaiduLimitDialog = true
         } else {
             onProceed()
@@ -498,7 +499,7 @@ fun BaiduCloudScreen(
                             count = viewModel.selected.size,
                             actions = listOf(
                                 MultiSelectAction("下载", Icons.Outlined.Download, primaryTint) {
-                                    maybeShowBaiduLimit(viewModel.selected, "batch") { viewModel.downloadSelected() }
+                                    maybeShowBaiduLimit(viewModel.selected) { viewModel.downloadSelected() }
                                 },
                                 MultiSelectAction("分享", Icons.Outlined.Share, primaryTint) {
                                     batchInitial = BatchStep.SHARE
@@ -542,7 +543,7 @@ fun BaiduCloudScreen(
             operating = viewModel.isOperating,
             onDownload = {
                 viewModel.actionFile?.let { f ->
-                    maybeShowBaiduLimit(listOf(f), "single") { viewModel.downloadFile() }
+                    maybeShowBaiduLimit(listOf(f)) { viewModel.downloadFile(f) }
                 }
             },
             onDownloadFolder = { viewModel.downloadFolder() },
@@ -573,7 +574,7 @@ fun BaiduCloudScreen(
         BatchActionSheet(
             count = viewModel.selected.size,
             operating = viewModel.isOperating,
-            onDownload = { maybeShowBaiduLimit(viewModel.selected, "batch") { viewModel.downloadSelected() } },
+            onDownload = { maybeShowBaiduLimit(viewModel.selected) { viewModel.downloadSelected() } },
             passcodeMode = PasscodeMode.REQUIRED,
             onShare = { _, passcode, expiredType -> viewModel.shareSelected(expiredType, passcode) },
             onDelete = {
@@ -640,7 +641,10 @@ fun BaiduCloudScreen(
     if (showBaiduLimitDialog) {
         var neverShow by remember { mutableStateOf(limitHintDismissed) }
         AlertDialog(
-            onDismissRequest = { showBaiduLimitDialog = false },
+            onDismissRequest = {
+                showBaiduLimitDialog = false
+                pendingBaiduDownload = null
+            },
             title = { Text("下载大文件提示") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -661,16 +665,17 @@ fun BaiduCloudScreen(
                         showBaiduLimitDialog = false
                         settingsRepo.baiduLimitHintDismissed = neverShow
                         limitHintDismissed = neverShow
-                        when (pendingBaiduDownload) {
-                            "single" -> viewModel.downloadFile()
-                            "batch" -> viewModel.downloadSelected()
-                        }
+                        val proceed = pendingBaiduDownload
                         pendingBaiduDownload = null
+                        proceed?.invoke()
                     }
                 ) { Text("继续下载") }
             },
             dismissButton = {
-                TextButton(onClick = { showBaiduLimitDialog = false }) { Text("取消") }
+                TextButton(onClick = {
+                    showBaiduLimitDialog = false
+                    pendingBaiduDownload = null
+                }) { Text("取消") }
             }
         )
     }

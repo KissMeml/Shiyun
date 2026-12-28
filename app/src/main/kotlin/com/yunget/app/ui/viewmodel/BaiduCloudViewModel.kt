@@ -336,6 +336,14 @@ class BaiduCloudViewModel(
     /** 下载文件：取直链 → 弹出下载确认弹窗（对齐解析页行为，确认后入队） */
     fun downloadFile() {
         val file = actionFile ?: return
+        downloadFile(file)
+    }
+
+    /**
+     * 用显式传入的文件启动下载，不依赖 [actionFile]。
+     * 限速提示弹窗弹出时文件操作弹窗会先关闭并清空 actionFile，确认后必须带着原文件回来。
+     */
+    fun downloadFile(file: ShareFile) {
         viewModelScope.launch {
             isOperating = true
             try {
