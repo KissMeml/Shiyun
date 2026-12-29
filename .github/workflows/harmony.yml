@@ -74,10 +74,12 @@ jobs:
           curl -fL --retry 5 -o curl-8.23.0.tar.xz "https://curl.se/download/curl-8.23.0.tar.xz"
           curl -fL --retry 5 -o sqlite.zip "https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip"
           curl -fL --retry 5 -o pugixml-1.16.tar.gz "https://github.com/zeux/pugixml/releases/download/v1.16/pugixml-1.16.tar.gz"
+          curl -fL --retry 5 -o zlib-1.3.1.tar.gz "https://zlib.net/zlib-1.3.1.tar.gz"
           echo "290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22  libressl-4.4.1.tar.gz" | sha256sum -c -
           echo "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5  curl-8.23.0.tar.xz" | sha256sum -c -
           echo "0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9  sqlite.zip" | sha256sum -c -
           echo "4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b  pugixml-1.16.tar.gz" | sha256sum -c -
+          echo "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23  zlib-1.3.1.tar.gz" | sha256sum -c -
 
       - name: Extract SDK, CLI, Go and sources
         run: |
@@ -109,6 +111,7 @@ jobs:
           tar -xJf dl/curl-8.23.0.tar.xz -C src
           unzip -q dl/sqlite.zip -d src
           tar -xzf dl/pugixml-1.16.tar.gz -C src
+          tar -xzf dl/zlib-1.3.1.tar.gz -C src
           python3 - <<'PY'
           from pathlib import Path
           p = Path('src/libressl-4.4.1/crypto/compat/getprogname_linux.c')
@@ -130,6 +133,14 @@ jobs:
           PUGIXML="$WORK/src/pugixml-1.16"
           CMAKE="$(command -v cmake)"
           NINJA="$(command -v ninja)"
+          if [ -x "$NDK/build-tools/cmake/bin/cmake" ]; then
+            CMAKE="$NDK/build-tools/cmake/bin/cmake"
+          fi
+          if [ -x "$NDK/build-tools/cmake/bin/ninja" ]; then
+            NINJA="$NDK/build-tools/cmake/bin/ninja"
+          fi
+          echo "CMAKE=$CMAKE ($("$CMAKE" --version | head -n 1))"
+          echo "NINJA=$NINJA"
           export OHOS_NDK_HOME="$NDK"
 
           build_arch() {
@@ -138,7 +149,7 @@ jobs:
             local cxx="$GOROOT/ohos-scripts/cxx-$go_cc"
             local PREFIX="$WORK/prefix/$arch"
             mkdir -p "$PREFIX" "$WORK/build/libressl-$arch" "$WORK/build/curl-$arch" \
-              "$WORK/build/turbodl-$arch" "$WORK/out/$arch" "$GITHUB_WORKSPACE/harmony/entry/libs/$ohos_arch"
+              "$WORK/build/turbodl-$arch" "$WORK/build/zlib-$arch" "$WORK/out/$arch" "$GITHUB_WORKSPACE/harmony/entry/libs/$ohos_arch"
 
             echo "=== [$arch] LibreSSL ==="
             (
@@ -152,12 +163,23 @@ jobs:
               make install
             )
 
+            echo "=== [$arch] zlib ==="
+            "$CMAKE" -S "$WORK/src/zlib-1.3.1" -B "$WORK/build/zlib-$arch" -G Ninja \
+              -DCMAKE_MAKE_PROGRAM="$NINJA" \
+              -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/ohos.toolchain.cmake" \
+              -DOHOS_ARCH="$ohos_arch" -DCMAKE_BUILD_TYPE=Release \
+              -DBUILD_SHARED_LIBS=OFF -DZLIB_BUILD_EXAMPLES=OFF -DZLIB_BUILD_TESTING=OFF \
+              -DCMAKE_INSTALL_PREFIX="$PREFIX/zlib"
+            "$CMAKE" --build "$WORK/build/zlib-$arch" --parallel "$(nproc)"
+            "$CMAKE" --install "$WORK/build/zlib-$arch"
+
             echo "=== [$arch] curl ==="
             "$CMAKE" -S "$WORK/src/curl-8.23.0" -B "$WORK/build/curl-$arch" -G Ninja \
               -DCMAKE_MAKE_PROGRAM="$NINJA" \
               -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/ohos.toolchain.cmake" \
               -DOHOS_ARCH="$ohos_arch" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
               -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DBUILD_CURL_EXE=OFF -DBUILD_TESTING=OFF \
+              -DZLIB_LIBRARY="$PREFIX/zlib/lib/libz.a" -DZLIB_INCLUDE_DIR="$PREFIX/zlib/include" \
               -DCURL_ENABLE_SSL=ON -DCURL_USE_OPENSSL=ON -DOPENSSL_USE_STATIC_LIBS=ON \
               -DOPENSSL_ROOT_DIR="$PREFIX/libressl" -DOPENSSL_INCLUDE_DIR="$PREFIX/libressl/include" \
               -DOPENSSL_SSL_LIBRARY="$PREFIX/libressl/lib/libssl.a" \
