@@ -1,6 +1,16 @@
-# 拾云 Shiyun 1.5.5 三端修复版
+# 拾云 Shiyun 1.5.6 引擎升级与网盘修复版
 
-## 1.5.5 更新
+## 1.5.6 更新
+
+- 三端下载引擎升级到 **TurboDL 0.8.3-beta.2**：恢复手动高并发满额直跑（64–512 路不再跑不满、吞吐回退），改进分片对齐与慢连接尾段接管；新增多波次 GSS 引导队列与 512 路热连接池、99% 尾段亚秒级热连接重派，并为代理/慢跨境冷 TLS 握手增加保护（修复本地代理 512 路崩溃）。
+- 回移上游 YunGet 修复：
+  - 蓝奏云分享文件夹解析升级：兼容新版 `uid/rep/up/ls` 分页参数、`?file=` 接口路径、注释诱饵剥离、验证页 Cookie 重试与嵌套子目录标签，修复文件夹显示为空/子目录缺失问题（Android 与 Go 解析核心同步）。
+  - 夸克网盘登录态优先走免保存直链：不再默认建立临时目录转存，仅在服务端拒绝时回退原流程，登录失效（31001）给出明确提示（Windows 与 iOS 生效；Android 原本已支持）。
+  - Android 扫码页新增「相册」导入：可从系统相册选取图片识别二维码，支持反色/透明背景与大图降采样。
+- 三端同步升级到 1.5.6（Android versionCode 84，iOS build 84）。
+
+## 1.5.5 更新（沿用）
+
 
 - 修复 Android 百度网盘单文件（>300MB）在「限速提示」确认后不下载的问题：限速提示弹出时文件操作弹窗会先关闭并清空选中文件，确认后下载逻辑直接静默返回。现在确认后会正常取链并弹出下载确认弹窗。
 - 三端对齐百度网盘 >300MB 限速提示：Windows 桌面端/窄屏移动端与 iOS 均新增确认提示（iOS 可在「设置 → 传输 → 百度大文件限速提示」关闭），确认后正常开始下载。
@@ -45,10 +55,10 @@
 
 ## 下载
 
-- **Android**：`Shiyun-1.5.5-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
-- **Windows 10/11 x64**：`Shiyun-1.5.5-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.5-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.5.5-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.5.6-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
+- **Windows 10/11 x64**：`Shiyun-1.5.6-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.6-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.5.6-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.5.5（Android versionCode 83，iOS build 83），下载引擎 TurboDL 0.8.2。
+- 三端版本同步升级到 1.5.6（Android versionCode 84，iOS build 84），下载引擎 TurboDL 0.8.3-beta.2。

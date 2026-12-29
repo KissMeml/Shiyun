@@ -8,7 +8,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TURBODL_SRC="${TURBODL_SRC:-$ROOT_DIR/../TurboDL}"
-TURBODL_VERSION="${TURBODL_VERSION:-0.8.2}"
+TURBODL_VERSION="${TURBODL_VERSION:-0.8.3-beta.2}"
 TD_DEPS_CACHE="${TD_DEPS_CACHE:-$ROOT_DIR/.cache/turbodl-ios}"
 OUT_DIR="${OUT_DIR:-$ROOT_DIR/ios/Frameworks}"
 IOS_MIN="${IOS_MIN:-15.0}"
@@ -268,7 +268,7 @@ open(path, "w", encoding="utf-8").write(text)
 PY
 
 # Shiyun fork patch: recover the rate-limit concurrency ceiling over time
-# without pause/resume (fork commit e3cbd95, ported to upstream v0.8.2).
+# without pause/resume (fork commit e3cbd95, ported to upstream v0.8.3-beta.2).
 log "Applying Shiyun rate-limit recovery patch"
 ( cd "$ENGINE_SRC" && patch -p1 -N < "$ROOT_DIR/scripts/patches/turbodl-rate-limit-recovery.patch" )
 

@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Bolt,
+        title = "TurboDL 0.8.3-beta.2 与网盘修复（1.5.6）",
+        description = "三端引擎升级到 0.8.3-beta.2：手动高并发满额直跑、512 路热连接池与 99% 尾段亚秒级收尾；蓝奏云分享文件夹新版解析修复空目录/子目录异常；夸克登录态优先免保存直链；Android 扫码支持从相册选图识别。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.SystemUpdate,
         title = "百度大文件下载与限流退让修复（1.5.5）",
         description = "修复百度网盘 >300MB 单文件在限速提示确认后不下载的问题；Windows 与 iOS 补齐同样的限速提示；三端触发 429/503 后按来源记住降并发档位，重启或恢复任务仍按低并发起步，下载成功后恢复。",
