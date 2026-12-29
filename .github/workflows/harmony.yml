@@ -85,6 +85,7 @@ jobs:
           cd "$WORK"
           tar -xzf dl/ohos-sdk.tar.gz -C sdk --wildcards 'ohos-sdk/linux/*.zip'
           ls -lh sdk/ohos-sdk/linux
+          mkdir -p sdk/root/26.0.0
           for comp in ets js toolchains previewer native; do
             zip="$(ls sdk/ohos-sdk/linux/${comp}-linux-x64-*.zip | head -n 1)"
             unzip -q "$zip" -d sdk/root/26.0.0
