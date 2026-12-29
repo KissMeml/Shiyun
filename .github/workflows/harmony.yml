@@ -1,0 +1,276 @@
+name: harmony
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "harmony/**"
+      - ".github/workflows/harmony.yml"
+
+permissions:
+  contents: read
+
+env:
+  OHOS_SDK_URL: "https://repo.huaweicloud.com/openharmony/os/7.0-Release/ohos-sdk-windows_linux-public.tar.gz"
+  OHOS_SDK_SHA256: "130a438cbcddd46a2a5b09ee9925339cddf4cca99223329b860f96a5c72f338f"
+  OHOS_CLT_URL: "https://repo.huaweicloud.com/openharmony/compiler/hvigor/26.0.0.621/command-line-tools.tar"
+  OHOS_CLT_SHA256: "83888fb65cb80d40f07af0bd27d76cae005551265a3b0cd437b8a4f0c93d13cc"
+  GO_OHOS_URL: "https://github.com/openharmony-command-package/go-patch/releases/download/v1.27.3/go1.27.3.linux-amd64.tar.gz"
+
+jobs:
+  harmony:
+    name: HarmonyOS HAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install host build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config unzip xz-utils curl ca-certificates
+
+      - name: Prepare paths
+        run: |
+          WORK="$RUNNER_TEMP/harmony-ci"
+          mkdir -p "$WORK/dl" "$WORK/src" "$WORK/sdk" "$WORK/clt" "$WORK/go" "$WORK/build" "$WORK/prefix"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          VERSION="$(sed -n 's/^APP_VERSION="\(.*\)"/\1/p' harmony/scripts/build-hap.sh)"
+          test -n "$VERSION"
+          echo "HARMONY_APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "HARMONY_APP_VERSION=$VERSION"
+
+      - name: Download OpenHarmony SDK and hvigor CLI
+        run: |
+          set -euo pipefail
+          cd "$WORK/dl"
+          python3 -I "$GITHUB_WORKSPACE/harmony/scripts/resumable-download.py" \
+            "$OHOS_SDK_URL" "$WORK/dl/ohos-sdk.tar.gz" \
+            --workers 16 --chunk-mb 16 --max-retries 60 --retry-wait 2 \
+            --sha256 "$OHOS_SDK_SHA256"
+          curl -fL --retry 5 --retry-all-errors -o command-line-tools.tar "$OHOS_CLT_URL"
+          echo "$OHOS_CLT_SHA256  command-line-tools.tar" | sha256sum -c -
+          curl -fL --retry 5 --retry-all-errors -o go-ohos.tar.gz "$GO_OHOS_URL"
+          curl -fL --retry 5 --retry-all-errors -o go-ohos.tar.gz.sha256 "$GO_OHOS_URL.sha256"
+          awk '{print $1}' go-ohos.tar.gz.sha256 | tr -d '\r' > expected-go.sha
+          echo "$(cat expected-go.sha)  go-ohos.tar.gz" | sha256sum -c -
+
+      - name: Download native dependency sources
+        run: |
+          set -euo pipefail
+          cd "$WORK/dl"
+          curl -fL --retry 5 -o libressl-4.4.1.tar.gz "https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.4.1.tar.gz"
+          curl -fL --retry 5 -o curl-8.23.0.tar.xz "https://curl.se/download/curl-8.23.0.tar.xz"
+          curl -fL --retry 5 -o sqlite.zip "https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip"
+          curl -fL --retry 5 -o pugixml-1.16.tar.gz "https://github.com/zeux/pugixml/releases/download/v1.16/pugixml-1.16.tar.gz"
+          echo "290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22  libressl-4.4.1.tar.gz" | sha256sum -c -
+          echo "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5  curl-8.23.0.tar.xz" | sha256sum -c -
+          echo "0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9  sqlite.zip" | sha256sum -c -
+          echo "4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b  pugixml-1.16.tar.gz" | sha256sum -c -
+
+      - name: Extract SDK, CLI, Go and sources
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          tar -xzf dl/ohos-sdk.tar.gz -C sdk --wildcards 'ohos-sdk/linux/*.zip'
+          ls -lh sdk/ohos-sdk/linux
+          for comp in ets js toolchains previewer native; do
+            zip="$(ls sdk/ohos-sdk/linux/${comp}-linux-x64-*.zip | head -n 1)"
+            unzip -q "$zip" -d sdk/root/26.0.0
+          done
+          test -d sdk/root/26.0.0/native/sysroot
+          test -f sdk/root/26.0.0/ets/oh-uni-package.json
+          rm -rf sdk/ohos-sdk dl/ohos-sdk.tar.gz
+
+          mkdir -p clt/root
+          tar -xf dl/command-line-tools.tar -C clt/root
+          test -f clt/root/hvigor/bin/hvigorw.js
+          rm -f dl/command-line-tools.tar
+
+          tar -xzf dl/go-ohos.tar.gz -C go
+          chmod +x go/go/ohos-scripts/cc-* go/go/ohos-scripts/cxx-* 2>/dev/null || true
+          "$WORK/go/go/bin/go" version
+          "$WORK/go/go/bin/go" tool dist list | grep -E '^openharmony/' | head -n 6
+
+          mkdir -p src
+          tar -xzf dl/libressl-4.4.1.tar.gz -C src
+          tar -xJf dl/curl-8.23.0.tar.xz -C src
+          unzip -q dl/sqlite.zip -d src
+          tar -xzf dl/pugixml-1.16.tar.gz -C src
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('src/libressl-4.4.1/crypto/compat/getprogname_linux.c')
+          s = p.read_text(encoding='utf-8')
+          old = '#if defined(__ANDROID_API__) && __ANDROID_API__ < 21'
+          new = '#if defined(__OHOS__) || (defined(__ANDROID_API__) && __ANDROID_API__ < 21)'
+          assert old in s
+          p.write_text(s.replace(old, new), encoding='utf-8')
+          PY
+
+      - name: Build native libraries (arm64-v8a + x86_64)
+        run: |
+          set -euo pipefail
+          SDK_ROOT="$WORK/sdk/root"
+          NDK="$SDK_ROOT/26.0.0/native"
+          GOROOT="$WORK/go/go"
+          TURBODL="$GITHUB_WORKSPACE/harmony/third_party/TurboDL"
+          SQLITE="$WORK/src/sqlite-amalgamation-3540100"
+          PUGIXML="$WORK/src/pugixml-1.16"
+          CMAKE="$(command -v cmake)"
+          NINJA="$(command -v ninja)"
+          export OHOS_NDK_HOME="$NDK"
+
+          build_arch() {
+            local arch="$1" ohos_arch="$2" triple="$3" goarch="$4" host="$5" go_cc="$6"
+            local cc="$GOROOT/ohos-scripts/cc-$go_cc"
+            local cxx="$GOROOT/ohos-scripts/cxx-$go_cc"
+            local PREFIX="$WORK/prefix/$arch"
+            mkdir -p "$PREFIX" "$WORK/build/libressl-$arch" "$WORK/build/curl-$arch" \
+              "$WORK/build/turbodl-$arch" "$WORK/out/$arch" "$GITHUB_WORKSPACE/harmony/entry/libs/$ohos_arch"
+
+            echo "=== [$arch] LibreSSL ==="
+            (
+              cd "$WORK/build/libressl-$arch"
+              CC="$cc" CXX="$cxx" AR="$NDK/llvm/bin/llvm-ar" RANLIB="$NDK/llvm/bin/llvm-ranlib" \
+              NM="$NDK/llvm/bin/llvm-nm" STRIP="$NDK/llvm/bin/llvm-strip" \
+                "$WORK/src/libressl-4.4.1/configure" \
+                  --build=x86_64-pc-linux-gnu --host="$host" --prefix="$PREFIX/libressl" \
+                  --disable-shared --enable-static --disable-tests --disable-dependency-tracking --with-pic
+              make -j"$(nproc)"
+              make install
+            )
+
+            echo "=== [$arch] curl ==="
+            "$CMAKE" -S "$WORK/src/curl-8.23.0" -B "$WORK/build/curl-$arch" -G Ninja \
+              -DCMAKE_MAKE_PROGRAM="$NINJA" \
+              -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/ohos.toolchain.cmake" \
+              -DOHOS_ARCH="$ohos_arch" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+              -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DBUILD_CURL_EXE=OFF -DBUILD_TESTING=OFF \
+              -DCURL_ENABLE_SSL=ON -DCURL_USE_OPENSSL=ON -DOPENSSL_USE_STATIC_LIBS=ON \
+              -DOPENSSL_ROOT_DIR="$PREFIX/libressl" -DOPENSSL_INCLUDE_DIR="$PREFIX/libressl/include" \
+              -DOPENSSL_SSL_LIBRARY="$PREFIX/libressl/lib/libssl.a" \
+              -DOPENSSL_CRYPTO_LIBRARY="$PREFIX/libressl/lib/libcrypto.a" \
+              -DCURL_USE_LIBPSL=OFF -DCURL_DISABLE_LDAP=ON -DCURL_DISABLE_LDAPS=ON \
+              -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF -DUSE_LIBIDN2=OFF -DCURL_USE_LIBSSH2=OFF \
+              -DUSE_NGHTTP2=OFF -DUSE_QUICHE=OFF -DCMAKE_INSTALL_PREFIX="$PREFIX/curl"
+            "$CMAKE" --build "$WORK/build/curl-$arch" --parallel "$(nproc)"
+            "$CMAKE" --install "$WORK/build/curl-$arch"
+
+            echo "=== [$arch] TurboDL engine ==="
+            "$CMAKE" -S "$TURBODL/native/engine" -B "$WORK/build/turbodl-$arch" -G Ninja \
+              -DCMAKE_MAKE_PROGRAM="$NINJA" \
+              -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/ohos.toolchain.cmake" \
+              -DOHOS_ARCH="$ohos_arch" -DOHOS_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
+              -DTD_BUILD_CLI=OFF -DTD_BUILD_JNI=OFF -DTD_ENABLE_MEDIA=OFF -DTD_ENABLE_BITTORRENT=OFF \
+              -DBUILD_TESTING=OFF \
+              -DTD_SQLITE_SOURCE="$SQLITE" -DTD_PUGIXML_SOURCE="$PUGIXML" \
+              -DTD_CURL_ROOT="$PREFIX/curl" -DTD_CRYPTO_ROOT="$PREFIX/libressl" \
+              -DCMAKE_PREFIX_PATH="$PREFIX/curl;$PREFIX/libressl" \
+              -DCURL_DIR="$PREFIX/curl/lib/cmake/CURL" \
+              -DOPENSSL_ROOT_DIR="$PREFIX/libressl" -DOPENSSL_USE_STATIC_LIBS=ON \
+              -DOPENSSL_INCLUDE_DIR="$PREFIX/libressl/include" \
+              -DOPENSSL_SSL_LIBRARY="$PREFIX/libressl/lib/libssl.a" \
+              -DOPENSSL_CRYPTO_LIBRARY="$PREFIX/libressl/lib/libcrypto.a"
+            "$CMAKE" --build "$WORK/build/turbodl-$arch" --target turbodl_engine --parallel "$(nproc)"
+            cp "$WORK/build/turbodl-$arch/libturbodl_engine.so" "$WORK/out/$arch/libturbodl_engine.so"
+
+            echo "=== [$arch] download NAPI bridge ==="
+            "$NDK/llvm/bin/clang++" --target="${triple}-linux-ohos" --sysroot="$NDK/sysroot" \
+              -shared -fPIC -std=c++17 -O2 -static-libstdc++ \
+              -I"$NDK/sysroot/usr/include" -I"$TURBODL/native/engine/include" \
+              "$GITHUB_WORKSPACE/harmony/entry/src/main/cpp/shiyun_download_napi.cpp" \
+              -L"$WORK/build/turbodl-$arch" -lturbodl_engine \
+              -L"$NDK/sysroot/usr/lib/${triple}-linux-ohos" -lace_napi.z \
+              -Wl,-rpath,'$ORIGIN' -o "$WORK/out/$arch/libshiyun_download.so"
+
+            echo "=== [$arch] Go resolver core ==="
+            (
+              cd "$GITHUB_WORKSPACE/harmony/spike/ohosbuild"
+              GOROOT="$GOROOT" PATH="$GOROOT/bin:$PATH" GOTOOLCHAIN=local \
+              GOOS=openharmony GOARCH="$goarch" CGO_ENABLED=1 \
+              CC="$cc" CXX="$cxx" AR="$NDK/llvm/bin/llvm-ar" \
+                go build -buildmode=c-shared -o "$WORK/out/$arch/libshiyun_core.so" ./cmd/ohos-bridge
+            )
+
+            echo "=== [$arch] Go NAPI bridge ==="
+            "$NDK/llvm/bin/clang++" --target="${triple}-linux-ohos" --sysroot="$NDK/sysroot" \
+              -shared -fPIC -std=c++17 -O2 -static-libstdc++ \
+              -I"$NDK/sysroot/usr/include" \
+              "$GITHUB_WORKSPACE/harmony/spike/ohosbuild/napi/shiyun_napi.cpp" \
+              -L"$WORK/out/$arch" -lshiyun_core \
+              -L"$NDK/sysroot/usr/lib/${triple}-linux-ohos" -lace_napi.z \
+              -Wl,-rpath,'$ORIGIN' -o "$WORK/out/$arch/libshiyun_napi.so"
+
+            "$NDK/llvm/bin/llvm-strip" --strip-unneeded \
+              "$WORK/out/$arch/libturbodl_engine.so" \
+              "$WORK/out/$arch/libshiyun_download.so" \
+              "$WORK/out/$arch/libshiyun_core.so" \
+              "$WORK/out/$arch/libshiyun_napi.so"
+            cp "$WORK/out/$arch"/*.so "$GITHUB_WORKSPACE/harmony/entry/libs/$ohos_arch/"
+            ls -lh "$GITHUB_WORKSPACE/harmony/entry/libs/$ohos_arch/"
+          }
+
+          build_arch arm64 arm64-v8a aarch64 arm64 aarch64-linux-gnu arm64
+          build_arch x86_64 x86_64 x86_64 amd64 x86_64-linux-gnu amd64
+
+          echo "=== ELF verification ==="
+          for f in "$GITHUB_WORKSPACE"/harmony/entry/libs/arm64-v8a/*.so; do
+            echo "-- $(basename "$f")"; "$NDK/llvm/bin/llvm-readelf" -h "$f" | grep -E 'Machine:'
+            "$NDK/llvm/bin/llvm-readelf" -d "$f" | grep -E 'NEEDED|RUNPATH' || true
+          done
+          for f in "$GITHUB_WORKSPACE"/harmony/entry/libs/x86_64/*.so; do
+            echo "-- $(basename "$f")"; "$NDK/llvm/bin/llvm-readelf" -h "$f" | grep -E 'Machine:'
+            "$NDK/llvm/bin/llvm-readelf" -d "$f" | grep -E 'NEEDED|RUNPATH' || true
+          done
+
+      - name: Build HAP with hvigor
+        run: |
+          set -euo pipefail
+          export OHOS_SDK_ROOT="$WORK/sdk/root"
+          export OHOS_CLT_ROOT="$WORK/clt/root"
+          export NODE_BIN="$(command -v node)"
+          export STAGE_DIR="$RUNNER_TEMP/shiyun-harmony-stage"
+          export OUT_DIR="$GITHUB_WORKSPACE/harmony/dist"
+          node --version
+          bash harmony/scripts/build-hap.sh
+
+      - name: Verify HAP contents
+        run: |
+          set -euo pipefail
+          HAP="$(ls harmony/dist/Shiyun-${HARMONY_APP_VERSION}-OpenHarmony-*-unsigned.hap | head -n 1)"
+          test -f "$HAP"
+          ls -lh "$HAP"
+          unzip -l "$HAP" > hap-list.txt
+          for abi in arm64-v8a x86_64; do
+            for lib in libturbodl_engine.so libshiyun_download.so libshiyun_core.so libshiyun_napi.so; do
+              grep -q "libs/$abi/$lib" hap-list.txt || { echo "missing: libs/$abi/$lib"; exit 1; }
+            done
+          done
+          grep -q "resources/rawfile/cacert.pem" hap-list.txt
+          grep -q "ets/modules.abc" hap-list.txt
+          cat hap-list.txt
+
+      - name: Upload HAP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiyun-harmony-hap-${{ env.HARMONY_APP_VERSION }}
+          path: harmony/dist/Shiyun-${{ env.HARMONY_APP_VERSION }}-OpenHarmony-*-unsigned.hap
+          if-no-files-found: error
+
+      - name: Upload native libraries artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiyun-harmony-libs-${{ env.HARMONY_APP_VERSION }}
+          path: harmony/entry/libs/**/*.so
+          if-no-files-found: error

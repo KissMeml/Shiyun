@@ -1,0 +1,17 @@
+# 鸿蒙工程构建与 IDE 产物（DevEco Studio 打开后生成）
+/node_modules
+/oh_modules
+/.hvigor
+/.idea
+/local.properties
+**/oh_modules
+**/build
+**/.preview
+**/.cxx
+**/.test
+*.hap
+*.hsp
+*.app
+# 鸿蒙编译验证产物
+/spike/out/
+/spike/curl/out/

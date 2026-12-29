@@ -1,0 +1,12 @@
+{
+  "name": "entry",
+  "version": "1.4.27",
+  "description": "Shiyun HarmonyOS NEXT entry module",
+  "main": "",
+  "author": "KissMeml",
+  "license": "AGPL-3.0",
+  "dependencies": {
+    "libshiyun_download.so": "file:./src/main/cpp/types/libshiyun_download",
+    "libshiyun_napi.so": "file:./src/main/cpp/types/libshiyun_napi"
+  }
+}

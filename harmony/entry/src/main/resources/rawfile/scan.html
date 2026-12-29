@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>扫码</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: -apple-system, "HarmonyOS Sans", sans-serif;
+  }
+  #video {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  #frame {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(68vw, 420px);
+    height: min(68vw, 420px);
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  #frame::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(77, 163, 255, 0), #4da3ff, rgba(77, 163, 255, 0));
+    box-shadow: 0 0 12px rgba(77, 163, 255, 0.9);
+    animation: scanMove 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes scanMove {
+    0% { top: 10px; opacity: 0.45; }
+    50% { opacity: 1; }
+    100% { top: calc(100% - 12px); opacity: 0.45; }
+  }
+  #hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(46% + min(68vw, 420px) / 2 + 18px);
+    text-align: center;
+    color: #fff;
+    font-size: 15px;
+    padding: 0 24px;
+  }
+  #error {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #ffd6d6;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<video id="video" playsinline muted autoplay></video>
+<div id="frame"></div>
+<div id="hint">正在打开相机…</div>
+<div id="error"></div>
+<canvas id="canvas" style="display:none"></canvas>
+<script src="jsQR.js"></script>
+<script>
+(function () {
+  var video = document.getElementById('video');
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var hint = document.getElementById('hint');
+  var errorBox = document.getElementById('error');
+  var stream = null;
+  var running = true;
+  var done = false;
+  var paused = false;
+
+  window.shiyunStop = function () {
+    running = false;
+    if (stream) {
+      try {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+      } catch (e) {}
+      stream = null;
+    }
+  };
+
+  function fail(message) {
+    hint.style.display = 'none';
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+  }
+
+  function scanFrame() {
+    if (!running || done) {
+      return;
+    }
+    if (paused) {
+      setTimeout(scanFrame, 200);
+      return;
+    }
+    if (video.readyState >= 2 && video.videoWidth > 0 && typeof jsQR === 'function') {
+      var max = 640;
+      var scale = Math.min(1, max / video.videoWidth);
+      var w = Math.floor(video.videoWidth * scale);
+      var h = Math.floor(video.videoHeight * scale);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.drawImage(video, 0, 0, w, h);
+      try {
+        var image = ctx.getImageData(0, 0, w, h);
+        var code = jsQR(image.data, w, h, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) {
+          done = true;
+          window.shiyunStop();
+          if (window.shiyunScan && window.shiyunScan.handleScanResult) {
+            window.shiyunScan.handleScanResult(code.data);
+          } else {
+            hint.style.display = 'block';
+            hint.textContent = '识别成功：' + code.data;
+          }
+          return;
+        }
+      } catch (e) {}
+    }
+    setTimeout(scanFrame, 120);
+  }
+
+  function start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      fail('当前环境不支持相机访问，请手动粘贴链接或使用系统扫码。');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    }).then(function (s) {
+      stream = s;
+      video.srcObject = s;
+      return video.play();
+    }).then(function () {
+      hint.textContent = '将二维码放入框内，自动识别';
+      scanFrame();
+    }).catch(function (err) {
+      var msg = err && err.message ? err.message : String(err);
+      fail('无法打开相机：' + msg + '（请确认已授予相机权限）');
+    });
+  }
+
+  window.shiyunDecodeImage = function (dataUrl) {
+    if (!dataUrl || typeof jsQR !== 'function') {
+      fail('当前环境无法解析图片二维码');
+      return;
+    }
+    paused = true;
+    errorBox.style.display = 'none';
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var max = 1024;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.floor(img.width * scale));
+        var h = Math.max(1, Math.floor(img.height * scale));
+        canvas.width = w;
+        canvas.height = h;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var pixels = ctx.getImageData(0, 0, w, h);
+        var code = null;
+        try {
+          code = jsQR(pixels.data, w, h, { inversionAttempts: 'attemptBoth' });
+        } catch (e) {}
+        if (!code) {
+          try {
+            code = jsQR(pixels.data, w, h, { inversionAttempts: 'onlyInvert' });
+          } catch (e) {}
+        }
+        if (code && code.data) {
+          done = true;
+          window.shiyunStop();
+          if (window.shiyunScan && window.shiyunScan.handleScanResult) {
+            window.shiyunScan.handleScanResult(code.data);
+          }
+        } else {
+          paused = false;
+          errorBox.textContent = '未在所选图片中识别到二维码，请更换图片或继续对准二维码扫描';
+          errorBox.style.display = 'block';
+          if (window.shiyunScan && window.shiyunScan.handleScanError) {
+            window.shiyunScan.handleScanError('未在所选图片中识别到二维码');
+          }
+        }
+      } catch (e) {
+        paused = false;
+        fail('图片解析失败，请更换图片');
+      }
+    };
+    img.onerror = function () {
+      paused = false;
+      fail('图片解码失败，请更换图片');
+    };
+    img.src = dataUrl;
+  };
+
+  window.addEventListener('beforeunload', window.shiyunStop);
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.kissmeml.shiyun",
+    "vendor": "kissmeml",
+    "versionCode": 1000046,
+    "versionName": "1.4.46",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

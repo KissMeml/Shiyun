@@ -1,0 +1,192 @@
+#pragma once
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+
+namespace td {
+// Size only newly assigned work. Never move a boundary across accepted data.
+// More than one round of work lets fast peers take a larger share, while the
+// startup term amortizes Range overhead on high-latency links.
+inline uint64_t range_span(uint64_t total, uint64_t remaining, uint32_t slots,
+                           double bytes_per_second, double startup_seconds, uint32_t idle=0,
+                           uint64_t max_span_limit = 32ULL * 1024 * 1024) {
+    constexpr uint64_t min_span = 64 * 1024;
+    const uint64_t max_span = std::clamp<uint64_t>(
+        max_span_limit ? max_span_limit : (32ULL * 1024 * 1024), min_span, 64ULL * 1024 * 1024);
+    if (slots <= 1) return total;
+    const auto workers = (total > 16ULL * 1024 * 1024 && slots <= 32 && remaining > (total * 3) / 4)
+        ? slots
+        : (idle ? idle : slots);
+    auto fair = (remaining + workers - 1) / workers;
+    // Align spans >256 KiB to 4 KiB filesystem pages so initial parallel Range
+    // writes never trigger unaligned sub-page read-modify-write on ext4/NTFS,
+    // while keeping tight <256 KiB high-concurrency divisions exact.
+    auto align_page = [](uint64_t v) noexcept -> uint64_t {
+        return v > 262144ULL ? ((v + 4095ULL) & ~4095ULL) : v;
+    };
+    if (total < 16 * 1024 * 1024) {
+        const auto div = (remaining > (total * 3) / 4) ? slots : workers;
+        return std::clamp(align_page((remaining + div - 1) / div), min_span, max_span);
+    }
+    if (bytes_per_second <= 0)
+        return std::clamp(align_page(fair), min_span, max_span);
+    // On high-RTT WAN links (startup >= 25 ms), use longer streaming Ranges
+    // (4-12s) to eliminate repeated Range RTT stalls and prevent CDN/origin
+    // HTTP 429 request-rate storms; dynamic tail-splitting handles slow peers.
+    const double seconds = startup_seconds >= 0.025
+        ? std::clamp(16.0 * startup_seconds, 4.0, 12.0)
+        : std::clamp(8.0 * startup_seconds, 1.25, 3.5);
+    const auto target = static_cast<uint64_t>(std::min<double>(max_span, bytes_per_second * seconds));
+    // No request storm when very slow peers share a constrained link.
+    const auto span = std::min(std::max<uint64_t>(target, std::min<uint64_t>(512 * 1024, max_span)), fair);
+    return std::clamp((span + min_span - 1) / min_span * min_span, min_span, max_span);
+}
+
+// Rate and startup cost have different time scales. Account for consecutive
+// slow observations, but don't let a single short, buffered reply dominate.
+struct SourceEstimate {
+    using Clock=std::chrono::steady_clock;
+    double bytes_per_second=0, startup_seconds=0;
+    Clock::time_point last_completed_at{};
+    unsigned slow_samples=0;
+
+    bool fresh(Clock::time_point now) const {
+        return bytes_per_second>0 && now-last_completed_at<=std::chrono::seconds(20);
+    }
+
+    void observe(double rate, double startup, Clock::time_point now) {
+        if(now-last_completed_at>std::chrono::seconds(20)) *this={};
+        last_completed_at=now;
+        startup_seconds=startup_seconds==0?startup:0.8*startup_seconds+0.2*startup;
+        if(bytes_per_second<=0){bytes_per_second=rate;return;}
+        if(rate<bytes_per_second*0.25){
+            if(++slow_samples<2)return;
+            bytes_per_second=rate;
+        }else{
+            const double gain=rate>bytes_per_second?0.55:0.25;
+            bytes_per_second+=gain*(std::min(rate,3*bytes_per_second)-bytes_per_second);
+        }
+        slow_samples=0;
+    }
+};
+
+// Limit how much data the first, as yet unmeasured peer owns. A
+// single connection should keep streaming; the caller's smaller window
+// always wins. Once the range headers arrive, idle peers get full spans.
+inline uint64_t discovery_span(uint32_t connections,uint64_t window,uint64_t unlimited){
+    if(connections==1)return unlimited;
+    return std::min<uint64_t>(window,connections>=8?64ULL*1024:256ULL*1024);
+}
+
+inline uint64_t next_span(uint64_t total,uint64_t occupied,uint32_t ceiling,uint32_t active,
+                          const SourceEstimate* sample,SourceEstimate::Clock::time_point now,
+                          uint64_t max_span_limit = 32ULL * 1024 * 1024){
+    const auto remaining=total-std::min(total,occupied);
+    const auto idle=ceiling>active?ceiling-active:0u;
+    if(!sample || !sample->fresh(now))return range_span(total,remaining,ceiling,0,0,idle,max_span_limit);
+    return range_span(total,remaining,ceiling,sample->bytes_per_second,sample->startup_seconds,idle,max_span_limit);
+}
+
+class AdaptiveSlots {
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point since_{}, hold_{}, ramp_at_{};
+    uint64_t bytes_ = 0;
+    uint32_t target_ = 0, previous_ = 0, pressure_ = 0;
+    double previous_rate_ = 0;
+    bool warming_ = false, probing_up_ = false;
+public:
+    uint32_t update(Clock::time_point now, uint32_t cap, uint64_t bytes,
+                    uint32_t active, uint32_t blocked,
+                    uint32_t streaming = UINT32_MAX, double startup_seconds = 0.0,
+                    bool slow_start = true, bool adaptive_throughput = true) {
+        using namespace std::chrono_literals;
+        if (!slow_start && !adaptive_throughput) return cap;
+        if (!target_ || bytes < bytes_) {
+            target_ = slow_start ? std::min(cap, std::clamp(cap / 2, 4u, 16u)) : cap;
+            since_ = now;
+            bytes_ = bytes;
+            warming_ = slow_start && streaming != UINT32_MAX;
+            probing_up_ = false;
+            ramp_at_ = now;
+        }
+        target_ = std::min(target_, cap);
+        // After a concurrency ramp, wait until newly opened sockets start
+        // delivering bytes (bounded by startup_seconds) before sampling rate.
+        if (warming_) {
+            const uint32_t ready = std::min(active, streaming);
+            const double warm_elapsed = std::chrono::duration<double>(now - ramp_at_).count();
+            const double warm_limit = std::clamp(startup_seconds * 2.5, 0.35, 2.0);
+            if (ready + 1 < target_ && warm_elapsed < warm_limit) return target_;
+            warming_ = false;
+            since_ = now;
+            bytes_ = bytes;
+            return target_;
+        }
+        const double eval_window = std::clamp(0.8 + startup_seconds * 0.5, 0.8, 1.5);
+        const double elapsed = std::chrono::duration<double>(now - since_).count();
+        if (elapsed < eval_window) return target_;
+        const auto delta = bytes - bytes_;
+        since_ = now;
+        bytes_ = bytes;
+        if (now < hold_) return target_;
+        if (active > target_) {
+            // Slow connections may remain active well past hold_; re-anchor
+            // to active instead of deadlocking below cap indefinitely.
+            target_ = std::min(cap, active);
+            previous_rate_ = 0;
+            probing_up_ = false;
+            return target_;
+        }
+        if (blocked && blocked * 2 >= active) {
+            if (++pressure_ >= 2) {
+                target_ = std::max(1u, target_ - std::max(1u, target_ / 4));
+                hold_ = now + 2s;
+                previous_rate_ = 0;
+                probing_up_ = false;
+                pressure_ = 0;
+            }
+            return target_;
+        }
+        pressure_ = 0;
+        if (delta < 65536 || active + 1 < target_) return target_;
+        if (!adaptive_throughput) {
+            // Pure slow-start: ramp smoothly to cap without throttling back down on rate jitter.
+            if (target_ < cap) {
+                previous_ = target_;
+                const uint32_t step = std::max(1u, target_ / 2);
+                target_ = std::min(cap, target_ + step);
+                if (streaming != UINT32_MAX && target_ > previous_) {
+                    warming_ = true;
+                    ramp_at_ = now;
+                }
+            }
+            return target_;
+        }
+        double rate = delta / elapsed;
+        const double stay_threshold = probing_up_ ? 1.06 : 0.88;
+        if (previous_rate_ > 0 && rate < previous_rate_ * stay_threshold) {
+            target_ = std::min(target_, previous_ ? previous_ : std::max(1u, target_ - std::max(1u, target_ / 4)));
+            hold_ = now + (rate < previous_rate_ * .88 ? 5s : 3s);
+            previous_rate_ = 0; // re-learn after a route or bandwidth change
+            probing_up_ = false;
+        } else if (target_ < cap) {
+            const bool strong_linear = previous_rate_ > 0 && rate >= previous_rate_ * 1.35;
+            previous_ = target_;
+            previous_rate_ = rate;
+            const uint32_t step = strong_linear ? target_ : std::max(1u, target_ / 2);
+            target_ = std::min(cap, target_ + step);
+            probing_up_ = target_ > previous_;
+            if (streaming != UINT32_MAX && target_ > previous_) {
+                warming_ = true;
+                ramp_at_ = now;
+            }
+        } else {
+            // Holding steady at cap: track baseline without false throttling on flat rate.
+            probing_up_ = false;
+            previous_ = std::max(1u, target_ - std::max(1u, target_ / 4));
+            previous_rate_ = previous_rate_ > 0 ? std::max(previous_rate_, rate) : rate;
+        }
+        return target_;
+    }
+};
+}

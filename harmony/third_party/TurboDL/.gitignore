@@ -1,0 +1,41 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local
+local.properties
+
+# Kotlin daemon logs
+.kotlin/
+
+# 安全钩子运行时状态（非源码）
+.mimosa/
+
+# 网站构建产物与本地产物
+website/__pycache__/
+__pycache__/
+*.pyc
+# taste-skill 的测量产物（3.6 MB 截图与 report.json）：方向单与设计笔记要留，截图不留
+.taste-skill/inspect*/
+_bench/results/
+_bench/runs/
+.playwright-cli/
+.turbodl-parts/
+_audit/turbodl-site-*/
+'_bench/
+
+# Native build outputs
+native/dist/
+native/**/.zig-cache/
+# iOS/XCFramework dependency and build cache
+.cache/

@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "拾云鸿蒙 NEXT 客户端入口模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "拾云 — 网盘分享解析与下载"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "拾云"
+    },
+    {
+      "name": "camera_reason",
+      "value": "使用相机扫描二维码中的分享链接"
+    }
+  ]
+}
