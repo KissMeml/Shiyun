@@ -647,16 +647,58 @@ object UpdateChecker {
             .distinct()
 
         for (url in endpoints) {
-            val release = fetchFromGitHubEndpoint(url, includePrerelease, token)
+            val release = fetchFromGitHubEndpoint(url, includePrerelease, token, effectiveContext)
             if (release != null) return release
         }
         return null
+    }
+
+    private data class GitHubEtagCacheEntry(
+        val etag: String?,
+        val body: String,
+        val fetchedAtMs: Long,
+    )
+
+    private const val GITHUB_RELEASES_TTL_MS = 15 * 60 * 1000L
+    private val githubReleasesCache = java.util.concurrent.ConcurrentHashMap<String, GitHubEtagCacheEntry>()
+
+    @Volatile
+    private var githubRateLimitedUntilMs: Long = 0L
+
+    /** 持久化/读取更新检查用的 ETag 与响应体（304 不消耗 GitHub 60 次/小时匿名配额） */
+    private fun loadPersistedEtagCache(context: Context?, url: String): GitHubEtagCacheEntry? {
+        githubReleasesCache[url]?.let { return it }
+        val ctx = context ?: HttpClients.appContext ?: return null
+        val prefs = runCatching { ctx.getSharedPreferences("yunget_update_gh_cache", Context.MODE_PRIVATE) }.getOrNull()
+            ?: return null
+        val key = url.hashCode().toString()
+        val body = prefs.getString("body_$key", null)?.takeIf { it.isNotBlank() } ?: return null
+        val etag = prefs.getString("etag_$key", null)?.takeIf { it.isNotBlank() }
+        val ts = prefs.getLong("ts_$key", 0L)
+        return GitHubEtagCacheEntry(etag = etag, body = body, fetchedAtMs = ts).also {
+            githubReleasesCache[url] = it
+        }
+    }
+
+    private fun savePersistedEtagCache(context: Context?, url: String, entry: GitHubEtagCacheEntry) {
+        githubReleasesCache[url] = entry
+        val ctx = context ?: HttpClients.appContext ?: return
+        runCatching {
+            val prefs = ctx.getSharedPreferences("yunget_update_gh_cache", Context.MODE_PRIVATE)
+            val key = url.hashCode().toString()
+            prefs.edit()
+                .putString("body_$key", entry.body)
+                .putString("etag_$key", entry.etag)
+                .putLong("ts_$key", entry.fetchedAtMs)
+                .apply()
+        }
     }
 
     private fun fetchFromGitHubEndpoint(
         url: String,
         includePrerelease: Boolean,
         token: String?,
+        context: Context? = null,
     ): Release? = runCatching {
         // 更新检查是启动前台路径：缩短单次超时，直连被墙/超时后尽快切镜像，弹窗不用等十几秒。
         val client = HttpClients.apiClient().newBuilder()
@@ -664,19 +706,67 @@ object UpdateChecker {
             .readTimeout(8, TimeUnit.SECONDS)
             .callTimeout(12, TimeUnit.SECONDS)
             .build()
+        val isGitHubApi = url.startsWith("https://api.github.com/")
+        val effectiveContext = context ?: HttpClients.appContext
+        val now = System.currentTimeMillis()
+        val cached = if (isGitHubApi) loadPersistedEtagCache(effectiveContext, url) else null
+        if (cached != null && now - cached.fetchedAtMs < GITHUB_RELEASES_TTL_MS) {
+            return@runCatching parseGitHubReleases(cached.body, includePrerelease)
+        }
+        if (isGitHubApi && token == null && now < githubRateLimitedUntilMs && cached?.etag.isNullOrBlank()) {
+            return@runCatching cached?.body?.let { parseGitHubReleases(it, includePrerelease) }
+        }
         val builder = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")
             .header("User-Agent", "Shiyun")
             .get()
+        if (!cached?.etag.isNullOrBlank()) {
+            builder.header("If-None-Match", cached!!.etag!!)
+        }
         if (token != null) {
             builder.header("Authorization", "Bearer $token")
         }
-        val body = client.newCall(builder.build()).execute().use { resp ->
-            if (!resp.isSuccessful) return@runCatching null
-            resp.body?.string() ?: return@runCatching null
+        var resultBody: String? = null
+        client.newCall(builder.build()).execute().use { resp ->
+            when {
+                resp.code == 304 && cached != null -> {
+                    savePersistedEtagCache(effectiveContext, url, cached.copy(fetchedAtMs = now))
+                    resultBody = cached.body
+                }
+                isGitHubApi && ((resp.code == 403 && resp.header("X-RateLimit-Remaining") == "0") || resp.code == 429) -> {
+                    val resetMs = resp.header("X-RateLimit-Reset")?.trim()?.toLongOrNull()?.times(1000L)
+                    githubRateLimitedUntilMs = if (resetMs != null && resetMs > now) {
+                        minOf(resetMs, now + 10 * 60 * 1000L)
+                    } else {
+                        now + 5 * 60 * 1000L
+                    }
+                    resultBody = cached?.body
+                }
+                resp.isSuccessful -> {
+                    val body = resp.body?.string()
+                    if (body != null) {
+                        if (isGitHubApi) {
+                            githubRateLimitedUntilMs = 0L
+                            savePersistedEtagCache(
+                                effectiveContext,
+                                url,
+                                GitHubEtagCacheEntry(
+                                    etag = resp.header("ETag")?.takeIf { it.isNotBlank() } ?: cached?.etag,
+                                    body = body,
+                                    fetchedAtMs = now,
+                                ),
+                            )
+                        }
+                        resultBody = body
+                    }
+                }
+                else -> {
+                    resultBody = cached?.body
+                }
+            }
         }
-        parseGitHubReleases(body, includePrerelease)
+        resultBody?.let { parseGitHubReleases(it, includePrerelease) }
     }.getOrNull()
 
     /** 解析官网 `releases.json`（含 `releases` 数组与可选 `latest` 回退对象） */

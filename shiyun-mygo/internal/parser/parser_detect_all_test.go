@@ -1,6 +1,9 @@
 package parser
 
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 func TestDetectNewC139URLVariants(t *testing.T) {
 	cases := []struct {
@@ -48,5 +51,42 @@ func TestDetectAllMixedBatchDeduplicatesAndPairsLocalPasswords(t *testing.T) {
 	}
 	if got[3].Platform != "direct" || got[3].Password != "" {
 		t.Fatalf("item[3] = %+v, want direct without leaked pwd", got[3])
+	}
+}
+
+func TestDetectC139ShortSharePaths(t *testing.T) {
+	cases := []struct {
+		input string
+		want  string
+		pwd   string
+	}{
+		{"https://yun.139.com/m/s/2i5NewKeyA 提取码: abcd", "2i5NewKeyA", "abcd"},
+		{"https://caiyun.139.com/s/2i5SKeyB?pwd=1234", "2i5SKeyB", "1234"},
+		{"https://mcloud.139.com/link/abc/m/i/2i5LinkC", "2i5LinkC", ""},
+	}
+	for _, tc := range cases {
+		got := Detect(tc.input)
+		if got == nil || got.Platform != "c139" {
+			t.Fatalf("Detect(%q) = %+v, want c139", tc.input, got)
+		}
+		if got.ShareID != tc.want || got.Password != tc.pwd {
+			t.Fatalf("Detect(%q) = (%q,%q), want (%q,%q)", tc.input, got.ShareID, got.Password, tc.want, tc.pwd)
+		}
+	}
+}
+
+func TestUnrecognizedCloudSharePageIsBlockedAsDirect(t *testing.T) {
+	if got := detectUnrecognizedCloudShareHost("https://yun.139.com/shareweb/unknownformat"); got != "移动云盘" {
+		t.Fatalf("expected c139 share host, got %q", got)
+	}
+	if got := detectUnrecognizedCloudShareHost("https://pan.quark.cn/s/abc/archive.zip"); got != "" {
+		t.Fatalf("direct file URL should not be blocked, got %q", got)
+	}
+	if got := detectUnrecognizedCloudShareHost("https://example.com/file.bin"); got != "" {
+		t.Fatalf("generic direct URL should not be blocked, got %q", got)
+	}
+	r := &Resolver{Client: nil}
+	if _, _, _, err := r.Resolve(context.Background(), "https://yun.139.com/shareweb/unknownformat", "", nil); err == nil {
+		t.Fatal("expected unknown cloud share page to be rejected instead of downloaded as direct HTML")
 	}
 }

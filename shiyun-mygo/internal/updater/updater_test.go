@@ -10,8 +10,10 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCompareVersion(t *testing.T) {
@@ -462,4 +464,66 @@ func writeTestZip(path string, files map[string]string) error {
 		}
 	}
 	return zw.Close()
+}
+
+func TestFetchGitHubReleasesUsesEtagConditionalAndRateLimitCooldown(t *testing.T) {
+	ghCacheMu.Lock()
+	ghReleasesCache = map[string]ghReleasesCacheEntry{}
+	ghRateLimitedUntil = time.Time{}
+	ghCacheMu.Unlock()
+	requests := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		if r.Header.Get("If-None-Match") == `"v1"` {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		w.Header().Set("ETag", `"v1"`)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"tag_name":"v1.5.7","name":"v1.5.7","published_at":"2026-12-29T00:00:00Z","prerelease":false,"draft":false,"html_url":"https://example.invalid","body":"notes","assets":[]}]`))
+	}))
+	defer srv.Close()
+
+	cl := srv.Client()
+	first, err := fetchGitHubReleases(context.Background(), cl, srv.URL, "")
+	if err != nil || len(first) != 1 || first[0].Version != "1.5.7" {
+		t.Fatalf("first fetch = %+v, err=%v", first, err)
+	}
+	// 让 15 分钟缓存过期，第二次应带 If-None-Match 发条件请求并接受 304 复用旧正文
+	ghCacheMu.Lock()
+	entry := ghReleasesCache[srv.URL]
+	entry.fetchedAt = time.Now().Add(-20 * time.Minute)
+	ghReleasesCache[srv.URL] = entry
+	ghCacheMu.Unlock()
+	second, err := fetchGitHubReleases(context.Background(), cl, srv.URL, "")
+	if err != nil || len(second) != 1 || second[0].Version != "1.5.7" {
+		t.Fatalf("second fetch (304) = %+v, err=%v", second, err)
+	}
+	if requests != 2 {
+		t.Fatalf("expected 2 requests, got %d", requests)
+	}
+
+	// 匿名 403 限流：记录冷却时间并回退缓存
+	ghCacheMu.Lock()
+	ghRateLimitedUntil = time.Time{}
+	ghReleasesCache = map[string]ghReleasesCacheEntry{}
+	ghCacheMu.Unlock()
+	limited := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-RateLimit-Remaining", "0")
+		w.Header().Set("X-RateLimit-Reset", strconv.FormatInt(time.Now().Add(3*time.Minute).Unix(), 10))
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	defer limited.Close()
+	if _, err := fetchGitHubReleases(context.Background(), limited.Client(), limited.URL, ""); err == nil {
+		t.Fatal("expected rate limit error without cache")
+	}
+	ghCacheMu.Lock()
+	until := ghRateLimitedUntil
+	ghCacheMu.Unlock()
+	if !until.After(time.Now()) {
+		t.Fatalf("expected rate limit cooldown recorded, got %v", until)
+	}
+	if _, err := fetchGitHubReleases(context.Background(), limited.Client(), limited.URL, ""); err == nil || err.Error() != "GitHub API 匿名限额冷却中" {
+		t.Fatalf("expected cooldown to skip request, got err=%v", err)
+	}
 }

@@ -66,7 +66,7 @@ var (
 	reXunlei       = regexp.MustCompile(`(?i)pan\.xunlei\.com/s/([A-Za-z0-9_-]+)`)
 	reBaidu        = regexp.MustCompile(`(?i)pan\.baidu\.com/s/([A-Za-z0-9_-]+)`)
 	reBaiduSurl    = regexp.MustCompile(`(?i)pan\.baidu\.com/[^?\s]*[?&]surl=([A-Za-z0-9_-]+)`)
-	reC139         = regexp.MustCompile(`(?i)(?:yun|caiyun|mcloud)\.139\.com/(?:(?:shareweb|sharewap|link)/(?:.*?/)?[wm]/i(?:/|\?)|[wm]/i(?:/|\?)|w/)([A-Za-z0-9_-]+)`)
+	reC139         = regexp.MustCompile(`(?i)(?:yun|caiyun|mcloud)\.139\.com/(?:(?:shareweb|sharewap|link)/(?:.*?/)?[wm]/[is](?:/|\?)|[wm]/[is](?:/|\?)|(?:w|s)/)([A-Za-z0-9_-]+)`)
 	reC139LinkID   = regexp.MustCompile(`(?i)(?:yun|caiyun|mcloud)\.139\.com/[^?\s]*[?&]linkID=([A-Za-z0-9_-]+)`)
 	rePan123       = regexp.MustCompile(`(?i)(?:^|[/.])123(?:pan|\d+)\.(?:com|cn)/s/([A-Za-z0-9_-]+)`)
 	rePan123Sub    = regexp.MustCompile(`(?i)123(?:pan|\d+)\.(?:com|cn)/123pan/([A-Za-z0-9_-]+)`)
@@ -328,6 +328,9 @@ func (r *Resolver) Resolve(ctx context.Context, text, manualPwd string, cookies 
 		items, note, err := r.resolveGitHubFull(ctx, parsed.RawURL, cookies["github"], r.GitHubMirrorPrefix)
 		return parsed, items, note, err
 	case KindDirect:
+		if pan := detectUnrecognizedCloudShareHost(parsed.RawURL); pan != "" {
+			return parsed, nil, "", fmt.Errorf("检测到%s分享链接，但当前链接格式暂未识别；请复制完整分享链接与提取码后重试（已拦截直接下载网页）", pan)
+		}
 		item := r.probeDirect(ctx, parsed.RawURL)
 		return parsed, []ResolvedItem{item}, "已探测直链，可直接交由 TurboDL 多线程下载", nil
 	case KindShare:
@@ -414,6 +417,38 @@ func (r *Resolver) Resolve(ctx context.Context, text, manualPwd string, cookies 
 	default:
 		return parsed, nil, "", fmt.Errorf("暂不支持的链接类型")
 	}
+}
+
+// detectUnrecognizedCloudShareHost 防止已知网盘分享页域名在格式变化或链接截断时误落入普通直链下载，
+// 导致用户只下回几 KB 的 HTML 网页（与 Android ResolveViewModel 对齐）。
+func detectUnrecognizedCloudShareHost(rawURL string) string {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	host := strings.ToLower(u.Hostname())
+	path := strings.ToLower(u.Path)
+	reDirectExt := regexp.MustCompile(`\.(?:zip|7z|rar|apk|exe|msi|dmg|iso|mp4|mkv|mp3|flac|pdf|tar|gz|xz|bin|img)$`)
+	if reDirectExt.MatchString(path) {
+		return ""
+	}
+	switch {
+	case host == "yun.139.com" || host == "caiyun.139.com" || host == "mcloud.139.com":
+		return "移动云盘"
+	case host == "pan.quark.cn":
+		return "夸克网盘"
+	case host == "drive.uc.cn":
+		return "UC 网盘"
+	case host == "pan.xunlei.com":
+		return "迅雷云盘"
+	case host == "pan.baidu.com":
+		return "百度网盘"
+	case host == "115.com" || host == "115cdn.com" || host == "anxia.com":
+		return "115 网盘"
+	case regexp.MustCompile(`^(?:www\.)?123(?:pan|\d+)\.(?:com|cn)$`).MatchString(host):
+		return "123 云盘"
+	}
+	return ""
 }
 
 func (r *Resolver) probeDirect(ctx context.Context, rawURL string) ResolvedItem {

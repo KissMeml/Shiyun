@@ -181,6 +181,25 @@ class XunleiC139CoreTest {
     }
 
     @Test
+    fun c139ShortSharePathsAreRecognized() {
+        val shortPath = ShareLinkParser.parse("https://yun.139.com/m/s/2i5ShortKeyA 提取码：cd34")
+        assertNotNull(shortPath)
+        assertEquals(SharePlatform.C139, shortPath!!.platform)
+        assertEquals("2i5ShortKeyA", shortPath.shareId)
+        assertEquals("cd34", shortPath.pwd)
+
+        val sPath = ShareLinkParser.parse("https://caiyun.139.com/s/2i5ShortKeyB?pwd=5678")
+        assertNotNull(sPath)
+        assertEquals(SharePlatform.C139, sPath!!.platform)
+        assertEquals("2i5ShortKeyB", sPath.shareId)
+        assertEquals("5678", sPath.pwd)
+
+        val linkPath = ShareLinkParser.parse("https://mcloud.139.com/link/abc/m/i/2i5LinkKeyC")
+        assertNotNull(linkPath)
+        assertEquals("2i5LinkKeyC", linkPath!!.shareId)
+    }
+
+    @Test
     fun c139KoulingXmlBuildAndParse() {
         val reqWithPwd = buildC139KoulingInfoRequest(C139Kouling("abc", 1), "a&b", "1234")
         assertTrue(reqWithPwd.contains("<isPasswd>1</isPasswd>"))

@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -83,6 +84,7 @@ type CheckOptions struct {
 	IncludePrerelease  bool
 	ProxyURL           string
 	GitHubMirrorPrefix string
+	GitHubToken        string
 	TransportWrapper   func(http.RoundTripper) http.RoundTripper
 }
 
@@ -145,11 +147,11 @@ func checkReleases(ctx context.Context, opts CheckOptions, ep checkEndpoints) Ch
 		releases, primaryErr = fetchPrimaryReleases(ctx, cl, ep.primaryURL)
 	}
 	if len(releases) == 0 && ep.fallbackURL != "" {
-		releases, fallbackErr = fetchGitHubReleases(ctx, cl, ep.fallbackURL)
+		releases, fallbackErr = fetchGitHubReleases(ctx, cl, ep.fallbackURL, opts.GitHubToken)
 		if len(releases) == 0 {
 			for _, prefix := range githubMirrorPrefixes(opts.GitHubMirrorPrefix) {
 				mirrorURL := prefix + ep.fallbackURL
-				if mirrored, err := fetchGitHubReleases(ctx, cl, mirrorURL); err == nil && len(mirrored) > 0 {
+				if mirrored, err := fetchGitHubReleases(ctx, cl, mirrorURL, ""); err == nil && len(mirrored) > 0 {
 					releases = mirrored
 					fallbackErr = nil
 					break
@@ -269,19 +271,87 @@ func fetchPrimaryReleases(ctx context.Context, cl *http.Client, endpoint string)
 	return out, nil
 }
 
-func fetchGitHubReleases(ctx context.Context, cl *http.Client, endpoint string) ([]ReleaseInfo, error) {
+type ghReleasesCacheEntry struct {
+	etag      string
+	releases  []ReleaseInfo
+	fetchedAt time.Time
+}
+
+var (
+	ghCacheMu          sync.Mutex
+	ghReleasesCache    = map[string]ghReleasesCacheEntry{}
+	ghRateLimitedUntil time.Time
+	ghReleasesCacheTTL = 15 * time.Minute
+)
+
+func fetchGitHubReleases(ctx context.Context, cl *http.Client, endpoint, token string) ([]ReleaseInfo, error) {
+	now := time.Now()
+	cleanToken := strings.TrimSpace(token)
+	ghCacheMu.Lock()
+	cached, hasCached := ghReleasesCache[endpoint]
+	rateLimited := cleanToken == "" && now.Before(ghRateLimitedUntil)
+	ghCacheMu.Unlock()
+	if hasCached && now.Sub(cached.fetchedAt) < ghReleasesCacheTTL {
+		return cached.releases, nil
+	}
+	if rateLimited && (!hasCached || cached.etag == "") {
+		if hasCached {
+			return cached.releases, nil
+		}
+		return nil, errors.New("GitHub API 匿名限额冷却中")
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "Shiyun-Updater")
 	req.Header.Set("Accept", "application/vnd.github+json")
+	if hasCached && cached.etag != "" {
+		req.Header.Set("If-None-Match", cached.etag)
+	}
+	if cleanToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cleanToken)
+	}
 	resp, err := cl.Do(req)
 	if err != nil {
+		if hasCached {
+			return cached.releases, nil
+		}
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotModified && hasCached {
+		ghCacheMu.Lock()
+		cached.fetchedAt = now
+		ghReleasesCache[endpoint] = cached
+		ghCacheMu.Unlock()
+		return cached.releases, nil
+	}
+	if (resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0") || resp.StatusCode == http.StatusTooManyRequests {
+		until := now.Add(5 * time.Minute)
+		if resetStr := strings.TrimSpace(resp.Header.Get("X-RateLimit-Reset")); resetStr != "" {
+			if sec, err := strconv.ParseInt(resetStr, 10, 64); err == nil {
+				t := time.Unix(sec, 0)
+				if t.After(now) {
+					if maxUntil := now.Add(10 * time.Minute); t.After(maxUntil) {
+						t = maxUntil
+					}
+					until = t
+				}
+			}
+		}
+		ghCacheMu.Lock()
+		ghRateLimitedUntil = until
+		ghCacheMu.Unlock()
+		if hasCached {
+			return cached.releases, nil
+		}
+		return nil, fmt.Errorf("HTTP %d (rate limited)", resp.StatusCode)
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		if hasCached {
+			return cached.releases, nil
+		}
 		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
 	var ghList []struct {
@@ -332,6 +402,14 @@ func fetchGitHubReleases(ctx context.Context, cl *http.Client, endpoint string) 
 	if len(out) == 0 {
 		return nil, errors.New("GitHub 无可用发布")
 	}
+	etag := strings.TrimSpace(resp.Header.Get("ETag"))
+	if etag == "" && hasCached {
+		etag = cached.etag
+	}
+	ghCacheMu.Lock()
+	ghRateLimitedUntil = time.Time{}
+	ghReleasesCache[endpoint] = ghReleasesCacheEntry{etag: etag, releases: out, fetchedAt: now}
+	ghCacheMu.Unlock()
 	return out, nil
 }
 

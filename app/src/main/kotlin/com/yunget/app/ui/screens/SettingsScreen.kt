@@ -331,6 +331,8 @@ fun SettingsScreen(
     // 存草稿而不是直接读设置，是为了让"编辑中"与"已保存"分离 —— 取消不该已经改掉。
     var mirrorDraft by remember { mutableStateOf(settingsRepo.githubMirrorPrefix.orEmpty()) }
     var showMirrorDialog by remember { mutableStateOf(false) }
+    var showGitHubTokenDialog by remember { mutableStateOf(false) }
+    var hasGitHubToken by remember { mutableStateOf(com.yunget.app.data.network.GitHubTokenStore.hasToken(context)) }
     // 插件副标题的计数：直接从插件仓库的 Flow 取，装上/卸掉/启停后这一行会自己更新，
     // 不必等用户进插件页再回来。Flow 记住：listInstalled() 每次返回新 Flow，不记会反复重启收集。
     val installedPluginsFlow = remember(pluginRepo) { pluginRepo.listInstalled() }
@@ -753,6 +755,18 @@ fun SettingsScreen(
                             else -> tr("已启用：$mirrorDraft", "Enabled: $mirrorDraft")
                         },
                         onClick = { showMirrorDialog = true }
+                    )
+                    SettingsDivider()
+                    SettingsItem(
+                        icon = Icons.Outlined.Key,
+                        title = tr("GitHub 个人令牌", "GitHub token"),
+                        valueText = if (hasGitHubToken) tr("已配置", "Configured") else tr("未配置", "Not configured"),
+                        description = if (hasGitHubToken) {
+                            tr("API 限额已提升至 5000 次/小时", "API limit raised to 5,000/hour")
+                        } else {
+                            tr("配置只读 Token 可将 GitHub API 限额从 60 次提升至 5000 次/小时", "Add a read-only token to raise the GitHub API limit from 60 to 5,000/hour")
+                        },
+                        onClick = { showGitHubTokenDialog = true }
                     )
                     SettingsDivider()
                     SettingsItem(
@@ -1975,6 +1989,13 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showBatteryDialog = false }) { Text(tr("暂不", "Not now")) }
             }
+        )
+    }
+
+    if (showGitHubTokenDialog) {
+        com.yunget.app.ui.components.GitHubTokenDialog(
+            onDismiss = { showGitHubTokenDialog = false },
+            onChanged = { hasGitHubToken = com.yunget.app.data.network.GitHubTokenStore.hasToken(context) },
         )
     }
 

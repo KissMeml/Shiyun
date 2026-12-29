@@ -60,6 +60,11 @@ internal fun buildCurrentWhatsNewItems(
     onOpenMigrationCenter: () -> Unit,
 ): List<WhatsNewEntry> = listOf(
     WhatsNewEntry(
+        icon = Icons.Outlined.Shield,
+        title = "GitHub 配额与移动云盘修复（1.5.7）",
+        description = "三端 GitHub API 改用 ETag 条件请求（304 不扣匿名配额）+ 本地缓存与限流冷却，Android 设置新增 GitHub 个人令牌弹窗；移动云盘分享短链 /m/s/、/s/ 可正确识别，并拦截未识别的网盘分享页直接下载网页。",
+    ),
+    WhatsNewEntry(
         icon = Icons.Outlined.Bolt,
         title = "TurboDL 0.8.3-beta.2 与网盘修复（1.5.6）",
         description = "三端引擎升级到 0.8.3-beta.2：手动高并发满额直跑、512 路热连接池与 99% 尾段亚秒级收尾；蓝奏云分享文件夹新版解析修复空目录/子目录异常；夸克登录态优先免保存直链；Android 扫码支持从相册选图识别。",

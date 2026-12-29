@@ -1,6 +1,13 @@
-# 拾云 Shiyun 1.5.6 引擎升级与网盘修复版
+# 拾云 Shiyun 1.5.7 GitHub 配额与移动云盘修复版
 
-## 1.5.6 更新
+## 1.5.7 更新
+
+- 三端 GitHub API 配额优化：请求改为带 `If-None-Match` 的 ETag 条件请求（304 不消耗匿名 60 次/小时配额），增加 15 分钟本地缓存与 403/429 限流冷却，失败时回退缓存/镜像；GitHub 个人令牌统一用于更新检查（Android 设置新增「GitHub 个人令牌」弹窗，Windows/iOS 使用已登录的 GitHub 凭证）。
+- 修复移动云盘（c139）分享链接识别：补齐 `/m/s/`、`/s/` 等短路径格式（Android Kotlin 与 Windows/iOS Go 解析核心同步），并拦截未识别的已知网盘分享页域名，避免误把分享网页当成文件下载成几 KB 的 HTML。
+- 三端同步升级到 1.5.7（Android versionCode 85，iOS build 85），下载引擎保持 TurboDL 0.8.3-beta.2。
+
+## 1.5.6 更新（沿用）
+
 
 - 三端下载引擎升级到 **TurboDL 0.8.3-beta.2**：恢复手动高并发满额直跑（64–512 路不再跑不满、吞吐回退），改进分片对齐与慢连接尾段接管；新增多波次 GSS 引导队列与 512 路热连接池、99% 尾段亚秒级热连接重派，并为代理/慢跨境冷 TLS 握手增加保护（修复本地代理 512 路崩溃）。
 - 回移上游 YunGet 修复：
@@ -55,10 +62,10 @@
 
 ## 下载
 
-- **Android**：`Shiyun-1.5.6-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
-- **Windows 10/11 x64**：`Shiyun-1.5.6-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.6-Windows-x64-portable.zip`（便携版）
-- **iOS 15+**：`Shiyun-1.5.6-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
+- **Android**：`Shiyun-1.5.7-Android-arm64-v8a.apk`（arm64-v8a 单包，固定发布签名，包名 `com.kissmeml.shiyun`）
+- **Windows 10/11 x64**：`Shiyun-1.5.7-Windows-x64-Setup.exe`（安装版）或 `Shiyun-1.5.7-Windows-x64-portable.zip`（便携版）
+- **iOS 15+**：`Shiyun-1.5.7-iOS-unsigned.ipa`（未签名 IPA，使用自己的 Apple ID / 个人证书签名安装）
 
 ## 版本
 
-- 三端版本同步升级到 1.5.6（Android versionCode 84，iOS build 84），下载引擎 TurboDL 0.8.3-beta.2。
+- 三端版本同步升级到 1.5.7（Android versionCode 85，iOS build 85），下载引擎 TurboDL 0.8.3-beta.2。
